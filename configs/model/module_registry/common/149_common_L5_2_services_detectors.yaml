@@ -1,0 +1,62 @@
+_meta:
+  shard: '149'
+  key: common.L5_2_services.detectors
+  page:
+  total: 5
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: csp_darknet_backbone
+  python_path: common.L5_2_services.detectors.cognitive_detector
+  class_name: CSPDarknetBackbone
+  module_type: submodule
+  description: CSPDarknetBackbone 模块
+  layer: 5
+  aliases:
+  - CSPDarknetBackbone
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: adaptive_fpn_neck
+  python_path: common.L5_2_services.detectors.cognitive_detector
+  class_name: AdaptiveFPNNeck
+  module_type: submodule
+  description: AdaptiveFPNNeck 模块
+  layer: 5
+  aliases:
+  - AdaptiveFPNNeck
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: decoupled_yolo_head
+  python_path: common.L5_2_services.detectors.cognitive_detector
+  class_name: DecoupledYOLOHead
+  module_type: submodule
+  description: DecoupledYOLOHead 模块
+  layer: 5
+  aliases:
+  - DecoupledYOLOHead
+  brain_region: vision
+  auto_registered: true
+  status: infra_sink
+- module_id: tiandao_detector
+  python_path: common.L5_2_services.detectors.cognitive_detector
+  class_name: TiandaoDetector
+  module_type: submodule
+  description: TiandaoDetector 模块
+  layer: 5
+  aliases:
+  - TiandaoDetector
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: cognitive_detector
+  python_path: common.L5_2_services.detectors.cognitive_detector
+  class_name: CognitiveDetector
+  module_type: submodule
+  description: CognitiveDetector 模块
+  layer: 5
+  aliases:
+  - CognitiveDetector
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink

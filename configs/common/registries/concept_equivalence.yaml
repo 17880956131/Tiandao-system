@@ -1,0 +1,438 @@
+# =============================================================================
+# 概念等价注册表 (Concept Equivalence Registry)
+# -----------------------------------------------------------------------------
+# 作用：声明"这些不同名字的类是同一个概念"，统一到 canonical 权威名。
+# 解决问题：重复概念（不同类名做同一件事），如 VisionEncoder / VisualEncoder / ConvEncoder
+#
+# 规则：
+#   - canonical: 权威类名（自动扫描时优先选择此实现）
+#   - aliases: 等价别名列表（配置中用这些名字也能找到 canonical）
+#   - preferred_path: 权威实现路径（可选，留空则从自动扫描中选最高层级）
+#   - note: 说明为什么这些是等价的
+# =============================================================================
+
+equivalences:
+
+  # ── 视觉编码器等价族 ──────────────────────────────────
+  vision_encoder:
+    canonical: VisionEncoderL425
+    aliases:
+      - VisualEncoder
+      - VisionFeatureEncoder
+      - ConvEncoder
+      - RealTimeVisionEncoder
+      - GenerativeVisionEncoder
+    preferred_path: common.L4_1_models.sensory.vision_encoder
+    note: "视觉特征编码器，多个文件用不同类名实现同一功能"
+
+  # ── 音频编码器等价族 ──────────────────────────────────
+  audio_encoder:
+    canonical: AudioEncoder
+    aliases:
+      - AudioSemanticEncoder
+      - AudioTransformerEncoder
+    preferred_path: common.L4_0_engines.language.multimodal.transformer
+    note: "音频特征编码器"
+
+  # ── 语言编码器等价族 ──────────────────────────────────
+  language_encoder:
+    canonical: LanguageEncoderLanguage
+    aliases:
+      - LanguageConsciousnessEncoder
+      - TextHashEncoder
+    preferred_path: common.L4_1_models.cognitive.language.encoder
+    note: "语言/文本编码器"
+
+  # ── 反思引擎等价族（L4版本，含analyze_error/sign_reflection方法）──
+  reflection_engine:
+    canonical: TransformerReflectionEngine
+    aliases:
+      - ImprovedReflectionEngine
+      - MockReflectionEngine
+      - reflection_engine
+      - CausalityGraph
+    preferred_path: common.L4_1_models.transformer.reflection.closed.loop
+    note: "反思引擎L4版本，包含analyze_error/sign_reflection方法"
+
+  # ── 认知系统等价族 ────────────────────────────────────
+  cognitive_system:
+    canonical: CognitiveSystem
+    aliases:
+      - LightweightCognitiveSystem
+      - EmergentCognitiveSystem
+      - CognitiveInertiaSystem
+      - CognitiveExecutionSystem
+      - IntegratedCognitiveSystem
+      - CognitiveSystemWithTransformer
+      - TwoEndsCognitiveSystem
+    preferred_path: common.L4_0_engines.cognitive.architecture.unified.separated.architecture
+    note: "认知系统实现，7个不同命名但核心功能重叠"
+
+  # ── 注意力基类等价族 ──────────────────────────────────
+  attention_base:
+    canonical: BaseAttention
+    aliases:
+      - BaseSparseAttention
+      - BaseCognitiveAttention
+      - UnifiedAttention
+      - ModularAttention
+    preferred_path: common.L3_0_base.cognitive.attention.base_attention
+    note: "注意力基类，5种命名"
+
+  # ── 传感器数据封装等价族 ──────────────────────────────
+  sensor_data:
+    canonical: SensorData
+    aliases:
+      - SensorContribution
+      - SensorPacket
+      - SensorFrame
+    preferred_path: common.L4_1_models.cognitive.sensor.data_storage._types
+    note: "传感器数据封装结构"
+
+  # ── 传感器设备等价族 ──────────────────────────────────
+  sensor_device:
+    canonical: EnvironmentSensor
+    aliases:
+      - HardwareSensor
+      - SensorDevice
+      - SensorHub
+    preferred_path: common.L4_0_engines.world.environment.sensor
+    note: "传感器设备/实体"
+
+  # ── 学习系统等价族 ────────────────────────────────────
+  learning_system:
+    canonical: BaseLearningSystem
+    aliases:
+      - ActiveLearningSystem
+      - FeedbackLearningSystem
+      - RealTimeLearningSystem
+    preferred_path: common.L3_0_base.base.learning.learning
+    note: "学习系统，BaseLearningSystem 是基类，其余是未正确继承的实现"
+
+  # ── SNN 实体等价族 ────────────────────────────────────
+  snn_entity:
+    canonical: BaseSpikingNeuralNetwork
+    aliases:
+      - SpikingNeuralNetwork
+      - ISpikingNeuralNetwork
+    preferred_path: common.L4_1_models.snn.component_set.variants.numpy_snn
+    note: "SNN 基础实体类"
+
+  # ── 元学习等价族 ──────────────────────────────────────
+  meta_learning:
+    canonical: MetaLearningController
+    aliases:
+      - MetaLearningModulator
+      - MetaLearningAdaptor
+    preferred_path: common.L4_1_models.snn.component_set.variants.learning_systems
+    note: "元学习控制器"
+
+  # ── 决策引擎等价族 ────────────────────────────────────
+  decision_engine:
+    canonical: DecisionEngine
+    aliases:
+      - FuzzyIntentEngine
+    preferred_path: common.L4_0_engines.cognitive.decision
+    note: "决策/意图引擎"
+
+  # ════════════════════════════════════════════════════════
+  #  训练链路核心模块 — call_specs 逻辑名 → 真实类名映射
+  #  修复：call_specs.yaml 中的逻辑名与重构后类名不匹配
+  # ════════════════════════════════════════════════════════
+
+  # ── 深度Transformer（核心前向）────────────────────────
+  deep_transformer:
+    canonical: DeepTransformerStack
+    aliases:
+      - DeepTransformer
+      - deep_transformer
+    preferred_path: common.L4_1_models.transformer.variants.deep_stack
+    note: "深度Transformer栈，call_specs中的deep_transformer逻辑名"
+
+  # ── 脑液系统（认知后置tick）────────────────────────────
+  brain_fluid:
+    canonical: BrainFluidOrchestrator
+    aliases:
+      - brain_fluid
+      - BrainFluid
+    preferred_path: common.L4_1_models.snn.brain.fluid.orchestrator
+    note: "脑液编排器，call_specs中的brain_fluid逻辑名"
+
+  # ── 海马体（记忆编码）─────────────────────────────────
+  hippocampus:
+    canonical: HippocampusConsolidator
+    aliases:
+      - hippocampus
+      - Hippocampus
+    preferred_path: common.L4_1_models.neural.brain_core
+    note: "海马体记忆巩固器，call_specs中的hippocampus逻辑名"
+
+  # ── 丘脑（感知编码）───────────────────────────────────
+  thalamus:
+    canonical: Thalamus
+    aliases:
+      - thalamus
+    preferred_path: common.L4_1_models.neural.brain_core
+    note: "丘脑感知中继，call_specs中的thalamus逻辑名"
+
+  # ── 多巴胺（奖励计算）─────────────────────────────────
+  dopamine:
+    canonical: DopamineRewardSystem
+    aliases:
+      - dopamine
+      - Dopamine
+    preferred_path: common.L4_1_models.neural.brain_core
+    note: "多巴胺奖励系统，call_specs中的dopamine逻辑名"
+
+  # ── 工作记忆 ──────────────────────────────────────────
+  working_memory:
+    canonical: WorkingMemoryBuffer
+    aliases:
+      - working_memory
+      - WorkingMemory
+    preferred_path: common.L4_0_engines.cognitive.enhancements.cognitive_enhancements
+    note: "工作记忆缓冲区，call_specs中的working_memory逻辑名"
+
+  # ── 世界模型 ──────────────────────────────────────────
+  world_model:
+    canonical: UnifiedWorldModelEnhanced
+    aliases:
+      - world_model
+      - WorldModel
+    preferred_path: common.L3_0_base.models_cognitive.world_model.unified
+    note: "统一世界模型增强版"
+
+  # ── 意识桥 ────────────────────────────────────────────
+  consciousness_bridge:
+    canonical: TrainableConsciousnessBridge
+    aliases:
+      - consciousness_bridge
+      - ConsciousnessBridge
+      - CreativityConsciousnessBridge
+    preferred_path: common.L4_0_engines.cognitive.integrations.bridges.trainable.consciousness
+    note: "可训练意识桥"
+
+  # ── 环境学习器 ────────────────────────────────────────
+  environment_learner:
+    canonical: EnvironmentalCuriosityLearner
+    aliases:
+      - environment_learner
+      - EnvironmentLearner
+    preferred_path: common.L4_0_engines.cognitive.curiosity.environment_learner
+    note: "环境好奇心学习器"
+
+  # ── 环境传感器 ────────────────────────────────────────
+  env_sensor:
+    canonical: EnvironmentSensor
+    aliases:
+      - env_sensor
+      - EnvSensor
+    preferred_path: common.L4_0_engines.world.environment.sensor
+    note: "环境传感器"
+
+  # ── 状态指纹器 ────────────────────────────────────────
+  state_fingerprinter:
+    canonical: SelfStateFingerprinter
+    aliases:
+      - state_fingerprinter
+      - StateFingerprinter
+    preferred_path: common.L4_1_models.cognitive.fingerprint
+    note: "自状态指纹器"
+
+  # ── 反思签名（sign_reflection方法在L4 ReflectionEngine上）──
+  reflection_signature:
+    canonical: TransformerReflectionEngine
+    aliases:
+      - reflection_signature
+      - ReflectionSignature
+    preferred_path: common.L4_1_models.transformer.reflection.closed.loop
+    note: "反思签名生成器，sign_reflection方法在L4版ReflectionEngine上"
+
+  # ════════════════════════════════════════════════════════
+  #  第二批：call_specs 剩余逻辑名 → 真实类名映射
+  # ════════════════════════════════════════════════════════
+
+  # ── 基底核 ────────────────────────────────────────────
+  basal_ganglia:
+    canonical: BasalGanglia
+    aliases: [basal_ganglia]
+    preferred_path: common.L4_1_models.neural.brain_core
+    note: "基底核，动作选择"
+
+  # ── 小脑 ──────────────────────────────────────────────
+  cerebellum:
+    canonical: Cerebellum
+    aliases: [cerebellum]
+    preferred_path: common.L4_1_models.neural.brain_core
+    note: "小脑，运动精化"
+
+  # ── 认知MoE路由器 ────────────────────────────────────
+  cognitive_moe_router:
+    canonical: CognitiveMoERouter
+    aliases: [cognitive_moe_router, CognitiveMoERouter]
+    preferred_path: common.L4_0_engines.infra.architecture.grafts
+    note: "认知MoE路由器"
+
+  # ── 配置集成器 ────────────────────────────────────────
+  config_integrator:
+    canonical: ConfigIntegrator
+    aliases: [config_integrator, ConfigIntegrator]
+    preferred_path: common.L1_0_definitions.config.integrator
+    note: "配置集成器"
+
+  # ── 装饰器示例模块 ────────────────────────────────────
+  decorated_module:
+    canonical: DecoratedModule
+    aliases: [decorated_module, DecoratedModule]
+    preferred_path: common.L2_0_tools.module_auto_base
+    note: "装饰器示例模块"
+
+  # ── 示例模块 ──────────────────────────────────────────
+  example_module:
+    canonical: ExampleModule
+    aliases: [example_module, ExampleModule]
+    preferred_path: common.L2_0_tools.module_auto_base
+    note: "示例模块"
+
+  # ── 做梦时间模型 ──────────────────────────────────────
+  dream_time_model:
+    canonical: DreamTimeModel
+    aliases: [dream_time_model, DreamTimeModel]
+    preferred_path: common.L4_0_engines.cognitive.dream.time.model
+    note: "做梦时间模型"
+
+  # ── 环境好奇心学习器（别名）──────────────────────────
+  env_curiosity_learner:
+    canonical: EnvironmentalCuriosityLearner
+    aliases: [env_curiosity_learner, EnvironmentalCuriosityLearner]
+    preferred_path: common.L4_0_engines.cognitive.curiosity.environment_learner
+    note: "环境好奇心学习器，与environment_learner等价"
+
+  # ── 场域能量 ──────────────────────────────────────────
+  field_energy:
+    canonical: FieldEnergyModel
+    aliases: [field_energy, FieldEnergyModel]
+    preferred_path: common.L4_0_engines.cognitive.field_energy.field.energy.model
+    note: "场域能量模型"
+
+  # ── GABA抑制网络 ─────────────────────────────────────
+  gaba_network:
+    canonical: GABAInhibitoryNetwork
+    aliases: [gaba_network, GABAInhibitoryNetwork]
+    preferred_path: common.L4_0_engines.cognitive.enhancements.cognitive_enhancements
+    note: "GABA抑制性中间神经元网络"
+
+  # ── 生成式视觉 ────────────────────────────────────────
+  generative_vision:
+    canonical: GenerativeVisionEncoder
+    aliases: [generative_vision, GenerativeVisionEncoder]
+    preferred_path: common.L4_1_models.vision.generative.vision.encoder
+    note: "生成式视觉编码器"
+
+  # ── 哥德尔智能体 ──────────────────────────────────────
+  godel_agent:
+    canonical: GodelAgent
+    aliases: [godel_agent, GodelAgent, GödelAgent]
+    preferred_path: common.L4_0_engines.research.godel.agent.orchestrator
+    note: "哥德尔智能体（ASCII别名为GodelAgent）"
+
+  # ── 运动皮层 ──────────────────────────────────────────
+  motor_cortex:
+    canonical: MotorCortex
+    aliases: [motor_cortex, MotorCortex]
+    preferred_path: common.L4_1_models.neural.special.motor_cortex
+    note: "运动皮层"
+
+  # ── 脉冲CNN ──────────────────────────────────────────
+  spiking_cnn:
+    canonical: SpikingCNN
+    aliases: [spiking_cnn, SpikingCNN]
+    preferred_path: common.L4_1_models.snn.architectures.spiking_cnn
+    note: "脉冲CNN编码器"
+
+  # ── STDP学习 ─────────────────────────────────────────
+  stdp_learning:
+    canonical: STDPLearning
+    aliases: [stdp_learning, STDPLearning]
+    preferred_path: common.L4_1_models.snn.component_set.variants.learning_systems
+    note: "STDP学习模块"
+
+  # ── 触觉编码器 ────────────────────────────────────────
+  touch_encoder:
+    canonical: TouchEncoder
+    aliases: [touch_encoder, TouchEncoder]
+    preferred_path: common.L4_1_models.perception.touch.encoder
+    note: "触觉编码器"
+
+  # ── 通用子空间 ────────────────────────────────────────
+  universal_subspace:
+    canonical: UniversalSubspace
+    aliases: [universal_subspace, UniversalSubspace]
+    preferred_path: common.L4_1_models.neural.subspace.universal
+    note: "通用子空间投影"
+
+  # ── 网络获取器 ────────────────────────────────────────
+  web_fetcher:
+    canonical: RealWebFetcher
+    aliases: [web_fetcher, RealWebFetcher, WebFetcher]
+    preferred_path: common.L3_0_base.models_cognitive.web_fetcher.real
+    note: "网络获取器"
+
+  # ── 脑洞引擎 ──────────────────────────────────────────
+  brainstorm_engine:
+    canonical: BrainstormEngine
+    aliases: [brainstorm_engine, BrainstormEngine]
+    preferred_path: common.L4_0_engines.cognitive.imagination.engine
+    note: "脑洞引擎，run方法生成脑洞"
+
+  # ── 知识图谱 ──────────────────────────────────────────
+  knowledge_graph:
+    canonical: KnowledgeGraphIntegrator
+    aliases: [knowledge_graph, KnowledgeGraphIntegrator, KnowledgeGraph]
+    preferred_path: common.L4_0_engines.cognitive.curiosity.environment_learner
+    note: "知识图谱集成器，与EnvironmentalCuriosityLearner同文件"
+
+  # ── 双记忆系统 ────────────────────────────────────────
+  dual_memory:
+    canonical: DualMemory
+    aliases: [dual_memory, DualMemory]
+    preferred_path: common.L4_1_models.cognitive.historical.time.axis
+    note: "双记忆系统（真实+历史）"
+
+  # ── 认知矩阵 ──────────────────────────────────────────
+  cognitive_matrix:
+    canonical: CognitiveMatrixCore
+    aliases: [cognitive_matrix, CognitiveMatrix, CognitiveMatrixCore]
+    preferred_path: common.L4_1_models.matrix.core
+    note: "认知矩阵核心，含update方法"
+
+  # ── 意识桥子接口（全部映射到 TrainableConsciousnessBridge 的不同方法）──
+  consciousness_bridge_hilbert:
+    canonical: TrainableConsciousnessBridge
+    aliases: [consciousness_bridge_hilbert]
+    preferred_path: common.L4_0_engines.cognitive.integrations.bridges.trainable.consciousness
+    note: "意识桥Hilbert接口，调用compute_hilbert_state方法"
+
+  consciousness_bridge_vision:
+    canonical: TrainableConsciousnessBridge
+    aliases: [consciousness_bridge_vision]
+    preferred_path: common.L4_0_engines.cognitive.integrations.bridges.trainable.consciousness
+    note: "意识桥视觉接口，调用inject_vision_features方法"
+
+  consciousness_bridge_audio:
+    canonical: TrainableConsciousnessBridge
+    aliases: [consciousness_bridge_audio]
+    preferred_path: common.L4_0_engines.cognitive.integrations.bridges.trainable.consciousness
+    note: "意识桥音频接口，调用inject_audio_features方法"
+
+  consciousness_bridge_touch:
+    canonical: TrainableConsciousnessBridge
+    aliases: [consciousness_bridge_touch]
+    preferred_path: common.L4_0_engines.cognitive.integrations.bridges.trainable.consciousness
+    note: "意识桥触觉接口，调用inject_touch_features方法"
+
+  consciousness_bridge_modulation:
+    canonical: TrainableConsciousnessBridge
+    aliases: [consciousness_bridge_modulation]
+    preferred_path: common.L4_0_engines.cognitive.integrations.bridges.trainable.consciousness
+    note: "意识桥调制接口，调用consciousness_modulation_vec方法"

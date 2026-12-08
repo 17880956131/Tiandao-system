@@ -1,0 +1,13 @@
+# 知识提取管道配置（Phase 10-补丁12 P0-3）
+# 用户方向：从预训练模型提取知识（因项目无开源数据）→ 归一化 → 统筹认知 → 数据清洗 → 转换项目数据。
+# 定位：知识提取源（非直接使用预训练模型生成）；Qwen2.5/3 Apache-2.0 合法参照（用户拍板）。
+version: '1.0'
+description: 从预训练模型提取知识注入项目解码器（词表对齐后 embedding/lm_head 直接可提取）
+knowledge_extraction:
+  enabled: true
+  source_gguf: data/models/gguf/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf   # 知识源（P0-1 已验证全量提取）
+  target_embed_dim: 128          # 概念流解码器 embed_dim（归一化目标）
+  max_tensors: 2                 # 只提取 embedding + lm_head（知识核心，控内存）
+  generation_phase: knowledge_extract_qwen25   # 世代快照 phase 名
+  checkpoint_path: data/checkpoints/knowledge_extracted_decoder.pt   # 转换产物（可加载权重）
+  vocab_file: data/vocab/qwen_bpe/tokenizer.json  # 词表定义（tokenizer 对齐依据）

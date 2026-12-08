@@ -1,0 +1,74 @@
+# 统一消费接线机制配置（CWR）— [P558]
+# 消费主体两级：model（模型自动消费）/ user（用户按需消费）
+# 组件在 module_registry 注册时声明 consumer + wire + auto，扫描器对账出断点报告
+
+consumer_wiring:
+  enabled: true
+  # [P558] 主系统启动后后台扫描装配断点（只告警，自动修复需显式跑 fix.py）
+  scan_on_startup: true
+
+  # 两级消费主体
+  consumers:
+    - id: model
+      auto: true
+      note: "模型内部自动消费：感知循环/认知循环/训练链/系统服务（系统=模型自主组织）"
+    - id: user
+      auto: false
+      note: "用户按需消费：聊天/推理/工具调用/API网关/显式触发"
+
+  # 接线点枚举（wire 字段取值）
+  wire_points:
+    - id: perception_loop
+      consumer: model
+      note: "感知循环（感知→认知→行为闭环）"
+    - id: cognitive_loop
+      consumer: model
+      note: "认知循环（推理/想象/反思）"
+    - id: training_chain
+      consumer: model
+      note: "统一训练链（realtime_training_data 装配）"
+    - id: system_service
+      consumer: model
+      note: "系统服务（后台调度/治理/监控）"
+    - id: inference
+      consumer: user
+      note: "用户推理/聊天入口"
+    - id: api_gateway
+      consumer: user
+      note: "外部 API/工具调用触发"
+    - id: on_demand
+      consumer: user
+      note: "用户显式触发（按需加载）"
+
+  # 首批消费声明（P558 已发现断点组件）
+  declarations:
+    - module_id: streaming_encoder
+      consumer: model
+      wire: perception_loop
+      auto: true
+      status: documented
+      note: "流式编码原语，L3_0_base 导出但无业务消费"
+    - module_id: frame_stream_buffer
+      consumer: model
+      wire: perception_loop
+      auto: true
+      status: deleted
+      note: "P363 标记重复，统一到 WholeBrainDataBuffer"
+    - module_id: multimodal_temporal_synchronizer
+      consumer: model
+      wire: perception_loop
+      auto: true
+      status: wired_full
+      note: "P558 穿透完成：系统 core/tts/asr/vision 全装配，tick 真实生成语言+视觉心理图像+音频 wav"
+    - module_id: streaming_voice_loop
+      consumer: user
+      wire: on_demand
+      auto: false
+      status: documented
+      note: "流式语音交互循环，仅占位审计引用（P116 声称已落地）"
+    - module_id: autonomous_perception_loop
+      consumer: model
+      wire: perception_loop
+      auto: true
+      status: documented
+      note: "P558续 自动感知主循环：桌面截图/摄像头视觉源→YOLO检测→认知矩阵→概念流（配置驱动，autonomous_perception.yaml）；装配入口在 scripts/start.py（扫描口径 src/ 内无业务引用，登记审计；当前因 yolov8n.pt 缺失 ok=False 未激活）"

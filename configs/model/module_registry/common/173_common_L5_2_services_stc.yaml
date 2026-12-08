@@ -1,0 +1,59 @@
+_meta:
+  shard: '173'
+  key: common.L5_2_services.stc
+  page:
+  total: 4
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: think_engine
+  python_path: common.L5_2_services.stc.think.critique
+  class_name: ThinkEngine
+  module_type: submodule
+  description: ThinkEngine 模块
+  layer: 5
+  aliases:
+  - ThinkEngine
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: critique_engine
+  python_path: common.L5_2_services.stc.think.critique
+  class_name: CritiqueEngine
+  module_type: submodule
+  description: CritiqueEngine 模块
+  layer: 5
+  aliases:
+  - CritiqueEngine
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: template_library
+  python_path: common.L5_2_services.stc.think.critique
+  class_name: TemplateLibrary
+  module_type: submodule
+  description: TemplateLibrary 模块
+  layer: 5
+  aliases:
+  - TemplateLibrary
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: template_builder
+  python_path: common.L5_2_services.stc.think.critique
+  class_name: TemplateBuilder
+  module_type: submodule
+  description: TemplateBuilder 模块
+  layer: 5
+  aliases:
+  - TemplateBuilder
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: cru
+  python_path: common.L5_2_services.stc.think.critique
+  class_name: CRU
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=cru）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

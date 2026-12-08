@@ -1,0 +1,55 @@
+# ============================================================
+#  tianwang — 天网系统配置
+#  描述: 天网 (Tianwang/Skynet) — 感知/视觉/网络业务系统
+#  基线: NeuroTianwang、TianWangMCPGateway
+#  组件数: 2
+# ============================================================
+
+system:
+  name: tianwang
+  chinese_name: 天网
+  version: "1.0.0"
+  description: 感知/视觉/网络业务系统
+  layer: L6
+  type: c4_system
+  base_class: BaseBusinessSystem
+  entry_class: TianwangSystem
+  entry_file: systems/tianwang/__init__.py
+  active: true
+  components: 2
+
+components:
+  neuro_tianwang:
+    name: neuro_tianwang
+    chinese_name: 神经天网
+    description: NeuroTianwang — 视觉感知处理；视觉状态管理、神经信号处理
+    exports:
+      - NeuroTianwang
+      - NeuroVisualState
+    python_path: systems.tianwang.neuro
+    enabled: true
+    order: 1
+
+  mcp_gateway:
+    name: mcp_gateway
+    chinese_name: MCP网关
+    description: TianWangMCPGateway — MCP协议网关；多渠道接入、协议转换
+    exports:
+      - TianWangMCPGateway
+    python_path: systems.tianwang.mcp_gateway
+    enabled: true
+    order: 2
+
+capabilities:
+  - visual_perception
+  - network_access
+  - mcp_gateway
+  - social_integration
+
+dependencies:
+  upstream: []
+  downstream:
+    - tianshu
+    - tiandao
+
+init_order: 2

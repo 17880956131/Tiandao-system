@@ -1,0 +1,14 @@
+# 自我形象身份（SelfAvatarIdentity）— 世界模型驱动形象参数（Tier 1）
+# 定位：形象=模型从自身身份(name/role/generation)+认知态(情绪/能量/相干性)确定性生成、
+#       随自我演化的视觉签名（色相/明度/表达倾向/能量基线）。非导入外部模型。
+# 硬约束：配置驱动 L8（enabled=false 或异常 → 中性零回归）/ 零网络 / 复用不重造。
+avatar_self_params:
+  enabled: true             # 开启自我形象身份（缺省关=零回归）
+  name: "Tiandao"           # 自我身份字段（可从身份系统接入真实值）
+  role: "explorer"          # explorer/specialist/generalist/survivor/mutant
+  generation: 1             # 代际（越高形象越沉淀/加深明度）
+  evolve_alpha: 0.08        # 认知态演化漂移速度（EMA 系数，0.01~0.5）
+  identity_source: "live"   # [P745] 身份输入源：live=ConsciousnessRegistry 实时身份（无则回退配置）；config=仅用下方 name/role/generation
+  seed_format: "{name}|{role}"  # [P745] faceSeed 派生种子格式（{name}/{role}/{generation} 占位——配置化不硬编码）
+  hash_algo: "sha1"         # [P745] faceSeed 哈希算法（sha1/sha256——配置化）
+  identity_latent_inject: true  # [P745] 方案3：HDGen 高清路径注入身份 latent（faceSeed 派生向量——不同身份→不同高清形象）

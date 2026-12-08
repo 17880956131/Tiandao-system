@@ -1,0 +1,163 @@
+# 外部模型/计算后端统一适配接口注册清单（#71）
+# ============================================
+# 目标：把异构外部后端（第三方模型/算法库/外部计算引擎/外部知识源）收敛到
+# 同一生命周期、可用性、状态与配置语义；业务编排只面向 ExternalBackend
+# 接口编程，不直接绑定具体后端。
+# 接口层位于 src/common/L3_0_base/base/external_backend/，纯抽象不 import
+# torch/numpy/第三方库；具体依赖下沉到适配层。
+# 规则：后端变体差异一律走组合配置 (ExternalBackendConfig) 与注册槽，
+# 不为每个变体新建适配算法类；通用委托壳 DelegatingExternalBackend 复用。
+# ============================================
+
+_meta:
+  version: "1.0"
+  created: "2026-12-01"
+  description: "外部后端统一适配接口（#71）：生命周期/可用性/配置收口，参考实现=OSS 知识图谱连接器"
+
+# 组合配置 schema（一个后端槽位）
+config_schema:
+  kind: "注册槽位 id（注册表映射到目标类路径）"
+  class_path: "可选，pkg.mod.Class 点分路径；提供时优先于注册表 kind"
+  enabled: "bool，false 时工厂跳过返回 null"
+  settings: "变体专属参数，原样透传给后端构造函数"
+  fallback: "degraded（默认，返回降级包装实例）| unavailable（不可用即抛 ExternalBackendUnavailableError）"
+  capabilities: "可选能力声明；缺省由适配层 get_capabilities() 自报"
+
+# 已接入槽位（Phase 1 参考实现；Phase2 Batch1 接入 Sana / Pixel / KAN；其余按计划分批）
+targets:
+  oss_knowledge_graph:
+    class_path: "common.L2_0_tools.communication.networking.oss_connector.OSSKnowledgeGraph"
+    availability_attr: "_available"
+    capabilities:
+      domain: "knowledge_graph"
+      persistence: "json_snapshot"
+      in_memory: true
+
+  sana_patterns_engine:
+    class_path: "common.L4_0_engines.research.sana.engine_core.SanaPatternsEngine"
+    capabilities:
+      domain: "diffusion_patterns"
+      in_memory: true
+      runtime: "numpy"
+      state: "component_stats"
+
+  pixel_world_model:
+    class_path: "common.L4_0_engines.cognitive.world_model_pixel_backend.PixelWorldModelBackend"
+    availability_attr: "ok"
+    capabilities:
+      domain: "world_model_pixel"
+      in_memory: true
+      runtime: "torch"
+      state: "projection_weights"
+
+  kan_world_model:
+    class_path: "common.L4_0_engines.cognitive.world_model_kan.KanWorldModelBackend"
+    capabilities:
+      domain: "world_model_kan"
+      in_memory: true
+      runtime: "numpy"
+      state: "spline_control_points"
+
+  # 阶段A：确定性降级兜底槽位（方案A 语义归一；旧类名保留模块级兼容别名）
+  degraded_model_provider:
+    class_path: "common.L3_0_base.base.model_provider.mock_provider.OfflineModelProvider"
+    degraded: true
+  degraded_reasoner:
+    class_path: "common.L4_0_engines.agents.reasoners.stub_reasoner.DegradedReasoner"
+    degraded: true
+  degraded_governance:
+    class_path: "common.L3_0_base.hardware.mobile.governance_mock.OfflineGovernanceBackend"
+    degraded: true
+  degraded_llm_embedding:
+    class_path: "common.L4_1_models.matrix.embedding_adapter.DegradedLLMEmbeddingAdapter"
+    degraded: true
+  degraded_sota_backbone:
+    class_path: "common.L4_1_models.sensory.backbone_adapter.DegradedSOTABackboneAdapter"
+    degraded: true
+
+# ============================================
+# 组件清单
+# ============================================
+components:
+  - module_id: external_backend:interface
+    file: "src/common/L3_0_base/base/external_backend/protocol.py"
+    class: "ExternalBackend"
+    provides: ["external_backend_interface"]
+    status: active
+    description: >-
+      外部后端统一抽象基类。生命周期 initialize/shutdown/get_status/is_healthy
+      复用 BaseModule；本接口增补 BACKEND_KIND / is_available / get_capabilities /
+      降级语义。接口层纯抽象，禁止 import torch/numpy/第三方库。
+
+  - module_id: external_backend:config
+    file: "src/common/L3_0_base/base/external_backend/protocol.py"
+    class: "ExternalBackendConfig"
+    provides: ["external_backend_config_schema"]
+    status: active
+    description: "外部后端槽位组合配置 dataclass（kind/class_path/enabled/settings/fallback/capabilities）。"
+
+  - module_id: external_backend:delegating_adapter
+    file: "src/common/L3_0_base/base/external_backend/adapter.py"
+    class: "DelegatingExternalBackend"
+    provides: ["external_backend_adapter"]
+    status: active
+    description: >-
+      通用委托适配壳：包装既有后端实例，把统一生命周期/可用性/状态映射到目标
+      已有方法，不重写算法；后续后端复用本壳，按配置声明可用性属性与能力。
+
+  - module_id: external_backend:factory
+    file: "src/common/L3_0_base/base/external_backend/registry.py"
+    class: "build_external_backend"
+    provides: ["external_backend_factory", "external_backend_registry"]
+    status: active
+    description: >-
+      配置驱动工厂 + kind 注册表。按 kind 槽位或显式 class_path 经 importlib
+      解析目标类，用 settings 构造后包进 DelegatingExternalBackend；按 fallback
+      决定降级返回或抛 ExternalBackendUnavailableError。
+
+  - module_id: external_backend:oss_knowledge_graph
+    file: "src/common/L2_0_tools/communication/networking/oss_connector.py"
+    class: "OSSKnowledgeGraph"
+    provides: ["external_backend", "knowledge_graph"]
+    status: active
+    description: >-
+      #71 参考实现：OSS NetworkX 知识图谱（可选 networkx，缺失时 dict 降级）。
+      经 DelegatingExternalBackend 接入统一接口；行为/导入路径/内存状态原样保留，
+      未改写算法。
+
+  - module_id: external_backend:sana_patterns_engine
+    file: "src/common/L4_0_engines/research/sana/engine_core.py"
+    class: "SanaPatternsEngine"
+    provides: ["external_backend", "diffusion_patterns"]
+    status: active
+    description: >-
+      Phase2 Batch1：Sana 核心模式整合引擎（纯 numpy）。经委托壳双轨接入，原源码
+      零改动；既有 get_sana_engine() 单例直连路径保持工作。
+
+  - module_id: external_backend:pixel_world_model
+    file: "src/common/L4_0_engines/cognitive/world_model_pixel_backend.py"
+    class: "PixelWorldModelBackend"
+    provides: ["external_backend", "world_model_pixel"]
+    status: active
+    description: >-
+      Phase2 Batch1：像素世界模型后端（torch 投影层 + PixelWorldModelComponent）。
+      可用性按目标 ok 标志探测；经委托壳双轨接入，原源码零改动。
+
+  - module_id: external_backend:kan_world_model
+    file: "src/common/L4_0_engines/cognitive/world_model_kan.py"
+    class: "KanWorldModelBackend"
+    provides: ["external_backend", "world_model_kan"]
+    status: active
+    description: >-
+      Phase2 Batch1：世界模型 KAN 可解释样条预测后端（纯 numpy KANLayer）。
+      经委托壳双轨接入；不涉及 HallucinationKanJudge / ImaginationKanAudit 单例评判。
+
+  - module_id: external_backend:degraded_slots
+    file: "src/common/L3_0_base/base/external_backend/targets.py"
+    class: "degraded_model_provider / degraded_reasoner / degraded_governance / degraded_llm_embedding / degraded_sota_backbone"
+    provides: ["external_backend", "degraded_fallback"]
+    status: active
+    description: >-
+      阶段A 方案A 降级语义归一：5 个生产兜底槽改中性规范名（Offline/Degraded），
+      旧名保留模块级兼容别名；委托壳在接缝层强制标注不可用并给出降级原因，
+      目标类自身可用性语义与兜底行为零变化。

@@ -1,0 +1,37 @@
+_meta:
+  shard: '110'
+  key: common.L5_2_services.claw_tool
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: permission_pipeline
+  python_path: common.L5_2_services.claw_tool.core
+  class_name: PermissionPipelineClawTool
+  module_type: submodule
+  description: PermissionPipeline 模块
+  layer: 5
+  aliases:
+  - PermissionPipeline
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: claw_tool_base
+  python_path: common.L5_2_services.claw_tool.base
+  class_name: ClawToolBase
+  module_type: submodule
+  description: ClawToolBase 模块
+  layer: 5
+  aliases:
+  - ClawToolBase
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: permission_pipeline_claw_tool
+  python_path: common.L5_2_services.claw_tool.core
+  class_name: PermissionPipelineClawTool
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=permission_pipeline_claw_tool）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

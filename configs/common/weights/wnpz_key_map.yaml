@@ -1,0 +1,82 @@
+# -*- coding: utf-8 -*-
+# 自身产生权重（refined/*.wnpz）→ 当前架构组件 对齐登记
+#
+# 背景：用户明确「权重管道重心 = 项目自身运行时产生的权重（四头层 + 全脑模型）的对齐，
+# 第三方权重由语言区标准层处理，非本表对象」。
+# 本表登记 refined/*.wnpz 12 个产物键 → 目标组件（推断）+ shape 对比 + 判定，
+# 供权重管道加载端做「键映射 + 形状适配 / 冷启动」决策。
+#
+# verdict 语义：
+#   aligned      = 键+形状可对齐（直接加载）
+#   shape_adapt  = 形状需裁剪/投影适配（如 vocab 2104→2048）
+#   cold_start   = 结构性失配（维度/矩阵尺寸演化）→ 该组件种子冷启动（L8 降级）
+#
+# 关键事实（2026-09-10 核对）：
+#   旧架构（refined 产物）≈ 256 维时代：state_dim=256、hidden=256、vocab=2104
+#   当前架构（ArchitectureDims）≈ 128 维时代：state_dim=128、d_model=128、vocab=2048（P96 char）
+version: '1.0'
+manifest: data/weights/refined/manifest.json
+mappings:
+  online_weights:
+    target_component: online_learning    # 推断，待确认
+    shape: [128]
+    verdict: aligned
+    note: 128 维辅助权重，与当前 state_dim=128 一致
+  category_prototypes:
+    target_component: category_prototypes # 推断，待确认
+    shape: [16, 128]
+    verdict: aligned
+    note: 16 类原型 × 128 维，与当前 128 维一致
+  dataset_embedding:
+    target_component: dataset_embedding   # 推断，待确认
+    shape: [70, 128]
+    verdict: aligned
+    note: 70 数据集 × 128 维，与当前 128 维一致
+  embedding:
+    target_component: concept_decoder.embedding.weight
+    shape: [2104, 128]
+    verdict: shape_adapt
+    verified: true
+    note: vocab 2104→2048（P96 char）+ hidden 128 一致；实测注入 ConceptStreamDecoderTransformer(2048,128) 成功+前向跑通
+  pretrained_embedding:
+    target_component: concept_decoder.embedding.weight
+    shape: [2067, 128]
+    verdict: shape_adapt
+    verified: true
+    note: vocab 2067→2048，hidden 128 一致，需裁剪词表行（与 embedding 同型，二选一注入）
+  lm_head:
+    target_component: concept_decoder.lm_head
+    shape: [2104, 256]
+    verdict: cold_start
+    verified: true
+    note: 旧 [2104,256]（embed 256 时代）vs 当前 lm_head [2048,128] 结构性失配 → 冷启动（实测确认不在 aligned）
+  cognitive_matrix:
+    target_component: cognitive_matrix_core
+    shape: [64, 8]
+    verdict: cold_start
+    note: entity 64→128 + relation 8→32 结构性失配（旧架构）
+  cognitive_state:
+    target_component: cognitive_state
+    shape: [256]
+    verdict: cold_start
+    note: state 256→128 失配（旧 256 维时代）
+  execution_state:
+    target_component: execution_state
+    shape: [256]
+    verdict: cold_start
+    note: 256→128 失配
+  target_state:
+    target_component: target_state
+    shape: [256]
+    verdict: cold_start
+    note: 256→128 失配
+  stdp_weights:
+    target_component: stdp_weights
+    shape: [256, 10]
+    verdict: cold_start
+    note: 256 维失配（旧架构）
+  learn_trainer:
+    target_component: learn_trainer
+    shape: [82496]
+    verdict: cold_start
+    note: 扁平一维向量（82496 参数），结构未登记，无法对齐

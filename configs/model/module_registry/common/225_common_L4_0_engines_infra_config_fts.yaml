@@ -1,0 +1,18 @@
+_meta:
+  shard: 225_config_fts
+  key: common.L4_0_engines.infra.indexing
+  page: 1
+  total: 1
+  source: 手动注册（P724 配置文件 SQLite FTS5 索引器）
+modules:
+- module_id: config_fts_indexer
+  python_path: common.L4_0_engines.infra.indexing.config_fts_indexer
+  class_name: ConfigFTSIndexer
+  module_type: submodule
+  description: 配置文件 SQLite FTS5 全文索引器（索引 configs/**/*.yaml，支持 MATCH 检索）
+  layer: 4
+  aliases:
+  - ConfigFTSIndexer
+  brain_region: infra
+  auto_registered: true
+  status: active

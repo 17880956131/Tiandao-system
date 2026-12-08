@@ -1,0 +1,29 @@
+_meta:
+  shard: 080
+  key: common.L3_0_base.compute
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: compute_worker
+  python_path: common.L3_0_base.compute.worker
+  class_name: L5DistributedComputeWorker
+  module_type: submodule
+  description: ComputeWorker 模块
+  layer: 3
+  aliases:
+  - ComputeWorker
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: l3_base_compute_worker
+  python_path: common.L3_0_base.compute.worker
+  class_name: L3BaseComputeWorker
+  module_type: submodule
+  description: L3BaseComputeWorker 模块
+  layer: 3
+  aliases:
+  - L3BaseComputeWorker
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink

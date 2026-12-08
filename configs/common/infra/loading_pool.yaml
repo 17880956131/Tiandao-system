@@ -1,0 +1,62 @@
+# ═══════════════════════════════════════════════════════════════
+# 通用装载池配置（P494 四十九轮，配置化解决重复装载）
+#
+# 问题：全脑 + 智能体系统共 144 处 torch.load（95 文件），多路径会重复
+#       torch.load 同一大文件（如 checkpoint 1.3GB×5），浪费文件 IO 与解析。
+# 方案：通用装载池（loading_pool.py）配置驱动——声明哪些装载点池化，
+#       统一吞吐（首次装载入池，后续命中复用），各调用方仅消费。
+#
+# 规则：
+#   pools.<name>.enabled        是否启用该池
+#   pools.<name>.max_entries    池内缓存条目上限（防无限驻留；保留数量上限）
+#   pools.<name>.evict_after_consume  注入后即剔除（one-shot，默认 false；true 则不驻留副本）
+#   pools.<name>.include_paths  命中这些路径前缀的资源才池化（其余直载）
+#   pools.<name>.note           用途说明
+#
+# 接入方式：调用方 loader 处用 loading_pool.load_via_pool(path, loader_fn, pool_key=<name>)
+#           —— 命中 include_paths 且 enabled 才走池；未命中/禁用则直接 loader_fn。
+# 新增池化点：在 pools 下加一项 + 调用方改用 load_via_pool，无需改池核心。
+# ═══════════════════════════════════════════════════════════════
+
+pools:
+  # 检查点装载池（已接入：checkpoint_loading_mixin._load_checkpoint）
+  checkpoint:
+    enabled: true
+    # [C4-02 治理] one-shot：注入组件后不驻留反序列化副本（避免参数+池 dict 双份常驻）。
+    # 单例装配 + initialize 幂等守卫下 Phase2.5 每进程只走一次，无同进程二次复用；
+    # 若未来出现 N 实例/重装载需复用，置 false 并由 max_entries 限制保留数量。
+    evict_after_consume: true
+    max_entries: 8
+    include_paths:
+      - "data/checkpoints/"
+      - "data/self_evolving/"
+      - "data/weights/"
+    note: "全脑检查点（step_*.pt/trunk_brain.pt/tiandao_main.pt）装载；one-shot 注入后即剔除，不长期滞留副本"
+
+  # 第三方大模型权重装载池（候选，可接入 pretrained_inject*/third_party_weight_loader）
+  third_party_weights:
+    enabled: true
+    max_entries: 8
+    include_paths:
+      - "data/pretrained/"
+      - "data/models/"
+      - "models/"
+    note: "第三方模型权重（Qwen/Llama/DeepSeek 等）重复装载池化（大文件多次注入场景）"
+
+  # 蒸馏产物装载池（候选，可接入 distill_trainer）
+  distill_artifacts:
+    enabled: true
+    max_entries: 16
+    include_paths:
+      - "data/distill/"
+      - "data/weights/refined/"
+    note: "蒸馏/提炼产物重复装载池化"
+
+  # 智能体系统装配/权重装载池（候选，扩展至 agent 侧重复装配）
+  agent_system:
+    enabled: true
+    max_entries: 16
+    include_paths:
+      - "data/agent/"
+      - "data/cache/generations/"
+    note: "智能体系统重复装配/权重装载池化（跨智能体共享的装载结果）"

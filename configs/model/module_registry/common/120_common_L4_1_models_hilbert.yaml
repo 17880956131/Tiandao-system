@@ -1,0 +1,97 @@
+_meta:
+  shard: '120'
+  key: common.L4_1_models.hilbert
+  page:
+  total: 6
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: hilbert_consciousness_space
+  python_path: common.L4_1_models.hilbert.consciousness_space
+  class_name: HilbertConsciousnessSpace
+  module_type: submodule
+  description: HilbertConsciousnessSpace 模块
+  layer: 4
+  aliases:
+  - HilbertConsciousnessSpace
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: extended_hilbert_space
+  python_path: common.L4_1_models.hilbert.extended
+  class_name: ExtendedHilbertSpace
+  module_type: submodule
+  description: ExtendedHilbertSpace 模块
+  layer: 4
+  aliases:
+  - ExtendedHilbertSpace
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: quantum_concept_superposition
+  python_path: common.L4_1_models.hilbert.consciousness_space
+  class_name: QuantumConceptSuperposition
+  module_type: submodule
+  description: QuantumConceptSuperposition 模块
+  layer: 4
+  aliases:
+  - QuantumConceptSuperposition
+  brain_region: consciousness
+  auto_registered: true
+  status: pending_assembly
+- module_id: cognitive_hilbert_bridge
+  python_path: common.L4_1_models.hilbert.consciousness_space
+  class_name: CognitiveHilbertBridge
+  module_type: submodule
+  description: CognitiveHilbertBridge 模块
+  layer: 4
+  aliases:
+  - CognitiveHilbertBridge
+  brain_region: consciousness
+  auto_registered: true
+  status: pending_assembly
+- module_id: multi_channel_cognitive_bridge
+  python_path: common.L4_1_models.hilbert.extended
+  class_name: MultiChannelCognitiveBridge
+  module_type: submodule
+  description: MultiChannelCognitiveBridge 模块
+  layer: 4
+  aliases:
+  - MultiChannelCognitiveBridge
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: hilbert_torch_module
+  python_path: common.L4_1_models.hilbert.extended
+  class_name: HilbertTorchModule
+  module_type: submodule
+  description: HilbertTorchModule 模块
+  layer: 4
+  aliases:
+  - HilbertTorchModule
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: matrix_bridge
+  python_path: common.L4_1_models.hilbert.matrix_bridge
+  class_name: MatrixBridge
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=matrix_bridge）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: projected_space
+  python_path: common.L4_1_models.hilbert.projection
+  class_name: ProjectedSpace
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=projected_space）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: consciousness_registry
+  python_path: common.L4_1_models.hilbert.registry
+  class_name: ConsciousnessRegistry
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=consciousness_registry）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

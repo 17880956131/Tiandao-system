@@ -1,0 +1,33 @@
+# P573 液态突触组合组件（modules 格式，注册表可加载）
+# 组合两个独立算法组件：liquid_multitau（多时间常数）+ liquid_vertical（垂直液态神经元）
+# 不写新算法文件，由 ComposedComponent 配置化接线
+_meta:
+  shard: liquid_composed
+  key: composed.liquid.synapse
+  source: P573 液态突触配置化组合样板
+modules:
+- module_id: liquid_synapse
+  python_path: common.L3_0_base.base.composed_component
+  class_name: ComposedComponent
+  module_type: composed
+  brain_region: liquid
+  description: 液态突触组合组件（多时间常数 + 垂直 + 水平液态神经元）
+  params:
+    component_name: liquid_synapse
+    sub_components:
+    - liquid_multitau
+    - liquid_vertical
+    - liquid_horizontal
+    fusion: concat
+    output_dim: 128
+    loss_type: weighted_sum
+    loss_weights:
+      liquid_multitau: 0.4
+      liquid_vertical: 0.3
+      liquid_horizontal: 0.3
+  invoke:
+    method: forward
+    stage: liquid
+    input_key: fused
+    output_key: liquid_output
+  enabled: true

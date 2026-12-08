@@ -1,0 +1,15 @@
+_meta:
+  shard: '202'
+  key: common.L4_1_models.iit_integration
+  page: null
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L4_1_models_iit_integration
+  python_path: common.L4_1_models.iit_integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: iit_integration
+  layer: 4

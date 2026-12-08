@@ -1,0 +1,549 @@
+trainable_components:
+- id: test_self_supervised
+  component_type: algorithm
+  file: src/common/L4_0_engines/training/whole_brain/self_supervised_component.py
+  class: WholeBrainSelfSupervisedComponent
+  config_section: self_supervised
+  enabled: true
+- id: vision_encoder
+  component_type: algorithm
+  file: src/common/L4_1_models/sensory/vision_encoder.py
+  class: VisionEncoderL425
+  config_section: vision_encoder_train
+  enabled: true
+  # [P1043 §4.3.2 批次三注] 条目 id = cog registry 配置 id；该类运行时自报名为
+  # vision_region（vision_encoder.py:57 硬编码），属注册名 ↔ 自报名分裂，改硬编码名或
+  # 共享层候选名容错涉装配代码，P1041 §9.12 已裁定暂缓；本条目 id 不在本批改动。
+- id: audio_encoder
+  component_type: algorithm
+  file: src/common/L4_1_models/sensory/variants/audio_models.py
+  class: AudioEncoder
+  config_section: audio_encoder_train
+  enabled: true
+- id: language_model
+  component_type: algorithm
+  brain_region: language
+  config_section: language_model_train
+  enabled: true
+- id: tactile_encoder
+  component_type: algorithm
+  file: src/common/L4_1_models/perception/touch/encoder.py
+  class: TouchEncoder
+  config_section: tactile_encoder_train
+  enabled: true
+  # [P1043 §4.3.2 / P1041 §9.13 N3] 训练配置短 id；registry 实际 id = touch_encoder
+  # （TouchEncoder 自报名 encoder.py:77；别名桥 whole_brain_component_mixin.py:280）。
+  # 条目 id 改名涉代码侧 10+ / 配置侧 20+ 处活引用，已裁定暂缓，挂 P1-6 配置口径收敛；
+  # 白名单 training_whitelist 已按 registry id 对齐为 touch_encoder（见 :516 注释）。
+- id: wifi_csi
+  component_type: algorithm
+  file: src/common/L4_1_models/sensory/wifi_csi.py
+  class: WiFiCsiComponent
+  config_section: wifi_csi_train
+  enabled: true
+- id: world_model
+  component_type: algorithm
+  file: src/common/L4_1_models/world_model/core/base_model.py
+  class: WorldModelBase
+  config_section: world_model_train
+  enabled: true
+- id: multi_hypothesis_world_model
+  component_type: algorithm
+  file: src/common/L4_1_models/world_model/multi_hypothesis.py
+  class: MultiHypothesisWorldModel
+  config_section: multi_hypothesis_world_model_train
+  enabled: true
+- id: hypothesis_reasoner
+  component_type: algorithm
+  file: src/common/L4_1_models/reasoning/hypothesis_reasoner.py
+  class: HypothesisReasoner
+  config_section: hypothesis_reasoner_train
+  enabled: true
+- id: generative_vision_encoder
+  component_type: algorithm
+  file: src/common/L4_1_models/vision/generative/vision/encoder.py
+  class: GenerativeVisionEncoder
+  config_section: generative_vision_encoder_train
+  enabled: true
+- id: vla_model
+  component_type: composed
+  file: src/common/L4_1_models/cognitive/vla/core.py
+  class: UnifiedVLAModel
+  config_section: vla_model_train
+  enabled: true
+- id: multimodal_matrix
+  component_type: algorithm
+  brain_region: cognitive_matrix
+  config_section: multimodal_matrix_train
+  enabled: false   # [P911 §4-3 规则V裁决] target=randn 装饰性训练（multimodal.py:249），
+                   # 被 matrix_core+whole_brain_ae 矩阵重建更优替代；kill switch 式可回滚，不删文件。
+- id: amygdala_emotion
+  component_type: algorithm
+  brain_region: emotion
+  config_section: amygdala_train
+  enabled: false  # [P218] 冗余待删，brain侧amygdala_emotion_module为唯一真源
+- id: cerebellum_cmac
+  component_type: algorithm
+  brain_region: cerebellum
+  enabled: true
+- id: spiking_cnn
+  component_type: algorithm
+  file: src/common/L4_1_models/snn/architectures/spiking_cnn.py
+  class: SpikingCNN
+  enabled: true
+- id: unified_rl
+  component_type: algorithm
+  brain_region: reinforcement_learning
+  enabled: true
+- id: hilbert_consciousness
+  component_type: algorithm
+  brain_region: consciousness
+  enabled: true
+- id: motor_cortex
+  component_type: algorithm
+  brain_region: motor_cortex
+  enabled: true
+- id: auditory
+  component_type: algorithm
+  brain_region: auditory
+  enabled: true
+- id: memory
+  component_type: algorithm
+  brain_region: memory
+  enabled: true
+- id: reward
+  component_type: algorithm
+  brain_region: reward
+  enabled: true
+- id: attention
+  component_type: algorithm
+  brain_region: attention
+  enabled: true
+- id: thalamus
+  component_type: algorithm
+  brain_region: thalamus
+  enabled: true
+- id: basal_ganglia
+  component_type: algorithm
+  brain_region: basal_ganglia
+  enabled: true
+- id: cerebellum_predictor
+  component_type: algorithm
+  brain_region: cerebellum
+  file: src/common/L4_1_models/neural/cerebellum.py
+  class: Cerebellum
+  enabled: true
+- id: world_model
+  component_type: algorithm
+  brain_region: world_model
+  enabled: true
+# [P429 2026-09-30] 以下 6 个为 signal 类组件（P372 非训练类型）：
+# 乙酰胆碱/回路/决策/梦境/去甲肾上腺素/血清素 = 调制或规则类，无 train_step，
+# 设计上不参与统一梯度训练（此前误标 algorithm，引擎加载时跳过注册；现标注与实现语义一致）
+- id: acetylcholine
+  component_type: signal
+  brain_region: acetylcholine
+  enabled: true
+- id: circuit
+  component_type: signal
+  brain_region: circuit
+  enabled: true
+- id: cognitive
+  component_type: algorithm
+  brain_region: cognitive
+  enabled: true
+- id: decision
+  component_type: signal
+  brain_region: decision
+  enabled: true
+- id: dream
+  component_type: signal
+  brain_region: dream
+  enabled: true
+- id: hippocampus
+  component_type: algorithm
+  brain_region: memory
+  enabled: true
+- id: jepa
+  component_type: algorithm
+  brain_region: jepa
+  enabled: true
+# [共享参数试点] target=jepa_hierarchical_world_model 的 self.encoder 直接引用
+# source=jepa_world_model（JEPAEncoder 纯编码器骨干）实例——不 new、不复制。
+# 装配层 SharedBackboneLinkMixin._apply_shared_links 消费本声明（先建后连）。
+# 无 file/class：配置补注册（_backfill）按 P741 目标集过滤，本条目不触发实例化。
+- id: jepa_hierarchical_world_model
+  component_type: algorithm
+  enabled: true
+  shared_modules:
+    encoder: jepa_world_model
+- id: knowledge
+  component_type: algorithm
+  brain_region: knowledge
+  enabled: true
+- id: liquid
+  component_type: algorithm
+  brain_region: liquid
+  enabled: true
+- id: noradrenaline
+  component_type: signal
+  brain_region: noradrenaline
+  enabled: true
+- id: reasoning
+  component_type: algorithm
+  brain_region: reasoning
+  enabled: true
+- id: sensory
+  component_type: algorithm
+  brain_region: sensory
+  enabled: true
+- id: serotonin
+  component_type: signal
+  brain_region: serotonin
+  enabled: true
+- id: sleep
+  component_type: algorithm
+  brain_region: sleep
+  enabled: true
+- id: unified_latent_space
+  component_type: algorithm
+  brain_region: unified_latent_space
+  enabled: true
+- id: whole_brain_ae
+  component_type: algorithm
+  file: src/common/L4_1_models/integrations/whole_brain_ae.py
+  class: WholeBrainAE
+  config_section: whole_brain_ae
+  brain_region: integration
+  enabled: true   # [P765] 柱1翻true：维度契约修复(matrix_dim 512→256)后真实compact(256)直喂，矩阵重建loss 0.31→~0.0000（P764回退态地板1.1-1.3被打破）；诚实边界=B=1单轨迹200步趋势/text模态本窗口仍randn待全量boot观察
+# [P911 2026-10-29] 统一表征投影组件：各模态特征→unified_latent[B,256]→写回 batch；
+# 复合 loss（对比+重建+矩阵耦合）权重配置化；stage4 fusion 挂点。P0-2 合规组件。
+- id: unified_latent_projector
+  component_type: algorithm
+  file: src/common/L4_1_models/integrations/unified_latent_projector.py
+  class: UnifiedLatentProjector
+  config_section: unified_latent_projector
+  brain_region: integration
+  enabled: true
+- id: temporal_sub_network
+  component_type: algorithm
+  file: src/common/L4_1_models/integrations/temporal_sub_network.py
+  class: TemporalSubNetwork
+  config_section: p762
+  brain_region: integration
+  enabled: true   # [P762] 柱2潜在时间子网——E1-E5 实证全过（loss 0.046→0.001/演化差异4.9/意识路径完整/50步稳定/不回归）
+- id: latent_prior
+  component_type: algorithm
+  file: src/common/L4_1_models/integrations/latent_prior.py
+  class: LatentPrior
+  config_section: p763
+  brain_region: integration
+  enabled: true   # [P778] 柱3潜在生成先验——P769 已翻 p763.enabled=true（snapshot_fit 平台实证达标），
+                  #   本门原 enabled=false 致 P714 过滤跳过装配 → 生产三次"target=latent_prior 未在训练装配表中"
+                  #   → P770 懒注入块 _prior=None 静默跳过。本线翻 true 使声明与 p763 段一致，进统一装配表。
+                  #   回滚条件：P770 注入后 prior_loss 发散/WeightSafety 异常回滚激增时改回 false。
+- id: vision
+  component_type: algorithm
+  brain_region: vision
+  enabled: true  # [P429 2026-09-30] 已接入统一计算图（VAE+流匹配生成式模型，五项接口齐全已验证）；回滚条件：性能恶化时改回 false（无输入时安全降级零 loss）
+- id: vision_processing
+  component_type: algorithm
+  brain_region: vision_processing
+  enabled: true
+- id: vision_localizer
+  component_type: algorithm
+  brain_region: vision_localizer
+  enabled: true
+- id: vision_understander
+  component_type: algorithm
+  brain_region: vision_understander
+  enabled: true
+- id: laya_decision_bridge
+  component_type: algorithm
+  file: src/common/L4_0_engines/training/learning_tree/laya_bridge.py
+  class: LayaDecisionBridge
+  config_section: laya_decision_bridge
+  brain_region: learning
+  enabled: true
+
+- id: liquid_synapse_temporal_integrator
+  component_type: algorithm
+  file: common.L4_1_models.snn.liquid_synapse
+  class: LiquidSynapseTemporalIntegrator
+  config_section: liquid_synapse_train
+  brain_region: liquid
+  enabled: true
+
+# [P428 2026-09-30] 想象绘画闭环接入统一训练（P0 时间门控 + P2 感知损失）
+- id: imagination_drawing
+  component_type: algorithm
+  file: common.L4_1_models.cognitive.painting.imagination_trainer
+  class: ImaginationDrawingTrainer
+  train_interval: 4  # [P824] 生成侧低频（每4步训练一次）——理解-生成不对称预算
+  enabled: true
+
+# [P428 2026-09-30] 可微画笔渲染器接入统一训练（P4 结合点 3：numpy 执行版之外的训练侧可微路径）
+# [P448 2026-10-02] 补 config_section：画布/笔数/采样点参数配置驱动，消除硬编码默认
+- id: differentiable_brush_renderer
+  component_type: algorithm
+  file: common.L4_1_models.cognitive.painting.diff_brush
+  class: DifferentiableBrushRenderer
+  config_section: differentiable_brush_renderer
+  train_interval: 4  # [P824] 生成侧低频
+  enabled: true
+
+# [P453 2026-10-02] 桌宠形象笔触优化接入统一训练（流程一：可微画笔逼近桌宠形象图，形象自演化）
+- id: pet_avatar_brush
+  component_type: algorithm
+  file: common.L4_1_models.cognitive.painting.pet_avatar_brush
+  class: PetAvatarBrushOptimizer
+  config_section: pet_avatar_brush
+  train_interval: 4  # [P824] 生成侧低频
+  enabled: true
+
+# [P428 2026-09-30] 共享视觉 Transformer 骨干接入统一训练（P5 结合点 4：VLA 与想象共享参数）
+- id: shared_vision_backbone
+  component_type: algorithm
+  file: common.L4_1_models.vision.shared.backbone
+  class: SharedVisionBackbone
+  enabled: true
+- id: cross_modal_tokenizer
+  component_type: algorithm
+  file: common.L4_1_models.cognitive.tokenizer.cross_modal_tokenizer
+  class: CrossModalTokenizer
+  enabled: false  # [2026-11-12 装配口径对账] 与 unified_training.yaml:2212 对齐为 false：生产事实=被 training_whitelist(:513) 排除且无训练消费；原 true 系与活动配置分裂，禁止回改 true 来"激活"
+- id: emergence_predictor
+  component_type: algorithm
+  file: common.L4_1_models.cognitive.emergence.emergence_predictor
+  class: EmergencePredictor
+  enabled: true  # [P430 A5] 群体涌现预测头（心理史学吸收；自监督涌现度，<2 源时零损失跳过）
+- id: safety_constraint_head
+  component_type: algorithm
+  file: common.L4_1_models.cognitive.safety.safety_constraint_head
+  class: SafetyConstraintHead
+  config_section: safety_constraint_head  # [P430] 规则矩阵从配置注入（引擎 295-297 行读取）
+  enabled: true  # [P430 A10] 安全约束规则层（阿西莫夫三定律吸收；规则违反惩罚，无规则时零损失）
+- id: confidence_marker
+  component_type: algorithm
+  file: common.L4_1_models.cognitive.confidence.confidence_marker
+  class: ConfidenceMarker
+  enabled: true  # [P430 A16] 认知边界标注头（索拉里斯吸收；自监督置信度校准）
+- id: self_distillation_head
+  component_type: algorithm
+  file: common.L4_1_models.cognitive.distillation.self_distillation
+  class: SelfDistillationHead
+  config_section: self_distillation_head  # [P430 A12] 蒸馏温度/强度/间隔/闸门从配置注入
+  enabled: true  # [P430 A12] 受限自我蒸馏（Wintermute 吸收；教师=EMA 自身，A11 闸门 default_deny）
+- id: adversarial_red_team
+  component_type: algorithm
+  file: common.L4_1_models.cognitive.anti.red_team
+  class: AdversarialRedTeam
+  config_section: adversarial_red_team  # [P430 A13] 扰动幅度/代价从配置注入
+  enabled: true  # [P430 A13] 对抗训练红队（安德的游戏吸收；难例生成+鲁棒性一致性，自监督）
+- id: liquid_multitau
+  component_type: algorithm
+  file: common.L4_1_models.liquid.variants.multitau
+  class: LiquidMultiTau
+  config_section: liquid_multitau  # [P430 A14] 快/慢时间常数从配置注入
+  enabled: true  # [P430 A14] 液态多 tau 并行组变体（七肢桶吸收；快/慢通道并行，P371 与 liquid 并存）
+- id: domain_drift_checker
+  component_type: algorithm
+  file: common.L4_1_models.cognitive.domain.domain_drift_checker
+  class: DomainDriftChecker
+  config_section: domain_drift_checker  # [P430 A15] 漂移阈值/对齐权重从配置注入
+  enabled: true  # [P430 A15] 仿真-真实双域校验（雪崩吸收；域漂移检测+降级回真实域）
+- id: timeline_mindmap
+  component_type: algorithm
+  file: common.L4_1_models.memory.timeline_mindmap
+  class: TimelineMindmapComponent
+  config_section: timeline_mindmap  # [P441] 时间戳节点/导航参数从配置注入
+  enabled: true  # [P441] 时间戳思维导图（记忆脑区时间导航补充）
+- id: visual_constraint_checker
+  component_type: algorithm
+  file: common.L4_1_models.vision.constraint.visual_constraint_checker
+  class: VisualConstraintChecker
+  config_section: visual_constraint_checker  # [P441] 视觉约束库从配置注入
+  enabled: true  # [P441] 细粒度视觉约束校验（生成后校验，防手指/肢体形态异常）
+- id: concept_classification_tree
+  component_type: algorithm
+  file: common.L4_1_models.knowledge.concept_classification_tree
+  class: ConceptClassificationTree
+  config_section: concept_classification_tree  # [P441] 概念树维度从配置注入
+  enabled: true  # [P441] 概念分类树（知识脑区 is_a/part_of 层级）
+- id: self_demand_perception
+  component_type: algorithm
+  file: common.L4_1_models.cognitive.demand.self_demand_perception
+  class: SelfDemandPerception
+  config_section: self_demand_perception  # [P441] 需求空间维度从配置注入
+  enabled: true  # [P441] 自需求感知（任务→数据/资源/知识需求统一映射）
+- id: mcgm_cognitive_bridge
+  component_type: algorithm
+  file: common.L4_1_models.cognitive.mcgm_cognitive_bridge
+  class: MCGMCognitiveBridge
+  config_section: mcgm_cognitive_bridge  # [P443] 桥接网络维度从配置注入
+  enabled: true  # [P443] MCGM认知桥接（需求→调度/梯度→反馈/损失→景观 三对接点可训练决策器）
+- id: cognitive_world_feedback_bridge
+  component_type: algorithm
+  file: common.L4_1_models.cognitive.world_feedback_bridge
+  class: CognitiveWorldFeedbackBridge
+  config_section: cognitive_world_feedback_bridge  # [P443] 双向反馈桥维度从配置注入
+  enabled: true  # [P443] 世界模型↔认知矩阵 可微双向反馈桥（循环一致性，梯度贯穿两脑区）
+# [P489 非文字推理闭环] 感知-空间-物理-因果推理 + 痕迹收集（推理相位 tick 前调用）
+- id: spatial_perception_bridge
+  component_type: algorithm
+  file: src/common/L4_0_engines/pipelines/spatial/perception.py
+  class: SpatialPerceptionBridge
+  enabled: true  # [P489] 空间感知桥（视觉几何→空间表征）
+  # [批次D冒烟] 纯编排桥接：绑定 flow/slam/pointcloud/scene_graph 子系统，numpy 构造观测，无 nn 参数/无损失
+  adapter:
+    not_trainable: true
+    note: 纯编排桥接（感知子系统路由→认知地图），无 torch 可训练参数，装配型组件
+- id: spatial_reasoning_bridge
+  component_type: algorithm
+  file: src/common/L4_0_engines/pipelines/spatial/reasoning.py
+  class: SpatialReasoningBridge
+  enabled: true  # [P489] 空间推理桥（方位/距离/拓扑推理）
+  # [批次D冒烟] 纯编排桥接：绑定因果引擎/世界模型/IIT/三元校验，numpy 相似度匹配，无 nn 参数/无损失
+  adapter:
+    not_trainable: true
+    note: 纯编排桥接（地图推理路由→下游引擎），无 torch 可训练参数，装配型组件
+- id: joint_physical_inference
+  component_type: algorithm
+  file: src/common/L4_0_engines/world/physics/joint/physical/inference.py
+  class: JointPhysicalInference
+  enabled: true  # [P489] 联合物理推断（受力/运动/相互作用物理推理）
+  # [批次D冒烟] numpy 数值优化推断器：自带梯度下降循环，无 torch 可训练参数，按需 infer() 调用，非 train_step 组件
+  adapter:
+    not_trainable: true
+    note: numpy 数值参数推断器（自带有限差分梯度下降），无 torch 参数，离线估计/按需调用，不进统一训练图
+- id: causal_reasoning_network
+  component_type: algorithm
+  file: src/common/L4_1_models/reasoning_attention_trainable.py
+  class: CausalReasoningNetwork
+  train_interval: 4  # [P824] 生成/推理侧低频
+  enabled: true  # [P489] 因果推理网络（因果注意力）
+- id: reasoning_trace_collector
+  component_type: algorithm
+  file: src/common/L4_0_engines/cognitive/orchestrators/closed/loop/orchestrator.py
+  class: ReasoningTraceCollector
+  enabled: true  # [P489] 推理痕迹收集器（推理过程留痕→回流训练）
+  # [批次D冒烟] 纯数据收集/缓冲：deque 收集认知周期/进化候选/反思并导出 embedding 供他人训练，无 nn 参数/无损失
+  adapter:
+    not_trainable: true
+    note: 纯轨迹收集缓冲器（导出 embedding 供下游训练），自身无 torch 参数，装配型组件
+# [C分期3 2026-10-05] 可训练 self latent(128)→3D高斯(15×14) MLP（世界模型驱动形象 Tier2，统一训练组件）
+# 当前 enabled=false：合成教师（self_shape 确定性蒸馏）质量占位，待真实 3D 数据到位后置 true
+- id: self_shape_mlp
+  component_type: algorithm
+  file: src/common/L4_0_engines/cognitive/self_shape_mlp.py
+  class: SelfShapeMLP
+  config_section: self_shape_mlp
+  enabled: false
+# [KV策略] 学习式 KV 合并：为"重复合并"建模压缩表示（替代硬均值 merge_sequence_kv，实测硬均值重复合并→信息坍缩复读）
+- id: kv_merge_learn
+  component_type: algorithm
+  file: src/common/L4_0_engines/inference/kv_merge_learn.py
+  class: LearnableKVMergeComponent
+  config_section: kv_merge_learn
+  enabled: true  # [P559] 学习式 KV 合并（本能基础逻辑，默认常开）：为重复合并建模压缩表示，替代硬均值
+
+# [P706] 三组件补登记
+- id: multimodal_perception
+  component_type: algorithm
+  file: src/common/L4_0_engines/perception/multimodal_engine.py
+  class: MultimodalPerceptionEngine
+  config_section: multimodal_perception_train
+  enabled: true  # [P726] P217 恢复：loss 改造后数据依赖+可导+真实值接入实证齐全（探针 loss_A=0.351013 vs loss_B=0.357653；梯度非零 13/33；[P726] 屏幕帧进批次 shape=(1,3,64,64)）→ 恢复训练注册（原 [P217] fused.pow(2).mean() 无 target 退化已修）
+- id: multimodal_language_bridge
+  component_type: algorithm
+  file: src/common/L4_0_engines/perception/language_bridge.py
+  class: MultimodalLanguageBridge
+  config_section: language_model_tree
+  enabled: true
+
+# [跨模态对齐实现线 2026-10-25] 视觉↔文本图文对齐（含图像型文字/象形文本）
+# 复用 P156 MultimodalAlignmentLoss.contrastive_loss 双向 InfoNCE；无真实配对时
+# 诚实零损失（paired=False），禁 randn 假配对。参数见 unified_training: neuro_visual_alignment
+# [P911 2026-10-29] 修复启用：R8-C 四根因已修（no_grad 移除+side keys 改 bus canonical
+# visual_features/audio_features+队列 B≥4）；主遍历路径真梯度返统一引擎 backward。
+# [P721 2026-11-09] 更正 P911 结论：`audio_features` 在生产批次中并不存在（[P627] 实测
+# 22 键只有 text_cls/text/input_ids/audio 等），原 side keys 恒走 missing_side →
+# align.py:221 诚实零损失 → 16 键跨三代零变化。真实键已写入
+# unified_training:neuro_visual_alignment.side_b_keys（text_cls 前置）。
+- id: neuro_visual_alignment
+  component_type: algorithm
+  file: src/common/L4_0_engines/pipelines/neuroflow/align.py
+  class: NeuroVisualAlignment
+  config_section: neuro_visual_alignment
+  enabled: true
+
+# [跨模态对齐实现线 2026-10-25] 音频↔语义对齐（环境音 mel ↔ 语义/语言表征）
+# 同一对比框架；保留 NeuroOrchestrator 运行时认知桥接兼容接口。
+# 参数见 unified_training: neuro_align
+# [P911 2026-10-29] 修复启用：同 neuro_visual_alignment（no_grad 移除+side keys 改 bus canonical）。
+# [P721 2026-11-09] 同前更正：`audio_features`/`mel_spectrogram` 在生产批次中不存在，
+# 真实音频键为 `audio`（[P627] 实测）。已写入
+# unified_training:neuro_align.side_a_keys（audio 前置）。
+- id: neuro_align
+  component_type: algorithm
+  file: src/common/L4_0_engines/pipelines/neuroflow/align.py
+  class: NeuroAlign
+  config_section: neuro_align
+  enabled: true
+
+# [2026-10-28 brain_fluid 注册统一训练]
+# 液态突触本体（SNN 编解码 + liquid MLP）进统一训练组件表（P363 段）：
+#   - 引擎经 module_registry 解析 brain_fluid_orchestrator 新建训练实例（默认 64/128/32，
+#     无绑定对象——绑定权重 four_head LM 等冻结，推理 tick 走装配实例，互不干扰）
+#   - train_step 挂 forward，loss 三项全有 grad_fn（编码脉冲稀疏 + 解码发放率稀疏 +
+#     认知增量幅度约束），防 P883 世代假进步；液态桥 STDP 保持局部（P444）
+- id: brain_fluid
+  component_type: algorithm
+  brain_region: brain_fluid
+  enabled: true
+
+# [共享枢纽层 2026-12-07] 三模态真实共享：同一 SharedThalamicHub 实例被三条
+# 路径以 setattr 引用（先建后连，不复制）。source 为枢纽本体，三条路径的 hub
+# 属性经 SharedBackboneLinkMixin._apply_shared_links 注入同一实例；I/O 维度一致。
+- id: shared_thalamic_hub
+  component_type: algorithm
+  brain_region: multimodal_association
+  enabled: true
+- id: audio_thalamic_path
+  component_type: algorithm
+  brain_region: multimodal_association
+  enabled: true
+  shared_modules:
+    hub: shared_thalamic_hub
+- id: visual_thalamic_path
+  component_type: algorithm
+  brain_region: multimodal_association
+  enabled: true
+  shared_modules:
+    hub: shared_thalamic_hub
+- id: language_thalamic_path
+  component_type: algorithm
+  brain_region: multimodal_association
+  enabled: true
+  shared_modules:
+    hub: shared_thalamic_hub
+
+# [P896 训练侧切片白名单 2026-10-26]
+# 作用：训练装配期（auto_register_all_trainable / P148 路径）只实例化本名单内组件，
+# 名单外组件跳过实例化 → 装配期内存从源头裁剪（对齐推理侧 P893 专家切片理念）。
+# - 空列表 / 缺省 → 保持全量装配（零回归，与 P896 提交前行为完全一致）；
+# - 非空时，auto_register_all_trainable 内部自动读取本段生效（不依赖调用点传参，
+#   P722 装配时序同步调用亦受控）。
+# 注意：本名单只裁剪 P148 装配路径；P363（unified_training.yaml trainable_components
+# 段）已按 P363 裁剪提交（c635c89b，71→25），不再全量实例化。
+# [2026-10-27 P148 启用] 名单 = P148 可装配 ∩ P363 保留 25 的交集，初填 18 个（P897 §6.2 实证）。
+# [2026-10-28 P895 复测#6 c39d2fc0] 有意收紧 18 → 6 核心；上条 18 个清单已失效，被裁 12 个：
+#   wifi_csi/multi_hypothesis_world_model/generative_vision_encoder/whole_brain_ae/latent_prior/
+#   laya_decision_bridge/imagination_drawing/differentiable_brush_renderer/pet_avatar_brush/
+#   shared_vision_backbone/visual_constraint_checker/world_model
+# 语义（2026-11-12 对账追注）：本名单是 P148 注册表扫描装配的**唯一准入**，名单外组件在该路径不实例化、不参训；
+# 但 P741 补装（8 项硬编码 :39-48）与 P879-14 对齐懒补（2 项配置 unified_training.yaml:551-553）为旁路、不受本名单约束，故"不在名单"不等于"永不装配"。
+# [P1041 §9.13] 触觉条目 registry 实际 id = touch_encoder（assembly sensory_input.yaml:98；
+# 别名桥 whole_brain_component_mixin.py:280 tactile_encoder→touch_encoder），原 tactile_encoder
+# 在 registry 无对应键、白名单精确匹配落空；本名单按 registry id 对齐为 touch_encoder。
+training_whitelist: [audio_encoder, causal_reasoning_network, spiking_cnn, touch_encoder, temporal_sub_network, vision_encoder]

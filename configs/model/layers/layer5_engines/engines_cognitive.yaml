@@ -1,0 +1,859 @@
+description: engines层的cognitive功能域
+domain: cognitive
+module_count: 58
+modules:
+  api_registry:
+    dependencies: []
+    description: APIRegistry(统一API注册表)—configs/common/registries/api_registry.yaml配置驱动→5组13端点动态注册/分配/注销/发现→build_flask_routes(app,loop)自动生成Flask路由→所有端点通过YAML增减无需改代码+12内置处理器(health/metrics/perceive/perceive_status/learn/export/kg_pending/kg_confirm/system_info/system_status/modules_list/bridge_status)+API服务接入UnifiedPerceptionLoop
+    enabled: true
+    exports:
+    - APIRegistry
+    - EndpointEntry
+    input_from: annotation_engine:output
+    layer: core
+    module_id: common.L4_0_engines.knowledge.api.endpoint.registry
+    order: 6
+    pipeline: services
+    python_path: common.L4_0_engines.knowledge.api.endpoint.registry
+  cognitive_distillation:
+    dependencies: []
+    description: 认知蒸馏控制器 - 意识状态自适应调制蒸馏温度/alpha参数
+    enabled: true
+    exports:
+    - CognitiveDistillationController
+    init_priority: 32
+    input_from: code_execution_sandbox:output
+    layer: core
+    module_id: tiandao.L4_0_engines.cognitive.cognitive_distillation
+    order: 17
+    pipeline: services
+    python_path: common.L4_0_engines.cognitive.distillation.cognitive_distillation
+  cognitive_fitness_evaluator:
+    dependencies: []
+    description: 认知适应度评估器 - 意识状态(能量/熵/注意力)引导进化方向
+    enabled: true
+    exports:
+    - CognitiveFitnessEvaluator
+    init_priority: 29
+    input_from: cognitive_distillation:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.fitness.cognitive.fitness.evaluator
+    order: 18
+    pipeline: services
+    python_path: common.L4_0_engines.cognitive.fitness.cognitive.fitness.evaluator
+  cognitive_kernel:
+    dependencies: []
+    description: CognitiveKernel(认知系统内核v3.0组合层)—组合CognitiveStateBus(被动状态总线)+ActionPlanner(STDP动作推理)+ReinforcementLearner(奖励驱动学习)+TargetAligner(两末端对齐)+ResponseComposer(解释生成)+ComputeBackend(CPU/GPU自动检测)—forward/learn/set_target/compute_gap/export_state统一入口
+    enabled: true
+    exports:
+    - CognitiveKernel
+    - SystemState
+    init_priority: 2
+    input_from: cognitive_fitness_evaluator:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.kernel.cognitive_kernel
+    order: 19
+    pipeline: services
+    python_path: common.L4_0_engines.cognitive.kernel.cognitive_kernel
+  cognitive_state_bus:
+    dependencies: []
+    description: CognitiveStateBus(纯被动状态总线)—权重/参数/知识库/实体槽位管理+encode/get_energy/get_attention/get_cognitive_state纯读接口+save_weight/save_knowledge纯写接口+EMA状态更新+ComputeBackend集成(CPU/GPU自动检测)
+    enabled: true
+    exports:
+    - CognitiveStateBus
+    - SystemState
+    input_from: cognitive_kernel:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.context.cognitive.state.bus
+    order: 20
+    pipeline: services
+    python_path: common.L4_0_engines.cognitive.context.cognitive.state.bus
+  wave_monitor:
+    dependencies: []
+    description: 预设vs实际波值差异分析+根因诊断+可视化
+    enabled: true
+    exports:
+    - CognitiveWaveMonitor
+    - CognitiveWaveDiffAnalyzer
+    - WaveDiffVisualizer
+    - CognitiveWaveState
+    - WaveDiffResult
+    input_from: cognitive_state_bus:output
+    layer: core
+    module_id: tiandao.L4_0_engines.cognitive.wave_monitor
+    order: 21
+    pipeline: services
+    python_path: common.L1_0_definitions.types.wave_monitor
+  commercial_cognitive_system:
+    dependencies:
+    - cognitive_kernel
+    - unified_separated_architecture
+    description: 商业化认知系统 - 多租户 + 联邦学习
+    enabled: true
+    exports:
+    - CommercialCognitiveSystem
+    - IdentityManager
+    - CoreCognitiveSystem
+    - FederatedOptimizer
+    - ServiceMatrixManager
+    - UserIdentity
+    - UserServiceMatrix
+    init_priority: 3
+    layer: core
+    module_id: _UNAVAILABLE_commercial_cognitive_system
+    order: 23
+    pipeline: services
+    python_path: _UNAVAILABLE_commercial_cognitive_system
+  concept_label_bridge:
+    dependencies:
+    - prototype_convergence
+    - wave_monitor
+    description: '概念标签桥接: 中文语义→认知状态映射, 多语种标签注册, 少样本交互学习'
+    enabled: true
+    exports:
+    - ConceptLabelRegistry
+    - ChineseLabelLearner
+    - ChineseConceptBridge
+    - ConceptLabels
+    - ParsedDescription
+    layer: core
+    module_id: common.L4_0_engines.cognitive.integrations.bridges.concept.label
+    order: 25
+    pipeline: services
+    python_path: common.L4_0_engines.cognitive.integrations.bridges.concept.label
+  concept_wave_bridge:
+    dependencies: []
+    description: ConceptWaveBridge(概念→波值→语言→语音全链路)—ConceptWaveEncoder(无预设表,EMA学习→波值自然涌现+KG典型值自动存储+cosine相似度对比典型性)+ConceptLanguageBridge(波值条件调制:exposure/confidence/is_typical→自然语言)+TTSVoiceAdapter(频率/能量/振幅→声色参数:MossTTS)
+    enabled: true
+    exports:
+    - ConceptWaveBridge
+    - ConceptWaveEncoder
+    - ConceptLanguageBridge
+    - WaveValue
+    - WavePipelineOutput
+    layer: core
+    module_id: common.L4_0_engines.cognitive.integrations.bridges.concept.wave
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.cognitive.integrations.bridges.concept.wave
+    status: legacy
+  consciousness_continuity:
+    dependencies:
+    - dream_generator
+    - wave_monitor
+    - meta/evolution
+    description: '意识连续性编排器: ConsciousnessClock(全局唯一单调递增滴答计数器)+ContinuityValidator(启动校验→延续/新生判定)+ConsciousStateSnapshot(一键原子保存恢复所有认知子系统)+DreamGenerator联动(睡眠不中断计数器)'
+    enabled: true
+    exports:
+    - ConsciousnessClock
+    - ContinuityValidator
+    - ContinuityVerdict
+    - ConsciousnessStatus
+    - ConsciousStateSnapshot
+    - ConsciousnessContinuityOrchestrator
+    layer: core
+    module_id: common.L4_0_engines.cognitive.consciousness.variants.continuity
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.cognitive.consciousness.variants.continuity
+  consciousness_daemon:
+    dependencies: []
+    description: 统一意识守护进程 v6.5 — 同步互补架构（感知→意识→思维→训练闭环），共享Hilbert(128D)+认知矩阵+概念Hub，由
+      unified_core 主循环统一驱动，无独立线程
+    enabled: true
+    exports:
+    - ConsciousnessDaemon
+    - ConsciousnessDaemon.build
+    - ConsciousnessDaemon.get_status
+    - ConsciousnessDaemon.feed_perception
+    init_priority: 9
+    layer: core
+    module_id: common.L4_0_engines.cognitive.consciousness.variants.daemon
+    order: 0
+    pipeline: consciousness
+    python_path: common.L4_0_engines.cognitive.consciousness.variants.daemon
+  consciousness_trainer:
+    dependencies:
+    - distill_trainer
+    description: 可训练意识矩阵适配器—LearnableConsciousnessAdapter(concept_encoder+frequency_predictor+energy_predictor+coherence_predictor,~1.3M参数)+compute_consciousness_loss(inject_into_matrix运行时注入)+bind_matrix绑定认知意识矩阵+checkpoint保存/加载
+    enabled: true
+    exports:
+    - LearnableConsciousnessAdapter
+    - compute_consciousness_loss
+    layer: core
+    module_id: _UNAVAILABLE_consciousness_trainer
+    order: 0
+    pipeline: training
+    python_path: _UNAVAILABLE_consciousness_trainer
+  continuous_cognitive_bridge:
+    dependencies:
+    - cognitive_execution_loop
+    description: 连续认知桥接—去除离散化tokenize步骤(LanguagePlugin连续状态→CognitiveConsciousnessMatrix直接注入)+EMA累积+共振检查+FFT频谱对齐CTM连续思维理念
+    enabled: true
+    exports:
+    - ContinuousCognitiveBridge
+    - ContinuousInjectionResult
+    - create_continuous_bridge
+    layer: core
+    module_id: common.L4_0_engines.cognitive.integrations.bridges.continuous.cognitive
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.cognitive.integrations.bridges.continuous.cognitive
+  core_perception_bridge:
+    dependencies:
+    - tiandao.L5_1_system.tiandao_system
+    description: PerceptionBridge
+    enabled: true
+    exports: []
+    layer: core
+    module_id: common.L4_0_engines.cognitive.integrations.variants.perception
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.cognitive.integrations.variants.perception
+  core_touch_cognitive_bridge:
+    dependencies: []
+    description: TouchCognitiveBridge
+    enabled: true
+    exports: []
+    layer: core
+    module_id: common.L4_0_engines.cognitive.integrations.variants.touch
+    order: 0
+    pipeline: perception
+    python_path: common.L4_0_engines.cognitive.integrations.variants.touch
+  evolutionary_desire_detector:
+    dependencies: []
+    description: 进化欲望检测器 - 4维度内源触发器(performance_plateau≥10cycles/entropy_stagnation<0.3/error_signature≥3repeats/user_command)+进化欲望评分(0~1)+冷却机制+自动审批阈值(>=0.85)
+    enabled: true
+    exports:
+    - EvolutionaryDesireDetector
+    - EvolutionaryDesire
+    - DesireTriggerType
+    - CognitiveStateSample
+    input_from: elongated_object_scene_scheduler:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.evolution.evolutionary.desire.detector
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.cognitive.evolution.evolutionary.desire.detector
+  experience_buffer:
+    dependencies: []
+    description: ExperienceBuffer(验证经验累积池)—环形缓冲区(max_samples=10000)+to_dict序列化+随机采样(sample(n=64)/sample_failures(n=32)→经验重放)+定期flush(.npy向量+summary.json)+统计(get_stats:total/pass_rate/avg_score)
+    enabled: true
+    exports:
+    - ExperienceBuffer
+    - ExperienceSample
+    input_from: execution_guard:output
+    layer: core
+    module_id: _UNAVAILABLE_experience_buffer
+    order: 19
+    pipeline: perception
+    python_path: _UNAVAILABLE_experience_buffer
+    status: legacy
+  fire_source:
+    dependencies:
+    - weight_manager
+    - embodied_instance
+    - experience_learner
+    description: '火种源: SyncStrategy(THIN_CLIENT/CHECKPOINT_UPLOAD/HYBRID_CACHE)+WeightCheckpointStore(保存→上传→删除生命周期)+DeltaSynchronizer(差分同步只传变化量)+SmartCacheManager(LRU淘汰+大小阈值触发清理)+OfflineQueue(断网排队→恢复批量上传)+UserMatrixEncryptor(用户矩阵加密隔离)+FireSourceOrchestrator(天牢+天兵分布式同步中枢)'
+    enabled: true
+    exports:
+    - SyncStrategy
+    - CheckpointStatus
+    - OfflineEntryType
+    - WeightCheckpointMeta
+    - DeltaPackage
+    - OfflineEntry
+    - UserMatrixEncryptor
+    - WeightCheckpointStore
+    - OfflineQueue
+    - SmartCacheManager
+    - DeltaSynchronizer
+    - FireSourceOrchestrator
+    layer: core
+    module_id: _UNAVAILABLE_fire_source
+    order: 21
+    pipeline: perception
+    python_path: _UNAVAILABLE_fire_source
+  flow_cognitive_bridge:
+    dependencies: []
+    description: 光流→空间网格→认知矩阵 三向桥接器(补全断开的天眼管道) - FlowGridEncoder(光流H,W,2→block_avg/block_max/hybrid降采样→4值编码cx,cy,u,v→embed_dim嵌入+边缘运动检测)+SpatialCognitiveInject(网格cell→entity_idx映射+EMA注入matrix[time,entity,:,:]+bbox→entity_hash)+FlowCognitiveBridge(统一入口inject_flow/inject_detections/update_cognitive_matrix+空间注意力反向提取)
+    enabled: true
+    exports:
+    - FlowGridEncoder
+    - SpatialCognitiveInject
+    - FlowCognitiveBridge
+    - create_flow_bridge
+    - demo_flow_to_cognitive
+    input_from: fire_source:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.integrations.variants.flow
+    order: 22
+    pipeline: perception
+    python_path: common.L4_0_engines.cognitive.integrations.variants.flow
+  hybrid_memory_retriever:
+    dependencies: []
+    description: 混合记忆检索器 - 对标MemPalace混合检索v5,语义+关键词+时序+偏好四通道加权,96.6% R@5零LLM,4源(memory/drawer/kg/slice)
+    enabled: true
+    exports:
+    - HybridMemoryRetriever
+    - MemoryHit
+    - HybridRetrievalResult
+    input_from: hardware_aware_encoder:output
+    layer: core
+    module_id: _UNAVAILABLE_hybrid_memory_retriever
+    order: 18
+    pipeline: models
+    python_path: _UNAVAILABLE_hybrid_memory_retriever
+  kg_loader:
+    dependencies:
+    - knowledge_graph
+    description: 知识图谱批量加载器—3源KG文件扫描(ownthink_kg.json/知识库knowledge_graph.json/knowledge_integration.json)+load_from_file+import_to_kg批量实体关系注入+load_all全量导入(878三元组/828实体)
+    enabled: true
+    exports:
+    - load_from_file
+    - import_to_kg
+    - load_all
+    - KG_FILES
+    layer: core
+    module_id: common.L3_0_base.knowledge.knowledge_graph.kg_loader
+    order: 2
+    pipeline: training
+    python_path: common.L2_0_tools.knowledge.graph.kg_loader
+  kg_on_demand:
+    dependencies:
+    - kg_loader
+    description: 按需知识图谱获取器—KG查询未命中时自动从OwnThink API拉取并缓存(on_demand_cache.json)+query_entity(实体查询)+prefetch_async(异步预取)+process_prefetch_queue(队列处理)+get_cache_stats(缓存统计)
+    enabled: true
+    exports:
+    - query_entity
+    - prefetch_async
+    - process_prefetch_queue
+    - get_cache_stats
+    layer: core
+    module_id: common.L2_0_tools.knowledge.graph.kg.on.demand
+    order: 3
+    pipeline: training
+    python_path: common.L2_0_tools.knowledge.graph.kg.on.demand
+  kg_verify_bridge:
+    dependencies:
+    - output_validator
+    - triple_line_verification
+    - knowledge_graph
+    description: KG验证集成桥—ownthink_kg.json→三线验证注入(1.FactConsistencyChecker矛盾检测规则扩展(跨827实体)
+      2.KnowledgeGraphEncoder概念编码表 3.LearnOrchestrator训练信号(256维) 4.编排器KG三元组注入)+运行时查询(query_kg_facts/query_kg_triples/get_training_signals)
+    enabled: true
+    exports:
+    - integrate_kg_to_verify
+    - build_facts_dict
+    - build_contradiction_patterns
+    - load_ownthink_triples
+    - query_kg_facts
+    - query_kg_triples
+    - get_training_signals
+    layer: core
+    module_id: common.L4_0_engines.knowledge.graph.kg.verify.bridge
+    order: 4
+    pipeline: training
+    python_path: common.L4_0_engines.knowledge.graph.kg.verify.bridge
+  language_cognition_bridge:
+    dependencies: []
+    description: 语言→认知统一桥接器 v4.3 — 整合 LanguageHub/CognitiveNLG/CognitiveConditionedDecoder
+      的认知状态注入
+    enabled: true
+    exports:
+    - LanguageCognitionBridge
+    - get_language_cognition_bridge
+    init_priority: 7
+    input_from: cognitive_nlg_hybrid:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.nlg.engine
+    order: 1
+    pipeline: knowledge
+    python_path: common.L4_0_engines.cognitive.nlg.engine
+  manus_execution_auditor:
+    dependencies: []
+    description: Manus执行审计器 - 天规审核,4层安全检查(sandbox/budget/step_integrity/tool_safety)+三线实地验证(live
+      browser verification)+EmpiricalEvidence证据链+认知矩阵反馈(知行合一)+审计报告
+    enabled: true
+    exports:
+    - ManusExecutionAuditor
+    - AuditFinding
+    - EmpiricalEvidence
+    - TaskAuditReport
+    imports:
+    - execution/tiangong
+    input_from: manus_cloud_vm_agent:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.auditor.manus.execution.auditor
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.cognitive.auditor.manus.execution.auditor
+  meditation_optimizer:
+    dependencies: []
+    description: 打坐优化器 v7.2 — PredictiveCodingLayer(惊奇→LR调制)/DMNMonitor(执我检测)/MeditationMode(感官剥夺+去自我)/SleepCycleEngine(NREM→REM→唤醒+神经递质调制+记忆巩固)
+    enabled: true
+    exports:
+    - PredictiveCodingLayer
+    - DMNMonitor
+    - MetaAwarenessObserver
+    - MeditationMode
+    - SleepCycleEngine
+    init_priority: 8
+    input_from: fast_relay_engine:output
+    layer: core
+    module_id: common.L4_0_engines.infra.training.meditation.optimizer
+    order: 3
+    pipeline: consciousness
+    python_path: common.L4_0_engines.infra.training.meditation.optimizer
+  memory_distiller:
+    dependencies: []
+    description: 记忆蒸馏引擎—老化评分→窗口压缩→知识蒸馏→5天归档清理
+    enabled: true
+    exports:
+    - MemoryDistiller
+    - get_memory_distiller
+    input_from: local_diffusion_engine:output
+    layer: core
+    module_id: common.L4_0_engines.memory.distiller
+    order: 6
+    pipeline: training
+    python_path: common.L4_0_engines.memory.distiller
+  memory_hall_layer:
+    dependencies: []
+    description: 记忆走廊层 - 对标MemPalace Hall+Closet,Hall类型(DECISION/PREFERENCE/MILESTONE等6类)+AAAK
+      30x压缩(5W1H)+四层记忆栈L0-L3
+    enabled: true
+    exports:
+    - MemoryHallLayer
+    - Hall
+    - HallType
+    - Closet
+    - AAAKCompressor
+    - FourLayerMemoryConfig
+    input_from: liquid_neuron_ode:output
+    layer: core
+    module_id: common.L5_0_core.memory.hall.layer
+    order: 25
+    pipeline: models
+    python_path: common.L5_0_core.memory.hall.layer
+  metrics_exporter:
+    dependencies: []
+    description: MetricsExporter(Prometheus指标导出器 零外部依赖)—6个指标组(loop/cognitive/experience/kg/weights/bridge)→已实现get_stats/get_status接口→Prometheus
+      text格式(# HELP+# TYPE+gauge)+UnifiedPerceptionLoop.get_metrics()→HTTP /metrics端点直出
+    enabled: true
+    exports:
+    - MetricsExporter
+    input_from: memory_distiller:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.metrics.exporter
+    order: 7
+    pipeline: training
+    python_path: common.L4_0_engines.cognitive.metrics.exporter
+  mobile_federated_learning:
+    dependencies:
+    - cognitive_kernel
+    description: 手机端联邦学习 - 端侧计算 + 隐私保护
+    enabled: true
+    exports:
+    - MobileCognitiveSystem
+    - MobileDeploymentService
+    - PrivacyPreservingAggregator
+    - IsolatedServiceMatrix
+    - MobileCognitiveServer
+    init_priority: 3
+    layer: core
+    module_id: common.L4_0_engines.cognitive.federated.mobile.federated.learning
+    order: 8
+    pipeline: training
+    python_path: common.L4_0_engines.cognitive.federated.mobile.federated.learning
+  multimodal_fusion_gate:
+    dependencies: []
+    description: 多模态注意力门控融合 - 可学习通道权重(能量0.4+独特性0.3+SNR0.3)+低质量通道自动降权关闭+EMA平滑
+    enabled: true
+    exports:
+    - MultimodalFusionGate
+    - ChannelQuality
+    input_from: moore_eval_pipeline:output
+    layer: core
+    module_id: common.L4_0_engines.language.multimodal.fusion.gate
+    order: 28
+    pipeline: models
+    python_path: common.L4_0_engines.language.multimodal.fusion.gate
+  pe_field_cognitive_adapter:
+    dependencies: []
+    description: PE-Field认知矩阵适配器 - 连续时空编码注入认知意识矩阵,离散t→连续time_t编码+固定网格→任意(x,y)编码+use_pe_field开关+缓存加速
+    enabled: true
+    exports:
+    - PEFieldCognitiveAdapter
+    input_from: pe_field_3d:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.pe_field.pe.field.cognitive.adapter
+    order: 36
+    pipeline: models
+    python_path: common.L4_0_engines.cognitive.pe_field.pe.field.cognitive.adapter
+  perception_cognition_loop:
+    dependencies:
+    - consciousness_continuity
+    description: '感知认知Token全链路闭环: TokenEmbeddingFeedback(Token嵌入→矩阵回流闭合自指循环)+KGMatrixBackBridge(矩阵波值→KG概念权重反向桥)+CognitiveCrossAttention(认知状态作为Transformer
+      Cross-Attention的K/V)+PerceptionCognitionLoop(五阶段统一tick: 感知→认知矩阵→知识图谱→Transformer→Token反馈)'
+    enabled: true
+    exports:
+    - LoopPhase
+    - LoopStep
+    - CognitiveSignal
+    - TokenEmbeddingFeedback
+    - KGMatrixBackBridge
+    - CognitiveCrossAttention
+    - PerceptionCognitionLoop
+    layer: core
+    module_id: common.L4_0_engines.cognitive.perception.loops.cognition
+    order: 21
+    pipeline: training
+    python_path: common.L4_0_engines.cognitive.perception.loops.cognition
+  physical_key_security:
+    dependencies: []
+    description: 物理密钥安全 - 物理密钥认证 + 数据隔离 + 异步并行 + 自维护
+    enabled: true
+    exports:
+    - PhysicalKeyAuth
+    - IsolatedServiceMatrix
+    - AsyncParallelEngine
+    - CognitiveInstance
+    - SelfMaintenanceSystem
+    - CommercialCognitivePlatform
+    - CostEstimator
+    init_priority: 3
+    input_from: physical_data_trainer:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.security.auth
+    order: 23
+    pipeline: training
+    python_path: common.L4_0_engines.cognitive.security.auth
+  pipeline_frequency_adapter:
+    dependencies: []
+    description: 管道频率自适应调度器 - 按声明Hz独立执行+ThreadPool(≤4并发)+认知负载(entropy/coherence)→频率自适应
+    enabled: true
+    exports:
+    - PipelineFrequencyAdapter
+    - PipelineSlot
+    input_from: physics_constrained_learner:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.pipeline.frequency.adapter
+    order: 42
+    pipeline: models
+    python_path: common.L4_0_engines.cognitive.pipeline.frequency.adapter
+  ponytail_cognitive_modulator:
+    dependencies: []
+    description: Ponytail认知调制器 - 认知状态→动态强度调节(energy/entropy/attention/coherence/load
+      5维)→4级决策(ULTRA/FULL/LITE/HIGH_LOAD)+平滑窗口+调制冷却+filter联动
+    enabled: true
+    exports:
+    - PonytailCognitiveModulator
+    - CognitiveSnapshot
+    - ModulationDecision
+    imports:
+    - tiangong_ponytail_filter
+    input_from: paper_discovery_scanner:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.modulators.ponytail.cognitive.modulator
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.cognitive.modulators.ponytail.cognitive.modulator
+  prototype_convergence:
+    dependencies:
+    - wave_monitor
+    description: '原型波值收敛追踪+认知修饰语选择: 多实例→原型涌现+状态调制语言'
+    enabled: true
+    exports:
+    - PrototypeConvergenceTracker
+    - PrototypeState
+    - ModifierSelector
+    - ModifierCandidate
+    layer: core
+    module_id: tiandao.L4_0_engines.cognitive.prototype_convergence
+    order: 25
+    pipeline: training
+    python_path: common.L4_0_engines.cognitive.convergence.prototype_convergence
+  reproduction_desire_manager:
+    dependencies: []
+    description: 繁衍欲望管理器 - 欲望量化(energy+novelty+stagnation)+认知摘要+子代打包隔离+异步校准
+    enabled: true
+    exports:
+    - ReproductionDesireManager
+    init_priority: 33
+    input_from: recursive_safety_guard:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.evolution.reproduction.desire.manager
+    order: 29
+    pipeline: training
+    python_path: common.L4_0_engines.cognitive.evolution.reproduction.desire.manager
+  rsi_orchestrator:
+    dependencies: []
+    description: RSI自进化编排器 - 沙盒+架构配置+模块=组合演化(Anthropic RSI思路),逐代验证→评分→选优→导出+可选构建最优模型
+    enabled: true
+    exports:
+    - RSIOrchestrator
+    - RSIReport
+    input_from: research_program:output
+    layer: core
+    module_id: _UNAVAILABLE_rsi_orchestrator
+    order: 48
+    pipeline: models
+    python_path: _UNAVAILABLE_rsi_orchestrator
+  sensory_cache:
+    dependencies: []
+    description: 感知缓存层 - 线程安全环形缓冲(128帧)+SHA256去重+TTL过期,消除5线程重复采集,生产消费者模式
+    enabled: true
+    exports:
+    - SensoryCache
+    - CachedFrame
+    input_from: self_observation_bridge:output
+    layer: core
+    module_id: tiandao.L4_0_engines.cognitive.perception.sensory_cache
+    order: 53
+    pipeline: models
+    python_path: common.L4_0_engines.cognitive.perception.sensory_cache
+  services_tts_adapter:
+    dependencies: []
+    description: TTSVoiceAdapter
+    enabled: true
+    exports: []
+    input_from: services_security:output
+    layer: services
+    module_id: common.L3_0_base.language.tts.tts_adapter
+    order: 5
+    pipeline: services
+    python_path: common.L4_0_engines.desktop.services.tts_adapter
+  strip_detection_kg_mapper:
+    dependencies: []
+    description: Strip检测知识图谱映射器 - 检测框→实体-空间关系三元组(entity/bbox→direction_predicate→entity)+空间网格更新(32×32
+      grid,道路/桥梁/水域状态)+8类不可通行目标+扩展盒(细长目标跨多格子)
+    enabled: true
+    exports:
+    - StripDetectionKGMapper
+    - SpatialEntity
+    - SpatialRelation
+    - SpatialGridUpdate
+    input_from: strip_conv_layer:output
+    layer: core
+    module_id: common.L4_0_engines.knowledge.strip.detection.kg.mapper
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.knowledge.strip.detection.kg.mapper
+  temporal_knowledge_enhancer:
+    dependencies: []
+    description: 时序知识增强器 - 对标MemPalace Temporal KG,有效性窗口+自动过期+置信度衰减+实体时间线+历史快照
+    enabled: true
+    exports:
+    - TemporalKnowledgeEnhancer
+    - TemporalWindow
+    - TimelineEntry
+    - ValidityReport
+    input_from: system_hud:output
+    layer: core
+    module_id: common.L4_0_engines.knowledge.temporal.knowledge.enhancer
+    order: 59
+    pipeline: models
+    python_path: common.L4_0_engines.knowledge.temporal.knowledge.enhancer
+  tiandao.L5_0_core.cognitive_distillation:
+    dependencies: []
+    description: CognitiveDistillationController
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.code_introspector:output
+    layer: core
+    module_id: tiandao.L4_0_engines.cognitive.cognitive_distillation
+    order: 15
+    pipeline: security
+    python_path: common.L4_0_engines.cognitive.distillation.cognitive_distillation
+  tiandao.L5_0_core.cognitive_filter:
+    dependencies: []
+    description: CognitiveFilter
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.cognitive_distillation:output
+    layer: core
+    module_id: tiandao.L4_0_engines.cognitive.cognitive_filter
+    order: 16
+    pipeline: security
+    python_path: common.L4_0_engines.cognitive.filters.cognitive_filter
+  tiandao.L5_0_core.cognitive_fitness_evaluator:
+    dependencies: []
+    description: CognitiveFitnessEvaluator
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.cognitive_filter:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.fitness.cognitive.fitness.evaluator
+    order: 17
+    pipeline: security
+    python_path: common.L4_0_engines.cognitive.fitness.cognitive.fitness.evaluator
+  tiandao.L5_0_core.cognitive_loop:
+    dependencies: []
+    description: ScreenPixel+DrawCommand+VirtualScreen 等10个类
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.cognitive_kernel:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.loop
+    order: 19
+    pipeline: security
+    python_path: common.L4_0_engines.cognitive.loop
+  tiandao.L5_0_core.cognitive_nlg:
+    dependencies: []
+    description: Intent+NLGResult+CognitiveNLG
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.cognitive_loop:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.nlg.engine
+    order: 20
+    pipeline: security
+    python_path: common.L4_0_engines.cognitive.nlg.engine
+  tiandao.L5_0_core.cognitive_strategy_broker:
+    dependencies: []
+    description: CognitivePlayer+CognitiveStrategyBroker
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.cognitive_nlg:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.strategy.cognitive.strategy.broker
+    order: 21
+    pipeline: security
+    python_path: common.L4_0_engines.cognitive.strategy.cognitive.strategy.broker
+  tiandao.L5_0_core.cognitive_transformer_nlg:
+    dependencies: []
+    description: CognitiveBiasGenerator+TransformerNLGResult+CognitiveConditionedDecoder
+      等4个类
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.cognitive_strategy_broker:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.nlg.cognitive.transformer.nlg
+    order: 22
+    pipeline: security
+    python_path: common.L4_0_engines.cognitive.nlg.cognitive.transformer.nlg
+  tiandao.L5_0_core.commercial_cognitive_system:
+    dependencies: []
+    description: UserIdentity+IdentityManager+UserServiceMatrix 等7个类
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.color_block_universe:output
+    layer: core
+    module_id: _UNAVAILABLE_commercial_cognitive_system
+    order: 25
+    pipeline: security
+    python_path: _UNAVAILABLE_commercial_cognitive_system
+  tiandao.L5_0_core.consciousness_continuity:
+    dependencies: []
+    description: ConsciousnessStatus+ContinuityVerdict+ConsciousnessClock 等6个类
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.config_manager:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.consciousness.variants.continuity
+    order: 28
+    pipeline: security
+    python_path: common.L4_0_engines.cognitive.consciousness.variants.continuity
+  tiandao.L5_0_core.audio_perception_loop:
+    dependencies: []
+    description: AudioPerceptionLoop+AcousticPerceptionLoop
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.attack_surface_defense:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.perception.loops.audio
+    order: 1
+    pipeline: security
+    python_path: common.L4_0_engines.cognitive.perception.loops.audio
+  tiandao.L5_0_core.cognitive_kernel:
+    dependencies:
+    - tiandao.L5_0_core.cognitive_state_bus
+    description: CognitiveKernel
+    enabled: true
+    exports: []
+    layer: core
+    module_id: common.L4_0_engines.cognitive.kernel.cognitive_kernel
+    order: 18
+    pipeline: security
+    python_path: common.L4_0_engines.cognitive.kernel.cognitive_kernel
+  tiandao.L5_0_core.wave_monitor:
+    dependencies:
+    - tiandao.L5_0_core.autonomous_safety_protocol
+    description: CognitiveWaveState+WaveDiffResult+CognitiveWaveDiffAnalyzer 等5个类
+      导出:CognitiveWaveState,WaveDiffResult,WaveDiffVisualizer,CognitiveWaveDiffAnalyzer,CognitiveWaveMonitor
+    enabled: true
+    exports:
+    - CognitiveWaveState
+    - WaveDiffResult
+    - WaveDiffVisualizer
+    - CognitiveWaveDiffAnalyzer
+    - CognitiveWaveMonitor
+    - wire_wave_monitor_to_safety
+    - create_wired_monitor
+    layer: core
+    module_id: tiandao.L4_0_engines.cognitive.wave_monitor
+    order: 23
+    pipeline: security
+    python_path: common.L1_0_definitions.types.wave_monitor
+  video_perception_bridge:
+    dependencies: []
+    description: '视频感知桥接: DesktopStreamSource桌面源+VideoStreamProcessor→CNN→世界模型→意识闭环
+      (Phase8)'
+    enabled: true
+    exports:
+    - VideoPerceptionBridge
+    - DesktopStreamSource
+    - get_video_perception_bridge
+    - reset_video_bridge
+    input_from: vibe_thinker:output
+    layer: core
+    module_id: common.L4_0_engines.cognitive.integrations.variants.video
+    order: 12
+    pipeline: consciousness
+    python_path: common.L4_0_engines.cognitive.integrations.variants.video
+  visual_perception_adapter:
+    dependencies:
+    - concept_wave_bridge
+    - output_validator
+    description: VisualPerceptionAdapter(YOLO视觉感知适配器)—YOLOv8n目标检测(CPU友好,预训练权重作为概念种子)+COCO→天道概念映射(80类)+ConceptWaveBridge波值学习+场景自然语言描述+OutputValidator联动验证+camera_feed接入(通过HardwareRegistry)
+    enabled: true
+    exports:
+    - VisualPerceptionAdapter
+    - VisualPerceptionResult
+    - DetectedObject
+    - COCO_TO_CONCEPT
+    layer: core
+    module_id: common.L4_0_engines.cognitive.perception.adapters.visual
+    order: 16
+    pipeline: training
+    python_path: common.L4_0_engines.cognitive.perception.adapters.visual
+    skills:
+    - description: 摄像头帧→YOLOv8n推理→COCO 80类→天道概念映射
+      id: yolo_detect
+      input_modes:
+      - image/rgb
+      name: YOLO目标检测
+      output_modes:
+      - application/json
+      tags:
+      - vision
+      - detection
+      - yolo
+      - camera
+  worldview_constructor:
+    dependencies:
+    - prototype_convergence
+    - wave_monitor
+    description: '世界观构建编排器: 5阶段课程+好奇心采样+阶段检测+时间估算'
+    enabled: true
+    exports:
+    - WorldviewConstructionOrchestrator
+    - CuriositySampler
+    - CurriculumStage
+    - WorldviewMilestone
+    layer: core
+    module_id: common.L4_0_engines.knowledge.worldview_constructor
+    order: 19
+    pipeline: knowledge
+    python_path: common.L4_0_engines.knowledge.worldview_constructor

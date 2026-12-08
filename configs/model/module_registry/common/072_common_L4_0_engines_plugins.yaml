@@ -1,0 +1,103 @@
+_meta:
+  shard: '072'
+  key: common.L4_0_engines.plugins
+  page:
+  total: 4
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L4_0_engines.plugins.confidence.booster
+  python_path: common.L4_0_engines.plugins.confidence.booster
+  module_type: submodule
+  description: ConfidenceBoosterPlugin 引擎实现（P1-2 提升归位自 L2_0_tools/plugins/plugin/confidence/booster）
+  parent_id: common.L4_0_engines.plugins
+  brain_region: association
+  class_name: booster
+  layer: 4
+  status: pending_assembly
+- module_id: common.L4_0_engines.plugins.detection.logger
+  python_path: common.L4_0_engines.plugins.detection.logger
+  module_type: submodule
+  description: DetectionLoggerPlugin 引擎实现（P1-1 归位自 L2_0_tools/plugins/plugin/detection/logger）
+  parent_id: common.L4_0_engines.plugins
+  brain_region: association
+  class_name: logger
+  layer: 4
+  status: infra_sink
+- module_id: nvidia_world_model_core
+  python_path: common.L4_0_engines.plugins.nvidia.world.model
+  class_name: NvidiaWorldModelCore
+  module_type: submodule
+  description: NvidiaWorldModelCore 模块
+  layer: 4
+  aliases:
+  - NvidiaWorldModelCore
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: strip_rcnn_plugin
+  python_path: common.L4_0_engines.plugins.strip.rcnn.plugin
+  class_name: StripRCNNPlugin
+  module_type: submodule
+  description: StripRCNNPlugin 模块
+  layer: 4
+  aliases:
+  - StripRCNNPlugin
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: confidence_booster_plugin
+  python_path: common.L4_0_engines.plugins.confidence.booster
+  class_name: ConfidenceBoosterPlugin
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=confidence_booster_plugin）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: detection_logger_plugin
+  python_path: common.L4_0_engines.plugins.detection.logger
+  class_name: DetectionLoggerPlugin
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=detection_logger_plugin）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: dynamic_topology_plugin
+  python_path: common.L4_0_engines.plugins.dynamic.topology
+  class_name: DynamicTopologyPlugin
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=dynamic_topology_plugin）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: historical_cognitive_axis_l428
+  python_path: common.L4_0_engines.plugins.historical.cognitive.axis.core
+  class_name: HistoricalCognitiveAxisL428
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=historical_cognitive_axis_l428）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: input_method_plugin
+  python_path: common.L4_0_engines.plugins.input.method
+  class_name: InputMethodPlugin
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=input_method_plugin）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: nl_intent_recognition_plugin
+  python_path: common.L4_0_engines.plugins.nl.intent
+  class_name: NLIntentRecognitionPlugin
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=nl_intent_recognition_plugin）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: weight_refinery_plugin
+  python_path: common.L4_0_engines.plugins.weight.refinery
+  class_name: WeightRefineryPlugin
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=weight_refinery_plugin）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

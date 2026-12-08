@@ -1,0 +1,107 @@
+# 全模态配置模板 — OmniModal Configuration
+# 使用时复制此文件并修改为所需配置
+# 路径: configs/common/omni/omni_config.yaml
+
+omni:
+  version: "1.0.0"
+  description: "天道全模态感知配置"
+
+  # ============================================================
+  # 模态激活开关（18种模态，按需开启）
+  # ============================================================
+  modalities:
+
+    # 外感受 (Exteroceptive) - 5种
+    exteroceptive:
+      vision: true           # 视觉 - 摄像头/屏幕/图像
+      audio: true            # 音频 - 麦克风/语音
+      haptic: false          # 触觉 - 力反馈/压力/振动
+      thermal: false         # 温度 - 红外/热成像
+
+    # 内感受 (Interoceptive) - 2种
+    interoceptive:
+      proprioception: false   # 本体感 - IMU/姿态/加速度
+      interoception: false   # 内脏感 - 心率/呼吸/皮电
+
+    # 化学感 (Chemosensory) - 2种
+    chemosensory:
+      olfactory: false       # 嗅觉 - 气体传感器/电子鼻
+      gustatory: false       # 味觉 - pH/化学成分
+
+    # 电磁感 (Electromagnetic) - 2种
+    electromagnetic:
+      em_field: false        # 电磁场 - WiFi/BT/RF
+      radar_lidar: false     # 雷达/LiDAR - 3D点云
+
+    # 时间感 (Temporal) - 1种
+    temporal:
+      temporal: true         # 节律/时序/因果
+
+    # 社会感 (Social) - 2种
+    social:
+      emotion: false         # 情感 - 面部表情/语音情感
+      social_context: false  # 社会语境 - 意图/规范
+
+    # 符号感 (Symbolic) - 1种
+    symbolic:
+      symbolic: true         # 语言/知识/代码
+
+    # 文本 (Aggregate)
+    text:
+      text: true             # 文本 - 聚合入口
+
+    # 元感知 (Meta) - 1种
+    meta:
+      meta_self: true        # 自指 - 系统自我建模
+
+  # ============================================================
+  # 跨模态融合配置
+  # ============================================================
+  fusion:
+    mode: "transformer"       # transformer | linear | moe
+    dim: 512                  # 共享 token 维度
+    num_layers: 4             # Transformer 层数
+    num_heads: 8              # 注意力头数
+    dropout: 0.1              # Dropout 率
+    modality_specific_heads: 2  # 每模态专用注意力头数
+
+  # ============================================================
+  # 流式配置
+  # ============================================================
+  streaming:
+    enabled: false            # 是否启用流式模式
+    window_size: 64           # 滑动窗口大小
+    stride: 16                # 滑动步长
+    target_latency_ms: 200    # 目标延迟 (ms)
+
+  # ============================================================
+  # 传感器配置
+  # ============================================================
+  sensors:
+    vision:
+      sample_rate: 30.0       # 帧率 (Hz)
+      resolution: [640, 480]
+    audio:
+      sample_rate: 16000      # 采样率 (Hz)
+      channels: 1
+    haptic:
+      sample_rate: 100.0
+      dof: 6
+    thermal:
+      sample_rate: 10.0
+      resolution: [32, 24]
+    proprioception:
+      sample_rate: 100.0
+      imu_dof: 9
+    interoception:
+      sample_rate: 1.0
+      signals: ["heart_rate", "respiration", "skin_conductance"]
+    olfactory:
+      sample_rate: 5.0
+      sensor_count: 8
+    em_field:
+      sample_rate: 50.0
+      bands: ["wifi_2.4", "wifi_5", "bt", "rf"]
+    radar_lidar:
+      sample_rate: 10.0
+      points_per_frame: 10000

@@ -1,0 +1,52 @@
+# P506 分期3 P2.5：自主投影——脑状态→avatar pose 映射
+# P499 红线：不硬编码动作映射，走配置（dashboard_extended.py /api/world/stream 读取）
+# 统一 rule 结构：condition(信号阈值) + priority(越大越优先) + pose(姿态名)
+# 信号：energy(代谢能量) / attention(平均脑区激活) / entropy(认知熵) / region_ratio(活跃脑区比例)
+# L8：配置加载失败 → 后端用缺省 if/elif 兜底（零回归）
+world_avatar_poses:
+  enabled: true
+  interval_s: 8          # 自主投影推送间隔（秒）
+  mapping:
+    # 低能量（脑疲惫，身体信号最高优先）→ 数字人疲惫低头
+    tired:
+      condition:
+        max_energy: 0.3
+      priority: 50
+      pose: tired
+    # 高活跃脑区比例（多脑区协同=深度思考）→ 数字人前倾专注
+    deep_thinking:
+      condition:
+        min_region_ratio: 0.6
+      priority: 40
+      pose: deep_thinking
+    # 高认知熵（脑在探索/处理混乱信息）→ 数字人好奇探身
+    curious:
+      condition:
+        min_entropy: 0.65
+      priority: 30
+      pose: curious
+    # 高注意力（脑在想/处理）→ 数字人思考
+    thinking:
+      condition:
+        min_attention: 0.6
+      priority: 20
+      pose: thinking
+    # 空闲（脑待机）→ 数字人溜达（兜底）
+    idle_wander:
+      condition: {}
+      priority: 10
+      pose: idle_wander
+
+# P499 P2：tool→avatar 动作闭环——任务/工具执行结果 → avatar 动作（与上方脑状态投影分离）
+# 消费方：pet_routes.py /api/pet/events（task_result 事件同步推 motion 事件）
+# 触发源：cognitive["task"]（由 /api/pet/cleanup 等工具端点写入）
+# L8：本段缺失或加载失败 → 不推动作事件（零回归，形象仍按上方脑状态投影走）
+tool_avatar_poses:
+  enabled: true
+  default_duration_s: 2.2
+  mapping:
+    cleanup:
+      pose: cleaning          # 真清理 → 数字人扫地
+      dry_run_pose: look      # 只扫描预览 → 探头看一眼，不装扫地
+      duration: 2.6
+

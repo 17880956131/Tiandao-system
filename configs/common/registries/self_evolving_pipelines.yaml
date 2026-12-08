@@ -1,0 +1,114 @@
+# 自演化系统管道模板（P558续：规则 E/P363 配置化）
+# ============================================================
+# 替代 SelfOrganizingSystem.PIPELINE_TEMPLATES 硬编码类属性。
+# config_router 自动扫描注册（短名：self_evolving_pipelines）。
+#
+# module_exists: 登记时核验结果（诚实标注）——2026-10-07 两轮实测：
+#   ① 旧 9 条模板中 5 条 module_path 指向不存在的 common.L5_0_core.*
+#      （organize() 过去把假管道计入拓扑却无人可驱动，即"注册了但没
+#       效果"的根因之一）
+#   ② 定位真实实现（find_spec 全 OK）：training→L3_0_base.unified.training.loop、
+#      search→cognitive.curiosity、mirror→research.mirror_mind、
+#      sleep→cognitive.meditation.optimizer、desktop→infra.desktop.ai_desktop、
+#      distributed→infra.distributed.compute（旧路径 L5_0_core 为架构迁移前残址）
+#
+# enabled: 当前是否参与拓扑决策。module_path 已修正为真实实现；
+#   注意：organize() 只登记拓扑、不调度——各模块的真实激活入口见其自身
+#   （ai_desktop 有交互式 __main__、UnifiedTrainingLoop 由训练引擎驱动、
+#    mirror/meditation 有 create_projected_space 注册等）。调度器接线是
+#   独立工程（autonomous_perception 为第一条已接线的循环示例）。
+#
+# autonomous_perception: 自动感知主循环（desktop 截图→YOLO→认知矩阵→概念流，
+#   由 scripts/start.py 装配为独立后台线程真实运行；此处登记拓扑供观察）。
+
+_meta:
+  name: self_evolving_pipelines
+  version: 2
+  purpose: "自演化管道模板配置化（P363）。修正 6 条管道路径为真实实现；诚实标注拓扑登记与调度接线分离。"
+
+pipelines:
+  - id: consciousness_loop
+    module_path: "common.L4_0_engines.cognitive.consciousness.variants.daemon"
+    frequency_hz: 2
+    priority: 100
+    born_required: {}
+    module_exists: true
+    enabled: true
+
+  - id: autonomous_perception
+    module_path: "common.L5_2_services.perception.autonomous_perception_loop"
+    frequency_hz: 0.2
+    priority: 90
+    born_required: {}
+    module_exists: true
+    enabled: true
+
+  - id: vision_perception
+    module_path: "common.L3_0_base.models_cognitive.embodied.execution"
+    frequency_hz: 15
+    priority: 80
+    born_required:
+      感知: 0.02
+    module_exists: true
+    enabled: true
+
+  - id: desktop_loop
+    module_path: "common.L4_0_engines.infra.desktop.ai_desktop"
+    frequency_hz: 1
+    priority: 75
+    born_required: {}
+    module_exists: true
+    enabled: true
+
+  - id: audio_perception
+    module_path: "common.L4_0_engines.cognitive.perception.loops.audio"
+    frequency_hz: 20
+    priority: 70
+    born_required:
+      语言: 0.02
+    module_exists: true
+    enabled: true
+
+  - id: training_loop
+    module_path: "common.L3_0_base.unified.training.loop"
+    frequency_hz: 0.5
+    priority: 60
+    born_required:
+      学习: 0.02
+    module_exists: true
+    enabled: true
+
+  - id: search_loop
+    module_path: "common.L4_0_engines.cognitive.curiosity"
+    frequency_hz: 0.2
+    priority: 50
+    born_required:
+      知识: 0.03
+    module_exists: true
+    enabled: true
+
+  - id: distributed_loop
+    module_path: "common.L4_0_engines.infra.distributed.compute"
+    frequency_hz: 0.3
+    priority: 40
+    born_required: {}
+    module_exists: true
+    enabled: true
+
+  - id: mirror_loop
+    module_path: "common.L4_0_engines.research.mirror_mind"
+    frequency_hz: 0.05
+    priority: 30
+    born_required:
+      认知: 0.05
+    module_exists: true
+    enabled: true
+
+  - id: sleep_loop
+    module_path: "common.L4_0_engines.cognitive.meditation.optimizer"
+    frequency_hz: 0.01
+    priority: 20
+    born_required:
+      自我: 0.30
+    module_exists: true
+    enabled: true

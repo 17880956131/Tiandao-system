@@ -1,0 +1,19 @@
+# [P85] 自生成语料沉淀配置
+# 定位：推理输出 → 选择门控（规则+幻觉门）→ 自生成语料池 → 低比例混入训练。
+#       推理产物回流训练（推理→学习回注闭环第②步）；P80-R3 纪律保持——
+#       主任务恒走真实语料，自生成样本仅按比例替换语料行并 L10 标注。
+# 硬约束：L8 门控失败/池不可用 → 跳过沉淀与混入，不影响推理和训练 /
+#         配置驱动 / 复用 LanguageHallucinationEvaluator 幻觉门不重造 /
+#         落盘 append 不阻塞推理
+self_generated_corpus:
+  enabled: true             # 自生成语料沉淀开关
+  path: data/cache/self_generated_corpus.jsonl   # 沉淀池落盘
+  min_len: 4                # 门控：最短长度（过滤碎片输出）
+  max_len: 128              # 门控：最长长度（过滤超长乱码）
+  max_pool: 2000            # 池上限（超限丢最旧）
+  hallucination_required: false   # 幻觉门：true=必须评估器判定 reliable 才沉淀；
+                                 # false=评估器可用则校验，不可用则规则门控兜底放行
+  allow_not_evaluable: true     # [修复 2026-08-17 全脑断点 P1-2] not_evaluable
+                                # （文本过短/无实体断言，评估器不可评估）≠ 幻觉失败，
+                                # 默认放行恢复生产数据回流（由规则门控继续把关长度/
+                                # 占位/去重）；保守可改 false 维持恒拒

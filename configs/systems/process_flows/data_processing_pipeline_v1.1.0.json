@@ -1,0 +1,124 @@
+{
+  "version": "1.1.0",
+  "flow_id": "",
+  "name": "数据处理流程",
+  "description": "标准数据处理流程 - 增强版本",
+  "category": "data_processing",
+  "status": "active",
+  "created_at": 1716315600.0,
+  "updated_at": 1716402000.0,
+  "created_by": "system",
+  "updated_by": "admin",
+  "tags": ["data", "processing", "pipeline", "enhanced"],
+  "priority": 5,
+  "concurrency_limit": 20,
+  "timeout": 400,
+  "steps": [
+    {
+      "step_id": "step_1",
+      "name": "数据采集",
+      "description": "从数据源采集原始数据",
+      "handler": "tiandao.L5_0_core.data.collector.DataCollector",
+      "parameters": {"source": "database", "batch_size": 2000},
+      "dependencies": [],
+      "retry_count": 3,
+      "timeout": 60,
+      "error_handling": "retry"
+    },
+    {
+      "step_id": "step_2",
+      "name": "数据验证",
+      "description": "验证数据完整性和格式",
+      "handler": "tiandao.L5_0_core.data.validator.DataValidator",
+      "parameters": {"schema_check": true, "quality_threshold": 0.95},
+      "dependencies": ["step_1"],
+      "retry_count": 2,
+      "timeout": 60,
+      "error_handling": "continue"
+    },
+    {
+      "step_id": "step_3",
+      "name": "数据清洗",
+      "description": "清洗和预处理数据",
+      "handler": "tiandao.L5_0_core.data.cleaner.DataCleaner",
+      "parameters": {"remove_nulls": true, "normalize": true, "deduplicate": true},
+      "dependencies": ["step_2"],
+      "retry_count": 2,
+      "timeout": 120,
+      "error_handling": "continue"
+    },
+    {
+      "step_id": "step_4",
+      "name": "特征提取",
+      "description": "从数据中提取特征",
+      "handler": "tiandao.L5_0_core.data.feature_extractor.FeatureExtractor",
+      "parameters": {"method": "auto", "num_features": 100},
+      "dependencies": ["step_3"],
+      "retry_count": 1,
+      "timeout": 100,
+      "error_handling": "continue"
+    },
+    {
+      "step_id": "step_5",
+      "name": "数据分析",
+      "description": "对清洗后的数据进行分析",
+      "handler": "tiandao.L5_0_core.data.analyzer.DataAnalyzer",
+      "parameters": {"method": "machine_learning"},
+      "dependencies": ["step_4"],
+      "retry_count": 1,
+      "timeout": 200,
+      "error_handling": "fail"
+    },
+    {
+      "step_id": "step_6",
+      "name": "结果存储",
+      "description": "存储分析结果",
+      "handler": "tiandao.L5_0_core.data.storer.DataStorer",
+      "parameters": {"format": "parquet", "compression": "snappy"},
+      "dependencies": ["step_5"],
+      "retry_count": 3,
+      "timeout": 60,
+      "error_handling": "retry"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "input_source",
+      "type": "string",
+      "description": "输入数据源",
+      "required": true,
+      "enum_values": ["database", "file", "api", "stream"]
+    },
+    {
+      "name": "output_path",
+      "type": "string",
+      "description": "输出路径",
+      "required": true
+    },
+    {
+      "name": "batch_size",
+      "type": "int",
+      "description": "批处理大小",
+      "required": false,
+      "default": 2000,
+      "min_value": 100,
+      "max_value": 50000
+    },
+    {
+      "name": "quality_threshold",
+      "type": "float",
+      "description": "数据质量阈值",
+      "required": false,
+      "default": 0.95,
+      "min_value": 0.0,
+      "max_value": 1.0
+    }
+  ],
+  "metadata": {
+    "author": "admin",
+    "created_date": "2024-05-23",
+    "version_notes": "增强版本，添加数据验证、特征提取和结果存储步骤"
+  },
+  "config_description": "增强版数据处理流程，新增数据验证、特征提取和结果存储步骤",
+  "saved_at": 1716402000.0
+}

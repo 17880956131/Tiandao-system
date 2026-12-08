@@ -1,0 +1,198 @@
+information_flow:
+  description: 全脑信息流路线图（串行汇聚 + 并行发散）
+  feedback_loops:
+  - default_config: null
+    description: 丘脑-皮层循环（注意力反馈调节感觉输入增益）
+    from: attention_gating
+    name: thalamocortical_loop
+    signal_type: gain_modulation
+    speed: fast
+    to: encoding_cortex
+  - default_config: null
+    description: 前额叶→感觉皮层顶层预期（预测编码）
+    from: decision_system
+    name: prefrontal_sensory_loop
+    signal_type: prediction
+    speed: medium
+    to: encoding_cortex
+  - default_config: null
+    description: 多巴胺奖励→全脑突触可塑性（学习闭环）
+    from: reinforcement_system
+    name: dopamine_learning_loop
+    signal_type: neuromodulation
+    speed: slow
+    to: neuron_foundation
+  - default_config: null
+    description: 海马→新皮层记忆巩固（离线回放）
+    from: knowledge_memory_system
+    name: memory_consolidation_loop
+    signal_type: consolidation
+    speed: very_slow
+    to: neuron_foundation
+  micro_loop:
+    cycle_time: ~1 tick
+    description: 脑液编排器驱动的微秒级快循环（含语义脉冲通道）
+    name: brain_fluid_micro_loop
+    stages:
+    - from: cognitive_matrix
+      to: snn_encoder
+      transform: 频率→电流→脉冲序列
+    - from: semantic_spike_encoder
+      to: snn_encoder
+      transform: 语义脉冲→脑液注入（教师教学通道）
+    - from: snn_encoder
+      to: liquid_pool
+      transform: 脉冲→液态状态
+    - from: liquid_pool
+      to: snn_decoder
+      transform: STDP更新→发放率
+    - from: snn_decoder
+      to: cognitive_matrix
+      transform: 发放率→状态更新量
+    training_targets:
+    - LIF阈值参数
+    - STDP突触权重
+    - 液态侧向连接
+    - 矩阵塑性参数
+  serial_stages:
+  - brain_regions:
+    - sensory_input
+    computation: 多模态原始信号采集（视觉帧/音频流/触觉）
+    description: 感觉输入层
+    next_stage: amygdala
+    parallel: true
+    stage: sensory_input
+  - brain_regions:
+    - amygdala_system
+    computation: 对所有感觉输入做VAD情感评估 → 调制矩阵塑性和波传播速度
+    description: 杏仁核情感评估
+    next_stage: encoding
+    parallel: false
+    stage: amygdala
+  - brain_regions:
+    - encoding_cortex
+    computation: 原始信号→语义特征编码（SNN脉冲/JEPA预测/卷积特征）
+    description: 编码处理层
+    next_stage: fusion
+    parallel: true
+    stage: encoding
+  - brain_regions:
+    - multimodal_association
+    computation: 跨模态对齐 + 统一表征 + 子空间融合
+    description: 多模态融合层
+    next_stage: neuron_foundation
+    parallel: false
+    stage: fusion
+  - brain_regions:
+    - neuron_foundation
+    - cortical_minicolumn
+    - synapse_plasticity
+    - sensory_transduction
+    - cortical_microcircuit
+    - angular_gyrus
+    computation: 脉冲链加工：融合特征→LIF脉冲发放/STDP时序/脉冲编码/多模态脉冲列车，跨脑区按invoke契约消费fused
+    description: 神经元基础层（P583-S1 新增：LIF基类/阵列/自适应+STDP时序+脉冲编码器+视觉/听觉/触觉脉冲列车共8组件进统一计算图，消费fused产出s1_*键）
+    next_stage: liquid
+    parallel: true
+    stage: neuron_foundation
+  - brain_regions:
+    - liquid
+    computation: 液态时序动态处理（liquid_synapse 配置组合：多时间常数+垂直+水平，消费 fused，输出 liquid_output）
+    description: 液态动态层（P575 挂入执行链，消费融合特征；此前装配 4 组件却从未被消费）
+    next_stage: matrix_core
+    parallel: true
+    stage: liquid
+  - brain_regions:
+    - matrix_core
+    - attention_gating
+    - matrix_processors
+    computation: 状态更新 + 波传播 + 注意力聚焦 + 塑性调整
+    description: 认知矩阵核心
+    next_stage: association
+    parallel: true
+    stage: matrix_core
+  - brain_regions:
+    - knowledge_memory_system
+    - world_model_system
+    - metacognition_system
+    computation: 知识检索 + 世界模拟 + 自我监控（三路并行）
+    description: 联合加工层
+    next_stage: decision
+    parallel: true
+    stage: association
+  - brain_regions:
+    - decision_system
+    computation: 价值评估 + 策略选择 + 规划生成
+    description: 决策控制层
+    next_stage: cerebellum
+    parallel: false
+    stage: decision
+  - brain_regions:
+    - cerebellum_system
+    computation: CMAC前向预测 → 攀爬纤维误差信号 → LMS在线修正动作指令
+    description: 小脑在线修正
+    next_stage: output
+    parallel: false
+    stage: cerebellum
+  - brain_regions:
+    - language_system
+    - motor_system
+    computation: 语言生成 + 动作执行（并行输出）
+    description: 输出执行层
+    next_stage: feedback
+    parallel: true
+    stage: output
+  - brain_regions:
+    - reinforcement_system
+    - neuron_foundation
+    - liquid_state_system
+    computation: 奖励信号 → STDP更新 → 塑性调整 → 记忆巩固
+    description: 反馈学习层
+    next_stage: sleep
+    parallel: true
+    stage: feedback
+  - brain_regions:
+    - sleep_system
+    computation: 'NREM: EWC权重保护+衰减 / REM: 记忆回放 / 突触修剪（按周期自动触发）'
+    description: 睡眠巩固层
+    next_stage: null
+    parallel: false
+    stage: sleep
+  teacher_injection:
+    description: 教师语义经完整意识管道注入全脑（P40）
+    name: teacher_consciousness_injection
+    stages:
+    - brain_regions: []
+      computation: Ollama API查询→语义嵌入(768d)
+      description: 教师模型生成语义
+      stage: teacher_query
+    - brain_regions:
+      - encoding_cortex
+      computation: 语义嵌入→LIF脉冲序列(64神经元×16时间步)
+      description: 语义脉冲编码
+      stage: semantic_spike
+    - brain_regions:
+      - liquid_state_system
+      computation: 脉冲→液态STDP→发放率→认知矩阵更新Δ
+      description: 脑液微循环
+      stage: brain_fluid
+    - brain_regions:
+      - matrix_core
+      computation: 矩阵频率谱→更新认知状态
+      description: 认知矩阵状态演化
+      stage: matrix_evolve
+    - brain_regions:
+      - matrix_processors
+      computation: 矩阵状态→态矢|ψ⟩演化→Born概率→相干度变化
+      description: 希尔伯特空间态矢演化
+      stage: hilbert_evolve
+    - brain_regions:
+      - metacognition_system
+      computation: 门控→元认知→连续性→GWT广播→觉醒
+      description: 意识涌现层处理
+      stage: consciousness_layer
+    - brain_regions: []
+      computation: 教学前后ΔΦ+Δcoherence+Δawakening+Δentanglement=教学效果评分
+      description: 意识变化度量
+      stage: change_metrics
+  version: '1.0'

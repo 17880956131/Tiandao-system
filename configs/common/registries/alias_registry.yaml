@@ -1,0 +1,615 @@
+# 天道系统 — 别名注册表 + 概念重复检测 v1.0
+# ==============================================
+# 权威配置: 所有别名映射、概念去重在此集中管理。
+# PipelineValidator、_runtime_detect、TiandaoSystem 均从此加载。
+
+version: "1.1"
+description: >
+  集中化管理十类映射:
+  ⑩ 系统身份标识 (system_identity) — 所有"主系统"别名的权威映射（新增）
+  ① 管道模块别名 → TiandaoSystem 物理属性
+  ② 管道动作别名 → 候选方法名列表
+  ③ TiandaoSystem 属性命名不一致映射 (config名→实际属性名)
+  ④ 概念重复实现注册 (同一概念×多个实现)
+  ⑤ L5_0_core 薄壳路径映射 (common.L5_0_core.X → common.*.X)
+  ⑥ L4_0_engines 薄壳路径映射
+  ⑦ L4_1_models 薄壳路径映射
+  ⑧ L5_1_system 薄壳路径映射
+  ⑨ L5_2_services 薄壳路径映射
+
+# ══════════════════════════════════════════════════════════════════════
+# ⑩ 系统身份标识 — 所有"主系统"别名的权威映射
+# ══════════════════════════════════════════════════════════════════════
+# 用法: 所有代码、配置、文档中引用"主系统"时，必须使用 canonical 名称。
+#       所有历史别名、简称、英文缩写均在此集中映射。
+#       新增别名需在此注册，不得在代码中硬编码新名称。
+system_identity:
+
+  # ── 主系统（天道系统）──
+  tiandao_system:
+    canonical: "TiandaoSystem"
+    chinese: "天道系统"
+    description: "主认知系统 — 顶层单例启动器，C4业务系统中唯一的core系统"
+    aliases:
+      # 英文/代码别名
+      - "TiandaoSystem"         # 类名
+      - "tiandao"               # Python包名 / 日志记录器前缀
+      - "tiandao_system"        # 配置键名
+      - "Tiandao"               # 大写简写
+      - "天道"                   # 中文简称
+      - "天道系统"               # 中文全称
+      - "主系统"                 # 中文通用指代
+      - "主认知系统"             # 中文角色描述
+      - "core_system"           # systems_overview.yaml 中的键名
+      - "tiandao_auto_master"   # 自主学习子系统（属于 tiandao）
+    code_path: "src/common/L5_1_system/tiandao_system.py"
+    config_path: "configs/systems/tiandao/system.yaml"
+    entry_class: "TiandaoSystem"       # 单例启动类
+    _deprecated: []
+    _note: >
+      所有上述别名均指代同一个 TiandaoSystem 实例。
+      代码中应使用 `TiandaoSystem` 作为类引用，
+      配置中应使用 `tiandao` 作为键名。
+
+  # ── 主模型（全脑认知意识模型 WB-CCM）──
+  whole_brain_model:
+    canonical: "WB-CCM"
+    chinese: "全脑认知意识模型"
+    description: "三才四层架构第2层（魂）— 22脑区129组件的有机整体，主推理/训练入口"
+    aliases:
+      # 英文/代码别名
+      - "WB-CCM"                # 权威缩写
+      - "whole_brain"           # Python包名
+      - "WholeBrain"            # 大写变体
+      - "全脑"                   # 中文简称
+      - "全脑认知意识模型"       # 中文全称
+      - "主模型"                 # 历史指代（已弃用，现指WB-CCM）
+      - "whole_brain_model"     # 配置键名
+      - "brain_model"           # 简写
+    code_path: "src/whole_brain/"
+    config_path: "configs/model/cognitive/cognitive_matrix_assembly.yaml"
+    main_entry: "BrainSoul.think()"   # 主前向入口
+    _deprecated:
+      - "TiandaoCoreModel"      # 历史别名 → 现指向 SelfAssemblingModel（仅语言区组件）
+      - "self_assembling_model" # 历史别名 → 同上
+      - "主模型"                 # 易混淆，建议使用 "全脑模型" 或 "WB-CCM"
+    _note: >
+      WB-CCM 是当前的"主模型"。
+      历史上 `TiandaoCoreModel` 指代 SelfAssemblingModel（仅脑区13的语言组件），
+      现已废弃。原文件 `src/common/L4_1_models/transformer/tiandao_core_model.py`
+      已被删除，替换为兼容导入层（重定向到 SelfAssemblingModel + DeprecationWarning）。
+      所有新代码应使用 `WB-CCM` 或 `whole_brain`。
+
+  # ── 意识子系统 ──
+  consciousness:
+    canonical: "ConsciousnessDaemon"
+    chinese: "意识守护进程"
+    description: "意识涌现聚合层 — 管理Hilbert空间、ECI计算、GWT广播、觉醒判定"
+    aliases:
+      - "ConsciousnessDaemon"   # 类名
+      - "consciousness"          # 配置/记录器名
+      - "consciousness_ensemble" # 集成名
+      - "意识守护"               # 中文简称
+      - "意识守护进程"           # 中文全称
+      - "consciousness_daemon"  # 守护进程名
+    code_path: "src/whole_brain/consciousness/"
+    config_path: "configs/model/cognitive/consciousness_ensemble.yaml"
+    _deprecated: []
+    _note: >
+      ConsciousnessDaemon 在系统启动后期激活，提供 Hilbert+CognitiveMatrix 共享空间。
+      不是独立系统，是 TiandaoSystem 编排阶段中的 `consciousness` 阶段。
+
+  # ── 接口层（魂的入口）──
+  soul_interface:
+    canonical: "BrainSoul"
+    chinese: "魂接口（全脑主前向）"
+    description: "SoulInterface 的具体实现 — awaken / think / learn 三个生命周期方法"
+    aliases:
+      - "BrainSoul"             # 类名
+      - "brain_soul"            # 文件名
+      - "SoulInterface"         # 抽象基类
+      - "SoulState"             # 状态数据类
+      - "SoulWeights"           # 权重数据类
+      - "魂"                     # 中文简称
+      - "魂接口"                 # 中文描述
+      - "魂的思考入口"           # 中文功能描述
+    code_path: "src/whole_brain/interfaces/brain_soul.py"
+    main_methods:
+      - "awaken(config)"        # 初始化/唤醒
+      - "think(input_data)"     # 主前向推理
+      - "learn(data, targets)"  # 训练入口
+    _deprecated: []
+    _note: >
+      BrainSoul.think() 是 WB-CCM 的标准前向传播入口。
+      在 configs/common/registries/interface_registry.yaml 中声明为"全脑主前向"。
+
+  # ── 认知矩阵核心 ──
+  matrix_core:
+    canonical: "CognitiveMatrixCore"
+    chinese: "认知矩阵核心"
+    description: "中央可微计算引擎 — 4维张量 [timesteps, entities, relations, states]"
+    aliases:
+      - "CognitiveMatrixCore"         # 类名
+      - "cognitive_matrix_core"       # 配置名
+      - "matrix_core"                 # 简称
+      - "认知矩阵核心"                 # 中文
+      - "训练主干"                     # 功能描述
+      - "认知核心"                     # 功能描述
+      - "CognitiveConsciousnessMatrix" # 已废弃别名
+      - "EmergentConsciousnessMatrix"  # 已废弃别名
+      - "MockCognitiveMatrix"          # 已废弃别名
+    code_path: "src/common/L4_1_models/matrix/core.py"
+    config_path: "configs/model/cognitive/cognitive_matrix_assembly.yaml"
+    tensor_shape: "[10, 64, 32, 128]"
+    _deprecated:
+      - "CognitiveConsciousnessMatrix"
+      - "EmergentConsciousnessMatrix"
+      - "MockCognitiveMatrix"
+    _note: >
+      所有历史变体已收敛到 CognitiveMatrixCore 单一权威入口。
+
+  # ── 动态装配器 ──
+  brain_assembler:
+    canonical: "DynamicBrainAssembler"
+    chinese: "动态脑区装配器"
+    description: "按任务模式动态激活脑区网络 — 由 BrainSoul 内部使用，不直接暴露"
+    aliases:
+      - "DynamicBrainAssembler"           # 类名
+      - "dynamic_brain_assembler"         # 模块名(旧)
+      - "get_dynamic_brain_assembler()"   # 工厂函数
+      - "assembler"                       # 属性名 (BrainSoul.assembler)
+      - "动态脑区装配器"                   # 中文
+      - "brain_registry"                  # 旧模块名(已迁移)
+    code_path: "src/whole_brain/assembler/dynamic.py"
+    _deprecated:
+      - "dynamic_brain_assembler"        # 模块名从 dynamic_brain_assembler.py → dynamic.py
+      - "brain_registry"                 # 迁移到 registry.py
+    _note: >
+      DynamicBrainAssembler 不是独立入口，由 BrainSoul 内部持有为 self.assembler。
+      外部不应直接实例化，而应通过 BrainSoul.assembler 访问。
+
+  # ── 自主学习子系统 ──
+  auto_master:
+    canonical: "tiandao_auto_master"
+    chinese: "自主学习主系统"
+    description: "处理视频学习、日志分析、自主考试的后台子系统"
+    aliases:
+      - "tiandao_auto_master"             # 注入目标名
+      - "自主学习主系统"                   # 中文
+      - "auto_master"                     # 简称
+    _note: >
+      tiandao_auto_master 是 TiandaoSystem 的一个子系统（属性），
+      不是独立的顶层系统。在 perception_subscriptions.yaml 中注册为注入目标。
+
+# ── ⑤ L5_0_core 薄壳路径映射 (l5_0_core_thin_map) ──
+# 用法: systems/tiandao/L5_0_core/__init__.py 加载此配置构建 _LazyModuleAlias
+# 用途: 兼容 `from common.L5_0_core.X import ...` 的历史调用点,
+#      把它们透明转发到已迁移的真实模块 (通常在 common.* 下)
+# 判定: 增删条目应改此配置而不是改 __init__.py 硬编码
+l5_0_core_thin_map:
+  annotation: common.L5_0_core.annotation
+  audio: common.L5_0_core.audio
+  camera: common.L5_0_core.camera
+  cognitive: common.L5_0_core.cognitive
+  kg: common.L5_0_core.kg
+  memory: common.L5_0_core.memory
+  permissions: common.L5_0_core.permissions
+  security: common.L5_0_core.security
+  video: common.L5_0_core.video
+  vision: common.L5_0_core.vision
+  path_constants: common.L5_0_core.path_constants
+  types: common.L5_0_core.types
+  # 2026-07-08 追补: 修复 L4_SYSTEMS_WIRING_MAP §4 待打通表
+  hardware_aware_encoder: common.L4_0_engines.hardware.aware.encoder
+
+# ── ⑥ L4_0_engines 薄壳路径映射 (l4_0_engines_thin_map) ──
+# 用法: systems/tiandao/L4_0_engines/__init__.py 加载此配置构建 _LazyModuleAlias
+# 用途: 兼容 `from common.L4_0_engines.X import ...` 的历史调用点
+# 判定: 增删条目应改此配置而不是改 __init__.py 硬编码
+l4_0_engines_thin_map:
+  agents: common.L4_0_engines.agents
+  cognitive: common.L4_0_engines.cognitive
+  desktop: common.L4_0_engines.desktop
+  evolution: common.L4_0_engines.evolution
+  hardware: common.L4_0_engines.hardware
+  infra: common.L4_0_engines.infra
+  knowledge: common.L4_0_engines.knowledge
+  language: common.L4_0_engines.language
+  memory: common.L4_0_engines.memory
+  modeling: common.L4_0_engines.modeling
+  pipelines: common.L4_0_engines.pipelines
+  research: common.L4_0_engines.research
+  safety: common.L4_0_engines.safety
+  stc: common.L4_0_engines.stc
+  vision: common.L4_0_engines.vision
+  world: common.L4_0_engines.world
+
+# ── ⑦ L4_1_models 薄壳路径映射 (l4_1_models_thin_map) ──
+# 用法: systems/tiandao/L4_1_models/__init__.py 加载此配置构建 _LazyModuleAlias
+# 用途: 兼容 `from common.L4_1_models.X import ...` 的历史调用点
+# 判定: 增删条目应改此配置而不是改 __init__.py 硬编码
+l4_1_models_thin_map:
+  base: common.L4_1_models.base
+  cognitive: common.L4_1_models.cognitive
+  core: common.L4_1_models.core
+  decision: common.L4_1_models.decision
+  multimodal: common.L4_1_models.multimodal
+  neuro: common.L4_1_models.neuro
+  optical: common.L4_1_models.optical
+  transformer: common.L4_1_models.transformer
+  tts: common.L4_1_models.tts
+  vision: common.L4_1_models.vision
+  world_model: common.L4_1_models.world_model
+  iit_integration: common.L4_1_models.iit_integration
+  resource_scheduler: common.L4_1_models.resource_scheduler
+  unified_model: common.L4_1_models.unified_model
+
+# ── ⑧ L5_1_system 薄壳路径映射 (l5_1_system_thin_map) ──
+# 用法: systems/tiandao/L5_1_system/__init__.py 加载此配置构建 _LazyModuleAlias
+# 用途: 兼容 `from systems.tiandao.L5_1_system.X import ...` 的历史调用点
+# 判定: 增删条目应改此配置而不是改 __init__.py 硬编码
+l5_1_system_thin_map:
+  config: common.L5_1_system.config
+  core: common.L5_1_system.runtime
+  initializer: common.L5_1_system.initializer
+  orchestrator: common.L5_1_system.orchestrator
+  resilience: common.L5_1_system.resilience
+  router: common.L5_1_system.router
+  logging_config: common.L5_1_system.logging_config
+
+# ── ⑨ L5_2_services 薄壳路径映射 (l5_2_services_thin_map) ──
+# 用法: systems/tiandao/L5_2_services/__init__.py 加载此配置构建 _LazyModuleAlias
+# 用途: 兼容 `from systems.tiandao.L5_2_services.X import ...` 的历史调用点
+# 判定: 增删条目应改此配置而不是改 __init__.py 硬编码
+l5_2_services_thin_map:
+  core: common.L5_2_services.core
+  hardware: common.L5_2_services.hardware
+  orchestrators: common.L5_2_services.orchestrators
+  sensor: common.L5_2_services.sensor
+  adaptive: common.L5_2_services.adaptive
+  agent: common.L5_2_services.agent
+  ai: common.L5_2_services.ai
+  aligned: common.L5_2_services.aligned
+  api: common.L5_2_services.api
+  api_registry: common.L5_2_services.api_registry
+  autoglm: common.L5_2_services.autoglm
+  autonomous: common.L5_2_services.autonomous
+  block: common.L5_2_services.block
+  c4: common.L5_2_services.c4
+  chinese: common.L5_2_services.chinese
+  claw_tool: common.L5_2_services.claw_tool
+  code_execution: common.L5_2_services.code_execution
+  command: common.L5_2_services.command
+  compute: common.L5_2_services.compute
+  concept_label: common.L5_2_services.concept_label
+  consciousness: common.L5_2_services.consciousness
+  continuous: common.L5_2_services.continuous
+  convergence: common.L5_2_services.convergence
+  creativity: common.L5_2_services.creativity
+  decoders: common.L5_2_services.decoders
+  deployment: common.L5_2_services.deployment
+  detectors: common.L5_2_services.detectors
+  distributed: common.L5_2_services.distributed
+  dynamic_topology: common.L5_2_services.dynamic_topology
+  elongated: common.L5_2_services.elongated
+  emergence: common.L5_2_services.emergence
+  end: common.L5_2_services.end
+  evolution: common.L5_2_services.evolution
+  experiment: common.L5_2_services.experiment
+  fast: common.L5_2_services.fast
+  feature_assembler: common.L5_2_services.feature_assembler
+  game_theory: common.L5_2_services.game_theory
+  global: common.L5_2_services.global
+  graph: common.L5_2_services.graph
+  hot: common.L5_2_services.hot
+  imagination: common.L5_2_services.imagination
+  language: common.L5_2_services.language
+  live: common.L5_2_services.live
+  loader: common.L5_2_services.loader
+  log: common.L5_2_services.log
+  manager: common.L5_2_services.manager
+  mano: common.L5_2_services.mano
+  mathematical: common.L5_2_services.mathematical
+  micro: common.L5_2_services.micro
+  model: common.L5_2_services.model
+  module_registry: common.L5_2_services.module_registry
+  moss: common.L5_2_services.moss
+  multi: common.L5_2_services.multi
+  multimodal: common.L5_2_services.multimodal
+  multimodal_transformer: common.L5_2_services.multimodal_transformer
+  mythos: common.L5_2_services.mythos
+  neural: common.L5_2_services.neural
+  neuro: common.L5_2_services.neuro
+  odysseus: common.L5_2_services.odysseus
+  oma: common.L5_2_services.oma
+  opencli: common.L5_2_services.opencli
+  output: common.L5_2_services.output
+  parameter: common.L5_2_services.parameter
+  path: common.L5_2_services.path
+  perception: common.L5_2_services.perception
+  performance: common.L5_2_services.performance
+  physical: common.L5_2_services.physical
+  pipeline: common.L5_2_services.pipeline
+  plugin: common.L5_2_services.plugin
+  recursive: common.L5_2_services.recursive
+  registry: common.L5_2_services.registry
+  round_table: common.L5_2_services.round_table
+  routers: common.L5_2_services.routers
+  runtime: common.L5_2_services.runtime
+  runtime_validator: common.L5_2_services.runtime_validator
+  schema: common.L5_2_services.schema
+  search: common.L5_2_services.search
+  self: common.L5_2_services.self
+  self_optimizing: common.L5_2_services.self_optimizing
+  spacetime: common.L5_2_services.spacetime
+  sparse: common.L5_2_services.sparse
+  spatialclaw: common.L5_2_services.spatialclaw
+  stc: common.L5_2_services.stc
+  strip: common.L5_2_services.strip
+  task: common.L5_2_services.task
+  temporal: common.L5_2_services.temporal
+  tesseract: common.L5_2_services.tesseract
+  tianbing: common.L5_2_services.tianbing
+  tiandao: common.L5_2_services.tiandao
+  tianlao: common.L5_2_services.tianlao
+  trainer: common.L5_2_services.trainer
+  training: common.L5_2_services.training
+  trunk: common.L5_2_services.trunk
+  unified: common.L5_2_services.unified
+  virtual: common.L5_2_services.virtual
+  webwright: common.L5_2_services.webwright
+  weight: common.L5_2_services.weight
+  zero: common.L5_2_services.zero
+
+# ── ① 管道模块别名 (pipeline_module_alias) ──
+# 用法: _pipelines.yaml 的 module 字段 → TiandaoSystem 的属性名
+pipeline_module_alias:
+  screen_capture: screen_capture
+  cognitive_multimodal_loop: cognitive_system
+  snn_action_generator: spiking_cnn
+  action_executor: action_executor
+  multimodal_integration: multimodal_integration
+  triple_line_verification: triple_verifier
+  bidirectional_verification: triple_verifier
+  cognitive_matrix_unified: cognitive_system
+  unified_world_model: world_model
+  snn_lif: spiking_cnn
+  knowledge_graph: knowledge_graph
+  data_collector: data_collector
+  learning_scheduler: learning_scheduler
+  model_update_pusher: model_update_pusher
+
+# ── ② 管道动作别名 (pipeline_action_alias) ──
+# 用法: _pipelines.yaml 的 action 字段 → 实际方法名的候选列表
+pipeline_action_alias:
+  capture:   [capture, capture_frame, get_frame, read]
+  extract_features: [extract_features, extract, _extract_features, encode, process, forward, run, update_and_record]
+  detect_objects: [detect_objects, detect, analyze, predict, forward, run, process, update_and_record]
+  update_knowledge_graph: [update_knowledge_graph, add_triple, add_entity, insert, update, process, step, update_and_record]
+  process_frame: [process_frame, process, forward, update, run, step, update_and_record]
+  decode_action: [decode_action, decode, decode_spikes, generate, forward, run, update_and_record]
+  execute: [execute, run, call, trigger, dispatch, process]
+  learn_from_feedback: [learn_from_feedback, train_step, on_learn, step, update, forward, run, update_and_record]
+  receive_input: [receive_input, receive, process, fuse, forward, run, update_and_record]
+  verify: [verify, check, run_verification, validate, forward, run, update_and_record, get_timeline]
+  run_loop: [run_loop, run, step, execute, cycle, verify, validate, process, update_and_record]
+  process: [process, run, execute, forward, update, step, update_and_record, get_timeline]
+  simulate: [simulate, predict, forward, rollout, run, process]
+  verify_prediction: [verify_prediction, verify, compare, check, forward, predict, run, process]
+  update: [update, step, train_step, learn, process, run, update_and_record]
+  get_current_state: [get_current_state, get_state, state, status, process, run, forward, update_and_record]
+  forward: [forward, run, call, process, step, update, update_and_record]
+  save_snapshot: [save_snapshot, save, checkpoint, export, dump, process, update_and_record]
+  inject_knowledge: [inject_knowledge, inject, add_triple, add_entity, insert, update, process, forward, update_and_record]
+  collect: [collect, gather, sample, poll, read, update_and_record]
+  ingest: [ingest, process, update, consume, run, step, update_and_record]
+  notify_model_updated: [notify_model_updated, notify, push, broadcast, signal, process, update_and_record]
+
+# ── ③ 组件命名不一致映射 (component_name_map) ──
+# tiandao_system.json 名 → TiandaoSystem 实际属性名
+# 这是规则15的反面教材——列出来就是为了修复它
+component_name_map:
+  triple_line_verification: triple_verifier
+  bidirectional_verification_loop: verification_loop
+  dual_line_training_orchestrator: dual_line_orchestrator
+  cognitive_consciousness_matrix: cognitive_system
+  hilbert_consciousness_space: consciousness_backend
+  cognitive_hilbert_bridge: consciousness_backend
+  trainable_consciousness_bridge: continuous_bridge
+  physical_data_trainer: physical_trainer
+  output_ensemble: ensemble
+  moe: moe
+  ssm: ssm
+  selective_state_space: ssm
+  info_geo_optimizer: info_geo
+  training_pipeline_controller: infra/version
+  cognitive_execution_system: cognitive_system
+  backprop_learner: bp_learner
+  mind_map: mind_map
+  mind_map_fusion: mind_map
+  concept_graph: concept_graph
+  concept_graph_int: concept_graph
+  tokenizer: tokenizer
+  infra/data: infra/data
+  unified_singular_trainer: unified_singular_trainer
+  iit_integration: iit_system
+  meta_learning_modulator: meta_modulator
+  visual_cognitive_bridge: vc_bridge
+
+# ── ④ 概念重复实现注册 (concept_duplicates) ──
+# 核心! 每个概念列出所有独立实现, 标注"等效"关系。
+# 等效=true → 同一功能的不同版本, 应合并
+# 等效=false → 同名但不同功能, 允许共存
+
+concept_duplicates:
+
+  attention:
+    description: "注意力机制 — 最严重的碎片化, ~65个类"
+    primary: UnifiedAttention
+    primary_file: ""
+    used_by_system: enhanced_cognitive_attention
+    variants:
+      - name: FourHeadAttention
+        file: src/common/L4_1_models/transformer/four_head_attention.py
+        equivalent: true
+      - name: EnhancedFourHeadAttention
+        file: src/common/L4_1_models/transformer/optimized_four_head_attention.py
+        equivalent: true
+      - name: FinalOptimizedFourHeadAttention
+        file: src/common/L4_1_models/transformer/final_optimized_attention.py
+        equivalent: true
+      - name: SlidingWindowFourHeadAttention
+        file: src/common/L4_1_models/transformer/sparse_attention.py
+        equivalent: false
+        note: "滑窗变体, 不同算法"
+      - name: EnhancedCognitiveAttention
+        file: src/common/L4_1_models/transformer/enhanced_attention.py
+        equivalent: true
+      - name: SocialAttention
+        file: src/common/L4_1_models/transformer/social_attention.py
+        equivalent: false
+        note: "社交注意力, 不同算法"
+    merge_status: consolidated_to_primary
+    priority: critical
+
+  world_model:
+    description: "世界模型 — 双重目录实现, 48个类"
+    primary: HierarchicalJEPAWorldModel
+    primary_file: src/common/L4_1_models/cognitive/jepa/world_model/hierarchical/world/model.py
+    used_by_system: hierarchical_jepa
+    variants:
+      - name: UnifiedWorldModelEnhanced
+        file: src/common/L4_1_models/cognitive/unified_world_model.py
+        equivalent: true
+      - name: SimplifiedWorldModel
+        file: src/common/L4_1_models/cognitive/world_model_simplified.py
+        equivalent: true
+      - name: SimplifiedWorldModel
+        file: src/common/L4_1_models/world_model/models/simplified_model.py
+        equivalent: true
+        note: "重名! cognitive和world_model目录各自定义"
+      - name: FastWorldModel
+        file: src/common/L4_1_models/cognitive/world_model_simplified.py
+        equivalent: true
+      - name: FastWorldModel
+        file: src/common/L4_1_models/world_model/models/simplified_model.py
+        equivalent: true
+        note: "重名! 同上"
+    merge_status: acknowledged_dual_track
+    priority: critical
+
+  verification:
+    description: "验证机制 — 56个验证类"
+    primary: TripleLineVerification
+    primary_file: src/common/L4_1_models/cognitive/triple/line/verification.py
+    used_by_system: triple_verifier
+    variants:
+      - name: BidirectionalVerificationLoop
+        file: src/common/L4_1_models/cognitive/bidirectional_loop_core.py
+        equivalent: true
+        note: "已被 used_by_system 使用(verification_loop属性)"
+      - name: TeacherGuidedVerification
+        file: src/common/L4_1_models/cognitive/external_teacher.py
+        equivalent: false
+        note: "外部教师, 依赖外部API(目前未启用)"
+      - name: PipelineValidator
+        file: src/common/L5_0_core/infra/validator.py
+        equivalent: false
+        note: "管道可执行性验证, 不同用途"
+    merge_status: partially_merged_dual_line
+    priority: high
+
+  fusion:
+    description: "多模态融合 — 42个融合类"
+    primary: MultimodalFusion
+    primary_file: src/common/L4_1_models/multimodal/__init__.py
+    used_by_system: multimodal_integration
+    variants:
+      - name: MindMapEnhancedFusion
+        file: src/common/L4_1_models/multimodal/mind_map_enhanced_fusion.py
+        equivalent: true
+      - name: ScaleBalancedFusion
+        file: src/common/L5_0_core/omni_engine.py
+        equivalent: true
+    merge_status: consolidated_to_primary
+    priority: high
+
+  encoder:
+    description: "编码器/解码器 — 63个encoder类"
+    primary: VisionEncoder
+    primary_file: src/common/L4_1_models/sensory/vision_encoder.py
+    variants:
+      - name: VisionEncoder
+        file: src/common/L4_1_models/cognitive/vision_encoder.py
+        equivalent: true
+        note: "系统使用的视觉编码器"
+      - name: VisionEncoder
+        file: src/common/L4_1_models/world_model/components/perception_vision_encoder.py
+        equivalent: true
+        note: "重名! world_model目录独立定义"
+      - name: VisionEncoder
+        file: src/common/L4_1_models/visual/encoder.py
+        equivalent: true
+        note: "重名! visual目录独立定义"
+      - name: LanguageEncoder
+        file: src/common/L4_1_models/cognitive/language_encoder.py
+        equivalent: false
+      - name: LanguageEncoder
+        file: src/common/L4_1_models/cognitive/vla_core.py
+        equivalent: false
+    merge_status: acknowledged_per_domain
+    priority: high
+
+  consciousness_matrix:
+    description: "认知意识矩阵 — 31个类"
+    primary: CognitiveMatrixCore
+    primary_file: src/common/L4_1_models/matrix/core.py
+    used_by_system: cognitive_system
+    variants:
+      - name: CognitiveConsciousnessMatrix
+        file: src/common/L4_1_models/matrix/core.py
+        equivalent: true
+        note: "DEPRECATED 别名, 已收敛到 CognitiveMatrixCore"
+      - name: EmergentConsciousnessMatrix
+        file: src/common/L4_1_models/matrix/core.py
+        equivalent: true
+        note: "DEPRECATED 别名, 已收敛到 CognitiveMatrixCore"
+      - name: MockCognitiveMatrix
+        file: src/common/L4_1_models/matrix/core.py
+        equivalent: true
+        note: "DEPRECATED(Mock) 别名, 已收敛到 CognitiveMatrixCore"
+      - name: CognitiveMatrixUnified
+        file: src/common/L4_1_models/matrix/variants/unified.py
+        equivalent: false
+        note: "统一变体, 不同实现策略"
+      - name: MultimodalCognitiveMatrix
+        file: src/common/L4_1_models/matrix/variants/multimodal.py
+        equivalent: false
+        note: "多模态变体, 不同实现策略"
+      - name: HilbertConsciousnessSpace
+        file: src/common/L5_0_core/hilbert_consciousness_space.py
+        equivalent: false
+      - name: ConsciousnessContinuityOrchestrator
+        file: src/common/L5_0_core/consciousness_continuity.py
+        equivalent: false
+    merge_status: consolidated_to_cognitive_matrix_core
+    priority: high
+    _arch_note: |
+      所有变体已收敛到 CognitiveMatrixCore 单一权威入口。
+      CognitiveConsciousnessMatrix/EmergentConsciousnessMatrix/MockCognitiveMatrix
+      保留为 DEPRECATED 别名以保证向后兼容。
+
+  brainstorm:
+    description: "创意/头脑风暴 — 9个类, 但实际是 brainstorm+brainfluid两个概念"
+    primary: BrainstormPipeline
+    primary_file: src/common/L4_0_engines/cognitive/imagination/pipeline.py
+    used_by_system: brainstorm_engine
+    variants:
+      - name: BrainstormEngine
+        file: src/common/L5_0_core/imagination_engine.py
+        equivalent: true
+      - name: CognitiveBrainstorm
+        file: src/common/L4_1_models/cognitive/cognitive_brainstorm.py
+        equivalent: true
+    merge_status: consolidated_to_primary
+    priority: medium

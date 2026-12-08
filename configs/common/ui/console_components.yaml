@@ -1,0 +1,106 @@
+# [P452] 项目端控制台组件配置（控制端，配置驱动 + 热更新）
+# 与 hud/workstation/mobile 构成多端统一配置体系；本配置仅供项目端控制台
+# /console 使用（权限高于普通客户端）。改此文件即时生效（前端轮询热更新）。
+version: "1.0"
+interface_type: "console"
+page_title: "天道控制台"
+layout: "grid"
+grid:
+  cols: 3
+  gap: 12
+theme:
+  bg: "#0d1117"
+  text: "#e6edf3"
+  accent: "#2f81f7"
+  warn: "#d29922"
+  error: "#f85149"
+components:
+  # [P452] 神经活动视图（复用 P449 拓扑 + 负载；仅控制端）
+  - id: neural_view
+    type: panel
+    title: "神经活动视图"
+    api: "/api/console/activity"
+    poll_ms: 3000
+    display: "topology"
+    access: control
+
+  # [P452] 认知负载（P449 B5；仅控制端）
+  - id: cognitive_load
+    type: panel
+    title: "认知负载"
+    api: "/api/console/status"
+    poll_ms: 3000
+    display: "load"
+    access: control
+
+  # [P452] 训练健康（P449 B6；仅控制端）
+  - id: training_monitor
+    type: panel
+    title: "训练健康"
+    api: "/api/console/status"
+    poll_ms: 5000
+    display: "monitor"
+    access: control
+
+  # [P452] 系统状态（对接 P395 监控面；只读端也可看）
+  - id: system_status
+    type: panel
+    title: "系统状态"
+    api: "/api/console/system"
+    poll_ms: 5000
+    display: "system"
+    access: readonly
+
+  # [P452] 组件管理（统一管理面，仅控制端）
+  - id: component_manager
+    type: panel
+    title: "组件管理"
+    api: "/api/console/components"
+    poll_ms: 5000
+    display: "manage_components"
+    access: control
+
+  # [P452] 配置管理（统一管理面，仅控制端）
+  - id: config_manager
+    type: panel
+    title: "配置管理"
+    api: "/api/console/config"
+    poll_ms: 0
+    display: "manage_config"
+    access: control
+
+  # [P456] 缓存体系命中率（KV 量化 / 显式缓存 / 记忆压缩，只读端也可看）
+  - id: cache_stats
+    type: panel
+    title: "缓存命中率"
+    api: "/api/console/cache_stats"
+    poll_ms: 5000
+    display: "cache_stats"
+    access: readonly
+
+  # [P464] 训练日志（P463 运行时持续学习真实产出：累计步 + tick loss，仅控制端）
+  - id: training_log
+    type: panel
+    title: "训练日志"
+    api: "/api/console/training_log"
+    poll_ms: 3000
+    display: "training_log"
+    access: control
+
+  # [P512-HUD] 第一人称视觉 HUD（硬件池最新摄像头帧 → 自显示；无摄像头诚实降级）
+  - id: vision_hud
+    type: panel
+    title: "第一人称视觉 HUD"
+    api: "/api/console/vision"
+    poll_ms: 2000
+    display: "vision_hud"
+    access: control
+
+  # [P1036] 模型提供者设置（选模型/填端点/密钥环境变量；写回 model_providers.yaml，不轮询）
+  - id: model_settings
+    type: panel
+    title: "模型提供者设置"
+    api: "/api/console/model_providers"
+    poll_ms: 0
+    display: "model_settings"
+    access: control

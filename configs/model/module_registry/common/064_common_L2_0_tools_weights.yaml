@@ -1,0 +1,29 @@
+_meta:
+  shard: '064'
+  key: common.L2_0_tools.weights
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.weights.export_bridge
+  python_path: common.L2_0_tools.weights.export_bridge
+  module_type: submodule
+  description: weight export bridge 模块
+  parent_id: tiandao.L2_0_tools.weights
+  brain_region: association
+  class_name: export_bridge
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.weights.export_bridge
+  status: infra_sink
+- module_id: common.L2_0_tools.weights.provenance
+  python_path: common.L2_0_tools.weights.provenance
+  module_type: submodule
+  description: weight provenance 模块
+  parent_id: tiandao.L2_0_tools.weights
+  brain_region: association
+  class_name: provenance
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.weights.provenance
+  status: infra_sink

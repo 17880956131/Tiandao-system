@@ -1,0 +1,56 @@
+version: "1.0"
+description: "Hilbert 意识空间 + 脑液编排器 概念配置 — 从 bootstrap.py 硬编码提取"
+
+hilbert_space:
+  dim: 64
+  concepts:
+    - { name: "自我", prior_weight: 1.0 }
+    - { name: "感知", prior_weight: 0.8 }
+    - { name: "语言", prior_weight: 0.6 }
+    - { name: "知识", prior_weight: 0.6 }
+    - { name: "学习", prior_weight: 0.5 }
+    - { name: "认知", prior_weight: 0.5 }
+    - { name: "推理", prior_weight: 0.4 }
+    - { name: "逻辑", prior_weight: 0.4 }
+    - { name: "情感", prior_weight: 0.3 }
+    - { name: "记忆", prior_weight: 0.3 }
+    - { name: "想象", prior_weight: 0.2 }
+  hamiltonian:
+    coupling_base: 0.05
+    coupling_noise: 0.03
+    description: "H[i,j] = coupling_base + coupling_noise * random()"
+
+brain_fluid:
+  concepts:
+    - "学习"
+    - "思考"
+    - "探索"
+    - "记忆"
+    - "专注"
+    - "创造"
+    - "推理"
+    - "感知"
+    - "好奇"
+    - "变化"
+    - "新"
+    - "运动"
+    - "亮"
+    - "暗"
+    - "声音"
+    - "静止"
+    - "暖"
+    - "冷"
+    - "清晰"
+    - "视觉"
+    - "注意"
+    - "理解"
+    - "知识"
+    - "发现"
+    - "系统"
+    - "自"
+    - "主"
+    - "训"
+    - "练"
+    - "重构"
+    - "注意力"
+    - "模式"

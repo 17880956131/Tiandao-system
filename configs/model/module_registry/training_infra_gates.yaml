@@ -1,0 +1,24 @@
+# 训练基础设施模块登记（P543 包2/包4a）
+# ============================================
+# 口径说明（规则 X / 注册闸门）：本文件非数字前缀分片，不被 ModuleRegistry 的
+# [0-9]*.yaml glob 加载；下列两个模块由代码按模块路径直 import（不经注册表
+# resolve）。本文件仅为文档性登记与职责说明，status 描述直连接线状态，不代表
+# 已进活跃 ModuleRegistry。provides 仅标注真实职责，不编造算法能力。
+
+auto_trainable_adapter:
+  file: "src/common/L4_0_engines/training/unified_bridge/auto_trainable_adapter.py"
+  class: "AssemblyManifestMismatchError"
+  provides: ["assembly_scan"]
+  requires: []
+  status: wired_direct_import
+  description: "基础设施模块：从 DynamicBrainAssembler._regions 扫描可训练组件 + 装配一致性闸门（declared vs assembled diff 硬失败拒训）。直 import 接线，不经注册表；非算法组件。"
+  created: "2026-11-11"
+
+memory_budget:
+  file: "src/common/L4_0_engines/training/unified_bridge/memory_budget.py"
+  class: "MemoryBudgetGate"
+  provides: ["memory_gate"]
+  requires: []
+  status: wired_direct_import
+  description: "基础设施模块：训练内存预算闸门（assert_room / MemoryBudgetGate），按 16 B/参估算 need，超限抛 memory_budget_exceeded。直 import 接线，不经注册表；非算法组件。"
+  created: "2026-11-11"

@@ -1,0 +1,19 @@
+# 统一价值吸收决策器配置（P47 数据唯一来源与价值吸收）
+#
+# 用户讨论固化："运行时产生的数据记忆由谁来选有价值的部分"——
+# 不是单一自然选择，是四层可审计机制共同选择（ValueAbsorber 编排）：
+#   门1 validity   感知质量（真实/有效，非空/非纯 simulated 标注）
+#   门2 meaning    意义幻觉（复用 HallucinationKanJudge，未训练/异常 L8 跳过）
+#   门3 regularity 规律验证（KG 实体命中率，KG 不可用 L8 跳过）
+#   门4 evidence   演化记忆（复用 P43 证据链：反思结构化程度）
+# 汇总：absorb = 门1 且 (门2 过或跳过) 且 (门3 过或跳过) 且 (门4 过或跳过)
+# L8：enabled=false（默认）= 不过滤，next_batch 原行为零回归；
+#     任一判定器不可用 → 跳过该门（log），不 crash。
+value_absorber:
+  enabled: false       # 总开关（false=零回归无条件吸收；true=训练取数前价值过滤）
+  threshold: 0.5       # 门2 意义判定接受阈值（KAN 幻觉概率）
+  gates:
+    validity: true     # 门1 数据有效性
+    meaning: true      # 门2 意义幻觉（复用幻觉 KAN）
+    regularity: true   # 门3 规律（KG 命中率）
+    evidence: true     # 门4 证据链（P43 结构化反思）

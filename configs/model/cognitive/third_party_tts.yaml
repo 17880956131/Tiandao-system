@@ -1,0 +1,11 @@
+description: 第三方 TTS 桥（Piper onnx 本地离线）— 文本 → 16k 波形，机制验证 + 增量训练语料
+third_party_tts:
+  backend: piper
+  config_path: data/models/piper/zh_CN-huayan-medium.onnx.json
+  enabled: true
+  model_path: data/models/piper/zh_CN-huayan-medium.onnx
+  output_sample_rate: 16000
+  rate_per_min: 6            # 桌宠自动表演 12s 一次（5/min）需 ≥6/min，防 503；环境变量可覆盖
+  sample_rate: 22050
+  sediment: true
+version: '1.0'

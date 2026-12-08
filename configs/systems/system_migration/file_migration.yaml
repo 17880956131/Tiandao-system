@@ -1,0 +1,346 @@
+# ══════════════════════════════════════════════════════════════
+#  天道系统 — 文件迁移映射表 v1.0
+#
+#  目的：追踪三才四层架构迁移中所有文件的旧→新路径变化
+#  规则：本文件是迁移映射的唯一权威来源，所有硬编码路径应
+#        通过 system_migration.py 解析器查询
+#
+#  格式:
+#    old_path:           旧命名空间路径（字符串形式）
+#    new_path:           新命名空间路径（字符串形式）
+#    status:             found | renamed | split | not_found
+#    split_targets:      如果 split，列出所有目标路径
+#    note:               变更说明
+# ══════════════════════════════════════════════════════════════
+
+version: "1.0"
+description: "三才四层架构迁移 — 旧路径→新路径映射表"
+
+# ══ 包级别命名空间映射（旧顶层包 → 新路径）══
+namespace_mappings:
+  tiandao_core:    systems.tiandao    # 或 common.*
+  tiandao_modules: systems.tiandao    # 或 common.*
+  tiandao_base:    common.L3_0_base
+  tiandao_app:     systems.tiandao
+  # tiandao. → 前缀变体（缺 systems. 前缀）
+  tiandao.L5_0_core:  systems.tiandao.L5_0_core
+  tiandao.L4_1_models: systems.tiandao.L4_1_models
+  tiandao.L4_0_engines: systems.tiandao.L4_0_engines
+
+# ══ 模块级迁移（具体文件映射）══
+modules:
+  # ── 感觉输入层 ──
+  - old: "tiandao_core.models.cognitive.vision_encoder"
+    new: "common.L4_1_models.sensory.vision_encoder"
+    status: found
+    note: "视觉编码器 → common/L4_1_models/sensory/"
+
+  - old: "tiandao_core.models.cognitive.audio_models"
+    new: "common.L4_1_models.sensory.audio_models"
+    status: found
+    note: "音频编码器 → common/L4_1_models/sensory/"
+
+  - old: "tiandao_core.models.cognitive.triple_line_verification"
+    new: "systems.tiandao.L4_1_models.cognitive.triple.line.verification"
+    status: renamed
+    note: "三重验证 → 按金字塔沉积拆为子目录"
+
+  - old: "tiandao.L4_1_models.cognitive.vision_encoder"
+    new: "common.L4_1_models.sensory.vision_encoder"
+    status: found
+    note: "视觉编码器（无 systems 前缀旧引用）"
+
+  # ── 知识图谱 ──
+  - old: "tiandao.L4_1_models.cognitive.knowledge_graph"
+    new: "systems.tiandao.L4_0_engines.knowledge.graph"
+    status: split
+    split_targets:
+      - "systems.tiandao.L5_0_core.kg"
+      - "systems.tiandao.L4_0_engines.knowledge.graph"
+      - "common.L3_0_base.models_cognitive.kg.graph"
+    note: "知识图谱 → 拆入 L3/L4/L5 三层"
+
+  # ── 意识/希尔伯特 ──
+  - old: "tiandao_modules.core.hilbert_consciousness_space"
+    new: "common.L4_1_models.hilbert.consciousness_space"
+    status: found
+    note: "希尔伯特意识空间 → common/L4_1_models/hilbert/"
+
+  - old: "tiandao_core.core.trainable_consciousness_bridge"
+    new: "systems.tiandao.L4_0_engines.cognitive.integrations.bridges.trainable.consciousness"
+    status: split
+    split_targets:
+      - "systems.tiandao.L4_0_engines.cognitive.integrations.bridges.trainable.consciousness"
+      - "systems.tiandao.L4_0_engines.cognitive.integrations.bridges.creativity.consciousness"
+    note: "意识桥 → 按训练/创意拆为多个变体"
+
+  # ── JEPA ──
+  - old: "tiandao.L4_1_models.cognitive.jepa.world_model.jepa_encoder"
+    new: "systems.tiandao.L4_1_models.cognitive.jepa.world_model.jepa_encoder"
+    status: found
+    note: "JEPA 编码器 → 仅添加 systems. 前缀"
+
+  # ── 融合权重 ──
+  - old: "tiandao_core.models.core.fusion_weight"
+    new: "systems.tiandao.L4_1_models.core.fusion_weight"
+    status: found
+    note: "融合权重 → systems/tiandao/L4_1_models/core/"
+
+  # ── 认知矩阵 ──
+  - old: "tiandao.L4_1_models.cognitive.cognitive_matrix_unified"
+    new: "common.L4_1_models.matrix.variants.unified"
+    status: renamed
+    note: "认知矩阵统一 → 重命名为 matrix/variants/unified，核心拆为 matrix/core.py"
+
+  - old: "tiandao.L4_1_models.cognitive.cognitive_matrix_unified"
+    new: "common.L4_1_models.matrix.core"
+    status: renamed
+    note: "认知矩阵核心 → matrix/core.py (CognitiveMatrixCore)"
+
+  # ── 自进化模型 ──
+  - old: "tiandao.L4_0_engines.evolution.self_evolving.self_evolving_model"
+    new: "systems.tiandao.L4_0_engines.evolution.self_evolving.self.evolving.model"
+    status: found
+    note: "自进化模型 → 按金字塔沉积拆子目录"
+
+  # ── L5_0_core 模块（缺 systems 前缀） ──
+  - old: "tiandao.L5_0_core.camera_eye"
+    new: "systems.tiandao.L4_0_engines.vision.sources.camera_eye"
+    status: found
+    note: "摄像头眼 → 沉积到引擎层 vision/sources/"
+
+  - old: "tiandao.L5_0_core.audio_perception_loop"
+    new: "systems.tiandao.L4_0_engines.cognitive.perception.loops.audio"
+    status: found
+    note: "音频感知循环 → 沉积到引擎层"
+
+  - old: "tiandao.L5_0_core.consciousness_daemon"
+    new: "systems.tiandao.L4_0_engines.cognitive.consciousness.variants.daemon"
+    status: found
+    note: "意识守护进程 → consciousness/variants/daemon.py"
+
+  - old: "tiandao.L5_0_core.dream_time_model"
+    new: "common.L4_1_models.dream.core"
+    status: found
+    note: "梦境时间模型 → common/L4_1_models/dream/core.py"
+
+  - old: "tiandao.L5_0_core.integrity_checker"
+    new: "common.L2_0_tools.integrity_checker"
+    status: found
+    note: "完整性检查器 → 下沉到 L2 工具层"
+
+  - old: "tiandao.L5_0_core.recursive_safety_guard"
+    new: "systems.tiandao.L4_0_engines.safety.recursive.safety.guard"
+    status: split
+    split_targets:
+      - "systems.tiandao.L4_0_engines.safety.recursive.safety.guard"
+      - "systems.tiangui.recursive_safety"
+    note: "递归安全守卫 → 天道引擎层 + 天规独立系统"
+
+  - old: "tiandao.L5_0_core.yolo_vision_chain"
+    new: "systems.tiandao.L4_0_engines.vision.yolo.vision.chain"
+    status: found
+    note: "YOLO视觉链 → 引擎层 vision/yolo/"
+
+  - old: "tiandao.L5_0_core.perception_bridge"
+    new: "systems.tiandao.L4_0_engines.cognitive.integrations.variants.perception"
+    status: found
+    note: "感知桥 → cognitive/integrations/variants/"
+
+  - old: "tiandao.L5_0_core.introspect_engine"
+    new: "systems.tiandao.L4_0_engines.cognitive.metacognition.introspector"
+    status: split
+    split_targets:
+      - "systems.tiandao.L4_0_engines.cognitive.metacognition.introspector"
+      - "systems.tiandao.L4_0_engines.cognitive.introspection.introspect_integration"
+      - "systems.tiandao.L4_0_engines.pipelines.meta.introspector"
+      - "common.L4_1_models.reasoning.introspection"
+    note: "自省引擎 → 分散到 metacognition/pipelines/reasoning/introspection"
+
+  - old: "tiandao.L5_0_core.optical_flow"
+    new: "systems.tiandao.L4_1_models.world_model.component_set.perception.optical.flow"
+    status: found
+    note: "光流 → world_model/component_set/perception/optical/"
+
+  - old: "tiandao.L5_0_core.safety_guard"
+    new: "systems.tiandao.L4_0_engines.safety.security.shield"
+    status: renamed
+    note: "安全守卫 → 类名已改为 Shield，功能拆入 safety/security/"
+
+  # ── 其他 ──
+  - old: "tiandao_modules.core.task_engine"
+    new: "systems.tiandao.L4_0_engines.pipelines.tasks.task_engine"
+    status: found
+    note: "任务引擎 → pipelines/tasks/"
+
+  - old: "tiandao.L5_0_core.embodied_pipeline"
+    new: ""
+    status: not_found
+    note: "具身管道 — 独立文件不存在，功能已集成到其他模块"
+
+  - old: "tiandao.L5_0_core.embodied_camera"
+    new: ""
+    status: not_found
+    note: "具身摄像头 — 不存在，由 camera_eye.py + camera/source/wrapper.py 覆盖"
+
+  - old: "tiandao.L5_0_core.sentiment_engine"
+    new: ""
+    status: not_found
+    note: "情感引擎 — 在当前代码库中完全不存在"
+
+  - old: "tiandao.L5_0_core.triple_bridge"
+    new: ""
+    status: not_found
+    note: "三重桥 — 独立模块不存在，可能已集成到流水线调度"
+
+  # ── 2026-07-06 新增：research 引擎 *_engine → engine 重命名 ──
+  # 这些模块真实存在，只是文件名从 <name>_engine.py 简化为 engine.py
+
+  - old: "systems.tiandao.L4_0_engines.research.mythos.mythos_engine"
+    new: "common.L4_0_engines.research.mythos.engine"
+    status: renamed
+    note: "mythos_engine → engine（去冗余前缀）"
+
+  - old: "systems.tiandao.L4_0_engines.research.oma.oma_engine"
+    new: "common.L4_0_engines.research.oma.engine"
+    status: renamed
+    note: "oma_engine → engine"
+
+  - old: "systems.tiandao.L4_0_engines.research.omni.omni_engine"
+    new: "common.L4_0_engines.research.omni.engine"
+    status: renamed
+    note: "omni_engine → engine"
+
+  - old: "systems.tiandao.L4_0_engines.research.tesseract.tesseract_engine"
+    new: "common.L4_0_engines.research.tesseract.engine"
+    status: renamed
+    note: "tesseract_engine → engine"
+
+  - old: "systems.tiandao.L4_0_engines.research.turboquant.turboquant_engine"
+    new: "common.L4_0_engines.research.turboquant.engine"
+    status: renamed
+    note: "turboquant_engine → engine（另有 engine_core.py）"
+
+  - old: "systems.tiandao.L4_0_engines.research.autoglm.autoglm_engine"
+    new: "common.L4_0_engines.research.autoglm.engine"
+    status: renamed
+    note: "autoglm_engine → engine"
+
+  - old: "systems.tiandao.L4_0_engines.research.odysseus.odysseus_infra"
+    new: "common.L4_0_engines.research.odysseus.infra"
+    status: renamed
+    note: "odysseus_infra → infra"
+
+  # ── 2026-10-03 P484 新增：独立部署子系统旧路径别称衍射 ──
+  - old: "deployments.config_manager"
+    new: "deployments.config"
+    status: renamed
+    note: "P484 部署子系统：config_manager.py → config.py（类名不变，仅文件改名）"
+  - old: "deployments.unified_deployment"
+    new: "deployments.unified"
+    status: renamed
+    note: "P484 部署子系统：unified_deployment.py → unified.py"
+  - old: "deployments.monitor_ai_security"
+    new: "deployments.monitor"
+    status: renamed
+    note: "P484 部署子系统：monitor_ai_security.py → monitor.py"
+  - old: "deployments.update_ai_security"
+    new: "deployments.update"
+    status: renamed
+    note: "P484 部署子系统：update_ai_security.py → update.py"
+  - old: "deployments.knowledge_ai_security"
+    new: "deployments.knowledge"
+    status: renamed
+    note: "P484 部署子系统：knowledge_ai_security.py → knowledge.py"
+  - old: "ai_security_defense"
+    new: "common.L5_0_core.security.defense.defense_core"
+    status: split
+    note: "P168 拆分：ai_security_defense.py 拆到 L5_0_core/security（AISecurityDefenseCore 类名不变）"
+  - old: "common.ai_security_defense"
+    new: "common.L5_0_core.security.defense.defense_core"
+    status: split
+    note: "P168 拆分后模块路径别名"
+
+  # ── 2026-10-03 P484 阶段3：unified_imports.py 手写"迁移后路径对照"注释配置化 ──
+  # 原注释（systems/tiandao/unified_imports.py 顶部）散落 6 条映射，收进本表统一管辖，
+  # 将来代码若引用旧 systems.tiandao.* 路径可经 resolve_path 衍射。
+  - old: "systems.tiandao.L5_0_core.tools"
+    new: "common.L5_2_services.claw_tool"
+    status: renamed
+    note: "unified_imports 对照：L5_0_core.tools → claw_tool"
+  - old: "systems.tiandao.L5_0_core.security"
+    new: "common.L5_0_core.security"
+    status: renamed
+    note: "unified_imports 对照：L5_0_core.security → common.L5_0_core.security"
+  - old: "systems.tiandao.L5_2_services.command"
+    new: "common.L5_2_services.command"
+    status: renamed
+    note: "unified_imports 对照：command 平移"
+  - old: "systems.tiandao.L5_0_core.path_resolver"
+    new: "common.L2_0_tools.path.resolver"
+    status: renamed
+    note: "unified_imports 对照：path_resolver → L2_0_tools/path/resolver"
+  - old: "systems.tiandao.L5_0_core.module_id"
+    new: "common.L4_0_engines.infra.module_id"
+    status: renamed
+    note: "unified_imports 对照：module_id → L4_0_engines/infra/module_id"
+  - old: "systems.tiandao.L4_1_models"
+    new: "common.L4_1_models.neural.subspace"
+    status: renamed
+    note: "unified_imports 对照：L4_1_models → neural/subspace"
+
+# ══ 通用规则（自动匹配，无需逐条登记）══
+auto_rules:
+  - pattern: "tiandao.L5_0_core.{rest}"
+    replacement: "systems.tiandao.L5_0_core.{rest}"
+    description: "仅添加 systems. 前缀"
+
+  - pattern: "tiandao.L4_1_models.{rest}"
+    replacement: "systems.tiandao.L4_1_models.{rest}"
+    description: "仅添加 systems. 前缀"
+
+  - pattern: "tiandao.L4_0_engines.{rest}"
+    replacement: "systems.tiandao.L4_0_engines.{rest}"
+    description: "仅添加 systems. 前缀"
+
+  - pattern: "tiandao_core.{rest}"
+    replacement: "systems.tiandao.{rest}"
+    description: "tiandao_core → systems.tiandao"
+
+  - pattern: "tiandao_modules.{rest}"
+    replacement: "systems.tiandao.{rest}"
+    description: "tiandao_modules → systems.tiandao"
+
+  - pattern: "tiandao_app.{rest}"
+    replacement: "systems.tiandao.{rest}"
+    description: "tiandao_app → systems.tiandao"
+
+  - pattern: "tiandao_base.{rest}"
+    replacement: "common.L3_0_base.{rest}"
+    description: "tiandao_base → common.L3_0_base"
+
+  # ── 2026-07-06 新增：缺失的 L1/L2/L3/common 自动补全 ──
+
+  - pattern: "tiandao.L2_0_tools.{rest}"
+    replacement: "common.L2_0_tools.{rest}"
+    description: "tiandao.L2_0_tools → common.L2_0_tools（L2 工具层已在 common）"
+
+  - pattern: "tiandao.L3_0_base.{rest}"
+    replacement: "common.L3_0_base.{rest}"
+    description: "tiandao.L3_0_base → common.L3_0_base（L3 基类层已在 common）"
+
+  - pattern: "tiandao.L1_0_definitions.{rest}"
+    replacement: "common.L1_0_definitions.{rest}"
+    description: "tiandao.L1_0_definitions → common.L1_0_definitions（L1 定义层已在 common）"
+
+  - pattern: "systems.tiandao.core.{rest}"
+    replacement: "common.L5_0_core.{rest}"
+    description: "systems.tiandao.core → common.L5_0_core（core 别名收敛）"
+
+  - pattern: "systems.tiandao.models.{rest}"
+    replacement: "systems.tiandao.L4_1_models.{rest}"
+    description: "systems.tiandao.models → systems.tiandao.L4_1_models（模型层标准路径）"
+
+  - pattern: "foundation.L3_0_base.{rest}"
+    replacement: "common.L3_0_base.{rest}"
+    description: "foundation.L3_0_base → common.L3_0_base（旧命名空间 foundation 统一为 common）"

@@ -1,0 +1,49 @@
+# Sana世界模型优化器配置
+# 参考: Sana (NVlabs/MIT, ICLR 2025 Oral)
+
+sana_optimizer:
+  # 基础维度
+  state_dim: 256
+  num_flow_steps: 20
+  num_attention_heads: 8
+  condition_dim: 64
+  
+  # Flow Matching 配置
+  flow_matching:
+    integration_method: euler  # euler | rk4
+    noise_scale: 0.01
+    condition_type: chi  # CHI条件增强
+    
+  # 注意力配置 (LiteLA: O(Nd²) 复杂度)
+  attention:
+    type: lite_la
+    dropout: 0.1
+    num_heads: 8
+    
+  # 自适应融合配置 (adaLN-Single)
+  fusion:
+    # 物理预测权重范围
+    physics_weight_range: [0.3, 0.5]
+    # 扩散预测权重范围
+    diffusion_weight_range: [0.2, 0.4]
+    # 记忆状态权重范围
+    memory_weight_range: [0.1, 0.3]
+    # 时间自适应: t=0时偏向物理, t=1时偏向扩散
+    time_adaptive: true
+    
+  # 空间编码器配置 (GLUMBConv)
+  spatial_encoder:
+    kernel_size: 3
+    expansion_ratio: 4
+    activation: gelu
+    
+  # 历史缓冲区
+  history:
+    state_history_size: 16
+    fusion_history_size: 50
+    
+  # 性能调优
+  performance:
+    use_amp: true  # 自动混合精度
+    gradient_checkpointing: true
+    compile_mode: default  # torch.compile

@@ -1,0 +1,140 @@
+# 装配资源档位与配额（P1001，2026-11-06）
+# 目的：解决"装配只看静态配置、装完才告警"的缺口——
+#   装配前按整机可用内存选档位，档位决定可装配范围（哪些层/多少白名单）。
+# 判据口径：整机可用内存（FreePhysicalMemory），不是进程 RSS。
+#   （P1001 取证：原 monitor() 只判进程 RSS，主进程 12.9GB < 硬限 24GB 判 ok，
+#     但整机仅剩 0.50GB/97.1%——护栏全程未动作。）
+# 接入点：common.L5_0_core.memory_governance.resolve_assembly_tier()
+#   → dynamic.initialize / ensure_systems_mixin._ensure_system_singleton_batch
+#   → component_registry_mixin.load_components_from_registry
+# 可回退：enabled: false 即恢复 P1001 前的静态行为（零回归）。
+
+assembly_budget:
+  enabled: true
+
+  # [VISION-WIRE] 分阶段装配强制档位开关：取值 minimal / standard / full；
+  # 留空 = 按整机可用内存自动选档（原行为，零回归）。置 minimal 即只装
+  # L0 core + 核心编码器（core_encoders_only 白名单），跳过 L1 服务 / L2 optional。
+  # 注意：强制 minimal 前须确认 core_encoders_only 白名单含 vision_encoder，
+  # 否则视觉编码器会被裁剪掉。
+  force_scope: ""
+
+  # ── 档位表：按整机可用内存区间（GB）选档 ──────────────────
+  # [P1001-v2] 阈值双口径：min_available_gb / max_available_gb（绝对值），
+  #   min_avail_ratio / max_avail_ratio（占总内存比例，优先按 total 换算）。
+  #   比例口径解决"绝对阈值让 full 档在本机永不可达"的设计缺口：
+  #   31.4GB 板载最多约 15.4GB 可用，16GB 绝对阈值永远打不到。
+  #   当前口径：standard = 6GB ~ total×0.45（31.4GB 机型 ≈14.1GB）
+  #            full     = total×0.45 ~ ∞
+  #   调参路径（不改代码）：要更早放开 L2 原生层 → 下调 FULL_RATIO；
+  #   要更保守 → 上调 FULL_RATIO；服务器扩内存后比例自动重标定。
+  # scope 取值：minimal / standard / full（消费方按此裁装配范围）
+  tiers:
+    - name: minimal
+      min_available_gb: 0.0
+      max_available_gb: 6.0
+      scope: minimal          # 仅 L0 core + 核心编码器，跳过 L1/L2 与扩展白名单
+      preload_mode: verify_only
+      allow_service: false    # L1 服务层不装配
+      allow_optional: false   # L2 原生层不装配
+      reason: 可用内存 <6GB，仅保核心骨架，防装配期顶满被 OS 杀
+    - name: standard
+      min_available_gb: 6.0
+      max_avail_ratio: 0.45   # [P1001-v2] 上限=总内存×0.45（31.4GB≈14.1GB）
+      scope: standard         # L0 core + L1 服务 + 现有 95 项白名单（P895-c 口径）
+      preload_mode: verify_only
+      allow_service: true
+      allow_optional: false
+      reason: 6GB-总内存45%，常规装配档（31.4GB 机型实测落此档）
+    - name: full
+      min_avail_ratio: 0.45   # [P1001-v2] 31.4GB×0.45≈14.1GB 起；扩内存自动重标定
+      max_available_gb: 999.0
+      scope: full             # 允许全量（含 L2 optional，if enable_native=true）
+      preload_mode: verify_only
+      allow_service: true
+      allow_optional: true
+      reason: 余量 >= 总内存45%，放开 L2 原生层
+
+  # ── [P1004] 按需强制放开的 L2 原生层（2026-11-06 实测新增）─────
+  # 背景：装配开始前后会先吃掉约 1.4GB，于是首次档位判定常落在 standard
+  #   （2026-11-06 22:14:11 实测 可用=13.81GB < 阈值 14.14GB），
+  #   把 camera_video_stream / unified_sensor_pool / perception_hud 一并跳过。
+  # 后果（已实测）：摄像头"有对象、无原生层"→ 无真实帧、视觉训练吃陈旧帧；
+  #   STT / HUD 链路半装配。整档放开 full 会把 8 个 L2 层全装，代价过大。
+  # 折中：只放开被诊断证明必需的单层。留空 = 完全按档位裁剪（零回归）。
+  force_include_layers:
+    - camera_video_stream
+    - unified_sensor_pool
+    - perception_hud
+    # virtual_screen_hud / ocr_channel / video_knowledge_channel / npu_accel / resource_profiler
+    # 不放开：非本轮问题，避免无谓吃内存
+
+  # ── 预检联动：装配前 preflight critical 时强制降档 ─────────
+  preflight_guard:
+    enabled: true
+    downgrade_to: minimal     # preflight critical → 强制按 minimal 装配
+    # 说明：原实现 preflight_check() 只打日志、返回值被丢弃（P1001 取证），
+    # 此开关让结果真正参与装配决策。
+
+  # ── 硬地板：可用内存低于此值直接拒装（不启动装配） ─────────
+  hard_floor_gb: 2.0          # 低于 2GB 装配必失败/被 OS 杀，直接降级拒绝
+  reject_on_floor: true
+
+  # ── 白名单裁剪（scope 与 P895-c 白名单的映射） ─────────────
+  whitelist_policy:
+    minimal: core_encoders_only   # 只装 encoder/decoder 类核心编解码
+    standard: p895_full           # 沿用 dynamic_activation.perception_component_whitelist
+    full: p895_full
+    # [P1-4] minimal 档在 encoder/decoder 规则之外显式额外保留的必需链组件；
+    # 视觉编码器等名称不含 encoder/decoder 时靠此名单避免被误裁。空 = 不额外保留。
+    minimal_extra:
+    - vision_encoder
+
+  # ── [P1004] 档位判定策略：锁档 + 滞回 ──────────────────────
+  # 根因：装配过程本身"加载→可用内存下降"，用下降后的可用内存重判档位，
+  #   等于"装得越多越觉得自己装不起"，5 分钟内从 full 掉到 standard，
+  #   L2 原生层（camera_video_stream 等 8 项）被静默砍掉，摄像头进入半装配态。
+  # 修复：首次判定后锁定（sticky），装配期间不再因内存下降而降档；
+  #   滞回作为运行期保护（sticky 关闭时生效），避免阈值附近抖动。
+  tier_policy:
+    sticky_first_decision: true        # 首次判定后锁定；false=每次重判（原行为）
+    allow_downgrade_during_assembly: false  # 装配期间禁止降档（sticky=true 时强制生效）
+    hysteresis:
+      up_ratio: 0.47                  # 升档线：standard→full 需可用 > total×0.47
+      down_ratio: 0.42                # 降档线：full→standard 需可用 < total×0.42
+      # 0.42~0.47 区间保持当前档位，消除边界抖动
+      # 服务器扩内存后比例自动重标定（规则W：不靠绝对阈值）
+
+  # ── 降级链执行（修复"只告警不执行"） ───────────────────────
+  degradation_exec:
+    enabled: true
+    # 与 memory_governance.degradation.order 对齐：warn→offload→skip_unused→reduce_batch
+    steps:
+      offload:
+        enabled: true
+        release_optimizer_state: true   # 释放优化器一/二阶矩
+        empty_cache: true               # torch/xpu 缓存清空
+        gc_collect: true
+      skip_unused:
+        enabled: false                  # [P1001] 运行期无可行动作；装配期由 tiers.scope 承担
+        apply_to: assembly              # 保留语义位：若未来实现动态卸载再开启
+      reduce_batch:
+        enabled: true
+        factor: 0.5                     # 批大小减半
+        min_batch: 1
+
+# ── [P1006] 进程级内存预算（P895-c 护栏判据口径修正） ──────────
+# 背景：P895-c 原用 GlobalMemoryStatusEx.dwMemoryLoad（整机 used%，含 Windows
+#   非分页池/驱动/共享显存约 6GB 与其它应用）当训练预算，与规则W"训练 WS ≤ 整机
+#   物理×65%"的进程口径错位，已 5 次误拒（P1001 刚判 standard 放行、34 秒后
+#   P895-c 以整机 used 62% 拒绝）。本段把 P895-c 改为进程级预算判据。
+# 判据（两条独立语义，不混算）：
+#   (a) 防 OOM：整机可用 < hard_floor_gb → 拒（与旧 avail<3GB 同语义）；
+#   (b) 规则W：预计进程 WS（当前 WS + delta）> total × train_limit_ratio → 拒。
+# 分工：本段管 P895-c（进程预算防击穿）；上面 assembly_budget.tiers 管 P1001
+#   （装配范围裁剪）。两套判据各自独立、日志可区分（reason 前缀保留可检索）。
+# 回退：enabled=false 时 P895-c 完全回退旧整机 used% 口径（零回归）。
+process_budget:
+  enabled: true                       # false = 回退旧整机 used% 口径
+  train_limit_ratio: 0.65             # 规则W：训练进程 WS / 整机物理 ≤ 65%
+  hard_floor_gb: 2.0                  # 整机可用 < 此值 → 防 OOM 拒装

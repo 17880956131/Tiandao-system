@@ -1,0 +1,87 @@
+# 天道系统 - world_model脑区训练/推理配置
+# 本文件 <= 1000行，每行 <= 100字符
+
+# 主组件：世界模型核心
+component:
+  module_id: world_model_core
+  python_path: common.L3_0_base.base.world.model
+  class_name: BaseWorldModel
+  description: 世界模型核心（encoder+dynamics预测器），环境状态预测与想象
+  brain_region: world_model
+  trainable: true
+  trainable_component: true
+
+params:
+  latent_dim: 128
+  hidden_dim: 256
+  dynamics_hidden_layers: 2
+
+# P325新增：像素级世界模型
+sub_components:
+  - module_id: pixel_world_model
+    python_path: common.L4_0_engines.training.whole_brain.pixel_world_model
+    class_name: PixelWorldModelComponent
+    description: 像素级世界模型（图像生成/想象，真正的视觉想象能力）
+    brain_region: world_model
+    trainable: true
+    trainable_component: true
+    params:
+      image_size: 64
+      in_channels: 3
+      latent_dim: 256
+      hidden_dim: 512
+
+# C分期1新增：全脑自建 3D 形体生成器（self latent → 3D高斯参数，纯推理）
+  - module_id: self_shape_generator
+    python_path: common.L4_0_engines.cognitive.self_shape
+    class_name: SelfShapeGenerator
+    description: 全脑自建3D形体生成器（128维self latent→参数化关节球形体高斯参数，世界模型驱动形象，分期1纯推理）
+    brain_region: world_model
+    trainable: false
+    trainable_component: false
+    params:
+      config: model/cognitive/self_shape
+
+# C分期2新增：引擎侧 CPU 高斯溅射渲染器（15 高斯 → 多视角 RGB 图像，纯推理）
+  - module_id: self_shape_renderer
+    python_path: common.L4_0_engines.cognitive.self_shape_renderer
+    class_name: SelfShapeRenderer
+    description: 引擎侧CPU高斯溅射渲染器（15高斯→多视角RGB图像，无GPU软溅射占位，C分期2纯推理）
+    brain_region: world_model
+    trainable: false
+    trainable_component: false
+    params:
+      config: model/cognitive/self_shape_renderer
+
+# C分期3新增：可训练 latent→3D高斯 MLP（self_shape_generator 的可学习版）
+  - module_id: self_shape_mlp
+    python_path: common.L4_0_engines.cognitive.self_shape_mlp
+    class_name: SelfShapeMLP
+    description: 可训练 self latent→3D高斯参数 MLP（世界模型驱动形象 Tier2，统一训练；合成教师蒸馏）
+    brain_region: world_model
+    trainable: true
+    trainable_component: true
+    params:
+      config: model/cognitive/self_shape_mlp
+
+wiring:
+  input_sources:
+    - vision_latent
+    - uls
+    - cognitive_state
+    - predicted_world_state
+  output_targets:
+    - predicted_next_state
+    - world_model_latent
+    - imagined_image  # P325: 像素级世界模型输出想象图像
+
+training:
+  loss_type: dynamics_prediction+prediction_consistency+reconstruction_mse
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.3
+
+inference:
+  device: xpu
+  batch_size: 2
+  real_time_enabled: true

@@ -1,0 +1,29 @@
+_meta:
+  shard: '160'
+  key: common.L5_2_services.model
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: assembled_model
+  python_path: common.L5_2_services.model.architecture.builder_model
+  class_name: AssembledModel
+  module_type: submodule
+  description: AssembledModel 模块
+  layer: 5
+  aliases:
+  - AssembledModel
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: model_base
+  python_path: common.L5_2_services.model.base
+  class_name: ModelBase
+  module_type: submodule
+  description: ModelBase 模块
+  layer: 5
+  aliases:
+  - ModelBase
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

@@ -1,0 +1,9 @@
+# 基础世界模型配置
+
+model_type: "basic"
+name: "BasicWorldModel"
+version: "1.0.0"
+state_dim: 128
+action_dim: 64
+hidden_dim: 256
+max_history_size: 1000

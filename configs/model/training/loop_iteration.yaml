@@ -1,0 +1,34 @@
+# P347 Loop Transformer 自适应迭代配置
+# 创建时间：2026-09-20
+# 关联专项：P347 Loop Transformer 自适应迭代专项方案
+
+loop_iteration:
+  # 是否启用自适应迭代（false 则保持原有固定层数行为）
+  enabled: true
+  
+  # 迭代范围
+  max_iterations: 10        # 最大迭代次数
+  min_iterations: 2         # 最小迭代次数（确保至少迭代N次）
+  
+  # 收敛检测配置
+  convergence:
+    enabled: true
+    threshold: 0.01          # 收敛阈值（状态差小于此值则认为收敛）
+    window_size: 3           # 滑动窗口大小（连续N次都小于阈值才算收敛）
+  
+  # 错误吸引子检测配置
+  error_attractor:
+    enabled: true
+    oscillation_threshold: 0.1  # 震荡检测阈值
+  
+  # 好奇心联动配置
+  curiosity_link:
+    enabled: true
+    novelty_weight: 0.5       # 好奇心 novelty_score 对迭代次数的影响权重
+    exploration_drive_weight: 0.3  # 探索驱动力对迭代次数的影响权重
+  
+  # 动态深度联动配置
+  dynamic_depth_link:
+    enabled: true
+    # 自适应迭代会替代部分动态深度功能
+    # 两者可以同时启用，也可以只启用一个

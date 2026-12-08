@@ -1,0 +1,39 @@
+# =============================================================================
+# P902 组件权重 mmap 落盘（A 方案）配置
+# 层级：第二层（系统↔模型级，P372）—— 训练/推理以什么形态加载权重
+# 路由名：weight_mmap（config_router 自动扫描 configs/ 递归注册短名）
+# 作者：Tiandao-system AI 代理（SubAgent，P902 实施线）
+# 生成日期：2026-10-28
+# 生成模型：当前运行模型（运行环境未自报具体版本号，如实标注——规则 U）
+# 状态：默认 enabled=false（零回滚闸门）；父层复测时置 true
+# =============================================================================
+weight_mmap:
+  # 总开关：false=100% 回原 torch.load 全量路径，行为与改动前逐字节等价（零回归）
+  # true=启用 mmap 加载（A/B 档由 mode 决定）
+  enabled: false
+
+  # 落盘形态：
+  #   transient     = A 档：torch.load(mmap=True) 后 load_state_dict copy 进参数
+  #                   （只降装配瞬态，稳态 RSS 不变；低风险，默认）
+  #   direct_param  = B 档：mmap 张量直挂为组件参数（param.data = mmap_tensor，不 copy）
+  #                   （稳态只驻留 forward 真实触达页；高收益高风险）
+  # G0 实测（2026-10-28）：白名单 P_cold ≈ 0.15GB << 2GB 阈值 → B 档不启用，保持 transient
+  mode: "transient"
+
+  # 单权重文件 ≥ 此大小（MB）才 mmap；小文件直载（mmap 有句柄/缺页开销，小文件不划算）
+  min_size_mb: 50
+
+  # 是否启用 torch.load(mmap=True)（false 则即使 enabled=true 也走普通加载）
+  mmap_load: true
+
+  # B 档（direct_param）下必须排除的组件：forward 内含 in-place 写（relu_/add_/
+  # BN running stats 更新等）会弄脏 CoW 私有页 → 静默退化为全驻留。
+  # G0 实测后维持空名单（B 档未启用）；父层复测若切 B 档，须在此点名热写组件。
+  exclude_components: []
+
+  # 收窄名单：非空时只对名单内组件启用 mmap；空=白名单内全部候选
+  include_components: []
+
+  # 训练 tick 前是否把 mmap 直挂参数物化为可训练副本
+  # （p.data = p.data.detach().clone().requires_grad_()）；训练后对齐 P899 释放点退回映射视图
+  training_materialize: true

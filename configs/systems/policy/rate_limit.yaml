@@ -1,0 +1,57 @@
+# ═══════════════════════════════════════════════════════════
+#  天道系统 — 限流策略 (policy/rate_limit)
+#
+#  控制高频操作的调用频率与并发, 防止资源耗尽 (笔记本环境尤其重要)。
+#
+#  字段说明:
+#    target        : 受限操作
+#    max_per_sec   : 每秒最大调用次数 (令牌桶速率)
+#    burst         : 突发容量 (令牌桶容量)
+#    max_concurrent: 最大并发数
+#    on_exceed     : 超限行为 (block / drop / degrade)
+#
+#  加载: tiandao.L2_0_tools.policy_loader.load_rate_limits()
+# ═══════════════════════════════════════════════════════════
+
+_meta:
+  layer: "governance/policy"
+  description: "频率/并发限制 — 保护笔记本资源"
+  version: "1.0"
+
+rate_limits:
+
+  # ── 屏幕→动作闭环 (30Hz 上限) ──
+  - target: "virtual_screen_to_action"
+    max_per_sec: 30
+    burst: 45
+    max_concurrent: 1
+    on_exceed: "drop"
+
+  # ── SNN 学习循环 (100Hz) ──
+  - target: "snn_learning"
+    max_per_sec: 100
+    burst: 120
+    max_concurrent: 1
+    on_exceed: "block"
+
+  # ── 外部网络请求 ──
+  - target: "web_fetch"
+    max_per_sec: 5
+    burst: 10
+    max_concurrent: 3
+    on_exceed: "block"
+
+  # ── 世界模型模拟 (5Hz) ──
+  - target: "world_model_simulation"
+    max_per_sec: 5
+    burst: 8
+    max_concurrent: 1
+    on_exceed: "degrade"
+
+  # ── Ollama API 调用（本地服务，限频防止过载） ──
+  - target: "ollama_api"
+    max_per_sec: 2
+    burst: 3
+    max_concurrent: 1
+    on_exceed: "block"
+    note: "Ollama 本地推理 — 训练时防止频繁请求导致显存/CPU过载"

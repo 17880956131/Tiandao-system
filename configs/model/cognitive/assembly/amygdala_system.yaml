@@ -1,0 +1,171 @@
+amygdala_system:
+  brain_function: 杏仁核 — 快速情感评估 + VAD编码 + 矩阵调制
+  brain_region: amygdala
+  components:
+  - brain_function: 杏仁核 — 情感评估/编码/调制（valence×arousal×dominance）
+    brain_region: amygdala
+    capabilities:
+    - fast_emotion_eval
+    - emotion_encoding
+    - matrix_modulation
+    - td_learning
+    class_name: AmygdalaEmotionModule
+    class_path: common.L4_1_models.emotion.amygdala
+    default_config:
+      emotion_dim: 64
+      fast_path_enabled: true
+      td_alpha: 0.1
+      td_gamma: 0.9
+    enabled: true
+    modality: universal
+    # [P583统一验证修复] amygdala 阶段感觉输入→VAD情感评估；S2 契约移植自 module_registry/common/217（失效层）。
+    invoke:
+      input_key: sensory
+      method: forward
+      output_key: amygdala_vad
+      stage: amygdala
+    name: amygdala_emotion_module
+    priority: 35
+    role: core
+  - brain_function: 下丘脑调节区 — 自适应限流与DDoS检测
+    brain_region: hypothalamus_regulation
+    capabilities:
+    - rate_limiting
+    - ddos_detection
+    - dynamic_window
+    class_name: AdaptiveRateLimiter
+    class_path: systems.tiandun.detector
+    enabled: true
+    invoke:
+      input_key: request
+      method: check_rate
+      output_key: rate_result
+      stage: threat_detection
+    name: tiandun_rate_limiter
+    priority: 36
+    role: monitor
+    trainable: false
+  - brain_function: 杏仁核画像区 — 行为画像与余弦相似度异常检测
+    brain_region: amygdala_profiler
+    capabilities:
+    - behavior_profiling
+    - anomaly_detection
+    - similarity_analysis
+    class_name: BehaviorProfiler
+    class_path: systems.tiandun.detector
+    enabled: true
+    invoke:
+      input_key: requester_id
+      method: profile
+      output_key: behavior_profile
+      stage: threat_detection
+    name: tiandun_behavior_profiler
+    priority: 37
+    role: monitor
+    trainable: false
+  - brain_function: 腹内侧前额叶 — 综合安全评分与威胁评级
+    brain_region: ventromedial_pfc_security
+    capabilities:
+    - security_scoring
+    - threat_assessment
+    - risk_grading
+    class_name: SecurityScorer
+    class_path: systems.tiandun.detector
+    enabled: true
+    invoke:
+      input_key: behavior_data
+      method: score
+      output_key: security_score
+      stage: threat_detection
+    name: tiandun_security_scorer
+    priority: 38
+    role: auxiliary
+    trainable: false
+  - brain_function: 前额叶防护盾 — 关键词匹配与基础防护
+    brain_region: prefrontal_shield
+    capabilities:
+    - keyword_filtering
+    - basic_protection
+    - shield_activation
+    class_name: TiandunShield
+    class_path: common.L5_0_core.security.ops.shield
+    enabled: true
+    invoke:
+      input_key: input_text
+      method: check
+      output_key: shield_result
+      stage: threat_detection
+    name: tiandun_shield
+    priority: 39
+    role: auxiliary
+    trainable: false
+  - brain_function: 丘脑异常检测区 — 认知异常检测与AI病毒识别
+    brain_region: thalamus_anomaly
+    capabilities:
+    - cognitive_anomaly_detection
+    - ai_virus_identification
+    - pattern_deviation
+    class_name: CognitiveAnomalyDetector
+    class_path: common.L4_0_engines.safety.security.ai.virus.defense
+    enabled: true
+    invoke:
+      input_key: cognitive_state
+      method: detect
+      output_key: anomaly_report
+      stage: threat_detection
+    name: tianmao_anomaly_detector
+    priority: 40
+    role: monitor
+    trainable: false
+  - brain_function: 下丘脑防御区 — AI病毒防御编排与主动对抗
+    brain_region: hypothalamus_defense
+    capabilities:
+    - virus_defense_orchestration
+    - active_countermeasure
+    - defense_coordination
+    class_name: AIVirusDefenseOrchestrator
+    class_path: common.L4_0_engines.safety.security.ai.virus.defense
+    enabled: true
+    invoke:
+      input_key: anomaly_report
+      method: defend
+      output_key: defense_result
+      stage: threat_response
+    name: tianmao_virus_defense
+    priority: 41
+    role: auxiliary
+    trainable: false
+  - brain_function: 丘脑探测区 — 主动安全探测与威胁狩猎
+    brain_region: thalamus_spear
+    capabilities:
+    - active_probing
+    - threat_hunting
+    - vulnerability_scan
+    class_name: TianmaoSpear
+    class_path: common.L5_0_core.security.ops.spear
+    enabled: true
+    invoke:
+      input_key: target
+      method: probe
+      output_key: probe_result
+      stage: threat_response
+    name: tianmao_spear
+    priority: 42
+    role: auxiliary
+    trainable: false
+
+# [P569] 神经调制接入（BioLinear 三重调制，情绪调制）
+# 接入点：AmygdalaEmotionModule._slow_path[0]
+# （Linear(64→64) → BaseNeuroModulator）
+# enabled=true 时补丁替换 _slow_path[0]，启用三重调制
+# enabled=false 时零回归，_slow_path[0] 保持原 nn.Linear
+neuro_modulator:
+  base_class: BaseNeuroModulator
+  python_path: common.L3_0_base.models_neural.base_neuro_modulator
+  config_ref: configs/model/module_registry/neural_base.yaml#neuro_modulator
+  role: 情绪调制基类（突触级权重调制）
+  status: active   # [P569] 已接入 _slow_path[0]
+  enabled: true    # [P569] 真接入；false 时零回归
+  enzyme_dim: 5
+  activation: identity
+  bias_enabled: true

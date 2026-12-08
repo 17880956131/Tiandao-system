@@ -1,0 +1,31 @@
+layer: unknown
+connections:
+  bridge:
+    systems.tiandao.mcp_bridge:
+    - module: systems.tiandao.mcp_bridge
+      file: systems/tiandao/mcp_bridge.py
+      imports: []
+  fusion:
+    systems.tianshu.fusion:
+    - module: systems.tianshu.fusion
+      file: systems/tianshu/fusion.py
+      imports:
+      - common.L3_0_base.BaseModule
+  gate:
+    systems.tianwang.mcp_gateway:
+    - module: systems.tianwang.mcp_gateway
+      file: systems/tianwang/mcp_gateway.py
+      imports:
+      - common.L3_0_base.base.module.module.BaseModule
+      - systems.tiandao.L4_0_engines.desktop.services.social.channel.adapter.SocialChannelAdapter
+      - systems.tiandao.L4_0_engines.desktop.services.web.scraper.engine.WebScraperEngine
+  registry:
+    systems.tiandao.registry:
+    - module: systems.tiandao.registry
+      file: systems/tiandao/registry.py
+      imports:
+      - common.L5_2_services.orchestrators.integration_orchestrator.IntegrationOrchestrator
+    whole_brain.assembler.registry:
+    - module: whole_brain.assembler.registry
+      file: whole_brain/assembler/registry.py
+      imports: []

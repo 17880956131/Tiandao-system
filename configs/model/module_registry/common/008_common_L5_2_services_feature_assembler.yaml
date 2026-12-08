@@ -1,0 +1,56 @@
+_meta:
+  shard: 008
+  key: common.L5_2_services.feature_assembler
+  page:
+  total: 3
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L5_2_services.feature_assembler.orchestrator
+  python_path: common.L5_2_services.feature_assembler.orchestrator
+  module_type: submodule
+  description: 技能编排器 - 配置驱动编排 Skill 与 Feature 协同，支持1对N/N对1/N对N三种统筹模式
+  parent_id: tiandao.L5_0_core
+  aliases:
+  - 技能编排器
+  - SkillOrchestrator
+  - skill_orchestration
+  brain_region: association
+  class_name: orchestrator
+  layer: 5
+  status: infra_sink
+- module_id: feature_assembler
+  python_path: common.L5_2_services.feature_assembler.assembler
+  class_name: FeatureAssembler
+  module_type: submodule
+  description: FeatureAssembler 模块
+  layer: 5
+  aliases:
+  - FeatureAssembler
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L5_2_services_feature_assembler_orchestrator
+  python_path: common.L5_2_services.feature_assembler.orchestrator
+  module_type: wiring_node
+  description: 重复id归并(P576 dup组D2) — 转发至 common.L5_2_services.feature_assembler.orchestrator (同python_path,真源=上方submodule条目)
+  status: forward
+  forward_to: common.L5_2_services.feature_assembler.orchestrator
+  brain_region: association
+  class_name: orchestrator
+  layer: 5
+- module_id: feature_instance
+  python_path: common.L5_2_services.feature_assembler.assembler
+  class_name: FeatureInstance
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=feature_instance）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: orchestration_instance
+  python_path: common.L5_2_services.feature_assembler.orchestrator
+  class_name: OrchestrationInstance
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=orchestration_instance）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

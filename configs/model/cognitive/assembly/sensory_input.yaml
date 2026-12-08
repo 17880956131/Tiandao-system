@@ -1,0 +1,464 @@
+sensory_input:
+  brain_function: 外周感觉 — 并行采集多模态原始信号
+  brain_region: peripheral_sensory
+  components:
+  - brain_function: 视网膜 → V1 — 视觉特征提取
+    brain_region: retina_v1
+    capabilities:
+    - image_encoding
+    - feature_extraction
+    class_name: VisionEncoderL425
+    class_path: common.L4_1_models.sensory.vision_encoder
+    default_config:
+      # [P1041 §9.12] 构造开关与 unified_training.yaml `vision_encoder_train` 段同源对齐；
+      # 活装配路径（P148 adapter）从本条目 default_config 取构造 kwargs。键名逐项对齐
+      # VisionEncoderL425.__init__ 签名；enabled 为元数据，由适配器签名过滤丢弃。
+      model_type: lightweight
+      enable_decoder: true
+      image_size: 64
+    enabled: true
+    invoke:
+      input_key: vision
+      method: encode
+      output_key: visual_encoded
+      stage: sensory_input
+    modality: visual
+    name: vision_encoder
+    priority: 10
+    role: encoder
+    weight_source: modal_vision
+  - brain_function: 视网膜 → V1 — 实时轻量视觉（集成显卡适配）
+    brain_region: retina_v1
+    capabilities:
+    - image_encoding
+    - real_time
+    class_name: RealTimeVisionEncoder
+    class_path: common.L4_1_models.matrix.variants.multimodal_components
+    default_config:
+    enabled: true
+    # [续派对接 P595-14] 修正 class_path(multimodal→multimodal_components，原路径无此类)；
+    # 挂 invoke 进统一计算图：消费 vision 原始输入，forward 容错 None(模态门控干净skip)，输出 real_time_visual_encoded
+    invoke:
+      input_key: vision
+      method: forward
+      output_key: real_time_visual_encoded
+      stage: sensory_input
+    modality: visual
+    name: real_time_vision_encoder
+    priority: 11
+    role: encoder
+  - brain_function: 耳蜗 → A1 — 音频编码
+    brain_region: cochlea_a1
+    capabilities:
+    - audio_encoding
+    class_name: AudioEncoder
+    class_path: common.L4_1_models.sensory.variants.audio_models
+    default_config:
+      # [P1041 §9.12] 构造开关与 unified_training.yaml `audio_encoder_train` 段同源对齐；
+      # 活装配路径（P148 adapter）从本条目 default_config 取构造 kwargs。键名逐项对齐
+      # AudioEncoder.__init__ 签名；enabled 为元数据，由适配器签名过滤丢弃。
+      input_dim: 80
+      hidden_dim: 512
+      output_dim: 256
+      enable_decoder: true
+      enable_ser: false
+    enabled: true
+    invoke:
+      input_key: audio
+      method: encode
+      output_key: audio_encoded
+      stage: sensory_input
+    modality: audio
+    name: audio_encoder
+    priority: 12
+    role: encoder
+    weight_source: modal_audio
+  - brain_function: 皮肤 → S1 — 触觉/本体感觉编码
+    brain_region: skin_s1
+    capabilities:
+    - touch_encoding
+    class_name: TouchEncoder
+    class_path: common.L4_1_models.perception.touch.encoder
+    default_config:
+      # [P1041 §9.13] 构造开关与 unified_training.yaml `tactile_encoder_train` 段同源对齐；
+      # 活装配路径（P148 adapter）从本条目 default_config 取构造 kwargs。键名逐项对齐
+      # TouchEncoder.__init__ 签名；enabled 为元数据，由适配器签名过滤丢弃。
+      input_dim: 64
+      hidden_dim: 128
+      output_dim: 256
+      enable_decoder: true
+    enabled: true
+    # [续派对接 P595-15] 挂 invoke 进统一计算图：消费 touch 原始输入，encode 输出 touch_encoded
+    invoke:
+      input_key: touch
+      method: encode
+      output_key: touch_encoded
+      stage: sensory_input
+    modality: somatosensory
+    name: touch_encoder
+    priority: 13
+    role: encoder
+    weight_source: modal_touch
+  - brain_function: 颞顶联合区 — 积木式神经网络（视觉/听觉/触觉 子模块组装→拼接输出）
+    brain_region: temporoparietal_junction
+    capabilities:
+    - sensory_assembly
+    - cross_modal_concatenation
+    - modular_composition
+    class_name: UnifiedNeuralNetwork
+    class_path: common.L4_1_models.neural.unified_neural_network
+    default_config:
+      unified_dim: 128
+    enabled: true
+    invoke:
+      input_key: visual_encoded
+      method: forward
+      output_key: unified_fused
+      stage: fusion
+    modality: universal
+    name: unified_neural_network
+    priority: 14
+    role: core
+    weight_source: trunk_core_v003
+  - brain_function: 视网膜 → V1 — 视觉脉冲编码（LIF神经元）
+    brain_region: retina_v1
+    capabilities:
+    - spike_encoding
+    - lif_neuron
+    - integrate_and_fire
+    class_name: VisualSpikeTrain
+    class_path: common.L4_1_models.sensory.spike_encoding
+    config_file: configs/model/sensory/spike_encoding.yaml
+    default_config:
+      decay: 0.85
+      dim: 128
+      steps: 16
+      threshold: 1.0
+    enabled: true
+    # [P583-S1] 视觉脉冲列车进统一计算图：消费 fused，输出 s1_visual_spike_out
+    invoke:
+      method: forward
+      stage: neuron_foundation
+      input_key: fused
+      output_key: s1_visual_spike_out
+    modality: visual
+    name: visual_spike_train
+    priority: 15
+    role: encoder
+  - brain_function: 耳蜗 → A1 — 听觉脉冲编码（LIF+不应期）
+    brain_region: cochlea_a1
+    capabilities:
+    - spike_encoding
+    - refractory_period
+    class_name: AuditorySpikeTrain
+    class_path: common.L4_1_models.sensory.spike_encoding
+    config_file: configs/model/sensory/spike_encoding.yaml
+    default_config:
+      decay: 0.9
+      dim: 64
+      refractory_period: 1
+      steps: 32
+      threshold: 0.8
+    enabled: true
+    # [P583-S1] 听觉脉冲列车进统一计算图：消费 fused，输出 s1_auditory_spike_out
+    invoke:
+      method: forward
+      stage: neuron_foundation
+      input_key: fused
+      output_key: s1_auditory_spike_out
+    modality: audio
+    name: auditory_spike_train
+    priority: 15
+    role: encoder
+  - brain_function: 皮肤 → S1 — 触觉脉冲编码
+    brain_region: skin_s1
+    capabilities:
+    - spike_encoding
+    - tactile
+    class_name: TouchSpikeTrain
+    class_path: common.L4_1_models.sensory.spike_encoding
+    config_file: configs/model/sensory/spike_encoding.yaml
+    default_config:
+      decay: 0.8
+      dim: 32
+      steps: 8
+      threshold: 1.2
+    enabled: true
+    # [P583-S1] 触觉脉冲列车进统一计算图：消费 fused，输出 s1_touch_spike_out
+    invoke:
+      method: forward
+      stage: neuron_foundation
+      input_key: fused
+      output_key: s1_touch_spike_out
+    modality: somatosensory
+    name: touch_spike_train
+    priority: 17
+    role: encoder
+  - brain_function: Wernicke区 — 语言语义脉冲编码
+    brain_region: wernicke_area
+    capabilities:
+    - spike_encoding
+    - language
+    - semantic
+    class_name: SemanticSpikeEncoder
+    # [layer-gate 修复] 原 class_path 误指向包 snn.encoding（import 取不到类），改为真实模块路径
+    class_path: common.L4_1_models.snn.encoding.semantic_spike_encoder
+    config_file: configs/model/sensory/spike_encoding.yaml
+    default_config:
+      max_frequency: 0.8
+      neuron_count: 64
+      refractory_period: 2.0
+      semantic_dim: 768
+      tau: 20.0
+      threshold: 0.5
+      time_steps: 16
+    enabled: true
+    # [P583-S3 接线] 语义脉冲编码器挂 matrix_core 阶段（教师语义→LIF脉冲通道）；消费 fused，输出 semantic_spike
+    invoke:
+      method: forward
+      stage: matrix_core
+      input_key: fused
+      output_key: semantic_spike
+    modality: language
+    name: semantic_spike_encoder
+    priority: 19
+    role: encoder
+    weight_source: modal_text
+  - brain_function: 视网膜 → V1 — 检测框→特征向量→脉冲编码
+    brain_region: retina_v1
+    capabilities:
+    - detection_encoding
+    - box_to_vector
+    class_name: DetectionBridge
+    class_path: common.L4_1_models.sensory.spike_encoding
+    default_config:
+      dim: 128
+    enabled: false
+    modality: visual
+    name: detection_bridge
+    priority: 18
+    role: auxiliary
+  - brain_function: 多模态自监督感知训练 — 只做前向并返回 TrainStepResult（优化器归属 WholeBrainTrainingEngine）
+    brain_region: sensory_input
+    capabilities:
+    - self_supervised_learning
+    - multimodal_consistency
+    class_name: SensorySelfSupervisedComponent
+    class_path: common.L2_0_tools.training.sensory_self_supervised
+    default_config: {}
+    enabled: true
+    invoke:
+      method: get_stats
+    modality: multi
+    name: sensory_self_supervised
+    priority: 20
+    role: auxiliary
+    adapter:
+      not_trainable: true
+  - brain_function: 感觉对齐层 — 多模态编码器输出对齐
+    brain_region: sensory_alignment
+    capabilities:
+    - cross_modal_alignment
+    - encoder_sync
+    class_name: EncoderAlignmentLayer
+    class_path: common.L4_1_models.sensory.encoder_alignment
+    default_config: {}
+    enabled: true
+    invoke:
+      method: forward
+      stage: sensory_input
+      input_key: fused
+      output_key: alignment_aligned
+    modality: universal
+    name: encoder_alignment_layer
+    priority: 21
+    role: encoder
+  - brain_function: 说话人嵌入提取 — 音频→声纹向量
+    brain_region: auditory_cortex
+    capabilities:
+    - speaker_embedding
+    - voiceprint
+    class_name: SpeakerEmbeddingExtractor
+    class_path: common.L4_1_models.sensory.speaker_embedding
+    default_config: {}
+    enabled: true
+    invoke:
+      method: forward
+      stage: sensory_input
+      input_key: audio_encoded
+      output_key: speaker_embedding
+    modality: audio
+    name: speaker_embedding_extractor
+    priority: 22
+    role: encoder
+  - brain_function: 液态神经元池 — 脉冲→液态膜电位动力学
+    brain_region: neuron_foundation
+    capabilities:
+    - liquid_dynamics
+    - spike_integration
+    class_name: LiquidNeuronPopulationTorch
+    class_path: common.L4_0_engines.research.liquid.neuron
+    default_config: {}
+    enabled: true
+    invoke:
+      method: forward
+      stage: neuron_foundation
+      input_key: fused
+      output_key: liquid_population_out
+    modality: universal
+    name: liquid_neuron_population
+    priority: 23
+    role: core
+  - brain_function: 统一神经层 — 特征维度统一变换
+    brain_region: neuron_foundation
+    capabilities:
+    - unified_transform
+    - feature_projection
+    class_name: UnifiedNeuralLayer
+    class_path: common.L4_1_models.neural.unified.neural.network
+    default_config: {}
+    enabled: true
+    invoke:
+      method: forward
+      stage: neuron_foundation
+      input_key: fused
+      output_key: unified_neural_layer_out
+    modality: universal
+    name: unified_neural_layer
+    priority: 24
+    role: core
+  - brain_function: 听觉注意门控 — 前额叶听觉注意加权
+    brain_region: prefrontal_cortex
+    capabilities:
+    - attention_gating
+    - auditory_focus
+    class_name: AuditoryAttentionGate
+    class_path: common.L4_1_models.sensory.auditory_attention_gate
+    default_config: {}
+    enabled: true
+    invoke:
+      method: forward
+      stage: decision
+      input_key: audio_encoded
+      output_key: auditory_attention_gated
+    modality: audio
+    name: auditory_attention_gate
+    priority: 25
+    role: auxiliary
+  - brain_function: WiFi CSI 感知 — 信道状态信息向量→VAE潜编码（重建/mu/logvar）
+    brain_region: wifi_csi_sensory
+    capabilities:
+    - wifi_csi_encoding
+    - vae_latent
+    class_name: WiFiCsiComponent
+    class_path: common.L4_1_models.sensory.wifi_csi
+    default_config: {}
+    enabled: true
+    # [P599-线2] audio/decision/sensorimotor A类逐组件契约装配：
+    # nn.Module 实证 forward(torch.randn(2,64))→(Tensor(2,64),Tensor(2,128)x3) 全 finite；
+    # 首层 Linear(64,256)，input_key=fused 经 _align_to_expected_dim 自动 pad/crop 对齐到64
+    invoke:
+      method: forward
+      stage: neuron_foundation
+      input_key: fused
+      output_key: wifi_csi_latent
+    modality: sensory
+    name: wi_fi_csi_component
+    priority: 26
+    role: encoder
+  - brain_function: 流体SNN — 脉冲特征→解码状态序列（spike out + state）
+    brain_region: snn_decoder
+    capabilities:
+    - spike_decoding
+    - snn_inference
+    class_name: SNNDecoder
+    class_path: common.L4_1_models.snn.brain.fluid.orchestrator
+    default_config: {}
+    enabled: true
+    # [P600-线2续] nn.Module 实证 forward(torch.randn(2,64))→(Tensor(2,64,12),Tensor(2,64),Tensor(2,64)) 全 finite；
+    # 首层 Linear(64,64)，input_key=fused 经 _align_to_expected_dim 对齐到64
+    invoke:
+      method: forward
+      stage: neuron_foundation
+      input_key: fused
+      output_key: snn_decoded
+    modality: universal
+    name: snn_decoder
+    priority: 27
+    role: decoder
+  - brain_function: 视觉定位器 — 特征→定位热图（多尺度）
+    brain_region: vision_localizer
+    capabilities:
+    - localization
+    - heatmap
+    class_name: VisionLocalizerComponent
+    class_path: common.L4_1_models.vision.vision_localizer_component
+    default_config: {}
+    enabled: true
+    # [P600-线2续2] nn.Module 实证 forward(torch.randn(2,128))→[Tensor(2,1,32,32),Tensor(2,1,8,8)] 全 finite；input_key=fused 对齐到128
+    invoke:
+      method: forward
+      stage: neuron_foundation
+      input_key: fused
+      output_key: vision_localization_heatmap
+    modality: visual
+    name: vision_localizer
+    priority: 28
+    role: decoder
+  - brain_function: 视觉理解器 — 特征→理解向量+分类logits
+    brain_region: vision_understander
+    capabilities:
+    - visual_understanding
+    - classification
+    class_name: VisionUnderstanderComponent
+    class_path: common.L4_1_models.vision.vision_understander_component
+    default_config: {}
+    enabled: true
+    # [P600-线2续2] nn.Module 实证 forward(torch.randn(2,128))→[Tensor(2,128),Tensor(2,16)] 全 finite；input_key=fused 对齐到128
+    invoke:
+      method: forward
+      stage: neuron_foundation
+      input_key: fused
+      output_key: vision_understand_logits
+    modality: visual
+    name: vision_understander
+    priority: 29
+    role: decoder
+  - brain_function: 共享视觉VAE — 图像→重建（Conv VAE）
+    brain_region: shared_vision_vae
+    capabilities:
+    - vae_reconstruction
+    - image_encoding
+    class_name: SharedVAE
+    class_path: common.L4_1_models.vision.shared.vae
+    default_config: {}
+    enabled: true
+    # [P600-线2续2] nn.Module 实证 forward(torch.randn(1,3,64,64))→Tensor(1,3,64,64) finite；消费原始 vision 图像
+    invoke:
+      method: forward
+      stage: sensory_input
+      input_key: vision
+      output_key: vision_vae_recon
+    modality: visual
+    name: vision_shared_vae
+    priority: 30
+    role: encoder
+  - brain_function: YOLO轻量视觉编码器 — 图像→256维特征
+    brain_region: yolo_light_encoder
+    capabilities:
+    - visual_feature
+    - yolo_lightweight
+    class_name: YoloLightEncoder
+    class_path: common.L4_0_engines.vision.algorithms.yolo.visual.encoder
+    default_config: {}
+    enabled: true
+    # [P600-线2续2] nn.Module 实证 forward(torch.randn(1,3,224,224))→Tensor(1,256) finite；消费原始 vision 图像
+    invoke:
+      method: forward
+      stage: sensory_input
+      input_key: vision
+      output_key: yolo_light_features
+    modality: visual
+    name: yolo_visual_encoder
+    priority: 31
+    role: encoder

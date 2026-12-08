@@ -1,0 +1,202 @@
+_meta:
+  shard: '117'
+  key: common.L5_2_services.orchestrators
+  page:
+  total: 17
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: action_planner
+  python_path: common.L5_2_services.orchestrators.action.planner
+  class_name: L5OrchestratorActionPlanner
+  module_type: submodule
+  description: ActionPlanner 模块
+  layer: 5
+  aliases:
+  - ActionPlanner
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: action_recorder
+  python_path: common.L5_2_services.orchestrators.action.recorder
+  class_name: ActionRecorder
+  module_type: submodule
+  description: ActionRecorder 模块
+  layer: 5
+  aliases:
+  - ActionRecorder
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: consciousness_gate_orchestrator
+  python_path: common.L5_2_services.orchestrators.consciousness_gate.orchestrator
+  class_name: ConsciousnessGateOrchestrator
+  module_type: submodule
+  description: ConsciousnessGateOrchestrator 模块
+  layer: 5
+  aliases:
+  - ConsciousnessGateOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: web_search_verifier
+  python_path: common.L5_2_services.orchestrators.dual.line.verification.orchestrator
+  class_name: WebSearchVerifier
+  module_type: submodule
+  description: WebSearchVerifier 模块
+  layer: 5
+  aliases:
+  - WebSearchVerifier
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: federated_orchestrator_bridge
+  python_path: common.L5_2_services.orchestrators.federated.orchestrator.bridge
+  class_name: FederatedOrchestratorBridge
+  module_type: submodule
+  description: FederatedOrchestratorBridge 模块
+  layer: 5
+  aliases:
+  - FederatedOrchestratorBridge
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: integration_orchestrator
+  python_path: common.L5_2_services.orchestrators.integration_orchestrator
+  class_name: IntegrationOrchestrator
+  module_type: submodule
+  description: IntegrationOrchestrator 模块
+  layer: 5
+  aliases:
+  - IntegrationOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: self_evolving_orchestrator_bootstrap_mixin
+  python_path: common.L5_2_services.orchestrators.self.evolving.orchestrator.bootstrap
+  class_name: SelfEvolvingOrchestratorBootstrapMixin
+  module_type: submodule
+  description: SelfEvolvingOrchestratorBootstrapMixin 模块
+  layer: 5
+  aliases:
+  - SelfEvolvingOrchestratorBootstrapMixin
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: self_evolving_orchestrator_response_mixin
+  python_path: common.L5_2_services.orchestrators.self.evolving.orchestrator.response
+  class_name: SelfEvolvingOrchestratorResponseMixin
+  module_type: submodule
+  description: SelfEvolvingOrchestratorResponseMixin 模块
+  layer: 5
+  aliases:
+  - SelfEvolvingOrchestratorResponseMixin
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: system_orchestrator
+  python_path: common.L5_2_services.orchestrators.system_orchestrator
+  class_name: SystemOrchestrator
+  module_type: submodule
+  description: SystemOrchestrator 模块
+  layer: 5
+  aliases:
+  - SystemOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: trainer_registry
+  python_path: common.L5_2_services.orchestrators.unified.training.orchestrator
+  class_name: TrainerRegistry
+  module_type: submodule
+  description: TrainerRegistry 模块
+  layer: 5
+  aliases:
+  - TrainerRegistry
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: action_replayer
+  python_path: common.L5_2_services.orchestrators.action.recorder
+  class_name: ActionReplayer
+  module_type: submodule
+  description: ActionReplayer 模块
+  layer: 5
+  aliases:
+  - ActionReplayer
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: dual_line_training_orchestrator
+  python_path: common.L5_2_services.orchestrators.dual.line.verification.orchestrator
+  class_name: DualLineTrainingOrchestrator
+  module_type: submodule
+  description: DualLineTrainingOrchestrator 模块
+  layer: 5
+  aliases:
+  - DualLineTrainingOrchestrator
+  brain_region: learning
+  auto_registered: true
+  status: infra_sink
+- module_id: float_wrap
+  python_path: common.L5_2_services.orchestrators.system_orchestrator
+  class_name: FloatWrap
+  module_type: submodule
+  description: FloatWrap 模块
+  layer: 5
+  aliases:
+  - FloatWrap
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: unified_training_orchestrator
+  python_path: common.L5_2_services.orchestrators.unified.training.orchestrator
+  class_name: UnifiedTrainingOrchestrator
+  module_type: submodule
+  description: UnifiedTrainingOrchestrator 模块
+  layer: 5
+  aliases:
+  - UnifiedTrainingOrchestrator
+  brain_region: learning
+  auto_registered: true
+  status: infra_sink
+- module_id: round_table_protocol
+  python_path: common.L5_2_services.orchestrators.round_table_protocol
+  class_name: RoundTableProtocol
+  module_type: submodule
+  description: RoundTableProtocol 模块
+  layer: 5
+  aliases:
+  - RoundTableProtocol
+  brain_region: unknown
+  auto_registered: true
+  status: infra_sink
+- module_id: adapter_registry
+  python_path: common.L5_2_services.orchestrators.unified.training.adapter_registry
+  class_name: L5TrainingAdapterRegistry
+  module_type: submodule
+  description: L5TrainingAdapterRegistry 模块
+  layer: 5
+  aliases:
+  - L5TrainingAdapterRegistry
+  brain_region: unknown
+  auto_registered: true
+  status: infra_sink
+- module_id: realtime_inference_service
+  python_path: common.L5_2_services.orchestrators.start.inference
+  class_name: RealtimeInferenceService
+  module_type: submodule
+  description: RealtimeInferenceService 模块（P359 从 scripts/start.py 拆分的实时推理服务）
+  layer: 5
+  aliases:
+  - RealtimeInferenceService
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: l5_orchestrator_action_planner
+  python_path: common.L5_2_services.orchestrators.action.planner
+  class_name: L5OrchestratorActionPlanner
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=l5_orchestrator_action_planner）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

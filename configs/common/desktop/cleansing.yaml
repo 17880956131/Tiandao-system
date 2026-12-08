@@ -1,0 +1,53 @@
+# =============================================================================
+# 天洁子系统配置 (TianJie)
+# =============================================================================
+# 负责外部数据（数据集/权重）的标准化预处理
+# 天灾: 拆分大文件 | 天洗: 清洗权重 | 天净: 记忆蒸馏
+# =============================================================================
+
+tian_jie:
+  enabled: true
+  # 启动时自动扫描
+  scan_on_startup: true
+
+  # --- 扫描目录 ---
+  scan_dirs:
+    external_datasets: "data/external/"              # 天灾: 原始数据集
+    external_weights: "data/external_weights/raw/"   # 天洗: 原始权重
+
+  # --- 输出目录 ---
+  output_dirs:
+    datasets: "data/datasets/"                       # 天灾: 拆分后数据集
+    weights: "data/weights/refined/"                 # 天洗: 清洗后权重
+
+  # --- 阈值配置 ---
+  thresholds:
+    split_threshold_mb: 500    # 天灾: >500MB 拆分
+    weight_max_mb: 500         # 天洗: 单文件上限
+
+  # --- 权重格式 ---
+  weight_format:
+    output_extension: ".wnpz"  # 统一输出格式
+    compress: true              # NumPy 压缩
+
+  # --- 清理策略 ---
+  cleanup:
+    delete_source_after_split: true   # 天灾: 拆分后删除原文件
+    delete_source_after_clean: false  # 天洗: 保留原档
+
+  # --- manifest 配置 ---
+  manifest:
+    generate: true
+    filename: "manifest.json"
+
+  # --- 天洗: 权重清洗规则 ---
+  weight_cleaner:
+    # 权重分类映射 (路径前缀 -> 分类名)
+    category_map:
+      "data/external_weights/raw/library/": "library"
+      "data/external_weights/raw/model/": "model"
+      "data/external_weights/raw/": "core"
+    # 版本推断策略: auto=从路径推断, fallback=使用unknown
+    version_strategy: "auto"
+    # 输出文件名模板
+    name_template: "{name}_{version}_{timestamp}"

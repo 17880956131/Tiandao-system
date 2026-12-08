@@ -1,0 +1,20 @@
+_meta:
+  shard: '004'
+  key: tiandao.base
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L3_0_base
+  python_path: common.L3_0_base
+  module_type: core
+  description: 基类库 — Layer 3 统一抽象骨架, 31文件/50+导出符号, 所有模块的唯一继承来源
+  aliases:
+  - 基类库
+  - Base Library
+  - tiandao.base
+  brain_region: association
+  class_name: base
+  layer: 4
+  deprecated: true
+  status: infra_sink

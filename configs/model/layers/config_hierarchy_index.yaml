@@ -1,0 +1,601 @@
+# 天道系统配置文件层级索引
+# ============================================
+# 目的：按源代码L0-L6层级分类配置文件
+# 对应关系：configs/layer_X/ ↔ src/common/LX_/
+# 找配置 = 找代码，层级一一对应
+#
+# 现状说明（2026-09-16）：
+#   目标目录 configs/layer_X/ 尚未全部建立，下方各层登记的 path 即当前真实位置
+#   （多数仍散落于 configs/ 根与各功能子目录），本文件仅做索引登记，不移动散文件。
+#   config_path_status 与 configs/model/layers/layers.yaml v3.1 保持一致：
+#     present  = 目标配置目录已存在
+#     pending  = 目标配置目录待建（配置暂散落，见各层 files 的 path）
+#     external = 无独立配置目录（如 L6 业务层）
+# ============================================
+
+_meta:
+  version: "1.2"
+  created: "2026-09-16"
+  updated: "2026-09-21"
+  description: "按源代码层级分类的配置文件索引"
+  companion_index: "configs/model/layers/layers.yaml"
+
+# ============================================
+# 层级映射表（与 src/common 真实目录一一对应）
+# 命名对齐：本索引用 Lx_... 复合键；layers.yaml 用 layerN 键（order=N，0..6）
+# ============================================
+_layer_map:
+  L0_hardware_adapters:
+    layer_key: layer0
+    name: adapters
+    source_path: src/common/L0_0_adapters/
+    target_config_dir: null
+    config_path_status: pending
+    config_note: 配置暂散落于 configs/ 根与 configs/common/hardware/
+  L1_definitions:
+    layer_key: layer1
+    name: definitions
+    source_path: src/common/L1_0_definitions/
+    target_config_dir: null
+    config_path_status: pending
+    config_note: 配置暂散落于 configs/ 根
+  L2_tools:
+    layer_key: layer2
+    name: toolkit
+    source_path: src/common/L2_0_tools/
+    target_config_dir: null
+    config_path_status: pending
+    config_note: 配置暂散落于 configs/ 根
+  L3_base:
+    layer_key: layer3
+    name: foundation
+    source_path: src/common/L3_0_base/
+    target_config_dir: null
+    config_path_status: pending
+    config_note: 配置暂散落于 configs/ 根与 configs/services/training/
+  L4_engines_models:
+    layer_key: layer4
+    name: engines
+    source_path:
+      - src/common/L4_0_engines/
+      - src/common/L4_1_models/
+    target_config_dir: configs/model/layers/layer5_engines/
+    config_path_status: present
+  L5_core_system_services:
+    layer_key: layer5
+    name: runtime
+    source_path:
+      - src/common/L5_0_core/
+      - src/common/L5_1_system/
+      - src/common/L5_2_services/
+    target_config_dir: configs/model/layers/layer6_runtime/
+    config_path_status: present
+  L6_business:
+    layer_key: layer6
+    name: business
+    source_path: src/systems/
+    target_config_dir: null
+    config_path_status: external
+    config_note: C4 业务系统源码位于 src/systems/tianX/，无独立配置目录
+
+# ============================================
+# L0 - 硬件适配器层
+# 对应：src/common/L0_0_adapters/
+# ============================================
+L0_hardware_adapters:
+  description: "硬件适配器配置（GPU/NPU/CPU/传感器）"
+  files:
+    - name: hardware_gateway
+      path: "configs/common/hardware/hardware_gateway.yaml"
+      description: "硬件网关"
+    
+    - name: hardware_registry
+      path: "configs/common/hardware/hardware_registry.yaml"
+      description: "硬件注册表"
+    
+    - name: compute_capability_registry
+      path: "configs/common/hardware/compute_capability_registry.yaml"
+      description: "计算能力注册表"
+    
+    - name: unified_accel
+      path: "configs/common/hardware/unified_accel.yaml"
+      description: "统一加速"
+    
+    - name: npu_accel
+      path: "configs/common/hardware/npu_accel.yaml"
+      description: "NPU加速"
+    
+    - name: device_manager
+      path: "configs/common/hardware/device_manager.yaml"
+      description: "设备管理器"
+    
+    - name: device_role_registry
+      path: "configs/common/hardware/device_role_registry.yaml"
+      description: "设备角色注册表"
+    
+    - name: distributed_compute
+      path: "configs/common/hardware/distributed_compute.yaml"
+      description: "分布式计算"
+    
+    - name: actuator_backend
+      path: "configs/common/hardware/actuator_backend.yaml"
+      description: "执行器后端（串口驱动适配，SmartActuator）"
+    
+    - name: auto_scaling_config
+      path: "configs/common/hardware/auto_scaling_config.yaml"
+      description: "全脑自适应扩层扩维配置（生成物）"
+    
+    - name: auto_scaling_changelog
+      path: "configs/common/hardware/auto_scaling_changelog.yaml"
+      description: "全脑自适应扩层扩维变更日志（生成物）"
+    
+    - name: sensor_acquisition
+      path: "configs/model/sensory/sensor_acquisition.yaml"
+      description: "传感器采集"
+    
+    - name: camera_video_stream
+      path: "configs/model/cognitive/camera_video_stream.yaml"
+      description: "摄像头视频流"
+    
+    - name: sensory_bridge
+      path: "configs/model/sensory/sensory_bridge.yaml"
+      description: "感觉桥接"
+    
+    - name: sensory_temporal_tracker
+      path: "configs/model/cognitive/sensory_temporal_tracker.yaml"
+      description: "感觉时间跟踪"
+
+# ============================================
+# L1 - 定义层
+# 对应：src/common/L1_0_definitions/
+# ============================================
+L1_definitions:
+  description: "类型/词表/概念定义层"
+  files:
+    - name: language_vocab
+      path: "configs/model/language_vocab.yaml"
+      description: "语言词表"
+    
+    - name: preprocessing_vocab
+      path: "configs/services/pipelines/preprocessing_vocab.yaml"
+      description: "预处理词表"
+    
+    - name: glyph_token_pairs
+      path: "configs/model/cognitive/glyph_token_pairs.yaml"
+      description: "字形-令牌对"
+    
+    - name: concept_registry
+      path: "configs/common/registries/concept_registry.yaml"
+      description: "概念注册表"
+    
+    - name: concept_variants
+      path: "configs/common/registries/concept_variants.yaml"
+      description: "概念变体"
+    
+    - name: concept_equivalence
+      path: "configs/common/registries/concept_equivalence.yaml"
+      description: "概念等价"
+    
+    - name: symbol_concept_mapping
+      path: "configs/common/registries/symbol_concept_mapping.yaml"
+      description: "符号-概念映射"
+    
+    - name: hilbert_concepts
+      path: "configs/services/hilbert_concepts.yaml"
+      description: "希尔伯特概念"
+
+    - name: brand_config
+      path: "configs/common/brand/brand_config.yaml"
+      description: "品牌单一来源（品牌信息唯一来源）"
+
+# ============================================
+# L2 - 工具层
+# 对应：src/common/L2_0_tools/
+# ============================================
+L2_tools:
+  description: "工具/数据采集/记录层"
+  files:
+    - name: experience_recorder
+      path: "configs/model/memory/experience_recorder.yaml"
+      description: "经验记录器"
+    
+    - name: experience_upload
+      path: "configs/model/memory/experience_upload.yaml"
+      description: "经验上传"
+    
+    - name: tool_trajectory_recorder
+      path: "configs/model/cognitive/tool_trajectory_recorder.yaml"
+      description: "工具轨迹记录器"
+    
+    - name: tool_trajectory_corpus
+      path: "configs/model/cognitive/tool_trajectory_corpus.yaml"
+      description: "工具轨迹语料"
+    
+    - name: self_generated_corpus
+      path: "configs/model/cognitive/self_generated_corpus.yaml"
+      description: "自生成语料"
+    
+    - name: path_spec
+      path: "configs/common/path/path_spec.yaml"
+      description: "路径规范"
+    
+    - name: path_registry
+      path: "configs/common/path/path_registry.yaml"
+      description: "路径注册表"
+    
+    - name: mcp_tools
+      path: "configs/model/cognitive/mcp_tools.yaml"
+      description: "MCP工具"
+
+# ============================================
+# L3 - 基础层
+# 对应：src/common/L3_0_base/
+# ============================================
+L3_base:
+  description: "基础机制/训练推理循环层"
+  files:
+    - name: unified_training
+      path: "configs/services/training/unified_training.yaml"
+      description: "统一训练编排器（核心）"
+    
+    - name: train_infer_loop
+      path: "configs/services/training/train_infer_loop.yaml"
+      description: "训练推理循环"
+    
+    - name: train_topology
+      path: "configs/services/training/unified/train_topology.yaml"
+      description: "训练拓扑"
+    
+    - name: continuous_learning
+      path: "configs/services/training/continuous_learning.json"
+      description: "持续学习（增量训练/防遗忘）"
+    
+    - name: serve_train_coordinator
+      path: "configs/systems/serve_train_coordinator.yaml"
+      description: "服务-训练协调器"
+    
+    - name: training_generation
+      path: "configs/services/training/training_generation.yaml"
+      description: "训练生成"
+    
+    - name: realtime_training_data
+      path: "configs/services/training/realtime_training_data.yaml"
+      description: "实时训练数据"
+    
+    - name: foundation_baseclasses
+      path: "configs/systems/architecture/foundation_baseclasses.yaml"
+      description: "基础基类"
+    
+    - name: brain_trainable_components
+      path: "configs/services/training/brain_trainable_components.yaml"
+      description: "脑可训练组件"
+    
+    - name: reflection_loop
+      path: "configs/model/cognitive/reflection_loop.yaml"
+      description: "反思循环"
+    
+    - name: autonomous_value_loop
+      path: "configs/services/autonomous_value_loop.yaml"
+      description: "自主价值循环"
+    
+    - name: pretrained
+      path: "configs/model/pretrained.yaml"
+      description: "预训练"
+    
+    - name: image_render
+      path: "configs/model/cognitive/image_render.yaml"
+      description: "图像渲染"
+    
+    - name: video_render
+      path: "configs/model/cognitive/video_render.yaml"
+      description: "视频渲染"
+    
+    - name: unified_cross_modal_align
+      path: "configs/model/cognitive/unified_cross_modal_align.yaml"
+      description: "统一跨模态对齐"
+
+# ============================================
+# L4 - 引擎+模型层
+# 对应：src/common/L4_0_engines/ + L4_1_models/
+# ============================================
+L4_engines_models:
+  description: "引擎+模型层（脑区/模型算法）"
+  
+  brain_regions:
+    description: "脑区配置（已有专门目录）"
+    index: "configs/model/brain_regions/_index.yaml"
+    files_count: 30
+  
+  engines:
+    world_model:
+      - name: world_model_gateway
+        path: "configs/model/world_model/world_model_gateway.yaml"
+        description: "世界模型网关"
+      - name: world_model_runtime
+        path: "configs/model/world_model/world_model_runtime.yaml"
+        description: "世界模型运行时"
+      - name: world_model_train
+        path: "configs/model/world_model/world_model_train.yaml"
+        description: "世界模型训练"
+    
+    cognitive:
+      - name: cognitive_matrix_assembly
+        path: "configs/model/cognitive/cognitive_matrix_assembly.yaml"
+        description: "认知意识矩阵装配"
+      - name: consciousness_decision
+        path: "configs/model/cognitive/consciousness_decision.yaml"
+        description: "意识决策"
+      - name: consciousness_ensemble
+        path: "configs/model/cognitive/consciousness_ensemble.yaml"
+        description: "意识集成"
+      - name: consciousness_evolution
+        path: "configs/model/cognitive/consciousness_evolution.yaml"
+        description: "意识进化"
+      - name: consciousness_registry
+        path: "configs/model/cognitive/consciousness_registry.yaml"
+        description: "意识注册表"
+      - name: brain_assembler
+        path: "configs/model/cognitive/brain_assembler.yaml"
+        description: "脑装配器"
+      - name: brainstem
+        path: "configs/model/cognitive/brainstem.yaml"
+        description: "脑干"
+      - name: consumption_audit
+        path: "configs/model/cognitive/consumption_audit.yaml"
+        description: "消费审计（在岗/游离可度量）"
+      - name: avatar_self_params
+        path: "configs/model/cognitive/avatar_self_params.yaml"
+        description: "自我形象参数"
+      - name: avatar_face_params
+        path: "configs/model/cognitive/avatar_face_params.yaml"
+        description: "自我面部参数"
+      - name: self_shape
+        path: "configs/model/cognitive/self_shape.yaml"
+        description: "全脑自建3D形体生成器（self latent→3D高斯形体）"
+      - name: self_shape_renderer
+        path: "configs/model/cognitive/self_shape_renderer.yaml"
+        description: "引擎侧CPU高斯溅射渲染器（15高斯→多视角RGB图像，无GPU软溅射占位）"
+      - name: self_shape_mlp
+        path: "configs/model/cognitive/self_shape_mlp.yaml"
+        description: "可训练 self latent→3D高斯参数 MLP（世界模型驱动形象 Tier2，统一训练）"
+      - name: voice_self_modulation
+        path: "configs/model/cognitive/voice_self_modulation.yaml"
+        description: "音色自调制/自我音色/暖声"
+      - name: external_soul
+        path: "configs/model/cognitive/external_soul.yaml"
+        description: "外部魂桥（第三方模型替代）"
+      - name: third_party_tts
+        path: "configs/model/cognitive/third_party_tts.yaml"
+        description: "第三方TTS桥（Piper）"
+      - name: speech_separator
+        path: "configs/model/cognitive/speech_separator.yaml"
+        description: "DSP语音分离器"
+    
+    language:
+      - name: language_model_tree
+        path: "configs/model/language_model_tree.yaml"
+        description: "语言模型树"
+      - name: language_checkpoint
+        path: "configs/model/cognitive/language_checkpoint.yaml"
+        description: "语言检查点"
+      - name: language_hallucination
+        path: "configs/model/cognitive/language_hallucination.yaml"
+        description: "语言幻觉"
+    
+    vision:
+      - name: dual_channel_vision
+        path: "configs/model/cognitive/dual_channel_vision.yaml"
+        description: "双通道视觉"
+      - name: frame_attention_gate
+        path: "configs/model/cognitive/frame_attention_gate.yaml"
+        description: "帧注意力门"
+    
+    memory:
+      - name: memory_tiers
+        path: "configs/model/memory/memory_tiers.yaml"
+        description: "内存层级"
+      - name: memory_recall
+        path: "configs/model/memory/memory_recall.yaml"
+        description: "记忆召回"
+      - name: memory_distiller
+        path: "configs/model/memory/memory_distiller.yaml"
+        description: "记忆蒸馏"
+    
+    reasoning:
+      - name: reasoner
+        path: "configs/model/reasoner.yaml"
+        description: "推理器"
+      - name: hallucination_kan
+        path: "configs/model/cognitive/hallucination_kan.yaml"
+        description: "幻觉KAN"
+      - name: imagination_kan_audit
+        path: "configs/model/cognitive/imagination_kan_audit.yaml"
+        description: "想象KAN审计"
+      - name: kan_e2e
+        path: "configs/model/cognitive/kan_e2e.yaml"
+        description: "KAN端到端"
+    
+    emotion:
+      - name: emotion_labels
+        path: "configs/model/cognitive/emotion_labels.yaml"
+        description: "情感标签"
+    
+    model:
+      - name: model_registry
+        path: "configs/common/registries/model_registry.yaml"
+        description: "模型注册表"
+      - name: model_endpoints
+        path: "configs/model/model_endpoints.yaml"
+        description: "模型端点"
+      - name: model_versions
+        path: "configs/model/model_versions.yaml"
+        description: "模型版本"
+      - name: model_driven_actuator
+        path: "configs/model/cognitive/model_driven_actuator.yaml"
+        description: "模型驱动执行器"
+
+# ============================================
+# L5 - 核心+系统+服务层
+# 对应：src/common/L5_0_core/ + L5_1_system/ + L5_2_services/
+# ============================================
+L5_core_system_services:
+  description: "核心/系统/服务层"
+  
+  systems:
+    description: "系统配置（已有专门目录）"
+    index: "configs/systems/"
+    files_count: 13
+  
+  services:
+    - name: api_registry
+      path: "configs/common/registries/api_registry.yaml"
+      description: "API注册表"
+    - name: server_ports
+      path: "configs/services/server_ports.yaml"
+      description: "服务端口"
+    - name: web_gateway
+      path: "configs/services/web_gateway.yaml"
+      description: "Web网关"
+    - name: security
+      path: "configs/systems/policy/security.yaml"
+      description: "安全"
+    - name: plugins
+      path: "configs/common/plugins/plugins.yaml"
+      description: "插件"
+    - name: integration_flow
+      path: "configs/model/cognitive/integration_flow.yaml"
+      description: "集成流"
+    - name: task_pipeline
+      path: "configs/services/pipelines/task_pipeline.yaml"
+      description: "任务流水线"
+    - name: trunk_pipeline
+      path: "configs/services/training/trunk_pipeline.yaml"
+      description: "主干流水线"
+  
+  ui:
+    - name: hud_components
+      path: "configs/common/ui/hud_components.yaml"
+      description: "HUD 组件配置"
+    - name: workstation_components
+      path: "configs/common/ui/workstation_components.yaml"
+      description: "工作间组件配置"
+    - name: desktop_monitor_components
+      path: "configs/common/ui/desktop_monitor_components.yaml"
+      description: "桌面监视组件配置"
+    - name: mobile_components
+      path: "configs/common/ui/mobile_components.yaml"
+      description: "移动端组件配置"
+  
+  swarm:
+    - name: swarm_protocol
+      path: "configs/model/cognitive/swarm_protocol.yaml"
+      description: "群体协议"
+    - name: swarm_runtime
+      path: "configs/model/cognitive/swarm_runtime.yaml"
+      description: "群体运行时"
+  
+  registries:
+    - name: component_registry
+      path: "configs/common/registries/component_registry.yaml"
+      description: "组件注册表"
+    - name: action_registry
+      path: "configs/common/registries/action_registry.yaml"
+      description: "动作注册表"
+    - name: feature_registry
+      path: "configs/common/registries/feature_registry.yaml"
+      description: "特征注册表"
+    - name: dependency_registry
+      path: "configs/common/registries/dependency_registry.yaml"
+      description: "依赖注册表"
+    - name: alias_registry
+      path: "configs/common/registries/alias_registry.yaml"
+      description: "别名注册表"
+    - name: interface_registry
+      path: "configs/common/registries/interface_registry.yaml"
+      description: "接口注册表"
+    - name: rules_registry
+      path: "configs/common/registries/rules_registry.yaml"
+      description: "规则注册表"
+    - name: module_exports
+      path: "configs/common/registries/module_exports.yaml"
+      description: "模块导出"
+    - name: module_integration
+      path: "configs/systems/integration/module_integration.yaml"
+      description: "模块集成"
+    - name: dynamic_imports
+      path: "configs/common/registries/dynamic_imports.yaml"
+      description: "动态导入"
+
+# ============================================
+# 跨层级通用配置
+# ============================================
+cross_layer:
+  description: "跨层级通用配置（架构/自适应/资源）"
+  files:
+    - name: architecture_limits
+      path: "configs/systems/architecture/architecture_limits.yaml"
+      description: "架构限制（层数/维度上限）"
+    - name: architecture_adaptation_library
+      path: "configs/systems/architecture/architecture_adaptation_library.yaml"
+      description: "架构适配库"
+    - name: auto_scan
+      path: "configs/systems/architecture/auto_scan.yaml"
+      description: "自动扫描"
+    - name: growth_policy
+      path: "configs/systems/architecture/growth_policy.yaml"
+      description: "增长策略"
+    - name: dimension
+      path: "configs/systems/architecture/dimension.yaml"
+      description: "维度"
+    - name: parameter_pass
+      path: "configs/model/parameter_pass.yaml"
+      description: "参数传递"
+    - name: context_lifecycle
+      path: "configs/systems/lifecycle/context_lifecycle.yaml"
+      description: "上下文生命周期"
+    - name: resource_meter
+      path: "configs/model/cognitive/resource_meter.yaml"
+      description: "资源计量"
+    - name: multimodal_weights
+      path: "configs/common/weights/multimodal_weights.yaml"
+      description: "多模态权重"
+
+# ============================================
+# 权重配置（已归类到weights/）
+# ============================================
+weights:
+  description: "权重管理（已归类）"
+  directory: "configs/common/weights/"
+  files:
+    - weight_governance.yaml
+    - weight_hot_switch.yaml
+    - weight_registry.yaml
+    - weight_pipeline.yaml
+
+# ============================================
+# 训练任务（已精简）
+# ============================================
+train_tasks:
+  description: "训练任务（已精简为4个核心）"
+  directory: "configs/services/train_tasks/"
+  files:
+    - whole_brain_joint.yaml
+    - whole_brain_long.yaml
+    - whole_brain_adapt.yaml
+    - whole_brain_int8.yaml
+
+# ============================================
+# 使用说明
+# ============================================
+usage:
+  how_to_find_config: |
+    1. 先确定你在找哪一层的配置（层级 ↔ src/common 目录对照见本文件 _layer_map）
+    2. 代码在哪个L层级，配置就在对应分类下
+    3. 找组件先查 module_registry/quick_reference.yaml
+    4. 找脑区先查 brain_regions/_index.yaml
+  
+  new_config_rule: |
+    新增配置文件时：
+    1. 确定它属于哪个层级
+    2. 在对应层级的分类下登记
+    3. 如果是跨层级的，放到cross_layer下

@@ -1,0 +1,61 @@
+_meta:
+  shard: 8
+  key: common.L4_1_models.multimodal.fusion
+  page: null
+  total: 1
+  source: P166 训练方式对齐到主引擎专项方案（2026-09-03）
+modules:
+- module_id: common.L4_1_models.multimodal.fusion.multimodal_real_data_trainable_component
+  python_path: common.L4_1_models.multimodal.fusion.multimodal_real_data_trainable_component
+  module_type: trainable_component
+  description: 五模态真实数据训练组件 - 封装P165的真实传感器数据采集和五模态融合逻辑，实现TrainableComponent接口，由WholeBrainTrainingEngine统一调度。支持视觉（OpenCV摄像头）、听觉（sounddevice麦克风）、触觉（pynput鼠标/触摸板）、键盘（pynput键盘输入）、语言（真实文本数据）五种模态的真实数据采集和加权融合训练。
+  parent_id: tiandao.L4_1_models.multimodal.fusion
+  aliases:
+  - MultimodalRealDataTrainableComponent
+  - multimodal_real_data
+  - 五模态真实数据训练组件
+  - tiandao.L4_1_models.multimodal.fusion.multimodal_real_data_trainable_component
+  brain_region: association
+  class_name: MultimodalRealDataTrainableComponent
+  layer: 4
+  trainable: true
+  config_class: MultimodalRealDataConfig
+  features:
+  - 真实摄像头数据采集（OpenCV）
+  - 真实麦克风音频采集（sounddevice）
+  - 真实触觉数据采集（pynput鼠标/触摸板，增强特征16维）
+  - 真实键盘输入采集（pynput键盘，16维特征）
+  - 五模态加权融合（语言0.40、视觉0.25、音频0.15、触觉0.12、键盘0.08）
+  - TTS语音输出（edge-tts，zh-CN-XiaoxiaoNeural中文女声）
+  - 直接使用core.forward()可微输出构造损失
+  - 语言建模损失（cross_entropy）
+  - 传感器使用统计
+  - 自动传感器资源管理（初始化/清理）
+  dependencies:
+  - common.L4_1_models.matrix.core
+  - common.L3_0_base.base.trainer.trainable_component
+  - cv2
+  - sounddevice
+  - pynput
+  - edge-tts
+  - soundfile
+  training_config:
+    default_learning_rate: 0.0005
+    default_weight_decay: 1.0e-05
+    default_max_grad_norm: 1.0
+    default_modality_weights:
+      language: 0.4
+      visual: 0.25
+      audio: 0.15
+      touch: 0.12
+      keyboard: 0.08
+    default_feature_dims:
+      visual: 256
+      audio: 128
+      touch: 128
+      keyboard: 128
+      text: 128
+  status: implemented
+  version: 1.0.0
+  created: 2026-09-03
+  updated: 2026-09-03

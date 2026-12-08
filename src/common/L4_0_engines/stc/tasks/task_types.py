@@ -1,0 +1,11 @@
+# -*- coding: utf-8 -*-
+"""STC 任务类型定义 — re-export 桥接
+
+类型已下沉到 L1_0_definitions.types.task_types。
+本文件保留向后兼容，禁止添加新逻辑。
+"""
+from __future__ import annotations
+
+from common.L1_0_definitions.types.task_types import StcTaskType, TaskPriority
+
+__all__ = ["StcTaskType", "TaskPriority"]

@@ -1,0 +1,19 @@
+_meta:
+  shard: '900'
+  key: common.L4_0_engines.cognitive
+  page:
+  total: 1
+  source: 端到端数字人链路断点 a：think_callback 接本地 Ollama（2026-12-01）
+modules:
+- module_id: realtime_llm_thinker
+  python_path: common.L4_0_engines.cognitive.realtime_llm_thinker
+  class_name: RealtimeLlmThinker
+  module_type: submodule
+  description: 配置驱动的本地 Ollama 实时思考器；语音闭环 think 回调适配器，think(str)->str，预热常驻 keep_alive，复用 OllamaReasoner，L8 软失败返回空串
+  layer: 4
+  aliases:
+  - RealtimeLlmThinker
+  - realtime_llm_thinker
+  brain_region: cognitive
+  auto_registered: false
+  status: experimental

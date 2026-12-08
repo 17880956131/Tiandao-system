@@ -1,0 +1,22 @@
+# 手机端文件接入与分层处理配置（专项 2026-08-21）
+# 定位：/api/file/analyze + export + generate + dataset 的配置驱动（禁硬编码）
+#   - analyze：通用文件上传 → 类型白名单分流分析（文本/图片/音频/视频/压缩包/文档）
+#   - export：分析结果导出（md/txt/json，id 白名单仅 uuid 防穿越）
+#   - generate：外部模型生成文档 → md 落盘
+#   - dataset：精炼数据包导出（uploaded/<kind>.jsonl → zip，kind 白名单）
+# 硬约束：L8（能力缺失降级仅元数据）/ L12（零新依赖零公网）/ 脱敏（只存摘要级）
+file_access:
+  enabled: true                        # 总开关
+  upload_max_mb: 50                    # 单文件大小上限
+  storage_dir: data/file_access        # 分析结果/生成文档落盘根目录
+  type_whitelist:                      # 类型白名单（扩展名 → 分析类别）
+    text: [txt, md, json, csv, yaml, log]
+    code: [py, js, ts, java, cpp, h, sh]
+    image: [jpg, jpeg, png, webp, bmp]
+    audio: [wav, mp3, m4a, flac, ogg]
+    video: [mp4]
+    archive: [zip]
+    doc: [pdf, docx, xlsx, pptx]
+  summary:
+    max_chars: 2000                    # 服务端只存/只回摘要级（脱敏 L12）
+    head_lines: 30                     # 文本预览头部行数

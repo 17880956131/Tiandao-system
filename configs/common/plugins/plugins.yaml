@@ -1,0 +1,201 @@
+capabilities:
+- description: 视觉目标检测
+  id: vision.detect
+- description: 视觉分类
+  id: vision.classify
+- description: 自然语言生成
+  id: language.generate
+- description: 代码验证
+  id: code.verify
+- description: 物理模拟
+  id: physics.simulate
+defaults:
+  fallback_on_error: true
+  health_check_enabled: true
+  max_retries: 1
+  timeout_seconds: 30
+description: 天道系统算法插件配置 — 能力驱动降级调度
+plugins:
+- capabilities: []
+  class: DetectionLoggerPlugin
+  enabled: true
+  id: detection_logger
+  module: common.L4_0_engines.plugins.detection.logger
+  phase: perceive
+  priority: 90
+  type: local
+- capabilities: []
+  class: ConfidenceBoosterPlugin
+  enabled: true
+  id: confidence_booster
+  module: common.L4_0_engines.plugins.confidence.booster
+  phase: learn
+  priority: 60
+  type: local
+- capabilities:
+  - world_model.predict
+  - world_model.simulate
+  class: NvidiaWorldModelPlugin
+  config:
+    action_dim: 4
+    horizon: 8
+    latent_dim: 256
+  conflicts_with: []
+  description: NVIDIA Cosmos 风格世界模型 — 自回归未来展开 | 3D一致潜在空间
+  enabled: true
+  id: world_model.nvidia_cosmos
+  max_memory_mb: 4096
+  module: systems.tiandao.plugins.plugin_nvidia_world_model
+  phase: learn
+  priority: 35
+  requires: []
+  standalone: false
+  type: local
+- capabilities: []
+  class: WeightRefineryPlugin
+  config:
+    auto_refine_on_shutdown: true
+    backlog_max_files: 10
+    cron_expr: 0 2 * * *
+    idle_cpu_threshold: 10
+    idle_gpu_threshold: 30
+    incremental_refine: true
+    keep_raw: true
+    l2_duplicate_threshold: 0.05
+    prune_threshold: 0.005
+    quant_bits: 16
+    refine_interval_ticks: 100
+    target_size_mb: 200
+  conflicts_with: []
+  description: 权重后处理精炼 — Scan→Prune→Quantize→Compress | 500MB→200MB
+  enabled: true
+  id: weight_refinery
+  max_memory_mb: 2048
+  module: systems.tiandao.plugins.plugin_weight_refinery
+  phase: post_action
+  priority: 999
+  requires: []
+  standalone: false
+  type: local
+- capabilities:
+  - input.pinyin
+  - input.semantic
+  class: InputMethodPlugin
+  compatible_core_versions:
+  - '2.0'
+  - '2.1'
+  conflicts_with: []
+  description: 双引擎输入法 — 传统词库+Transformer语义库 | 缩写映射 | 声调预测
+  enabled: true
+  id: input_method.base
+  interface_version: 1
+  max_memory_mb: 512
+  module: systems.tiandao.plugins.plugin_input_method
+  phase: perceive
+  priority: 5
+  requires: []
+  standalone: false
+  type: local
+- capabilities:
+  - voice.clone
+  - voice.translate
+  - voice.tts
+  class: VoiceClonePlugin
+  compatible_core_versions:
+  - '2.0'
+  - '2.1'
+  conflicts_with: []
+  description: 音色复刻+同声传译 — 30秒克隆 | 跨语种TTS | 声纹活体校验
+  enabled: true
+  id: voice.clone_translate
+  interface_version: 1
+  max_memory_mb: 2048
+  module: systems.tiandao.plugins.plugin_input_method
+  phase: perceive
+  priority: 12
+  requires: []
+  standalone: false
+  type: local
+- capabilities:
+  - security.encrypt
+  - security.decrypt
+  class: SemanticEncryptionPlugin
+  compatible_core_versions:
+  - '2.0'
+  - '2.1'
+  conflicts_with: []
+  description: 语义加密 — 同音字/多音字替换 | 声纹密钥 | 天盾集成
+  enabled: true
+  id: security.semantic_encrypt
+  interface_version: 1
+  max_memory_mb: 256
+  module: systems.tiandao.plugins.plugin_input_method
+  phase: post_action
+  priority: 800
+  requires: []
+  standalone: false
+  type: local
+- capabilities:
+  - topology.route
+  - topology.adapt
+  class: DynamicTopologyPlugin
+  compatible_core_versions:
+  - '2.0'
+  - '2.1'
+  config:
+    max_connections: 128
+    dt: 0.1
+    module_names:
+    - vision
+    - language
+    - reasoning
+    - motor
+    - knowledge_graph
+    - world_model
+    - attention
+    - memory
+    preset_connections:
+    - [vision, language]
+    - [vision, motor]
+    - [language, reasoning]
+    - [reasoning, knowledge_graph]
+    - [attention, memory]
+  conflicts_with: []
+  description: 动态拓扑 — 液态神经元驱动模块间自适应路由 | LTC耦合强度0~1 | Hebbian生长+衰减修剪 | 任务意图引导连接模式
+  enabled: true
+  id: topology.dynamic_liquid
+  interface_version: 1
+  max_memory_mb: 64
+  module: systems.tiandao.plugins.plugin_dynamic_topology
+  phase: perceive
+  priority: 1
+  requires: []
+  standalone: false
+  type: local
+- capabilities:
+  - nl_intent.recognize
+  - nl_intent.parse
+  - nl_intent.execute
+  class: NLIntentRecognitionPlugin
+  compatible_core_versions:
+  - '2.0'
+  - '2.1'
+  config:
+    hidden_dim: 512
+    num_intents: 20
+    intent_dim: 128
+    use_embedding: true
+    momentum: 0.9
+  conflicts_with: []
+  description: NL意图识别 — 意图向量矩阵+四头Transformer I头联动 | 20种意图分类 | 槽位填充+结构化指令生成 | 认知矩阵联动+反思闭环
+  enabled: true
+  id: nl_intent.recognition
+  interface_version: 1
+  max_memory_mb: 128
+  module: systems.tiandao.plugins.plugin_nl_intent
+  phase: perceive
+  priority: 0
+  requires: []
+  standalone: false
+  type: local
+version: 1.9.2

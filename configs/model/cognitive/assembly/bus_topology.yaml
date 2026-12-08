@@ -1,0 +1,146 @@
+# -*- coding: utf-8 -*-
+# =============================================================================
+# P910 全脑信息总线拓扑契约 v1（第三层·模型级 P372）
+#
+# 作者：天道系统治理线 / AI 助手（SubAgent，完全访问模式）
+# 生成日期：2026-10-29
+# 生成模型：模型版本不可见（规则 U 诚实约束，禁止编造模型名）
+# 依据：docs/design/P910_全脑信息流流水线拓扑与接线执行化改造方案.md §9（总线契约 v1）
+#
+# 性质：引擎 tick 的拓扑序唯一真源（配置驱动 P363）。
+#   - bus_contract.enabled = kill switch，默认 false = 原"组件遍历各吃 batch"路径零变化；
+#     实测阶段由编排层统一改 true（本专项禁止重启/拉训练实例）。
+#   - 键集合 = 各 stage output_fields 并集（代码零硬编码键名，仅读本配置）。
+#   - 不改 information_flow.yaml（那是只读审计对象；本文件是训练线执行化拓扑）。
+#   - 与 P263 双速间隔正交：本拓扑是"单 tick 内 stage 执行先后"，P263 是"跨 tick 间隔"。
+#
+# 挂载原则：逐一实查 trainable_components.yaml enabled:true 组件 brain_region/文件路径
+#   挂到对应 stage；无对应训练组件的 stage 如实标 empty；引擎无生产方法的字段标 pending。
+# =============================================================================
+
+bus_contract:
+  # ── kill switch（默认 false = 生产行为零变化，P853/P863 模式）──
+  # [P910 实测] 2026-10-29 验收探针实测后回退 false：机制（序/loss链/backward/内存）
+  # 验证通过；跨 stage 数据流缺陷（组件就地写不回灌 work_batch）已修复（commit 7e1fe0f6，
+  # 探针 [FLOW-CLOSED] 铁证打通）。
+  # [P910 翻 true] 2026-10-29 全量组件生产负载 WS 红线复测达标（任务3：90组件全量
+  #   WS 峰值 7.55GiB ≪ 20.43GiB 红线，物理可用最低 8.05GiB，无规则W硬停）→
+  #   满足"复测通过后方可翻 true"条件，kill switch 翻 true，生产 tick 改走拓扑序总线。
+  #   可回退：异常时 train_all_components_step 自动落回原遍历路径（P910 生产安全）。
+  enabled: true
+
+  # ── 别名映射：legacy_key -> canonical_key（映射层回灌方向 bus[canonical] -> batch[legacy]）──
+  # 过渡期（1-2 迭代）双写兼容：老组件读 legacy 键名仍可见；迁移完成后映射层退役，禁止长期双写。
+  alias_map:
+    vision_features: visual_features          # C1：canonical=visual_features
+    fused_representation: fused              # C2：canonical=fused
+    reward_signal: rl_reward_signal          # §9.2：映射近义键
+    retrieved_concepts: concept_stream       # §9.2：retrieved_concepts→concept_stream
+    motor_correction: cerebellum_corrected    # C4：canonical=cerebellum_corrected
+    spk_seq: "spike_output[:, :, :32]"       # C3：切片视图别名（=spike_output[:,:,:32]，joint_batch_assembler:802 铁证）
+    touch_flat: tactile                      # §9.2：tactical_features→tactile
+
+  # ── 8 stage 实施序列（用户定稿；串行 stage 严格顺序，parallel:true 为 stage 内组件循环）──
+  stages:
+    # 1) 感知入口：传感器原始流外部 IO → 三模态特征
+    - stage: sensory_input
+      # 实查 trainable_components：无 brain_region=sensory_input 字面项；
+      # 真实感知生产者 = vision_encoder/audio_encoder/tactile_encoder/wifi_csi（按 file 路径）
+      # + auditory(brain_region=auditory) + sensory(brain_region=sensory)。
+      components: [vision_encoder, audio_encoder, tactile_encoder, wifi_csi, auditory, sensory]
+      input_fields: []                        # 外部传感器流，不经 bus
+      output_fields: [visual_features, audio_features, tactile]
+      parallel: true                         # 视觉/音频/触觉三 encoder 同 stage 内循环
+
+    # 2) 杏仁核：情绪状态。amygdala_emotion enabled:false（P218 冗余待删）→ 如实 empty
+    - stage: amygdala
+      components: []                         # EMPTY：无 enabled:true 训练组件（amygdala_emotion 禁用）
+      input_fields: [visual_features, audio_features]
+      output_fields: [emotion_state]         # 训练线 bus 需新增（推理线 state["emotion_state"] 已有）
+
+    # 3) 编码：脉冲/对比编码器 → 语义特征 + 预测码
+    - stage: encoding
+      components: [spiking_cnn, jepa]        # 实查 enabled:true 的 spiking/jepa 系
+      input_fields: [visual_features, audio_features]
+      output_fields: [semantic_features, predictive_codes]
+      # predictive_codes：PENDING（src 全树 0 命中，无 producer/consumer，规则 V 待判）
+
+    # 4) 融合：多模态融合 → fused + unified_latent[B,256]（P911 C2 契约键）
+    - stage: fusion
+      # [P911] multimodal_matrix 下线（enabled:false，target=randn 装饰性被 matrix_core 替代）；
+      # unified_latent_projector 新增（各模态→统一表征[B,256]，写回 batch）。
+      components: [unified_latent_projector, multimodal_perception, multimodal_language_bridge, cross_modal_tokenizer]
+      input_fields: [semantic_features, visual_features, audio_features]
+      output_fields: [fused, unified_latent]   # C2：unified_latent[B,256] 契约键登记
+
+    # 5) 世界模型：世界预测 + 预测误差 + 自态
+    - stage: world_model
+      components: [world_model, multi_hypothesis_world_model]
+      input_fields: [fused, state_vector]
+      output_fields: [world_prediction, prediction_error, self_state]
+      # self_state：PENDING（world_model.model.py:440 有 get_self_state() 生产方法，未接 bus）
+
+    # 6) 推理：知识 / 概念流
+    - stage: reasoning
+      components: [reasoning, hypothesis_reasoner, causal_reasoning_network]
+      input_fields: [state_vector, knowledge, concept_stream]
+      output_fields: [knowledge, concept_stream]
+
+    # 7) 决策：决策输出 + 意图
+    - stage: decision
+      # `decision` 为 component_type:signal（P429 无 train_step），不挂载；
+      # 真实可训练决策桥 = laya_decision_bridge。
+      components: [laya_decision_bridge]
+      input_fields: [state_vector, knowledge, attention_weights]
+      output_fields: [decision_output, intent]
+
+    # 8) 动作/输出：语言输出 + 动作命令（主干 loss 所在 stage）
+    - stage: action
+      components: [motor_cortex, language_model, cerebellum_cmac, cerebellum_predictor]
+      input_fields: [decision_output, intent, state_vector]
+      output_fields: [language_output, action_command]
+
+  # ── loss 链（配置化权重；与 P263 intervals 正交）──
+  loss:
+    main_stage: action                        # 主干 loss = 末 stage(action) 组件 loss，按执行序 backward 贯通
+    # 辅助 loss = 各 stage 组件 TrainStepResult.auxiliary_losses 聚合加权；
+    # [P911 §5] 统一表征复合 loss 权重登记（参考 §7 实验定标候选值，实测后可调）。
+    # [P912] 分量归一化（ref 分母）已在 unified_latent_projector 组件内完成，
+    # 三分量加权贡献压回 ~1 同量级（P911 §10.4 梯度淹没修复）；此处 bus 聚合权重
+    # 同步置 1.0 与组件内 effective 语义一致（bus kill switch 仍 false，待全量实测定标）。
+    auxiliary_weights:
+      unified_latent_alignment: 1.0           # [P912] 原 0.5；对比+重建复合（组件内已 ref 归一）
+      matrix_roundtrip: 1.0                    # [P912] 原 0.3；矩阵耦合（C5 write→read 闭环）
+
+  # ── [P912] 增长形状版本化契约（grow-before-declare 门控）──
+  # 维度自适应增长本质打破"bus 键形状冻结"隐式假设（P910 v1 默认 visual_features 恒 [B,128]）。
+  # 规则：先声明后增长——只有登记在此的 (canonical_key, produced_by) 才带形状版本；
+  # 增长发生后 growth_runtime.apply_growth 自动 bump shape_version（v1→v2），下游消费方
+  # 按版本适配。未登记的产区 grow 被审计门记 undeclared_growth（防下游 encoding/fusion
+  # 形状断裂，P911 G2 前科：投影器硬编码 2048 vs visual_features[B,128]）。
+  # derived_from 登记派生子：matrix_compact=2×state_dim，state_dim 一变随级联重算形状。
+  # 本块 enabled=false = 不做声明门控（零变化回退）；当前 v1 形状为 P910/P911 已查证值。
+  growth_shape_contract:
+    enabled: true
+    keys:
+      visual_features:
+        produced_by: vision                  # vision 区 spiking_rnn.grow_hidden_size 改此键
+        base_shape: [B, 128]
+        shape_version: "v1"
+        derived_from: null
+      audio_features:
+        produced_by: auditory                # auditory 区 audio_encoder.grow_output_dim 改此键
+        base_shape: [B, 128]
+        shape_version: "v1"
+        derived_from: null
+      matrix_compact:
+        produced_by: global_state            # global_state 区 universal_subspace.grow_subspace_dim
+        base_shape: [B, 256]                 # = 2×state_dim (S=128) 派生子
+        shape_version: "v1"
+        derived_from: state_dim             # state_dim 一变随级联重算
+      unified_latent:
+        produced_by: fusion                  # P911 C2 统一表征汇聚缓冲
+        base_shape: [B, 256]
+        shape_version: "v1"
+        derived_from: null
+

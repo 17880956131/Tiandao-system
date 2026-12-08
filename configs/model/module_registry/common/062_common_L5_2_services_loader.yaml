@@ -1,0 +1,49 @@
+_meta:
+  shard: '062'
+  key: common.L5_2_services.loader
+  page:
+  total: 4
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L5_2_services.loader.module_loader
+  python_path: common.L5_2_services.loader.module_loader
+  module_type: submodule
+  description: module aware weight loader 模块
+  parent_id: tiandao.L2_0_tools
+  brain_region: association
+  class_name: module_loader
+  layer: 5
+  aliases:
+  - tiandao.L2_0_tools.module_loader
+  status: infra_sink
+- module_id: interface_registry
+  python_path: common.L5_2_services.loader.interface_registry
+  class_name: InterfaceRegistry
+  module_type: submodule
+  description: InterfaceRegistry 模块
+  layer: 5
+  aliases:
+  - InterfaceRegistry
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: module_loader
+  python_path: common.L5_2_services.loader.module_loader
+  class_name: ModuleLoader
+  module_type: submodule
+  description: ModuleLoader 模块
+  layer: 5
+  aliases:
+  - ModuleLoader
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L5_2_services_loader_config_integrator
+  python_path: _UNAVAILABLE_config_integrator
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: unavailable
+  deprecated: true
+  brain_region: association
+  class_name: config_integrator
+  layer: 5

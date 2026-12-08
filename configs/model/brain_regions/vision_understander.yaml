@@ -1,0 +1,26 @@
+component:
+  module_id: vision_understander
+  python_path: common.L4_1_models.vision.vision_understander_component
+  class_name: VisionUnderstanderComponent
+  description: 视觉理解组件 - 从图像特征预测语义概念和场景
+  brain_region: vision
+  trainable: true
+  trainable_component: true
+params:
+  input_dim: 128
+  concept_dim: 128
+  scene_types: 16
+wiring:
+  input_sources:
+  - visual_features
+  # P380: concept_vector/scene_logits 是训练中间信号，不是跨脑区输出
+  # 最终汇合到 vision_latent 供下游使用
+  output_targets: []
+training:
+  loss_type: diversity+entropy_reg
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.1
+inference:
+  device: auto
+  batch_size: 2

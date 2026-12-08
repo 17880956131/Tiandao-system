@@ -1,0 +1,11 @@
+# 语言幻觉率评估配置（Phase 10-补丁9 P0-3）
+# 生成文本事实一致性评估：断言提取 → KG事实/记忆/自洽三维度 → 幻觉率。
+# 审计背景：现有幻觉检测是空间场景硬编码映射，非语言生成事实一致性。
+# L8：维度不可用跳过（至少一个维度可用才评估）；L10：测试集故意幻觉样本显式标注。
+version: '1.0'
+description: 语言幻觉率评估 — 断言提取 + 三维度比对 + verdict 分级
+language_hallucination:
+  enabled: true
+  kg_enabled: true           # KG 事实一致性维度（明确冲突=幻觉；无关系=unknown 不误报）
+  memory_enabled: true       # 记忆一致性维度（MemoryRecall 弱支持）
+  self_consistency_enabled: true  # 文本自洽性维度（同实体同谓词多对象=内部矛盾）

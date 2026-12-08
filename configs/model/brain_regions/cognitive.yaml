@@ -1,0 +1,51 @@
+# 天道系统 - cognitive脑区训练/推理配置
+# 本文件 <= 1000行，每行 <= 100字符
+
+# 主组件：递归意识核心
+component:
+  module_id: recursive_consciousness_core
+  python_path: common.L4_1_models.cognitive.cognition
+  class_name: RecursiveConsciousnessCore
+  description: 递归意识核心（前额叶PFC），认知重构+递归一致性+自我指纹
+  brain_region: cognitive
+  trainable: true
+  trainable_component: true
+
+params:
+  fingerprint_algorithm: xxhash
+
+# P325新增：全脑自监督学习组件
+sub_components:
+  - module_id: self_supervised_learning
+    python_path: common.L4_0_engines.training.whole_brain.self_supervised_component
+    class_name: WholeBrainSelfSupervisedComponent
+    description: 全脑自监督学习（视觉/音频掩码重建 + 跨模态对齐），从零开始建模的根本机制
+    brain_region: cognitive
+    trainable: true
+    trainable_component: true
+    params:
+      visual_dim: 256
+      audio_dim: 128
+      hidden_dim: 512
+      num_concepts: 64
+
+wiring:
+  input_sources:
+    - uls
+    - vision_latent
+    - auditory_latent
+    - thalamic_relay
+  output_targets:
+    - cognitive_state
+    - metacognition_output
+
+training:
+  loss_type: reconstruction_mse+recursive_consistency+fingerprint_stability+masked_reconstruction+cross_modal_alignment
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.3
+
+inference:
+  device: xpu
+  batch_size: 2
+  real_time_enabled: true

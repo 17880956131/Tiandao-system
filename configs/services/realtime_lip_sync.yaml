@@ -1,0 +1,68 @@
+# 实时中文口型 → VRM 嘴部 morph 桥配置（端到端数字人链路断点 b 补齐）
+# 硬约束：配置驱动；缺段/缺键 → 代码内置缺省（L8 软失败，绝不崩）。
+# morph 名仅允许 AvatarSample_A.vrm 真实存在的嘴部目标，见 mouth_morph_bridge.py 白名单。
+
+realtime_lip_sync:
+  enabled: true
+  fps: 30
+
+  # ── 拼音适配 ──
+  pinyin:
+    # NORMAL=全音节(含元音) / FIRST_LETTER=首字母 / INITIALS=声母
+    style: "NORMAL"
+
+  # ── 音频 RMS 包络（jaw_open 能量锚点）──
+  envelope:
+    frame_ms: 20.0          # 包络帧长（毫秒）
+    smoothing: 3            # 滑动平滑窗长（帧）
+    jaw_gain: 1.6           # 能量对张口度的增益
+    jaw_floor: 0.05        # 休息态张口度下限（静默近休息）
+    silence_threshold: 0.02  # 低于该归一化能量视为静默
+
+  # ── 线程安全运行态 ──
+  state:
+    rest_jaw: 0.05         # 休息态 jaw_open
+    decay_ms: 150.0        # 句尾向休息态衰减时长（毫秒）
+
+  # ── 通道 → morph 阈值 ──
+  thresholds:
+    jaw_large: 0.5         # jaw ≥ 该值 → 大张口
+    jaw_close: 0.08        # jaw ≤ 该值 → 闭合/休息
+
+  # ── 四通道 → VRM morph 映射（max_weight 为该 morph 权重上限）──
+  channel_morphs:
+    large:
+      morph: "Fcl_MTH_Large"
+      max_weight: 1.0
+      description: "大张口 → 嘴大"
+    close:
+      morph: "Fcl_MTH_Close"
+      max_weight: 1.0
+      description: "低张口 → 嘴闭合"
+    small:
+      morph: "Fcl_MTH_Small"
+      max_weight: 1.0
+      description: "中等张口 → 嘴收敛"
+    round:
+      morph: "Fcl_MTH_U"
+      max_weight: 0.9
+      description: "圆唇 → 元音 U 倾向"
+    up:
+      morph: "Fcl_MTH_Up"
+      max_weight: 0.8
+      description: "嘴角上扬"
+    down:
+      morph: "Fcl_MTH_Down"
+      max_weight: 0.8
+      description: "嘴角下压"
+
+  # ── 元音类 → 元音 morph ──
+  vowel_morphs:
+    A: "Fcl_MTH_A"
+    I: "Fcl_MTH_I"
+    U: "Fcl_MTH_U"
+    E: "Fcl_MTH_E"
+    O: "Fcl_MTH_O"
+
+  # ── 静默/休息态 morph ──
+  silence_morph: "Fcl_MTH_Neutral"

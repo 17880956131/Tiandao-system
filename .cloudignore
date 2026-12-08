@@ -1,0 +1,81 @@
+# 云同步排除配置
+# 将此文件内容添加到 OneDrive/Dropbox/Google Drive 的排除规则中
+# 或直接在云同步客户端设置中排除以下目录
+
+# === 大文件目录（不应同步到云端）===
+data/checkpoints/
+data/weights/
+data/datasets/
+data/seeds/
+data/training_data/
+data/raw/
+data/processed/
+data/embeddings/
+data/images/
+data/audio/
+data/video/
+data/slices/
+data/external_weights/
+data/mujoco/
+data/simulation/
+data/database/
+data/versions/
+data/kg_snapshots/
+data/backups/
+data/local_fast/
+data/local_backup/
+data/cloud_sync/
+data/data_pool/
+data/models/
+data/learn/
+data/self_evolving/
+data/nsd_test/
+data/nsd_bridge/
+data/sad/
+data/movies/
+
+# === 第三方服务（体积大，非项目核心代码）===
+services/third_party/
+
+# === 虚拟环境 ===
+.venv/
+venv/
+env/
+
+# === 客户端 SDK ===
+client/mobile/flutter/
+
+# === 日志和缓存 ===
+logs/
+data/logs/
+.cache/
+.ruff_cache/
+.pytest_cache/
+__pycache__/
+
+# === 构建产物 ===
+dist/
+build/
+*.egg-info/
+node_modules/
+
+# === 临时文件 ===
+*.tmp
+*.temp
+*.log
+*.pt
+*.pth
+*.pkl
+*.npy
+*.npz
+*.safetensors
+*.gguf
+*.zip
+*.tar.gz
+*.7z
+*.rar
+
+# === 归档目录 ===
+_archive_*/
+data/_purged/
+backups/

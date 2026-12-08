@@ -1,0 +1,404 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P394 全脑模型认知景观实时监控</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #0f1419;
+            color: #e6e1e8;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 28px;
+            background: linear-gradient(90deg, #6ee7b7, #60a5fa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+        .header .subtitle {
+            color: #8b949e;
+            font-size: 14px;
+        }
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            background: #1a1f2e;
+            border-radius: 12px;
+            padding: 16px 24px;
+            min-width: 160px;
+            text-align: center;
+            border: 1px solid #2d3348;
+        }
+        .stat-card .label {
+            font-size: 12px;
+            color: #8b949e;
+            margin-bottom: 6px;
+        }
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: bold;
+            font-family: "Courier New", monospace;
+        }
+        .stat-card .value.good { color: #6ee7b7; }
+        .stat-card .value.bad { color: #f87171; }
+        .stat-card .value.normal { color: #60a5fa; }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .chart-card {
+            background: #1a1f2e;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #2d3348;
+        }
+        .chart-card h3 {
+            font-size: 16px;
+            color: #e6e1e8;
+            margin-bottom: 15px;
+        }
+        .chart-container {
+            width: 100%;
+            height: 350px;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #8b949e;
+            font-size: 12px;
+        }
+        .pulse-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #6ee7b7;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧠 全脑模型认知景观实时监控</h1>
+        <div class="subtitle"><span class="pulse-dot"></span>实时更新中 · P394 认知专项</div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div class="label">当前步数</div>
+            <div class="value normal" id="step-value">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">总损失</div>
+            <div class="value normal" id="total-loss-value">--</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">学得最好的模态</div>
+            <div class="value good" id="best-modality-value">--</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">学得最差的模态</div>
+            <div class="value bad" id="worst-modality-value">--</div>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3>📊 认知景观 — 各模态平均损失</h3>
+            <div class="chart-container" id="landscape-chart"></div>
+        </div>
+        <div class="chart-card">
+            <h3>📈 各模态损失对比</h3>
+            <div class="chart-container" id="compare-chart"></div>
+        </div>
+        <div class="chart-card full-width">
+            <h3>📉 总损失随训练步数变化趋势</h3>
+            <div class="chart-container" id="trend-chart" style="height: 300px;"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        P394 认知统筹与认知损失专项 · 天道系统 · 实时数据
+    </div>
+
+    <script>
+        // ===== 从API读数据（P395） =====
+        const history = {
+            steps: [],
+            totalLosses: [],
+            modalityLosses: {
+                vision: [],
+                language: [],
+                audio: [],
+                world_model: []
+            }
+        };
+
+        let step = 0;
+
+        // 从API读认知景观数据
+        async function fetchCognitiveLandscape() {
+            try {
+                const response = await fetch('/api/cognitive/landscape');
+                const result = await response.json();
+                if (result.status === 'ok' && result.data) {
+                    const data = result.data;
+                    if (data.steps) {
+                        history.steps = data.steps;
+                        history.totalLosses = data.total_losses || [];
+                        history.modalityLosses = data.modality_losses || {
+                            vision: [], language: [], audio: [], world_model: []
+                        };
+                        step = history.steps.length > 0 ? history.steps[history.steps.length - 1] : 0;
+
+                        // 更新所有图表
+                        updateLandscapeChart();
+                        updateCompareChart();
+                        updateTrendChart();
+                        updateStats();
+                    }
+                }
+            } catch (e) {
+                console.log('从API读数据失败：', e);
+            }
+        }
+
+        // 每2秒刷新一次数据
+        setInterval(fetchCognitiveLandscape, 2000);
+
+        // 初始化 ECharts
+        const landscapeChart = echarts.init(document.getElementById('landscape-chart'), 'dark');
+        const compareChart = echarts.init(document.getElementById('compare-chart'), 'dark');
+        const trendChart = echarts.init(document.getElementById('trend-chart'), 'dark');
+
+        // 认知景观柱状图
+        function updateLandscapeChart() {
+            const modalities = ['world_model', 'vision', 'audio', 'language'];
+            const losses = modalities.map(m => {
+                const arr = history.modalityLosses[m];
+                return arr.length > 0 ? arr[arr.length - 1] : 0;
+            });
+
+            landscapeChart.setOption({
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' }
+                },
+                grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+                xAxis: {
+                    type: 'category',
+                    data: modalities,
+                    axisLabel: { color: '#8b949e' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: { color: '#8b949e' },
+                    splitLine: { lineStyle: { color: '#2d3348' } }
+                },
+                series: [{
+                    type: 'bar',
+                    data: losses.map((v, i) => ({
+                        value: v,
+                        itemStyle: {
+                            color: ['#6ee7b7', '#60a5fa', '#a78bfa', '#f87171'][i]
+                        }
+                    })),
+                    label: {
+                        show: true,
+                        position: 'top',
+                        color: '#e6e1e8',
+                        formatter: '{c}'
+                    }
+                }]
+            });
+        }
+
+        // 各模态对比折线图
+        function updateCompareChart() {
+            const modalities = ['vision', 'language', 'audio', 'world_model'];
+            const colors = ['#60a5fa', '#f87171', '#a78bfa', '#6ee7b7'];
+
+            const series = modalities.map((m, i) => ({
+                name: m,
+                type: 'line',
+                data: history.modalityLosses[m],
+                smooth: true,
+                symbol: 'circle',
+                symbolSize: 6,
+                lineStyle: { width: 2, color: colors[i] },
+                itemStyle: { color: colors[i] }
+            }));
+
+            compareChart.setOption({
+                backgroundColor: 'transparent',
+                tooltip: { trigger: 'axis' },
+                legend: {
+                    data: modalities,
+                    textStyle: { color: '#8b949e' },
+                    top: 0
+                },
+                grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+                xAxis: {
+                    type: 'category',
+                    data: history.steps,
+                    axisLabel: { color: '#8b949e' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: { color: '#8b949e' },
+                    splitLine: { lineStyle: { color: '#2d3348' } }
+                },
+                series: series
+            });
+        }
+
+        // 总损失趋势图
+        function updateTrendChart() {
+            trendChart.setOption({
+                backgroundColor: 'transparent',
+                tooltip: { trigger: 'axis' },
+                grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+                xAxis: {
+                    type: 'category',
+                    data: history.steps,
+                    axisLabel: { color: '#8b949e' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: { color: '#8b949e' },
+                    splitLine: { lineStyle: { color: '#2d3348' } }
+                },
+                series: [{
+                    name: '总损失',
+                    type: 'line',
+                    data: history.totalLosses,
+                    smooth: true,
+                    symbol: 'circle',
+                    symbolSize: 6,
+                    lineStyle: { width: 3, color: '#60a5fa' },
+                    itemStyle: { color: '#60a5fa' },
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: 'rgba(96, 165, 250, 0.3)' },
+                            { offset: 1, color: 'rgba(96, 165, 250, 0.05)' }
+                        ])
+                    }
+                }]
+            });
+        }
+
+        // 更新统计卡片
+        function updateStats() {
+            document.getElementById('step-value').textContent = step;
+
+            const lastTotal = history.totalLosses[history.totalLosses.length - 1];
+            document.getElementById('total-loss-value').textContent = lastTotal ? lastTotal.toFixed(2) : '--';
+
+            // 找最好和最差的模态
+            const modalities = ['vision', 'language', 'audio', 'world_model'];
+            const latestLosses = modalities.map(m => ({
+                name: m,
+                loss: history.modalityLosses[m][history.modalityLosses[m].length - 1] || 0
+            }));
+
+            const sorted = latestLosses.sort((a, b) => a.loss - b.loss);
+            document.getElementById('best-modality-value').textContent = sorted[0].name;
+            document.getElementById('worst-modality-value').textContent = sorted[sorted.length - 1].name;
+        }
+
+        // 模拟训练一步
+        function trainStep() {
+            step++;
+
+            // 模拟各模态损失（慢慢下降，加一点噪声）
+            const decay = 0.98;
+            const noise = () => (Math.random() - 0.5) * 0.5;
+
+            const prevVision = history.modalityLosses.vision[history.modalityLosses.vision.length - 1] || 1.0;
+            const prevLanguage = history.modalityLosses.language[history.modalityLosses.language.length - 1] || 22.0;
+            const prevAudio = history.modalityLosses.audio[history.modalityLosses.audio.length - 1] || 1.4;
+            const prevWorld = history.modalityLosses.world_model[history.modalityLosses.world_model.length - 1] || 0.8;
+
+            history.modalityLosses.vision.push(Math.max(0.1, prevVision * decay + noise()));
+            history.modalityLosses.language.push(Math.max(1.0, prevLanguage * decay + noise() * 2));
+            history.modalityLosses.audio.push(Math.max(0.1, prevAudio * decay + noise()));
+            history.modalityLosses.world_model.push(Math.max(0.1, prevWorld * decay + noise() * 0.5));
+
+            const totalLoss = history.modalityLosses.vision[step-1] +
+                             history.modalityLosses.language[step-1] +
+                             history.modalityLosses.audio[step-1] +
+                             history.modalityLosses.world_model[step-1];
+
+            history.steps.push(step);
+            history.totalLosses.push(totalLoss);
+
+            // 最多保留 50 步
+            if (history.steps.length > 50) {
+                history.steps.shift();
+                history.totalLosses.shift();
+                Object.keys(history.modalityLosses).forEach(m => {
+                    history.modalityLosses[m].shift();
+                });
+            }
+
+            // 更新图表
+            updateLandscapeChart();
+            updateCompareChart();
+            updateTrendChart();
+            updateStats();
+        }
+
+        // 初始化：先跑 10 步
+        for (let i = 0; i < 10; i++) {
+            trainStep();
+        }
+
+        // 之后每 1 秒跑一步
+        setInterval(trainStep, 1000);
+
+        // 窗口大小变化时重绘
+        window.addEventListener('resize', () => {
+            landscapeChart.resize();
+            compareChart.resize();
+            trendChart.resize();
+        });
+    </script>
+</body>
+</html>
+

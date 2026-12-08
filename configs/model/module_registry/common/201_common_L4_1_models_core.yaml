@@ -1,0 +1,39 @@
+_meta:
+  shard: '201'
+  key: common.L4_1_models.core
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L4_1_models_core_align_fc
+  python_path: common.L4_1_models.core.align_fc
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: align_fc
+  layer: 4
+- module_id: common_L4_1_models_core_fusion_weight
+  python_path: common.L4_1_models.core.fusion_weight
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: fusion_weight
+  layer: 4
+- module_id: align_fc
+  python_path: common.L4_1_models.core.align_fc
+  class_name: AlignFC
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=align_fc）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: __weight_adapter
+  python_path: common.L4_1_models.core.fusion_weight
+  class_name: _WeightAdapter
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=__weight_adapter）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

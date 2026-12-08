@@ -1,0 +1,37 @@
+# 天道系统 - decision脑区训练/推理配置
+# 本文件 <= 1000行，每行 <= 100字符
+
+component:
+  module_id: decision_execution_loop
+  python_path: common.L5_1_system.runtime.decision.system  # [T4] 原类不存在，改指自适应决策系统真实实现
+  class_name: AdaptiveDecisionSystem
+  description: 决策执行循环
+  brain_region: decision
+  trainable: true
+  trainable_component: true
+
+params:
+  perception_dim: 128
+  hidden_dim: 256
+  n_actions: 8
+
+wiring:
+  input_sources:
+    - vision_latent
+    - emotion_state
+    - multimodal_state
+  output_targets:
+    - action_policy
+    - selected_action
+
+training:
+  loss_type: policy_gradient+value
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.1
+
+inference:
+  device: xpu
+  batch_size: 2
+  action_selection: argmax
+  exploration_rate: 0.1

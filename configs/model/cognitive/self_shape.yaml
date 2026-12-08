@@ -1,0 +1,261 @@
+# 全脑自建 3D 形体生成器配置（C 分期1 · 模型侧 · 世界模型驱动形象）
+# 目标：自我 latent（128维）→ 3D 高斯参数（参数化关节球形体）。
+# 全脑自建、不导入外部模型当主体；分期1 为纯推理确定性生成器（trainable=false）。
+#
+# 四段映射（段边界与 self_latent.yaml 严格对齐，禁止硬编码）：
+#   identity段 [0,32)    → 确定性形状基线（同身份→同形体，哈希种子扰动）
+#   cognition段 [32,64)  → 姿势微调（energy/attention → 关节小幅旋转/位移）
+#   expression段 [64,96) → 12 blendshape 驱动面部高斯形变（嘴/眼/眉/颊 position/scale/rotation）
+#   state段 [96,128)     → 颜色/稳定度（颜色偏移 + opacity）
+self_shape:
+  enabled: true            # L8：false → 中性缺省（标准站姿、中性颜色）
+  trainable: false         # 分期1 纯推理，不实现 train_step
+  latent_dim: 128
+  num_gaussians: 22        # 22 个部件 = 22 个 3D 高斯（15 主体 + 7 面部子部件）
+  gaussian_params: 14      # 每高斯 position[3]+opacity[1]+scale[3]+rotation[4]+color[3]
+
+  # ── 段边界（与 self_latent.yaml 的 segments 对齐；start 为 0-based 下标）──
+  segments:
+    identity:   {start: 0,  dim: 32}   # 身份段：确定性哈希向量（同一自我不变）
+    cognition:  {start: 32, dim: 32}   # 认知段：energy / attention
+    expression: {start: 64, dim: 32}   # 表情段：肌肉群激活 + intensity
+    state:      {start: 96, dim: 32}   # 状态段：entropy / eci
+
+  # ── 段内子段切分（对齐 self_latent.py：前半=第一项，后半=第二项）──
+  sub_slices:
+    energy:    {seg: cognition, half: 0}   # cognition 前半 → energy
+    attention: {seg: cognition, half: 1}   # cognition 后半 → attention
+    entropy:   {seg: state, half: 0}      # state 前半 → entropy
+    eci:       {seg: state, half: 1}      # state 后半 → eci
+
+  # ── drift 门控（P363：全部增益/门控走配置）──
+  drift:
+    enabled: true          # 总开关：false → 仅身份基线，三段漂移全关
+
+  # ── 各段增益（门控幅度）──
+  gains:
+    identity_shape: 0.18     # 身份段→形状基线扰动（相对 base 的比例）
+    cognition_pose: 1.0      # 认知段→姿势微调总增益
+    state_color: 0.35       # 状态段→颜色偏移幅度
+    state_opacity: 0.25     # 状态段→opacity 调制幅度
+
+  # ── 映射系数（各段→具体几何量）──
+  mapping:
+    pose_rotation_rad: 0.35   # energy/attention 偏离0.5 → 关节旋转弧度上限
+    pose_displacement: 0.04    # energy/attention → 部件位移上限(米)
+    color_shift: 0.25          # eci/entropy → RGB 偏移上限
+    opacity_base: 0.9          # opacity 基线（稳定态）
+    opacity_entropy_drop: 0.4  # 高 entropy → opacity 下降上限
+    opacity_eci_boost: 0.15    # 高 eci → opacity 上升上限
+
+  # ── 表情段：12 blendshape → 面部高斯形变（升级替代原"头部 scale 粗调"）──
+  # latent 前 12 维 = 12 个肌肉激活（顺序必须与 pet_expression.MUSCLE_GROUPS 严格一致，
+  # self_latent._expression_vec 按该顺序写入 latent），第 13 维起 = intensity（全局倍率）。
+  # 映射条目语义：激活 a∈[0,1] 连续 → delta = a × amp × global_gain（× intensity 均值）
+  #   field=position: 部件 position[axis] += delta（米）
+  #   field=scale:    部件 scale[axis] *= (1 + delta)（相对因子，amp 可为负即收缩）
+  #   field=rotation: 部件绕 axis 旋转 delta 弧度（小角合成 XYZ 四元数）
+  # axis: 0=x, 1=y, 2=z（坐标 Y 向上、Z 向前）
+  face_muscle_mapping:
+    enabled: true                  # 总开关：false → 面部仅 identity 基线（中性脸）
+    global_gain: 1.0               # 全局幅度倍率（叠加在 amp 上）
+    intensity_scale: true          # true: 所有形变再乘 latent[12:] 的 intensity 均值
+    muscle_order: [fcl_all_joy, fcl_mth_up, fcl_mth_large, fcl_eye_joy, fcl_all_angry, fcl_brw_angry, fcl_mth_angry, fcl_all_surprised, fcl_brw_surprised, fcl_eye_surprised, fcl_eye_close, fcl_mth_small]
+    muscles:
+      fcl_all_joy:
+        - {part: mouth,    field: position, axis: 1, amp: 0.012}   # 嘴角上翘（嘴上移）
+        - {part: mouth,    field: rotation, axis: 2, amp: 0.10}    # 微笑弧线（绕 Z 微旋）
+        - {part: cheek_L,  field: position, axis: 1, amp: 0.010}   # 脸颊上提
+        - {part: cheek_R,  field: position, axis: 1, amp: 0.010}
+        - {part: eye_L,    field: scale,    axis: 1, amp: -0.25}   # 眯眼（scale y 收缩）
+        - {part: eye_R,    field: scale,    axis: 1, amp: -0.25}
+      fcl_mth_up:
+        - {part: mouth, field: position, axis: 1, amp: 0.018}      # 嘴上移
+      fcl_mth_large:
+        - {part: mouth, field: scale, axis: 0, amp: 0.55}          # 嘴变宽
+        - {part: mouth, field: scale, axis: 1, amp: 0.65}          # 嘴张开
+      fcl_eye_joy:
+        - {part: eye_L, field: scale,    axis: 1, amp: -0.30}      # 笑眼（下睑上提）
+        - {part: eye_R, field: scale,    axis: 1, amp: -0.30}
+        - {part: eye_L, field: position, axis: 1, amp: -0.004}
+        - {part: eye_R, field: position, axis: 1, amp: -0.004}
+      fcl_all_angry:
+        - {part: brow_L, field: position, axis: 1, amp: -0.010}    # 眉压低
+        - {part: brow_R, field: position, axis: 1, amp: -0.010}
+        - {part: mouth, field: position, axis: 1, amp: -0.008}     # 嘴下压
+        - {part: mouth, field: scale,    axis: 0, amp: -0.25}      # 嘴收紧
+      fcl_brw_angry:
+        - {part: brow_L, field: position, axis: 1, amp: -0.016}    # 眉压低
+        - {part: brow_R, field: position, axis: 1, amp: -0.016}
+      fcl_mth_angry:
+        - {part: mouth, field: position, axis: 1, amp: -0.012}
+        - {part: mouth, field: scale,    axis: 0, amp: -0.20}
+      fcl_all_surprised:
+        - {part: eye_L,   field: scale,    axis: 0, amp: 0.35}     # 眼张大
+        - {part: eye_R,   field: scale,    axis: 0, amp: 0.35}
+        - {part: eye_L,   field: scale,    axis: 1, amp: 0.35}
+        - {part: eye_R,   field: scale,    axis: 1, amp: 0.35}
+        - {part: mouth,   field: scale,    axis: 1, amp: 0.30}     # 嘴微张
+        - {part: brow_L,  field: position, axis: 1, amp: 0.010}    # 眉上抬
+        - {part: brow_R,  field: position, axis: 1, amp: 0.010}
+      fcl_brw_surprised:
+        - {part: brow_L, field: position, axis: 1, amp: 0.014}
+        - {part: brow_R, field: position, axis: 1, amp: 0.014}
+      fcl_eye_surprised:
+        - {part: eye_L, field: scale, axis: 0, amp: 0.40}
+        - {part: eye_R, field: scale, axis: 0, amp: 0.40}
+        - {part: eye_L, field: scale, axis: 1, amp: 0.40}
+        - {part: eye_R, field: scale, axis: 1, amp: 0.40}
+      fcl_eye_close:
+        - {part: eye_L, field: scale,    axis: 1, amp: -0.85}      # 闭眼（scale y 收缩到 15%）
+        - {part: eye_R, field: scale,    axis: 1, amp: -0.85}
+        - {part: eye_L, field: position, axis: 1, amp: -0.002}
+        - {part: eye_R, field: position, axis: 1, amp: -0.002}
+      fcl_mth_small:
+        - {part: mouth, field: scale, axis: 0, amp: -0.45}         # 嘴小
+        - {part: mouth, field: scale, axis: 1, amp: -0.45}
+
+  # ── 中性缺省（L8：enabled=false/异常/无身份 → 此缺省）──
+  neutral:
+    color: [0.45, 0.48, 0.62]   # 中性灰蓝
+    opacity: 0.85
+    standing: true              # 标准站姿（双臂微张）
+
+  # ── 点云采样（确定性 CPU 采样，种子由 latent 哈希导出，禁止无种子随机）──
+  pointcloud:
+    samples_per_gaussian: 20
+
+  # ── 部件骨架（22 部件 = 22 高斯；15 主体 + 7 面部子部件）。pos=关节球心(米)，scale=椭球三向半径，color=RGB ──
+  # 坐标系：Y 向上，Z 向前；标准站姿。
+  body_parts:
+    - name: pelvis
+      position: [0.0, 0.90, 0.0]
+      scale: [0.14, 0.10, 0.10]
+      color: [0.42, 0.45, 0.60]
+    - name: torso
+      position: [0.0, 1.35, 0.0]
+      scale: [0.16, 0.22, 0.11]
+      color: [0.45, 0.48, 0.63]
+    - name: head
+      position: [0.0, 1.78, 0.0]
+      scale: [0.11, 0.12, 0.11]
+      color: [0.62, 0.60, 0.66]
+    - name: mouth
+      position: [0.0, 1.702, 0.115]
+      scale: [0.030, 0.014, 0.008]
+      color: [0.50, 0.36, 0.38]
+    - name: eye_L
+      position: [-0.040, 1.792, 0.118]
+      scale: [0.013, 0.007, 0.005]
+      color: [0.32, 0.30, 0.34]
+    - name: eye_R
+      position: [0.040, 1.792, 0.118]
+      scale: [0.013, 0.007, 0.005]
+      color: [0.32, 0.30, 0.34]
+    - name: brow_L
+      position: [-0.040, 1.818, 0.112]
+      scale: [0.015, 0.005, 0.005]
+      color: [0.36, 0.34, 0.38]
+    - name: brow_R
+      position: [0.040, 1.818, 0.112]
+      scale: [0.015, 0.005, 0.005]
+      color: [0.36, 0.34, 0.38]
+    - name: cheek_L
+      position: [-0.052, 1.748, 0.100]
+      scale: [0.011, 0.009, 0.005]
+      color: [0.60, 0.56, 0.62]
+    - name: cheek_R
+      position: [0.052, 1.748, 0.100]
+      scale: [0.011, 0.009, 0.005]
+      color: [0.60, 0.56, 0.62]
+    - name: upper_arm_L
+      position: [-0.26, 1.48, 0.0]
+      scale: [0.055, 0.13, 0.055]
+      color: [0.45, 0.48, 0.63]
+    - name: upper_arm_R
+      position: [0.26, 1.48, 0.0]
+      scale: [0.055, 0.13, 0.055]
+      color: [0.45, 0.48, 0.63]
+    - name: lower_arm_L
+      position: [-0.34, 1.16, 0.0]
+      scale: [0.045, 0.12, 0.045]
+      color: [0.47, 0.50, 0.65]
+    - name: lower_arm_R
+      position: [0.34, 1.16, 0.0]
+      scale: [0.045, 0.12, 0.045]
+      color: [0.47, 0.50, 0.65]
+    - name: hand_L
+      position: [-0.37, 0.90, 0.0]
+      scale: [0.04, 0.06, 0.04]
+      color: [0.62, 0.60, 0.66]
+    - name: hand_R
+      position: [0.37, 0.90, 0.0]
+      scale: [0.04, 0.06, 0.04]
+      color: [0.62, 0.60, 0.66]
+    - name: upper_leg_L
+      position: [-0.10, 0.55, 0.0]
+      scale: [0.06, 0.16, 0.06]
+      color: [0.40, 0.43, 0.58]
+    - name: upper_leg_R
+      position: [0.10, 0.55, 0.0]
+      scale: [0.06, 0.16, 0.06]
+      color: [0.40, 0.43, 0.58]
+    - name: lower_leg_L
+      position: [-0.10, 0.25, 0.0]
+      scale: [0.05, 0.14, 0.05]
+      color: [0.42, 0.45, 0.60]
+    - name: lower_leg_R
+      position: [0.10, 0.25, 0.0]
+      scale: [0.05, 0.14, 0.05]
+      color: [0.42, 0.45, 0.60]
+    - name: foot_L
+      position: [-0.10, 0.06, 0.04]
+      scale: [0.05, 0.035, 0.08]
+      color: [0.35, 0.37, 0.50]
+    - name: foot_R
+      position: [0.10, 0.06, 0.04]
+      scale: [0.05, 0.035, 0.08]
+      color: [0.35, 0.37, 0.50]
+
+  # ── 升级1(P507)：黄金比例面部分区粒子皮肤（修正：连续粒子场铺满头部表面，黄金比例做功能分区归属）──
+  # 粒子铺满整个头部椭球表面（黄金螺旋均匀采样，连续无空隙），每粒子按归一化坐标归属功能分区，
+  # 该区肌肉激活(blendshape) 驱动本区粒子位移/缩放/旋转。整体=连续数字人头，非孤立粒子簇。
+  face_regions:
+    enabled: true               # L8：false → 面部退化为 22 部件旧逻辑
+    head_surface_particles: 400 # 头部表面粒子总数（黄金螺旋铺满整个头部表面，连续皮肤）
+    face_thresh: 0.25           # 粒子 nz>thresh 才算面部正面(五官带)；否则归 head 中性(后脑/侧面)
+    particle_radius: 0.004      # 每粒子高斯半径(米)；铺满表面→小半径重叠成连续皮肤
+    # 黄金功能分区：ny=dy/head_scale.y(−1下巴→+1头顶)，nx=dx/head_scale.x(−1左→+1右)。
+    # muscle 对应 face_muscle_mapping 的 part；muscle:null → 中性(forehead/nose/jaw/未命中→head)。
+    regions:
+      - {name: forehead, ny: [0.34, 1.0],  muscle: null}
+      - {name: brow_L,   ny: [0.24, 0.38], nx: [-1.0, -0.14], muscle: brow_L}
+      - {name: brow_R,   ny: [0.24, 0.38], nx: [0.14, 1.0],  muscle: brow_R}
+      - {name: eye_L,    ny: [0.06, 0.28], nx: [-0.58, -0.10], muscle: eye_L}
+      - {name: eye_R,    ny: [0.06, 0.28], nx: [0.10, 0.58],  muscle: eye_R}
+      - {name: cheek_L,  ny: [-0.42, 0.06], nx: [-0.80, -0.20], muscle: cheek_L}
+      - {name: cheek_R,  ny: [-0.42, 0.06], nx: [0.20, 0.80],  muscle: cheek_R}
+      - {name: nose,     ny: [-0.20, 0.12], nx: [-0.18, 0.18], muscle: null}
+      - {name: mouth,    ny: [-0.62, -0.24], nx: [-0.32, 0.32], muscle: mouth}
+      - {name: jaw,      ny: [-1.0, -0.58], nx: [-0.45, 0.45], muscle: null}
+
+  # ── 升级2(P507)：全身连续粒子皮肤（各部件表面黄金螺旋铺满 + 黄金比例分带）──
+  # 头部已在 face_regions 单独铺 400 连续粒子；此处给其余主体部件(躯干/四肢/手足)
+  # 各铺 per_part 个表面粒子，随部件刚体(位置/缩放/姿势旋转)。按黄金比例 0.382
+  # 沿部件长轴分带 upper/mid/lower，作为后续形体/运动肌肉网络驱动的分区元数据。
+  body_particles:
+    enabled: true               # L8：false → 身体保持 15 主体椭球骨架(火柴人)
+    per_part: 40                # 每个非头部主体部件表面粒子数；↑密度 ↑CPU 渲染成本
+    particle_radius: 0.006      # 身体粒子高斯半径(米)；略大于头部，平衡整体密度
+    golden: 0.382               # 黄金比例分带阈值(y_norm>golden upper / <-golden lower / 其余 mid)
+
+  # ── 升级3(P507)：全身运动肌肉驱动（band→位移场；形体/运动神经元接入占位）──
+  # 身体粒子已按黄金比例分带(2)，此处给每带一个位移权重：躯干随 energy(呼吸起伏)上下，
+  # 四肢带随 de(姿势)左右摆动。位移=权重×信号，配置驱动、全脑自建，供后续形体/运动神经元驱动。
+  body_muscle_map:
+    enabled: true               # L8：false → 身体粒子仅随部件刚体(无自身位移场)
+    limb_sway: 0.015            # 四肢带随 de 摆动(dz) 倍率(米)
+    bands:                      # 每带位移权重 [x,y,z]（米/单位 energy 信号）
+      upper: [0.0, 0.010, 0.0]  # 上躯干呼吸起伏(dy↑)
+      mid:   [0.0, 0.005, 0.0]
+      lower: [0.0, 0.0, 0.0]

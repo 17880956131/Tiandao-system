@@ -1,0 +1,35 @@
+# [P557] 统一 API 网关配置 — 客户端对齐单一后端入口
+# --------------------------------------------------------------
+# 目标：所有操作窗口（web / mobile / desktop / 具身终端）只连 7860 一个后端。
+# 本文件声明哪些能力 Blueprint 由 7860 主进程挂载（从 5050 chat app 收敛而来）。
+# 关闭 enabled: false 即从 7860 摘除对应路由（保留 5050 独立启动兼容）。
+# 配置名：unified_gateway（config_router 自动扫描 configs/services/）
+
+unified_gateway:
+  # 具身终端 Blueprint（pet 桌宠 / worker 工作器 / file 文件 / voice 语音）
+  # 全部从 common.L5_2_services.api.servers.* 导入，注册到 7860 stream app
+  blueprints:
+    pet:
+      module: common.L5_2_services.api.servers.pet_routes
+      attr: pet_bp
+      enabled: true
+    worker:
+      module: common.L5_2_services.api.servers.worker_routes
+      attr: worker_bp
+      enabled: true
+    file:
+      module: common.L5_2_services.api.servers.file_routes
+      attr: file_bp
+      enabled: true
+    voice:
+      module: common.L5_2_services.api.servers.voice_routes
+      attr: voice_bp
+      enabled: true
+
+  # auth 别名：/api/auth/* 与 /api/user/* 指向同一 UserAuth（web 端历史路径兼容）
+  auth_aliases:
+    enabled: true
+
+  # 5050 chat app 退役标记：能力已全部收敛到 7860，默认不再独立启动
+  legacy_chat_5050:
+    enabled: false

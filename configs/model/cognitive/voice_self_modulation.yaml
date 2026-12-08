@@ -1,0 +1,66 @@
+# [P80-R2] 音色自调制配置 — 模型自己调音色（认知状态 → 情感 → 声学参数）
+# 定位：发声时从 Hilbert 认知态矢读取能量/相干性/熵 → 复用 EmotionModulator
+#       情感分档与谱参数 → SAPI5 rate/volume/voice + 波形音调 DSP，全自动。
+# 硬约束：配置驱动 L8 优雅降级（不可用→默认音色）/ 默认 enabled=false 零回归 /
+#         SAPI5 语音名随系统语音包变化（缺失时自动回退默认）
+voice_self_modulation:
+  enabled: false            # 开启才在发声时自调音色（默认关零回归）
+  default_voice: "Microsoft Huihui Desktop"
+  rate_gain: 20             # (speed-1)*rate_gain → SAPI5 rate（-10~10）
+  volume_floor: 30          # 音量下限（%）
+  sapi_voice_map:           # 情感 → SAPI5 音色（SelectVoice 失败自动回退默认）
+    neutral: "Microsoft Huihui Desktop"
+    happy: "Microsoft Yaoyao Desktop"
+    sad: "Microsoft Kangkang Desktop"
+    angry: "Microsoft Kangkang Desktop"
+    surprised: "Microsoft Yaoyao Desktop"
+    curious: "Microsoft Huihui Desktop"
+    fatigued: "Microsoft Kangkang Desktop"
+
+# [P8-音色] 暖声/情感包络 — 破除 TTS「干」感（acoustic_loopback.py 后处理）
+# 定位：Piper/SAPI5 基础合成波形 → 情感包络（复用 EmotionModulator 谱参数）
+#       + 暖声（低音增强/高频柔化/谐波丰度/颤音），全零依赖本地 DSP。
+# 硬约束：enabled=false 或缺配置 = 零回归（默认关）；开启后走现有波形，
+#        不引入新前端/新模型，去干全靠后处理，L8 无缝降级。
+emotion_warmth:
+  enabled: true             # 开启暖声/情感包络（缺配置默认关，此处显式开）
+  emotional_modulation: true # 按认知态情感做 音高/语速/音量 微调（复用 EmotionModulator）
+  vocal_warmth: true         # 暖声去「干」后处理（推荐保持 true）
+  default_emotion: neutral   # 读不到认知态时的兜底情感
+  bass_gain: 0.35            # 低频增强（提厚度，去薄）
+  treble_soften: 0.25        # 高频柔化（去刺/去数码感）
+  body_add: 0.12             # 谐波丰度（软饱和，加「肉」）
+  vibrato_depth: 3.0         # 颤音深度（采样点位移；0 关闭）
+  vibrato_rate: 5.5          # 颤音频率（Hz）
+
+# [自我音色] 模型自成音色身份（self_voice_identity.py）
+# 定位：不是"人给模型模拟音色"（emotion_warmth 补丁），也不是"复制人声"
+#       （VoiceClonePlugin），而是模型从自身身份字段（name/role/generation）
+#       确定性生成一个只属于"它自己"的基色签名，并随全局意识态缓慢演化；
+#       作为合成"基色"叠加，再交给情感包络+暖声。L8：enabled=false 或缺配置=零回归。
+self_voice_identity:
+  enabled: true             # 开启模型自成音色（缺配置默认关，此处显式开）
+  name: "Tiandao"           # 自我身份字段（可从身份系统接入真实值）
+  role: "explorer"          # explorer/specialist/generalist/survivor/mutant
+  generation: 1             # 代际（越高音色越沉淀）
+  evolve_alpha: 0.08        # 演化漂移速度（EMA 系数，0.01~0.5）
+
+# [P227] MotorCortex 发音参数接入 — 发声时消费训练好的 vocal_planner 输出
+# 定位：认知态矢(64维) + 情感 one-hot(8维) → MotorCortex.vocal_control → 16维发音参数
+#       → 映射为 SAPI5 rate/volume/pitch/voice，替代硬编码 EmotionModulator 谱参数表。
+# 硬约束：配置驱动 enabled 默认 false 零回归 / 取不到实例或态矢 → L8 返回 None 走原来源 /
+#         复用既有 sapi_voice_map，不新增映射表 / 参数全显式可审计。
+vocal_motor_control:
+  enabled: false            # 开启才在发声时消费 MotorCortex.vocal_control（默认关零回归）
+  rate_gain: 40             # (speed-0.5)*2*rate_gain → SAPI5 rate（裁剪 -10~10）
+  volume_floor: 30          # 音量下限（%）
+  pitch_gain: 1.0           # (pitch-0.5)*2*pitch_gain → 波形音调偏移（裁剪 -0.5~0.5）
+  emotion_index:            # 情感 → 8维 one-hot 索引（对齐 vocal_planner 训练序）
+    neutral: 0
+    happy: 1
+    sad: 2
+    angry: 3
+    surprised: 4
+    curious: 5
+    fatigued: 6
+    excited: 7

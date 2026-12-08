@@ -1,0 +1,13 @@
+# [P278 §6.4] 工具调用轨迹语料读取端配置
+# 定位：把 ToolTrajectoryRecorder 落盘的轨迹账本
+#       (state, thought, action=tool_call(参数), observation, reward) 读回为
+#       有界、门控、可采样的训练语料池，闭合「只写不读」的数据前置回路 ——
+#       对应 P278 §七 外部交互轨迹、§6.4 步骤②「构造工具调用轨迹数据 → SFT → RLVR」。
+# 硬约束：默认关（零回归：不读盘、不采样）/ 配置驱动 / L8 账本缺失或损坏 → 空池启动 /
+#         只读消费（不改账本、不跑训练；训练仍由 §6.4 链路负责）
+tool_trajectory_corpus:
+  enabled: false                        # 读端开关（默认关：零回归）
+  path: data/cache/tool_trajectory.jsonl   # 读取 ToolTrajectoryRecorder 写的账本
+  max_pool: 5000                        # 语料池上限（超限丢最旧）
+  min_reward: 0.0                       # 奖励门：只收 reward >= 该值的轨迹
+  success_only: false                   # 成功门：true 时只收 ok=True 的轨迹

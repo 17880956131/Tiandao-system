@@ -1,0 +1,62 @@
+_meta:
+  shard: 092
+  key: common.L3_0_base.render
+  page:
+  total: 5
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: frame_adapter
+  python_path: common.L3_0_base.render.pipeline_core
+  class_name: FrameAdapter
+  module_type: submodule
+  description: FrameAdapter 模块
+  layer: 3
+  aliases:
+  - FrameAdapter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: deterministic_snapshot
+  python_path: common.L3_0_base.render.pipeline_core
+  class_name: L4TrainingRenderSnapshot
+  module_type: submodule
+  description: DeterministicSnapshot 模块
+  layer: 3
+  aliases:
+  - DeterministicSnapshot
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: multi_pass_pipeline
+  python_path: common.L3_0_base.render.pipeline_core
+  class_name: MultiPassPipelinePipelineCoreL4
+  module_type: submodule
+  description: MultiPassPipeline 模块
+  layer: 3
+  aliases:
+  - MultiPassPipeline
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: l3_render_pipeline_snapshot
+  python_path: common.L3_0_base.render.pipeline_core
+  class_name: L3RenderPipelineSnapshot
+  module_type: submodule
+  description: L3RenderPipelineSnapshot 模块
+  layer: 3
+  aliases:
+  - L3RenderPipelineSnapshot
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: multi_pass_pipeline_pipeline_core
+  python_path: common.L3_0_base.render.pipeline_core
+  class_name: MultiPassPipelinePipelineCore
+  module_type: submodule
+  description: MultiPassPipelinePipelineCore 模块
+  layer: 3
+  aliases:
+  - MultiPassPipelinePipelineCore
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

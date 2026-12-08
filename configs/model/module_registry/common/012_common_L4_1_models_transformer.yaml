@@ -1,0 +1,732 @@
+_meta:
+  shard: '012'
+  key: common.L4_1_models.transformer
+  page:
+  total: 46
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L4_1_models.transformer.pe.field.3d
+  python_path: common.L4_1_models.transformer.pe.field.3d
+  module_type: submodule
+  description: PE-Field 3D位置编码场 - 2D空间+深度感知+层次化+球坐标四维分解
+  parent_id: tiandao.L4_1_models.transformer
+  brain_region: association
+  class_name: pe_field_3d
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_1_models.transformer.pe.field.view.synthesizer
+  python_path: common.L4_1_models.transformer.pe.field.view.synthesizer
+  module_type: submodule
+  description: PE-Field新视角合成器 - 单图NVS+深度估计+3D投影+几何一致性
+  parent_id: tiandao.L4_1_models.transformer
+  brain_region: association
+  class_name: pe_field_view_synthesizer
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_1_models.transformer.pe.field.mlp
+  python_path: common.L4_1_models.transformer.pe.field.mlp
+  module_type: submodule
+  description: PE-Field连续坐标MLP - 3变体(MLP/Fourier/MultiScale)+可微可外推
+  parent_id: tiandao.L4_1_models.transformer
+  brain_region: association
+  class_name: pe_field_mlp
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_1_models.transformer.msa.sparse.attention.indexer
+  python_path: common.L4_1_models.transformer.msa.sparse.attention.indexer
+  module_type: submodule
+  description: MSA稀疏注意力索引器 - Cosine评分+exp-free Top-k+block-wise+GQA-aware
+  parent_id: tiandao.L4_1_models.transformer
+  brain_region: attention
+  class_name: msa_sparse_attention_indexer
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_1_models.transformer.msa.block.sparse.attention
+  python_path: common.L4_1_models.transformer.msa.block.sparse.attention
+  module_type: submodule
+  description: MSA块稀疏注意力 - 精确块稀疏+GQA组独立+causal mask+KV维度自适应
+  parent_id: tiandao.L4_1_models.transformer
+  brain_region: attention
+  class_name: msa_block_sparse_attention
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: reflection_engine
+  python_path: common.L4_1_models.transformer.reflection.closed.loop
+  class_name: TransformerReflectionEngine
+  module_type: submodule
+  description: ReflectionEngine 模块
+  layer: 4
+  aliases:
+  - ReflectionEngine
+  brain_region: association
+  auto_registered: true
+  status: active
+- module_id: improved_reflection_engine
+  python_path: common.L4_1_models.transformer.final.optimized.attention
+  class_name: ImprovedReflectionEngine
+  module_type: submodule
+  description: ImprovedReflectionEngine 模块
+  layer: 4
+  aliases:
+  - ImprovedReflectionEngine
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: base_transformer
+  python_path: common.L4_1_models.transformer.base
+  class_name: BaseTransformer
+  module_type: submodule
+  description: BaseTransformer 模块
+  layer: 4
+  aliases:
+  - BaseTransformer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: cognitive_system_with_transformer
+  python_path: common.L4_1_models.transformer.cognitive.system.with.transformer
+  class_name: CognitiveSystemWithTransformer
+  module_type: submodule
+  description: CognitiveSystemWithTransformer 模块
+  layer: 4
+  aliases:
+  - CognitiveSystemWithTransformer
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: integrated_cognitive_system
+  python_path: common.L4_1_models.transformer.cognitive.world.transformer
+  class_name: IntegratedCognitiveSystem
+  module_type: submodule
+  description: IntegratedCognitiveSystem 模块
+  layer: 4
+  aliases:
+  - IntegratedCognitiveSystem
+  brain_region: cognitive
+  auto_registered: true
+  status: missing
+- module_id: causal_reasoning_dataset
+  python_path: common.L4_1_models.transformer.final.optimized.attention
+  class_name: CausalReasoningDataset
+  module_type: submodule
+  description: CausalReasoningDataset 模块
+  layer: 4
+  aliases:
+  - CausalReasoningDataset
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: block_sparse_attention
+  python_path: common.L4_1_models.transformer.msa.block.sparse.attention
+  class_name: BlockSparseAttention
+  module_type: submodule
+  description: BlockSparseAttention 模块
+  layer: 4
+  aliases:
+  - BlockSparseAttention
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: sparse_attention_indexer
+  python_path: common.L4_1_models.transformer.msa.sparse.attention.indexer
+  class_name: SparseAttentionIndexer
+  module_type: submodule
+  description: SparseAttentionIndexer 模块
+  layer: 4
+  aliases:
+  - SparseAttentionIndexer
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: pe_field3_d_encoder
+  python_path: common.L4_1_models.transformer.pe.field.3d
+  class_name: PEField3DEncoder
+  module_type: submodule
+  description: PEField3DEncoder 模块
+  layer: 4
+  aliases:
+  - PEField3DEncoder
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: pe_field_mlp
+  python_path: common.L4_1_models.transformer.pe.field.mlp
+  class_name: PEFieldMLP
+  module_type: submodule
+  description: PEFieldMLP 模块
+  layer: 4
+  aliases:
+  - PEFieldMLP
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: pe_field_view_synthesizer
+  python_path: common.L4_1_models.transformer.pe.field.view.synthesizer
+  class_name: PEFieldViewSynthesizer
+  module_type: submodule
+  description: PEFieldViewSynthesizer 模块
+  layer: 4
+  aliases:
+  - PEFieldViewSynthesizer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: real_dataset_loader
+  python_path: common.L4_1_models.transformer.real.task.validation
+  class_name: RealDatasetLoader
+  module_type: submodule
+  description: RealDatasetLoader 模块
+  layer: 4
+  aliases:
+  - RealDatasetLoader
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: patch_embed
+  python_path: common.L4_1_models.transformer.ttt.visual.encoder
+  class_name: PatchEmbedVisual
+  module_type: submodule
+  description: PatchEmbed 模块
+  layer: 4
+  aliases:
+  - PatchEmbed
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: model_cache
+  python_path: common.L4_1_models.transformer.utils.model_loader
+  class_name: ModelCache
+  module_type: submodule
+  description: ModelCache 模块
+  layer: 4
+  aliases:
+  - ModelCache
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: cognitive_attention_integration
+  python_path: common.L4_1_models.transformer.variants.consciousness_gate
+  class_name: CognitiveAttentionIntegration
+  module_type: submodule
+  description: CognitiveAttentionIntegration 模块
+  layer: 4
+  aliases:
+  - CognitiveAttentionIntegration
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: intent_vector_matrix
+  python_path: common.L4_1_models.transformer.variants.intent
+  class_name: IntentVectorMatrix
+  module_type: submodule
+  description: IntentVectorMatrix 模块
+  layer: 4
+  aliases:
+  - IntentVectorMatrix
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: attention_registry
+  python_path: common.L4_1_models.transformer.variants.sana
+  class_name: AttentionRegistry
+  module_type: submodule
+  description: AttentionRegistry 模块
+  layer: 4
+  aliases:
+  - AttentionRegistry
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: social_attention
+  python_path: common.L4_1_models.transformer.variants.social
+  class_name: SocialAttention
+  module_type: submodule
+  description: SocialAttention 模块
+  layer: 4
+  aliases:
+  - SocialAttention
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: sparse_attention_patterns
+  python_path: common.L4_1_models.transformer.variants.sparse_attention
+  class_name: SparseAttentionPatterns
+  module_type: submodule
+  description: SparseAttentionPatterns 模块
+  layer: 4
+  aliases:
+  - SparseAttentionPatterns
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: simplified_swi_glu_inner_model
+  python_path: common.L4_1_models.transformer.variants.ttt
+  class_name: SimplifiedSwiGLUInnerModel
+  module_type: submodule
+  description: SimplifiedSwiGLUInnerModel 模块
+  layer: 4
+  aliases:
+  - SimplifiedSwiGLUInnerModel
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: mock_consciousness_matrix
+  python_path: common.L4_1_models.transformer.cognitive.system.with.transformer
+  class_name: MockConsciousnessMatrix
+  module_type: submodule
+  description: MockConsciousnessMatrix 模块
+  layer: 4
+  aliases:
+  - MockConsciousnessMatrix
+  brain_region: consciousness
+  auto_registered: true
+  status: pending_owner
+- module_id: mock_world_model
+  python_path: common.L4_1_models.transformer.cognitive.system.with.transformer
+  class_name: MockWorldModel
+  module_type: submodule
+  description: MockWorldModel 模块
+  layer: 4
+  aliases:
+  - MockWorldModel
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: mock_reflection_engine
+  python_path: common.L4_1_models.transformer.cognitive.system.with.transformer
+  class_name: MockReflectionEngine
+  module_type: submodule
+  description: MockReflectionEngine 模块
+  layer: 4
+  aliases:
+  - MockReflectionEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: mock_workflow_executor
+  python_path: common.L4_1_models.transformer.cognitive.system.with.transformer
+  class_name: MockWorkflowExecutor
+  module_type: submodule
+  description: MockWorkflowExecutor 模块
+  layer: 4
+  aliases:
+  - MockWorkflowExecutor
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: complete_trainer
+  python_path: common.L4_1_models.transformer.final.optimized.attention
+  class_name: CompleteTrainer
+  module_type: submodule
+  description: CompleteTrainer 模块
+  layer: 4
+  aliases:
+  - CompleteTrainer
+  brain_region: learning
+  auto_registered: true
+  status: pending_assembly
+- module_id: ablation_study
+  python_path: common.L4_1_models.transformer.final.optimized.attention
+  class_name: AblationStudy
+  module_type: submodule
+  description: AblationStudy 模块
+  layer: 4
+  aliases:
+  - AblationStudy
+  brain_region: learning
+  auto_registered: true
+  status: pending_assembly
+- module_id: pe_field_with_scale
+  python_path: common.L4_1_models.transformer.pe.field.mlp
+  class_name: PEFieldWithScale
+  module_type: submodule
+  description: PEFieldWithScale 模块
+  layer: 4
+  aliases:
+  - PEFieldWithScale
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: real_task_validator
+  python_path: common.L4_1_models.transformer.real.task.validation
+  class_name: RealTaskValidator
+  module_type: submodule
+  description: RealTaskValidator 模块
+  layer: 4
+  aliases:
+  - RealTaskValidator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: reflective_attention_controller
+  python_path: common.L4_1_models.transformer.reflection.closed.loop
+  class_name: ReflectiveAttentionController
+  module_type: submodule
+  description: ReflectiveAttentionController 模块
+  layer: 4
+  aliases:
+  - ReflectiveAttentionController
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: ttt_block
+  python_path: common.L4_1_models.transformer.ttt.visual.encoder
+  class_name: TTTBlock
+  module_type: submodule
+  description: TTTBlock 模块
+  layer: 4
+  aliases:
+  - TTTBlock
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: ttt_visual_perception_encoder
+  python_path: common.L4_1_models.transformer.ttt.visual.encoder
+  class_name: TTTVisualPerceptionEncoder
+  module_type: submodule
+  description: TTTVisualPerceptionEncoder 模块
+  layer: 4
+  aliases:
+  - TTTVisualPerceptionEncoder
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: smart_model_loader
+  python_path: common.L4_1_models.transformer.utils.model_loader
+  class_name: SmartModelLoader
+  module_type: submodule
+  description: SmartModelLoader 模块
+  layer: 4
+  aliases:
+  - SmartModelLoader
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: intent_classification_head
+  python_path: common.L4_1_models.transformer.variants.intent
+  class_name: IntentClassificationHead
+  module_type: submodule
+  description: IntentClassificationHead 模块
+  layer: 4
+  aliases:
+  - IntentClassificationHead
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: intent_aware_wrapper
+  python_path: common.L4_1_models.transformer.variants.intent
+  class_name: IntentAwareWrapper
+  module_type: submodule
+  description: IntentAwareWrapper 模块
+  layer: 4
+  aliases:
+  - IntentAwareWrapper
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: depthwise_conv3x3_inner_model
+  python_path: common.L4_1_models.transformer.variants.ttt
+  class_name: DepthwiseConv3x3InnerModel
+  module_type: submodule
+  description: DepthwiseConv3x3InnerModel 模块
+  layer: 4
+  aliases:
+  - DepthwiseConv3x3InnerModel
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: ttt_attention
+  python_path: common.L4_1_models.transformer.variants.ttt
+  class_name: TTTAttention
+  module_type: submodule
+  description: TTTAttention 模块
+  layer: 4
+  aliases:
+  - TTTAttention
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L2_0_tools_modeling_predictor_closed_loop
+  python_path: common.L4_1_models.transformer.reflection.closed.loop
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: TransformerReflectionEngine
+  layer: 4
+- module_id: common_L4_1_models_transformer_archive_four_head_attention
+  python_path: common.L4_1_models.transformer.final.optimized.attention
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: attention
+  class_name: ImprovedReflectionEngine
+  layer: 4
+- module_id: common_L4_1_models_transformer_archive_optimized_four_head_attention
+  python_path: common.L4_1_models.transformer.final.optimized.attention
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: attention
+  class_name: ImprovedReflectionEngine
+  layer: 4
+- module_id: common_L4_1_models_transformer_four_head_compat
+  python_path: common.L4_1_models.transformer.four.head.compat
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: compat
+  layer: 4
+- module_id: common_L4_1_models_transformer_variants_language_hub
+  python_path: common.L4_1_models.transformer.variants.language_hub
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: language
+  class_name: language_hub
+  layer: 4
+- module_id: multimodal_weight_loader
+  python_path: common.L4_1_models.transformer.multimodal_weight_loader
+  class_name: MultimodalWeightLoader
+  module_type: submodule
+  description: MultimodalWeightLoader 模块
+  layer: 4
+  aliases:
+  - MultimodalWeightLoader
+  brain_region: unknown
+  auto_registered: true
+  status: infra_sink
+- module_id: virtual_width_state_space
+  python_path: common.L4_1_models.transformer.virtual_width_state_space
+  class_name: VirtualWidthStateSpace
+  module_type: submodule
+  description: VirtualWidthStateSpace 模块
+  layer: 4
+  aliases:
+  - VirtualWidthStateSpace
+  brain_region: unknown
+  auto_registered: true
+  status: pending_owner
+- module_id: verifier
+  python_path: common.L4_1_models.transformer.bidirectional.attention.verifier
+  class_name: BidirectionalAttentionVerifier
+  module_type: submodule
+  description: BidirectionalAttentionVerifier 模块
+  layer: 4
+  aliases:
+  - BidirectionalAttentionVerifier
+  brain_region: unknown
+  auto_registered: true
+  # [P750 B3] 按新原则复审 P749 deprecated——非「下线」，保留+标注待接线：
+  # 实查设计生产方=SlidingWindowFourHeadAttention.forward_both()（sparse_attention.py:182-239）产出的
+  # both 字典键(qkv_output/fused_output/qkv_attention/fused_attention/intent_weight)与本类 verify(both)
+  # 入参【完全对应】，apply_intent_update 回写 sparse_attn.intent_weight.data。但 forward_both 全库零调用；
+  # 最近的活动集成 MultiHeadAttentionEnsemble(ensemble.py:84) 内联自算一致性(cos/jsd/info_gain)且用普通
+  # forward 非 forward_both，机制不同构非替代。无活动双路生产点 → 保留待接线，不删类（P145）。
+  status: deprecated
+- module_id: architecture_descriptor
+  python_path: common.L4_1_models.transformer.architecture_adapter
+  class_name: ArchitectureDescriptor
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=architecture_descriptor）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: gguf_weight_loader
+  python_path: common.L4_1_models.transformer.gguf_weight_loader
+  class_name: GGUFWeightLoader
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=gguf_weight_loader）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: recurrent_transformer_wrapper
+  python_path: common.L4_1_models.transformer.recurrent_wrapper
+  class_name: RecurrentTransformerWrapper
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=recurrent_transformer_wrapper）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: rms_norm
+  python_path: common.L4_1_models.transformer.components.components
+  class_name: RMSNorm
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=rms_norm）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: final_optimized_four_head_attention
+  python_path: common.L4_1_models.transformer.final.optimized.attention
+  class_name: FinalOptimizedFourHeadAttention
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=final_optimized_four_head_attention）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: four_head_localized_transformer
+  python_path: common.L4_1_models.transformer.four.head.localized.transformer
+  class_name: FourHeadLocalizedTransformer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=four_head_localized_transformer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: simple_text_dataset
+  python_path: common.L4_1_models.transformer.main.lm.trainer
+  class_name: SimpleTextDataset
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=simple_text_dataset）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: expert
+  python_path: common.L4_1_models.transformer.mix.of.experts
+  class_name: Expert
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=expert）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: expert_sharded_mo_e
+  python_path: common.L4_1_models.transformer.mix.of.experts_sharded
+  class_name: ExpertShardedMoE
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=expert_sharded_mo_e）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: block_sparse_output
+  python_path: common.L4_1_models.transformer.msa.block.sparse.attention
+  class_name: BlockSparseOutput
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=block_sparse_output）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: block_score
+  python_path: common.L4_1_models.transformer.msa.sparse.attention.indexer
+  class_name: BlockScore
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=block_score）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: pe_field_mlp_torch
+  python_path: common.L4_1_models.transformer.pe.field.torch
+  class_name: PEFieldMLPTorch
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=pe_field_mlp_torch）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: geometry_consistency_report
+  python_path: common.L4_1_models.transformer.pe.field.view.synthesizer
+  class_name: GeometryConsistencyReport
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=geometry_consistency_report）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: transformer_reflection_engine
+  python_path: common.L4_1_models.transformer.reflection.closed.loop
+  class_name: TransformerReflectionEngine
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=transformer_reflection_engine）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: patch_embed_visual
+  python_path: common.L4_1_models.transformer.ttt.visual.encoder
+  class_name: PatchEmbedVisual
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=patch_embed_visual）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: ttt_inner_ffn
+  python_path: common.L4_1_models.transformer.ttt.visual.encoder_torch
+  class_name: TTTInnerFFN
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=ttt_inner_ffn）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: timestep_embedder
+  python_path: common.L4_1_models.transformer.variants.adaln
+  class_name: TimestepEmbedder
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=timestep_embedder）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: consciousness_gate_l424
+  python_path: common.L4_1_models.transformer.variants.consciousness_gate
+  class_name: ConsciousnessGateL424
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=consciousness_gate_l424）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: layer_norm
+  python_path: common.L4_1_models.transformer.variants.deep_stack
+  class_name: LayerNorm
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=layer_norm）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: attention_ensemble_output
+  python_path: common.L4_1_models.transformer.variants.ensemble
+  class_name: AttentionEnsembleOutput
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=attention_ensemble_output）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: grouped_query_attention
+  python_path: common.L4_1_models.transformer.variants.hermes
+  class_name: GroupedQueryAttention
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=grouped_query_attention）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: rotary_position_embedding
+  python_path: common.L4_1_models.transformer.variants.rope
+  class_name: RotaryPositionEmbedding
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=rotary_position_embedding）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: lite_la
+  python_path: common.L4_1_models.transformer.variants.sana
+  class_name: LiteLA
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=lite_la）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: dw_mlp
+  python_path: common.L4_1_models.transformer.variants.sana_blocks
+  class_name: DWMlp
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=dw_mlp）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: sliding_window_four_head_attention
+  python_path: common.L4_1_models.transformer.variants.sparse_attention
+  class_name: SlidingWindowFourHeadAttention
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=sliding_window_four_head_attention）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

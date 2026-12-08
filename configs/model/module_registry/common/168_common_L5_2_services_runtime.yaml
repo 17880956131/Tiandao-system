@@ -1,0 +1,62 @@
+_meta:
+  shard: '168'
+  key: common.L5_2_services.runtime
+  page:
+  total: 4
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: runtime_merge_orchestrator
+  python_path: common.L5_2_services.runtime.merge.orchestrator
+  class_name: RuntimeMergeOrchestrator
+  module_type: submodule
+  description: RuntimeMergeOrchestrator 模块
+  layer: 5
+  aliases:
+  - RuntimeMergeOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: phase_topology
+  python_path: common.L5_2_services.runtime.phase_topology
+  class_name: PhaseTopology
+  module_type: submodule
+  description: PhaseTopology 模块
+  layer: 5
+  aliases:
+  - PhaseTopology
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: pre_flight_check
+  python_path: common.L5_2_services.runtime.preflight
+  class_name: PreFlightCheck
+  module_type: submodule
+  description: PreFlightCheck 模块
+  layer: 5
+  aliases:
+  - PreFlightCheck
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: pre_flight
+  python_path: common.L5_2_services.runtime.preflight
+  class_name: PreFlight
+  module_type: submodule
+  description: PreFlight 模块
+  layer: 5
+  aliases:
+  - PreFlight
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: master_server
+  python_path: common.L5_2_services.distributed.compute.master_server
+  class_name: DistributedMasterServer
+  module_type: submodule
+  description: DistributedMasterServer 模块
+  layer: 5
+  aliases:
+  - DistributedMasterServer
+  brain_region: unknown
+  auto_registered: true
+  status: infra_sink

@@ -1,0 +1,685 @@
+_meta:
+  shard: 057_p2
+  key: common.L4_0_engines.infra
+  page: 2
+  total: 62
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: system_resilience
+  python_path: common.L4_0_engines.infra.resilience.system_resilience
+  class_name: SystemResilience
+  module_type: submodule
+  description: SystemResilience 模块
+  layer: 4
+  aliases:
+  - SystemResilience
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: system_resource_scanner
+  python_path: common.L4_0_engines.infra.resources.system.resource.scanner
+  class_name: SystemResourceScanner
+  module_type: submodule
+  description: SystemResourceScanner 模块
+  layer: 4
+  aliases:
+  - SystemResourceScanner
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: attention_optimizer
+  python_path: common.L4_0_engines.infra.runtime.accelerator
+  class_name: AttentionOptimizer
+  module_type: submodule
+  description: AttentionOptimizer 模块
+  layer: 4
+  aliases:
+  - AttentionOptimizer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: genetic_algorithm_accelerator
+  python_path: common.L4_0_engines.infra.runtime.accelerator
+  class_name: GeneticAlgorithmAccelerator
+  module_type: submodule
+  description: GeneticAlgorithmAccelerator 模块
+  layer: 4
+  aliases:
+  - GeneticAlgorithmAccelerator
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: pipeline_parallelizer
+  python_path: common.L4_0_engines.infra.runtime.accelerator
+  class_name: PipelineParallelizer
+  module_type: submodule
+  description: PipelineParallelizer 模块
+  layer: 4
+  aliases:
+  - PipelineParallelizer
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: resource_arbiter
+  python_path: common.L4_0_engines.infra.runtime.environment
+  class_name: ResourceArbiter
+  module_type: submodule
+  description: ResourceArbiter 模块
+  layer: 4
+  aliases:
+  - ResourceArbiter
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: system_asset_resolver
+  python_path: common.L4_0_engines.infra.runtime.environment
+  class_name: SystemAssetResolver
+  module_type: submodule
+  description: SystemAssetResolver 模块
+  layer: 4
+  aliases:
+  - SystemAssetResolver
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: health_aggregator
+  python_path: common.L4_0_engines.infra.runtime.environment
+  class_name: HealthAggregator
+  module_type: submodule
+  description: HealthAggregator 模块
+  layer: 4
+  aliases:
+  - HealthAggregator
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: service_watchdog
+  python_path: common.L4_0_engines.infra.runtime.environment
+  class_name: ServiceWatchdog
+  module_type: submodule
+  description: ServiceWatchdog 模块
+  layer: 4
+  aliases:
+  - ServiceWatchdog
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: runtime_environment
+  python_path: common.L4_0_engines.infra.runtime.environment
+  class_name: RuntimeEnvironment
+  module_type: submodule
+  description: RuntimeEnvironment 模块
+  layer: 4
+  aliases:
+  - RuntimeEnvironment
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: sandbox_module_validator
+  python_path: common.L4_0_engines.infra.sandbox.module_registry.validator
+  class_name: SandboxModuleValidator
+  module_type: submodule
+  description: SandboxModuleValidator 模块
+  layer: 4
+  aliases:
+  - SandboxModuleValidator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: dynamic_algorithm_registry
+  python_path: common.L4_0_engines.infra.sandbox.registry
+  class_name: DynamicAlgorithmRegistry
+  module_type: submodule
+  description: DynamicAlgorithmRegistry 模块
+  layer: 4
+  aliases:
+  - DynamicAlgorithmRegistry
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: sandbox_executor
+  python_path: common.L4_0_engines.infra.sandbox.sandbox
+  class_name: SandboxExecutor
+  module_type: submodule
+  description: SandboxExecutor 模块
+  layer: 4
+  aliases:
+  - SandboxExecutor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: smolvm_sandbox_adapter
+  python_path: common.L4_0_engines.infra.sandbox.smolvm.sandbox.adapter
+  class_name: SmolvmSandboxAdapter
+  module_type: submodule
+  description: SmolvmSandboxAdapter 模块
+  layer: 4
+  aliases:
+  - SmolvmSandboxAdapter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: verification_engine
+  python_path: common.L4_0_engines.infra.sandbox.verifier
+  class_name: VerificationEngine
+  module_type: submodule
+  description: VerificationEngine 模块
+  layer: 4
+  aliases:
+  - VerificationEngine
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: schema_versioned_serializer
+  python_path: common.L4_0_engines.infra.schema.versioned.serializer
+  class_name: SchemaVersionedSerializer
+  module_type: submodule
+  description: SchemaVersionedSerializer 模块
+  layer: 4
+  aliases:
+  - SchemaVersionedSerializer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: shell_resolution_manager
+  python_path: common.L4_0_engines.infra.shell.resolution.manager
+  class_name: ShellResolutionManager
+  module_type: submodule
+  description: ShellResolutionManager 模块
+  layer: 4
+  aliases:
+  - ShellResolutionManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: feedback_optimizer
+  python_path: common.L4_0_engines.infra.stc.tool.registry
+  class_name: FeedbackOptimizer
+  module_type: submodule
+  description: FeedbackOptimizer 模块
+  layer: 4
+  aliases:
+  - FeedbackOptimizer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: storage_layer
+  python_path: common.L4_0_engines.infra.storage.layer
+  class_name: StorageLayer
+  module_type: submodule
+  description: StorageLayer 模块
+  layer: 4
+  aliases:
+  - StorageLayer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: storage_manager
+  python_path: common.L4_0_engines.infra.storage.manager
+  class_name: StorageManager
+  module_type: submodule
+  description: StorageManager 模块
+  layer: 4
+  aliases:
+  - StorageManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: storage_mount
+  python_path: common.L4_0_engines.infra.storage.unified.storage.core
+  class_name: StorageMount
+  module_type: submodule
+  description: StorageMount 模块
+  layer: 4
+  aliases:
+  - StorageMount
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: drive_scanner
+  python_path: common.L4_0_engines.infra.storage.unified.storage.core
+  class_name: DriveScanner
+  module_type: submodule
+  description: DriveScanner 模块
+  layer: 4
+  aliases:
+  - DriveScanner
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: workspace_manager
+  python_path: common.L4_0_engines.infra.storage.unified.storage.manager
+  class_name: WorkspaceManager
+  module_type: submodule
+  description: WorkspaceManager 模块
+  layer: 4
+  aliases:
+  - WorkspaceManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: cloud_storage_adapter
+  python_path: common.L4_0_engines.infra.storage.unified.storage.manager
+  class_name: CloudStorageAdapter
+  module_type: submodule
+  description: CloudStorageAdapter 模块
+  layer: 4
+  aliases:
+  - CloudStorageAdapter
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: unified_storage_hub
+  python_path: common.L4_0_engines.infra.storage.unified.storage.manager
+  class_name: UnifiedStorageHub
+  module_type: submodule
+  description: UnifiedStorageHub 模块
+  layer: 4
+  aliases:
+  - UnifiedStorageHub
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: tool_system
+  python_path: common.L4_0_engines.infra.tool_system.system_core
+  class_name: ToolSystem
+  module_type: submodule
+  description: ToolSystem 模块
+  layer: 4
+  aliases:
+  - ToolSystem
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: dynamic_topology_executor
+  python_path: common.L4_0_engines.infra.topology.dynamic.topology.executor
+  class_name: DynamicTopologyExecutor
+  module_type: submodule
+  description: DynamicTopologyExecutor 模块
+  layer: 4
+  aliases:
+  - DynamicTopologyExecutor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: conditional_router
+  python_path: common.L4_0_engines.infra.topology.dynamic.topology.nodes
+  class_name: ConditionalRouter
+  module_type: submodule
+  description: ConditionalRouter 模块
+  layer: 4
+  aliases:
+  - ConditionalRouter
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: parallel_grouper
+  python_path: common.L4_0_engines.infra.topology.dynamic.topology.nodes
+  class_name: ParallelGrouper
+  module_type: submodule
+  description: ParallelGrouper 模块
+  layer: 4
+  aliases:
+  - ParallelGrouper
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: node_executor
+  python_path: common.L4_0_engines.infra.topology.dynamic.topology.nodes
+  class_name: NodeExecutor
+  module_type: submodule
+  description: NodeExecutor 模块
+  layer: 4
+  aliases:
+  - NodeExecutor
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: end_to_end_training_pipeline
+  python_path: common.L4_0_engines.infra.training.end_to_end.pipeline
+  class_name: EndToEndTrainingPipeline
+  module_type: submodule
+  description: EndToEndTrainingPipeline 模块
+  layer: 4
+  aliases:
+  - EndToEndTrainingPipeline
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: end_to_end_training_pipeline_config_loader
+  python_path: common.L4_0_engines.infra.training.end_to_end.pipeline
+  class_name: EndToEndTrainingPipelineConfigLoader
+  module_type: submodule
+  description: EndToEndTrainingPipelineConfigLoader 模块
+  layer: 5
+  aliases:
+  - EndToEndTrainingPipelineConfigLoader
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: scheduler_builder
+  python_path: common.L4_0_engines.infra.training.infrastructure
+  class_name: SchedulerBuilder
+  module_type: submodule
+  description: SchedulerBuilder 模块
+  layer: 4
+  aliases:
+  - SchedulerBuilder
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: early_stopping
+  python_path: common.L4_0_engines.infra.training.infrastructure
+  class_name: EarlyStopping
+  module_type: submodule
+  description: EarlyStopping 模块
+  layer: 4
+  aliases:
+  - EarlyStopping
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: training_checkpoint_mgr
+  python_path: common.L4_0_engines.infra.training.infrastructure
+  class_name: TrainingCheckpointMgr
+  module_type: submodule
+  description: TrainingCheckpointMgr 模块
+  layer: 4
+  aliases:
+  - TrainingCheckpointMgr
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: predictive_coding_layer
+  python_path: common.L4_0_engines.infra.training.meditation.optimizer
+  class_name: PredictiveCodingLayer
+  module_type: submodule
+  description: PredictiveCodingLayer 模块
+  layer: 4
+  aliases:
+  - PredictiveCodingLayer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: dmn_monitor
+  python_path: common.L4_0_engines.infra.training.meditation.optimizer
+  class_name: DMNMonitor
+  module_type: submodule
+  description: DMNMonitor 模块
+  layer: 4
+  aliases:
+  - DMNMonitor
+  brain_region: learning
+  auto_registered: true
+  status: pending_assembly
+- module_id: meta_awareness_observer
+  python_path: common.L4_0_engines.infra.training.meditation.optimizer
+  class_name: MetaAwarenessObserver
+  module_type: submodule
+  description: MetaAwarenessObserver 模块
+  layer: 4
+  aliases:
+  - MetaAwarenessObserver
+  brain_region: consciousness
+  auto_registered: true
+  status: pending_assembly
+- module_id: multi_module_training_orchestrator
+  python_path: common.L4_0_engines.infra.training.multi_module.orchestrator
+  class_name: MultiModuleTrainingOrchestrator
+  module_type: submodule
+  description: MultiModuleTrainingOrchestrator 模块
+  layer: 4
+  aliases:
+  - MultiModuleTrainingOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L2_0_tools_training_multi_module_registry_training_orchestrator
+  python_path: common.L4_0_engines.infra.training.multi_module.orchestrator
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: MultiModuleTrainingOrchestrator
+  layer: 4
+- module_id: optimizer_manager
+  python_path: common.L4_0_engines.infra.training.optimizer_manager
+  class_name: OptimizerManager
+  module_type: submodule
+  description: OptimizerManager 模块
+  layer: 4
+  aliases:
+  - OptimizerManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L2_0_tools_training_optimization_optimizer_manager
+  python_path: common.L4_0_engines.infra.training.optimizer_manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: OptimizerManager
+  layer: 4
+- module_id: dataset_source
+  python_path: common.L4_0_engines.infra.training.physical.data_trainer
+  class_name: DatasetSource
+  module_type: submodule
+  description: DatasetSource 模块
+  layer: 4
+  aliases:
+  - DatasetSource
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: physical_data_trainer
+  python_path: common.L4_0_engines.infra.training.physical.data_trainer
+  class_name: PhysicalDataTrainer
+  module_type: submodule
+  description: PhysicalDataTrainer 模块
+  layer: 4
+  aliases:
+  - PhysicalDataTrainer
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: parallel_evaluator
+  python_path: common.L4_0_engines.infra.training.render.pipeline_core
+  class_name: L4RenderParallelEvaluator
+  module_type: submodule
+  description: ParallelEvaluator 模块
+  layer: 4
+  aliases:
+  - ParallelEvaluator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: unified_backup_orchestrator
+  python_path: common.L4_0_engines.infra.unified.backup_storage.orchestrator
+  class_name: UnifiedBackupOrchestrator
+  module_type: submodule
+  description: UnifiedBackupOrchestrator 模块
+  layer: 4
+  aliases:
+  - UnifiedBackupOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: unified_perception_loop_modules_mixin
+  python_path: common.L4_0_engines.infra.unified.perception.loop.modules
+  class_name: UnifiedPerceptionLoopModulesMixin
+  module_type: submodule
+  description: UnifiedPerceptionLoopModulesMixin 模块
+  layer: 4
+  aliases:
+  - UnifiedPerceptionLoopModulesMixin
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: unified_vocabulary_manager
+  python_path: common.L4_0_engines.infra.unified.vocabulary.manager
+  class_name: UnifiedVocabularyManager
+  module_type: submodule
+  description: UnifiedVocabularyManager 模块
+  layer: 4
+  aliases:
+  - UnifiedVocabularyManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: offline_distiller
+  python_path: common.L4_0_engines.infra.unified.vocabulary.manager
+  class_name: OfflineDistiller
+  module_type: submodule
+  description: OfflineDistiller 模块
+  layer: 4
+  aliases:
+  - OfflineDistiller
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: model_registry
+  python_path: common.L4_0_engines.infra.unified.vocabulary.manager
+  class_name: SelfOptModelRegistry
+  module_type: submodule
+  description: ModelRegistry 模块
+  layer: 4
+  aliases:
+  - ModelRegistry
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: vocab_manager_model_registry
+  python_path: common.L4_0_engines.infra.unified.vocabulary.manager
+  class_name: VocabManagerModelRegistry
+  module_type: submodule
+  description: VocabManagerModelRegistry 模块
+  layer: 4
+  aliases:
+  - VocabManagerModelRegistry
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.updates.delta_updater
+  python_path: common.L4_0_engines.infra.updates.delta_updater
+  module_type: submodule
+  description: delta updater 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: delta_updater
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.updates.delta_updater
+  status: pending_assembly
+- module_id: delta_updater
+  python_path: common.L4_0_engines.infra.updates.delta_updater
+  class_name: DeltaUpdater
+  module_type: submodule
+  description: DeltaUpdater 模块
+  layer: 4
+  aliases:
+  - DeltaUpdater
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: delta_client
+  python_path: common.L4_0_engines.infra.updates.delta_updater
+  class_name: DeltaClient
+  module_type: submodule
+  description: DeltaClient 模块
+  layer: 4
+  aliases:
+  - DeltaClient
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: common.L4_0_engines.infra.validation.output_validator
+  python_path: common.L4_0_engines.infra.validation.output_validator
+  status: forward
+  forward_to: common.L3_0_base.validator.output_validator
+  module_type: submodule
+  description: output validator 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: FactConsistencyChecker
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.validation.output_validator
+- module_id: neural_circuit_validator
+  python_path: common.L4_0_engines.infra.validation.output_validator
+  class_name: NeuralCircuitValidator
+  module_type: submodule
+  description: NeuralCircuitValidator 模块
+  layer: 5
+  aliases:
+  - NeuralCircuitValidator
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: physics_feasibility_checker
+  python_path: common.L4_0_engines.infra.validation.output_validator
+  class_name: PhysicsFeasibilityChecker
+  module_type: submodule
+  description: PhysicsFeasibilityChecker 模块
+  layer: 4
+  aliases:
+  - PhysicsFeasibilityChecker
+  brain_region: infra
+  auto_registered: true
+  status: pending_assembly
+- module_id: cognitive_state_matcher
+  python_path: common.L4_0_engines.infra.validation.output_validator
+  class_name: CognitiveStateMatcher
+  module_type: submodule
+  description: CognitiveStateMatcher 模块
+  layer: 4
+  aliases:
+  - CognitiveStateMatcher
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_assembly
+- module_id: output_validator_l4367
+  python_path: common.L4_0_engines.infra.validation.output_validator
+  class_name: OutputValidatorL4367
+  module_type: submodule
+  description: OutputValidatorL4367 模块
+  layer: 4
+  aliases:
+  - OutputValidatorL4367
+  brain_region: infra
+  auto_registered: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.values.value_imprint
+  python_path: common.L4_0_engines.infra.values.value_imprint
+  status: forward
+  forward_to: common.L3_0_base.models_base.value_imprint
+  module_type: submodule
+  description: value imprint 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: ValueImprint
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.values.value_imprint
+- module_id: layer_streaming_loader
+  python_path: common.L4_0_engines.infra.refine.layer_streaming_loader
+  class_name: LayerStreamingLoader
+  module_type: submodule
+  description: LayerStreamingLoader 模块
+  layer: 4
+  aliases:
+  - LayerStreamingLoader
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: whole_brain_math_foundation
+  python_path: common.L4_0_engines.infra.math.foundation
+  class_name: WholeBrainMathFoundation
+  module_type: submodule
+  description: WholeBrainMathFoundation 模块
+  layer: 4
+  aliases:
+  - WholeBrainMathFoundation
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner

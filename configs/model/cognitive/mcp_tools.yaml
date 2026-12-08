@@ -1,0 +1,136 @@
+# MCP 工具网关配置（Phase 9-MCP，主系统侧 MCP client）
+# 范式照 cognitive_matrix_assembly.yaml：配置驱动 + 动态激活 + L8 降级
+# 新增工具 = 配置加一条 + 处理器方法（internal 型），零硬编码
+version: '1.0'
+description: 工具注册表——主系统作为 MCP client 接入外部工具 + 内部能力工具化，结果经 HUD tool_hint 注入
+mcp:
+  enabled: true                 # 关闭时工具注入关闭（L8）
+  class_path: common.L4_0_engines.cognitive.mcp_hub
+  class_name: MCPHub
+  rate_limit_seconds: 5         # 默认节流（秒/工具）
+
+  # [P834] MCPHub 运行时管理接口（MCPHubAdminMixin）配置
+  admin:
+    # 保护名单：这些工具禁止运行时 disable。
+    # 防模型把 mcp_admin/核心工具自我锁死——锁死后管理通道无法恢复，
+    # 只能重启进程，故默认保护 mcp_admin/web_query/memory_query。
+    protected_tools: [mcp_admin, web_query, memory_query]
+    rate_limit_min: 0.1          # set_rate_limit 允许下限（秒）
+    rate_limit_max: 300.0         # set_rate_limit 允许上限（秒）
+    audit_max_lines: 200         # query_audit 单次最多返回条数上限
+
+  # [P838] MCPHub 自动发现层（MCPHubDiscoveryMixin）配置
+  # 安全边界：只扫本机回环 127.0.0.1 与从本机网卡推导的 RFC1918 私有段；
+  # 非 RFC1918 地址写死一律跳过，绝不扫外网/公网。
+  discovery:
+    enabled: true                # 总开关（false 时发现层关闭）
+    scope: [loopback, lan]      # 探测源；绝不扫外网，非 RFC1918 地址一律跳过
+    loopback_ports: [3000, 5000, 8000, 8080, 8090, 9000]  # 回环 TCP 探测端口清单
+    lan_ports: [3000, 5000, 8000, 8080, 8090, 9000]       # 局域网端口清单（缺省同 loopback_ports）
+    lan_max_hosts: 32           # 每个 /24 子网探测主机数上限（避免扫描风暴）
+    connect_timeout_ms: 300      # TCP connect 探测超时（代码内钳制 200~500ms）
+    max_concurrency: 32          # 探测线程池并发上限（不做全端口风暴）
+    rescan_interval_seconds: 300  # [P839] 已生效：>0 时周期线程自动 rescan+discover（0=关闭）
+    trusted_keys: []             # 发现即信任的 server_key 白名单
+    discover_on_start: false      # _on_init 尾部是否自动 discover（默认手动 mcp_admin discover）
+    max_candidates: 50           # TCP 候选上限（防爆）
+
+  # 动作-环境-感知闭环（P1，physical/simulated 后端；adb/hdc 预留）
+  action:
+    enabled: true
+    backend: physical
+
+  # 外部 MCP server（stdio JSON-RPC 2.0，动态 tools/list 发现）
+  external_servers:
+    - server_key: tianwang_mcp
+      description: 天网 MCP server（项目既有对外网关，作为外部 server 被主系统 client 接入）
+      # [P1003] 指向真实模块（perception_gateway.mcp_gateway 含 __main__ stdio 循环）；
+      # 原 systems.tianwang.mcp_gateway 是品牌薄壳（仅 import 不执行）→ 进程导入后即退，
+      # client 读写 stdin 失败（Errno 22）。薄壳已补 __main__ 兜底，双路径均可用。
+      command: [".venv/Scripts/python.exe", "-m", "systems.perception_gateway.mcp_gateway"]
+      python_path: "src"
+      cwd: null
+      enabled: true
+
+  # 工具注册表（白名单 = 注册表本身）
+  tools:
+    - name: web_query
+      type: internal
+      description: 联网检索知识（系统侧 WebFetchGateway 限流/去重/缓存/预算）
+      arguments:
+        type: object
+        properties:
+          query: {type: string}
+        required: [query]
+    - name: memory_query
+      type: internal
+      description: 记忆系统检索（按内容关键词搜索记忆）
+      arguments:
+        type: object
+        properties:
+          query: {type: string}
+          memory_type: {type: string}
+        required: [query]
+    - name: consciousness_metrics
+      type: internal
+      description: 全局意识空间度量（coherence/entropy/purity + 概念数）
+      arguments:
+        type: object
+        properties: {}
+        required: []
+    - name: token_meter_report
+      type: internal
+      description: 词元用量与配额报告（TokenMeter）
+      arguments:
+        type: object
+        properties: {}
+        required: []
+    - name: mobile_governance          # [P830] P826 手机端治理 API → MCP 标准协议
+      type: internal
+      description: >-
+        P826 手机端系统治理四组能力经 MCP 标准协议暴露（MCPHubGovernanceMixin）：
+        1) 系统自检 self_check；2) 应用治理 list_apps/scan_suspicious/uninstall/cleanup_residue；
+        3) 权限审计 audit_permissions/audit_all_permissions/revoke_permission；
+        4) 缓存清理 get_cache_sizes/preview_reclaimable/clear_cache。
+        action 必填（枚举上述方法名）；backend 可选 adb/mock/shizuku/termux（缺省=配置后端）；
+        include_system→list_apps；threshold→scan_suspicious；pkg→uninstall/cleanup_residue/
+        audit_permissions/revoke_permission/clear_cache；keep_data/force→uninstall；
+        top_n→audit_all_permissions/get_cache_sizes；permission→revoke_permission；full→clear_cache。
+      arguments:
+        type: object
+        properties:
+          action: {type: string}
+          backend: {type: string}
+          include_system: {type: boolean}
+          threshold: {type: integer}
+          pkg: {type: string}
+          permission: {type: string}
+          keep_data: {type: boolean}
+          force: {type: boolean}
+          top_n: {type: integer}
+          full: {type: boolean}
+        required: [action]
+    - name: mcp_admin                     # [P834] MCPHub 运行时管理自举入口
+      type: internal
+      description: >-
+        MCPHub 运行时管理（MCPHubAdminMixin）：list=全部工具清单与限流/保护
+        名单/外部 server 状态；status=单工具详情（完整 schema/生效节流/stats/
+        来源）；enable/disable=运行时启停（protected_tools 内拒绝 disable，
+        防模型自我锁死）；refresh=重连单个外部 server（server_key 指定）；
+        set_rate_limit=调节流（tool 指定目标或 "*"/"global"，seconds 0.1~300）；
+        audit=查工具调用审计 logs/mcp_tools.jsonl（尾读防全量加载，limit 默认20，
+        可按 tool/ok 过滤）。action 必填（上述七个枚举）。
+        [P838] 自动发现层（MCPHubDiscoveryMixin）新增 action：discover=全量自动
+        发现（只扫回环+RFC1918 局域网，绝不扫外网）；rescan=增量活性重探；
+        trust/untrust=发现服务信任闸门（server_key 指定；发现服务默认未信任，
+        invoke 先拒绝，trust 后放行）；list_discovered=已发现服务清单。
+      arguments:
+        type: object
+        properties:
+          action: {type: string}
+          tool: {type: string}
+          server_key: {type: string}
+          seconds: {type: number}
+          limit: {type: integer}
+          ok: {type: boolean}
+        required: [action]

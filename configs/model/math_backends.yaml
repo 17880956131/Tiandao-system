@@ -1,0 +1,18 @@
+_meta:
+  description: 数学后端注册表（P714 数学内核解耦专项）
+  version: "1.0"
+  author: 徐源泽（17880） + AI 辅助
+  created: 2026-10-15
+  default_backend: pytorch
+
+backends:
+  pytorch:
+    class_path: common.L5_0_core.math.backends.pytorch_backend.PyTorchBackend
+    enabled: true
+    default_kwargs: {}
+    description: PyTorch 后端，需要 GPU 或 CPU 跑 torch
+  numpy:
+    class_path: common.L5_0_core.math.backends.numpy_backend.NumpyBackend
+    enabled: true
+    default_kwargs: {}
+    description: NumPy 后端，CPU only，无 GPU 也能跑

@@ -1,0 +1,253 @@
+# 知识图谱概念接线图优化决策记录
+# 生成时间: 2026-07-06
+# 关联接线图: configs/model/wiring/concepts/wiring_knowledge_graph.yaml
+# 关联规则: AGENT_RULES.md 规则A(不创建独立模块) / 规则B(单向依赖) / 规则C(基类统一) / 规则G(行数约束)
+#
+# 优化目标:
+#   - 33 个文件 / 37 个类 / 9 个重复对 → 沉淀到 3 个权威组件 + L3 基类
+#   - 遵循单向依赖: L5 应用层不再重复定义 L4 模块层的类
+#   - 遵循基类统一: 所有 KG 类应继承 common.L3_0_base.IKnowledgeGraph / KnowledgeGraph
+
+concept: 知识图谱
+total_files_before: 33
+total_classes_before: 37
+duplicate_pairs_before: 9
+
+# ============================================================
+# 一、基类检查结论
+# ============================================================
+base_class_check:
+  # 任务要求: 检查是否有统一基类 BaseKnowledgeGraph，没有则查 common.L3_0_base
+  has_base_knowledge_graph: false
+  # common.L3_0_base 已存在的 KG 相关基类/接口（无需新建 BaseKnowledgeGraph）
+  existing_base_in_l3:
+    - symbol: IKnowledgeGraph
+      module: common.L3_0_base.models_base.model_interface
+      kind: 接口(Interface)
+      role: KG 顶层抽象接口，定义 add_entity / add_relation / query / get_entity_count
+    - symbol: KnowledgeGraph
+      module: common.L3_0_base.models_cognitive.kg.graph
+      kind: 基础实现(BaseModule + IKnowledgeGraph)
+      role: KG 默认实现，提供节点/边/置信度统计
+    - symbol: KGConflictArbiter
+      module: common.L3_0_base.models_cognitive.kg.conflict_arbiter
+      kind: BaseModule 子类
+      role: KG 冲突仲裁
+    - symbol: KGSliceManager
+      module: common.L3_0_base.models_cognitive.kg.slice_manager
+      kind: BaseModule 子类
+      role: KG 切片管理
+    - symbol: KGSourceLayerRegistry
+      module: common.L3_0_base.models_cognitive.kg.source_layer
+      kind: BaseModule 子类
+      role: KG 来源分层
+    - symbol: KnowledgeTracer
+      module: common.L3_0_base.models_cognitive.kg.tracer
+      kind: BaseModule 子类
+      role: KG 溯源（即 KGTracer 的规范名）
+    - symbol: KGInferenceChain
+      module: common.L3_0_base.models_cognitive.kg.inference_chain
+      kind: BaseModule 子类
+      role: KG 推理链
+    - symbol: KGSliceOverlayQuery
+      module: common.L3_0_base.models_cognitive.kg.slice.overlay.query
+      kind: BaseModule 子类
+      role: KG 切片叠加查询
+  decision: |
+    不新建 BaseKnowledgeGraph。
+    IKnowledgeGraph 接口 + KnowledgeGraph 基础实现 已构成 KG 概念的统一基类层
+    （位于 common.L3_0_base.models_cognitive.kg 包，符合金字塔沉积架构）。
+    L4 业务实现应继承 KnowledgeGraph 或实现 IKnowledgeGraph，禁止重复定义。
+    备注: KGOpenGenerator/KGStorage/KGActiveExplorer 等当前未继承 IKnowledgeGraph，
+    属后续改进项，不在本次 deprecated 标记范围内。
+
+# ============================================================
+# 二、9 个重复对识别与处置决策
+# ============================================================
+# 保留策略: L4 版本为权威实现（模块层职责所在），L5 版本标记 DEPRECATED
+# 原则: 单向依赖 — L5 应用层只 import L4，不在 L5 重新定义 L4 已有的类
+duplicate_pairs:
+
+  - id: 1
+    class: HardwareKnowledgeGraph
+    similarity: 1.0
+    keep:
+      file: systems/tiandao/L4_0_engines/hardware/aware/encoder.py
+      layer: L4
+      reason: 硬件域专用 KG，权威实现位于 L4 模块层
+    deprecate:
+      file: systems/tiandao/L5_2_services/hardware/aware_core.py
+      layer: L5
+      reason: L5 服务层重复定义 L4 已有的类，违反单向依赖
+    action: 已在 L5 文件顶部添加 DEPRECATED 注释
+    is_kept_component: true  # 任务指定保留的 3 个组件之一
+
+  - id: 2
+    class: KGLearner
+    similarity: 1.0
+    keep:
+      file: systems/tiandao/L4_0_engines/knowledge/graph/kg/learner.py
+      layer: L4
+      reason: 带学习能力的 KG 精炼，权威实现位于 L4 模块层
+    deprecate:
+      file: systems/tiandao/L5_0_core/kg/ops/learner.py
+      layer: L5
+      reason: L5 核心层重复定义 L4 已有的类，违反单向依赖
+    action: 已在 L5 文件顶部添加 DEPRECATED 注释
+    is_kept_component: true  # 任务指定保留的 3 个组件之一
+
+  - id: 3
+    class: KGActiveExplorer
+    similarity: 1.0
+    keep:
+      file: systems/tiandao/L4_0_engines/knowledge/graph/kg/active/explorer.py
+      layer: L4
+      reason: 主动探索式 KG 构建，权威实现位于 L4 模块层
+    deprecate:
+      file: systems/tiandao/L5_0_core/kg/ops/active_explorer.py
+      layer: L5
+      reason: L5 核心层重复定义 L4 已有的类，违反单向依赖
+    action: 已在 L5 文件顶部添加 DEPRECATED 注释
+    is_kept_component: true  # 任务指定保留的 3 个组件之一
+
+  - id: 4
+    class: KGOpenGenerator
+    similarity: 1.0
+    keep:
+      file: systems/tiandao/L4_0_engines/knowledge/graph/kg/open/generator.py
+      layer: L4
+      reason: 开放式 KG 生成，权威实现位于 L4 模块层
+    deprecate:
+      file: systems/tiandao/L5_0_core/kg/open/core.py
+      layer: L5
+      reason: L5 核心层重复定义 L4 已有的类
+    action: 已在 L5 文件顶部添加 DEPRECATED 注释
+    is_kept_component: false
+    note: 与 KGStorage/KGSelfBuilder 同属"构建/存储知识"概念，建议后续归并
+
+  - id: 5
+    class: KGOpenGenerator
+    similarity: 1.0
+    keep:
+      file: systems/tiandao/L4_0_engines/knowledge/graph/kg/open/generator.py
+      layer: L4
+      reason: 与 #4 同一权威实现
+    deprecate:
+      file: systems/tiandao/L5_0_core/kg/open/generator.py
+      layer: L5
+      reason: L5 核心层重复定义，且与同目录 core.py 完全重复（8 个方法一致）
+    action: 已在 L5 文件顶部添加 DEPRECATED 注释
+    is_kept_component: false
+
+  - id: 6
+    class: KGStorage
+    similarity: 1.0
+    keep:
+      file: systems/tiandao/L4_0_engines/knowledge/graph/kg/self/builder/storage.py
+      layer: L4
+      reason: KG 自构建存储层，权威实现位于 L4 模块层
+    deprecate:
+      file: systems/tiandao/L5_0_core/kg/self/builder_storage.py
+      layer: L5
+      reason: L5 核心层重复定义 L4 已有的类，违反单向依赖
+    action: 已在 L5 文件顶部添加 DEPRECATED 注释
+    is_kept_component: false
+    note: 与 KGSelfBuilder/KGOpenGenerator 同属"构建/存储知识"概念，建议后续归并
+
+  - id: 7
+    class: StripDetectionKGMapper
+    similarity: 1.0
+    keep:
+      file: systems/tiandao/L4_0_engines/knowledge/strip/detection/kg/mapper.py
+      layer: L4
+      reason: 条带检测 KG 映射，权威实现位于 L4 模块层
+    deprecate:
+      file: systems/tiandao/L5_2_services/strip/detection/kg/mapper.py
+      layer: L5
+      reason: 嵌在条带检测服务里，与核心 KG 无关联，属 L5 越层重复定义
+    action: 已在 L5 文件顶部添加 DEPRECATED 注释
+    is_kept_component: false
+
+  - id: 8
+    class: _KGAdapter
+    similarity: 1.0
+    keep:
+      file: systems/tiandao/L4_0_engines/pipelines/infra/scheduler.py
+      layer: L4
+      reason: KG 适配器，权威实现位于 L4 模块层
+    deprecate:
+      file: systems/tiandao/L5_2_services/pipeline/scheduler/bridges.py
+      layer: L5
+      reason: L5 服务层重复定义 L4 已有的类，违反单向依赖
+    action: 已在 L5 文件顶部添加 DEPRECATED 注释
+    is_kept_component: false
+
+  - id: 9
+    class: KGOpenGenerator
+    similarity: 1.0
+    # L5 内部重复（core.py vs generator.py）— 两者均已由 #4 / #5 标记 DEPRECATED
+    file_a: systems/tiandao/L5_0_core/kg/open/core.py
+    file_b: systems/tiandao/L5_0_core/kg/open/generator.py
+    layer_a: L5
+    layer_b: L5
+    action: 两个文件均在 #4 / #5 中标记 DEPRECATED，无重复操作
+    note: L5 内部完全重复，8 个方法签名一致，是 9 个重复对中最严重的一对
+
+# ============================================================
+# 三、应保留的 3 个权威组件（任务指定）
+# ============================================================
+kept_components:
+  - name: KGActiveExplorer
+    file: systems/tiandao/L4_0_engines/knowledge/graph/kg/active/explorer.py
+    role: 主动探索式 KG 构建（AgREE 范式）
+  - name: KGLearner
+    file: systems/tiandao/L4_0_engines/knowledge/graph/kg/learner.py
+    role: 带学习能力的 KG 精炼
+  - name: HardwareKnowledgeGraph
+    file: systems/tiandao/L4_0_engines/hardware/aware/encoder.py
+    role: 硬件域专用 KG
+
+# ============================================================
+# 四、操作清单
+# ============================================================
+actions_taken:
+  - type: deprecate_mark
+    count: 8
+    files:
+      - src/systems/tiandao/L5_2_services/hardware/aware_core.py
+      - src/systems/tiandao/L5_0_core/kg/ops/learner.py
+      - src/systems/tiandao/L5_0_core/kg/ops/active_explorer.py
+      - src/systems/tiandao/L5_0_core/kg/open/core.py
+      - src/systems/tiandao/L5_0_core/kg/open/generator.py
+      - src/systems/tiandao/L5_0_core/kg/self/builder_storage.py
+      - src/systems/tiandao/L5_2_services/strip/detection/kg/mapper.py
+      - src/systems/tiandao/L5_2_services/pipeline/scheduler/bridges.py
+    comment_format: |
+      # DEPRECATED: 使用 <权威实现路径> 替代
+      # 重复原因: <原因>
+      # 优化决策: 见 configs/model/wiring/concepts/optimization_knowledge_graph.yaml
+  - type: file_delete
+    count: 0
+    note: 按任务要求"不删除文件，只标记 deprecated"
+
+# ============================================================
+# 五、后续建议（不在本次任务范围内）
+# ============================================================
+future_suggestions:
+  - 项: KGStorage / KGSelfBuilder / KGOpenGenerator 概念归并
+    建议: 三者同属"构建/存储知识"概念，应提炼共享基类到 common.L3_0_base.models_cognitive.kg
+    优先级: 中
+    规则: 规则J（基类共享与概念合并）
+  - 项: L5 标记 DEPRECATED 文件的引用清理
+    建议: 全局搜索 import 这些 deprecated 文件的位置，逐步替换为 L4 权威实现
+    优先级: 高
+    规则: 规则B（单向依赖）
+  - 项: KGOpenGenerator / KGStorage / KGActiveExplorer 继承 IKnowledgeGraph
+    建议: 这 3 个组件当前未继承 IKnowledgeGraph 接口，建议补齐接口实现
+    优先级: 中
+    规则: 规则C（基类统一）
+  - 项: L5_0_core/backup/ 目录的依赖审查
+    建议: 多个 L5 deprecated 文件 import 了 systems.tiandao.L5_0_core.backup.kg_learner
+          说明 L5_0_core/backup 是历史遗留的"备份"目录，应一并清理
+    优先级: 中
+    规则: 规则A（不创建独立模块）

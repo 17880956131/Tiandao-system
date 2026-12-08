@@ -1,0 +1,10 @@
+# NPU 推理加速器配置（2026-08-21）
+# 全模态实时动态训练/学习/推理服务机制中的 NPU offload 段：
+#   GPU（XPU）= 训练主力 + 推理解码；NPU（Intel AI Boost）= 感知转译/特征编码
+#   等轻量推理 offload（不占 GPU 训练算力）；CPU = 控制编排 + 轻算子。
+# 启用后感知编码优先 NPU（Intel AI Boost via OpenVINO）；NPU 不可用会按
+# fallback_chain 自动降级 CPU，零回归。
+enabled: true
+device: NPU                    # OpenVINO 设备名（Intel AI Boost）
+fallback_chain: [NPU, CPU]     # openvino 设备降级链（NPU 不可用 → CPU）
+model_cache: true              # 编译模型缓存复用（compile ~0.65s 一次）

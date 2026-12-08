@@ -1,0 +1,35 @@
+_meta:
+  shard: 166
+  key: common.L4_0_engines.p303_register
+  page:
+  total: 2
+  source: P303视觉组件孤岛治理补注册（2026-09-15）
+modules:
+- module_id: neuro_visual_pipeline
+  python_path: common.L4_0_engines.pipelines.neuroflow.visual_pipeline
+  class_name: NeuroVisualPipeline
+  module_type: submodule
+  description: 神经视觉管线（视觉特征提取+认知对齐）
+  layer: 4
+  aliases:
+  - NeuroVisualPipeline
+  brain_region: vision
+  trainable: true
+  trainable_component: true
+  auto_registered: false
+  p303_registered: true
+  status: infra_sink
+- module_id: multimodal_fusion_layer
+  python_path: common.L4_0_engines.perception.multimodal_engine
+  class_name: MultimodalFusionLayer
+  module_type: submodule
+  description: 多模态融合层（视觉+听觉+文本特征融合）
+  layer: 4
+  aliases:
+  - MultimodalFusionLayer
+  brain_region: association
+  trainable: true
+  trainable_component: true
+  auto_registered: false
+  p303_registered: true
+  status: active

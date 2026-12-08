@@ -1,0 +1,25 @@
+_meta:
+  shard: "223"
+  key: common.L2_0_tools.corpus.doc_to_jsonl_converter
+  page:
+  total: 1
+  source: P451 文档语料统一转换机制（设计交付物；实现由后续实施代理落地）
+modules:
+- module_id: common.L2_0_tools.corpus.doc_to_jsonl_converter
+  python_path: common.L2_0_tools.corpus.doc_to_jsonl_converter
+  module_type: submodule
+  description: >-
+    文档→训练语料统一转换器。扫描 docs/*.md，清洗 markdown、按段落/句子边界分块、
+    质量门过滤、sha256+md5[:12] 去重，产出与 self_generated_corpus.jsonl 兼容的
+    jsonl（text/time/source/id/context 同名同义）+ 训练直喂 txt（corpus_docs.txt）。
+    离线一次性/批量作业类：无参数、无 loss、不进统一优化器，不继承
+    BaseTrainableComponent，不注册 Service，不加 @component。
+  parent_id: common.L2_0_tools
+  brain_region: association
+  class_name: DocToJsonlConverter
+  layer: 2
+  enabled: true
+  default_config:
+    config_name: doc_corpus_pipeline
+  status: infra_sink
+  trainable: false  # [2026-10-21] 离线工具类：不进统一优化器（description 已声明——配置化落位 P363）

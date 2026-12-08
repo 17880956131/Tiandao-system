@@ -1,0 +1,410 @@
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Dict, List, Any
+from collections import defaultdict
+
+
+@dataclass
+class SyntaxNode:
+    name: str
+    node_type: str
+    template: str
+    children: List[str] = field(default_factory=list)
+    concepts: List[str] = field(default_factory=list)
+    keywords: List[str] = field(default_factory=list)
+    priority: float = 1.0
+    min_children: int = 0
+    max_children: int = 99
+    is_leaf: bool = False
+
+
+@dataclass
+class SyntaxEdge:
+    from_node: str
+    to_node: str
+    relation: str
+    composition: str
+    constraints: Dict[str, Any] = field(default_factory=dict)
+    weight: float = 1.0
+
+
+@dataclass
+class CompositionPath:
+    nodes: List[str]
+    edges: List[SyntaxEdge]
+    total_weight: float
+    generated_code: str = ""
+    confidence: float = 0.0
+
+
+_SYNTAX_NODES: Dict[str, SyntaxNode] = {
+    "function_def": SyntaxNode(
+        name="function_def",
+        node_type="header",
+        template="def {function_name}({params}):",
+        children=["return_stmt", "condition_if", "loop_for", "loop_while",
+                   "assign", "call", "list_comp", "try_except", "print_stmt"],
+        concepts=["function_def", "封装", "abstraction"],
+        keywords=["def", "函数", "function", "定义"],
+        priority=0.95,
+    ),
+    "return_stmt": SyntaxNode(
+        name="return_stmt",
+        node_type="statement",
+        template="    return {value}",
+        children=["call", "assign"],
+        concepts=["return", "输出", "output"],
+        keywords=["return", "返回"],
+        priority=0.90,
+        is_leaf=True,
+    ),
+    "condition_if": SyntaxNode(
+        name="condition_if",
+        node_type="control",
+        template="    if {condition}:\n{body}\n    else:\n{else_body}",
+        children=["return_stmt", "assign", "call", "condition_if",
+                   "loop_for", "loop_while", "print_stmt"],
+        concepts=["condition_if", "条件判断", "branching", "选择"],
+        keywords=["if", "如果", "判断", "条件", "否则", "else"],
+        priority=0.88,
+    ),
+    "loop_for": SyntaxNode(
+        name="loop_for",
+        node_type="control",
+        template="    for {var} in {iterable}:\n{body}",
+        children=["assign", "condition_if", "return_stmt", "call",
+                   "loop_for", "print_stmt"],
+        concepts=["loop_for", "循环", "iteration", "遍历", "迭代"],
+        keywords=["for", "循环", "遍历", "迭代", "重复"],
+        priority=0.88,
+    ),
+    "loop_while": SyntaxNode(
+        name="loop_while",
+        node_type="control",
+        template="    while {condition}:\n{body}",
+        children=["assign", "condition_if", "return_stmt", "call", "print_stmt"],
+        concepts=["loop_while", "循环", "iteration", "条件循环"],
+        keywords=["while", "当", "持续"],
+        priority=0.85,
+    ),
+    "assign": SyntaxNode(
+        name="assign",
+        node_type="statement",
+        template="    {var} = {value}",
+        children=["call", "condition_if", "print_stmt"],
+        concepts=["assign", "赋值", "变量", "variable"],
+        keywords=["=", "赋值", "设为", "变量"],
+        priority=0.92,
+        is_leaf=True,
+    ),
+    "list_comp": SyntaxNode(
+        name="list_comp",
+        node_type="expression",
+        template="    [{expr} for {var} in {iterable}]",
+        children=["condition_if"],
+        concepts=["list_comp", "列表推导", "comprehension"],
+        keywords=["列表推导", "推导式", "comprehension", "[for"],
+        priority=0.82,
+    ),
+    "call": SyntaxNode(
+        name="call",
+        node_type="expression",
+        template="    {func_name}({args})",
+        children=["call", "assign"],
+        concepts=["call", "调用", "invoke"],
+        keywords=["调用", "执行"],
+        priority=0.91,
+        is_leaf=True,
+    ),
+    "try_except": SyntaxNode(
+        name="try_except",
+        node_type="control",
+        template="    try:\n{body}\n    except {exception}:\n{except_body}",
+        children=["return_stmt", "assign", "call", "print_stmt"],
+        concepts=["try_except", "异常处理", "error handling"],
+        keywords=["try", "异常", "错误处理", "except"],
+        priority=0.75,
+    ),
+    "class_def": SyntaxNode(
+        name="class_def",
+        node_type="header",
+        template="class {class_name}({parent}):",
+        children=["function_def", "assign"],
+        concepts=["class_def", "类", "面向对象", "oop"],
+        keywords=["class", "类", "对象"],
+        priority=0.80,
+    ),
+    "print_stmt": SyntaxNode(
+        name="print_stmt",
+        node_type="statement",
+        template="    print({value})",
+        children=["call"],
+        concepts=["print_stmt", "输出", "打印"],
+        keywords=["print", "打印", "输出"],
+        priority=0.93,
+        is_leaf=True,
+    ),
+    "import_stmt": SyntaxNode(
+        name="import_stmt",
+        node_type="statement",
+        template="import {module}",
+        children=[],
+        concepts=["import_stmt", "导入", "依赖"],
+        keywords=["import", "引入"],
+        priority=0.94,
+        is_leaf=True,
+    ),
+    "lambda_expr": SyntaxNode(
+        name="lambda_expr",
+        node_type="expression",
+        template="lambda {args}: {expr}",
+        children=["call"],
+        concepts=["lambda_expr", "匿名函数", "lambda"],
+        keywords=["lambda", "匿名"],
+        priority=0.70,
+        is_leaf=True,
+    ),
+    "dict_literal": SyntaxNode(
+        name="dict_literal",
+        node_type="expression",
+        template="    {{{key}: {value}}}",
+        children=["call"],
+        concepts=["dict_literal", "字典", "映射", "hashmap"],
+        keywords=["字典", "dict", "映射", "键值"],
+        priority=0.86,
+        is_leaf=True,
+    ),
+    "set_literal": SyntaxNode(
+        name="set_literal",
+        node_type="expression",
+        template="    {{{values}}}",
+        children=["call"],
+        concepts=["set_literal", "集合", "去重"],
+        keywords=["集合", "set", "去重"],
+        priority=0.80,
+        is_leaf=True,
+    ),
+    "slice_expr": SyntaxNode(
+        name="slice_expr",
+        node_type="expression",
+        template="    {var}[{start}:{stop}:{step}]",
+        children=["call"],
+        concepts=["slice_expr", "切片", "索引"],
+        keywords=["切片", "slice", "[:"],
+        priority=0.78,
+        is_leaf=True,
+    ),
+    "range_call": SyntaxNode(
+        name="range_call",
+        node_type="expression",
+        template="range({start}, {stop}, {step})",
+        children=[],
+        concepts=["range_call", "范围", "序列"],
+        keywords=["range", "范围"],
+        priority=0.89,
+        is_leaf=True,
+    ),
+    "len_call": SyntaxNode(
+        name="len_call",
+        node_type="expression",
+        template="len({var})",
+        children=[],
+        concepts=["len_call", "长度", "计数"],
+        keywords=["len", "长度", "个数"],
+        priority=0.90,
+        is_leaf=True,
+    ),
+    "bool_compare": SyntaxNode(
+        name="bool_compare",
+        node_type="expression",
+        template="    {left} {op} {right}",
+        children=["call", "len_call", "slice_expr"],
+        concepts=["bool_compare", "比较", "判断", "comparison"],
+        keywords=[">", "<", "==", "比较", "相等", "大于", "小于"],
+        priority=0.87,
+        is_leaf=True,
+    ),
+    "math_operation": SyntaxNode(
+        name="math_operation",
+        node_type="expression",
+        template="    {left} {op} {right}",
+        children=["call", "len_call"],
+        concepts=["math_operation", "算术", "运算", "加减乘除"],
+        keywords=["+", "-", "*", "/", "计算", "运算"],
+        priority=0.87,
+        is_leaf=True,
+    ),
+    "string_method": SyntaxNode(
+        name="string_method",
+        node_type="expression",
+        template="    {var}.{method}({args})",
+        children=["call"],
+        concepts=["string_method", "字符串方法", "文本处理"],
+        keywords=[".split", ".join", ".replace", ".strip", ".lower", ".upper"],
+        priority=0.76,
+        is_leaf=True,
+    ),
+    "list_method": SyntaxNode(
+        name="list_method",
+        node_type="expression",
+        template="    {var}.{method}({args})",
+        children=["call"],
+        concepts=["list_method", "列表方法", "集合操作"],
+        keywords=[".append", ".extend", ".pop", ".sort", ".reverse", ".insert"],
+        priority=0.76,
+        is_leaf=True,
+    ),
+    "sort_fn": SyntaxNode(
+        name="sort_fn",
+        node_type="expression",
+        template="    sorted({var})",
+        children=["lambda_expr"],
+        concepts=["sort_fn", "排序", "sorted"],
+        keywords=["sorted", "排序", "sort"],
+        priority=0.82,
+        is_leaf=True,
+    ),
+    "filter_fn": SyntaxNode(
+        name="filter_fn",
+        node_type="expression",
+        template="    list(filter({lambda_fn}, {var}))",
+        children=["lambda_expr"],
+        concepts=["filter_fn", "过滤", "筛选"],
+        keywords=["filter", "过滤", "筛选"],
+        priority=0.75,
+        is_leaf=True,
+    ),
+    "map_fn": SyntaxNode(
+        name="map_fn",
+        node_type="expression",
+        template="    list(map({lambda_fn}, {var}))",
+        children=["lambda_expr"],
+        concepts=["map_fn", "映射", "转换"],
+        keywords=["map", "映射", "转换", "变换"],
+        priority=0.75,
+        is_leaf=True,
+    ),
+    "float_convert": SyntaxNode(
+        name="float_convert",
+        node_type="expression",
+        template="    float({var})",
+        children=[],
+        concepts=["float_convert", "类型转换", "浮点"],
+        keywords=["float", "浮点", "小数"],
+        priority=0.80,
+        is_leaf=True,
+    ),
+    "int_convert": SyntaxNode(
+        name="int_convert",
+        node_type="expression",
+        template="    int({var})",
+        children=[],
+        concepts=["int_convert", "类型转换", "整数"],
+        keywords=["int", "整数", "取整"],
+        priority=0.80,
+        is_leaf=True,
+    ),
+}
+
+_SYNTAX_EDGES: List[SyntaxEdge] = [
+    SyntaxEdge("function_def", "return_stmt", "body_ends_with",
+               "    return {value}", weight=1.0),
+    SyntaxEdge("function_def", "condition_if", "body_contains",
+               "    if {condition}:\n        pass", weight=0.9),
+    SyntaxEdge("function_def", "loop_for", "body_contains",
+               "    for {var} in {iterable}:\n        pass", weight=0.9),
+    SyntaxEdge("function_def", "loop_while", "body_contains",
+               "    while {condition}:\n        pass", weight=0.85),
+    SyntaxEdge("function_def", "assign", "body_contains",
+               "    {var} = {value}", weight=0.95),
+    SyntaxEdge("function_def", "list_comp", "body_contains",
+               "    result = [{expr} for {var} in {iterable}]", weight=0.75),
+    SyntaxEdge("function_def", "call", "body_contains",
+               "    {func_name}({args})", weight=0.85),
+    SyntaxEdge("condition_if", "return_stmt", "branch_contains",
+               "        return {value}", weight=0.95),
+    SyntaxEdge("condition_if", "assign", "branch_contains",
+               "        {var} = {value}", weight=0.90),
+    SyntaxEdge("condition_if", "call", "branch_contains",
+               "        {func_name}({args})", weight=0.80),
+    SyntaxEdge("loop_for", "assign", "body_contains",
+               "        {var} = {value}", weight=0.95),
+    SyntaxEdge("loop_for", "condition_if", "body_contains",
+               "        if {condition}:\n            pass", weight=0.85),
+    SyntaxEdge("loop_for", "return_stmt", "body_contains",
+               "        return {value}", weight=0.80),
+    SyntaxEdge("loop_for", "call", "body_contains",
+               "        {func_name}({args})", weight=0.80),
+    SyntaxEdge("loop_while", "assign", "body_contains",
+               "        {var} = {value}", weight=0.90),
+    SyntaxEdge("loop_while", "return_stmt", "body_contains",
+               "        return {value}", weight=0.80),
+    SyntaxEdge("assign", "call", "right_hand",
+               "    {var} = {func_name}({args})", weight=0.85),
+    SyntaxEdge("assign", "bool_compare", "right_hand",
+               "    {var} = {left} {op} {right}", weight=0.82),
+    SyntaxEdge("assign", "math_operation", "right_hand",
+               "    {var} = {left} {op} {right}", weight=0.82),
+    SyntaxEdge("assign", "dict_literal", "right_hand",
+               "    {var} = {{{key}: {value}}}", weight=0.75),
+    SyntaxEdge("assign", "list_comp", "right_hand",
+               "    {var} = [{expr} for {item} in {iterable}]", weight=0.70),
+    SyntaxEdge("assign", "len_call", "right_hand",
+               "    {var} = len({target})", weight=0.78),
+    SyntaxEdge("assign", "slice_expr", "right_hand",
+               "    {var} = {target}[{start}:{stop}]", weight=0.72),
+    SyntaxEdge("assign", "range_call", "right_hand",
+               "    {var} = range({start}, {stop})", weight=0.70),
+    SyntaxEdge("assign", "sort_fn", "right_hand",
+               "    {var} = sorted({target})", weight=0.70),
+    SyntaxEdge("assign", "filter_fn", "right_hand",
+               "    {var} = list(filter({lambda_fn}, {target}))", weight=0.65),
+    SyntaxEdge("assign", "map_fn", "right_hand",
+               "    {var} = list(map({lambda_fn}, {target}))", weight=0.65),
+    SyntaxEdge("assign", "float_convert", "right_hand",
+               "    {var} = float({target})", weight=0.68),
+    SyntaxEdge("assign", "int_convert", "right_hand",
+               "    {var} = int({target})", weight=0.68),
+    SyntaxEdge("list_comp", "condition_if", "filter_condition",
+               "    [{expr} for {var} in {iterable} if {condition}]", weight=0.75),
+    SyntaxEdge("try_except", "call", "body_contains",
+               "        {func_name}({args})", weight=0.75),
+    SyntaxEdge("return_stmt", "call", "return_value",
+               "    return {func_name}({args})", weight=0.85),
+    SyntaxEdge("return_stmt", "math_operation", "return_value",
+               "    return {left} {op} {right}", weight=0.80),
+    SyntaxEdge("return_stmt", "bool_compare", "return_value",
+               "    return {left} {op} {right}", weight=0.78),
+    SyntaxEdge("function_def", "try_except", "body_contains",
+               "    try:\n        pass\n    except {exception}:\n        pass", weight=0.60),
+    SyntaxEdge("condition_if", "loop_for", "branch_contains",
+               "        for {var} in {iterable}:\n            pass", weight=0.70),
+    SyntaxEdge("condition_if", "loop_while", "branch_contains",
+               "        while {condition}:\n            pass", weight=0.65),
+    SyntaxEdge("function_def", "function_def", "inner_function",
+               "    def {inner_name}({params}):\n        pass", weight=0.50),
+    SyntaxEdge("class_def", "function_def", "method",
+               "    def {method_name}(self, {params}):\n        pass", weight=0.78),
+    SyntaxEdge("lambda_expr", "bool_compare", "expression",
+               "lambda {args}: {left} {op} {right}", weight=0.70),
+    SyntaxEdge("lambda_expr", "math_operation", "expression",
+               "lambda {args}: {left} {op} {right}", weight=0.70),
+    SyntaxEdge("print_stmt", "call", "argument",
+               "    print({func_name}({args}))", weight=0.70),
+]
+
+CONCEPT_TO_NODES: Dict[str, List[str]] = defaultdict(list)
+for _node_name, _node in _SYNTAX_NODES.items():
+    for _concept in _node.concepts:
+        CONCEPT_TO_NODES[_concept].append(_node_name)
+
+
+__all__ = [
+    "SyntaxNode",
+    "SyntaxEdge",
+    "CompositionPath",
+    "_SYNTAX_NODES",
+    "_SYNTAX_EDGES",
+    "CONCEPT_TO_NODES",
+]

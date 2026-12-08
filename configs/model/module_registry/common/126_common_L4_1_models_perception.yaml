@@ -1,0 +1,73 @@
+_meta:
+  shard: '126'
+  key: common.L4_1_models.perception
+  page:
+  total: 4
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: audio_perceptor
+  python_path: common.L4_1_models.perception.audio.perceptor
+  class_name: AudioPerceptor
+  module_type: submodule
+  description: AudioPerceptor 模块
+  layer: 4
+  aliases:
+  - AudioPerceptor
+  brain_region: audio
+  auto_registered: true
+  status: pending_owner
+- module_id: imu_perceptor
+  python_path: common.L4_1_models.perception.imu.perceptor
+  class_name: IMUPerceptor
+  module_type: submodule
+  description: IMUPerceptor 模块
+  layer: 4
+  aliases:
+  - IMUPerceptor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: touch_perceptor
+  python_path: common.L4_1_models.perception.touch.perceptor
+  class_name: TouchPerceptor
+  module_type: submodule
+  description: TouchPerceptor 模块
+  layer: 4
+  aliases:
+  - TouchPerceptor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: touch_encoder
+  python_path: common.L4_1_models.perception.touch.encoder
+  class_name: TouchEncoder
+  module_type: submodule
+  description: TouchEncoder 模块
+  layer: 4
+  aliases:
+  - TouchEncoder
+  brain_region: sensorimotor
+  auto_registered: true
+  status: active
+- module_id: video_encoder
+  python_path: common.L4_1_models.vision.video_encoder
+  class_name: I3DBlock
+  module_type: submodule
+  description: I3DBlock 模块
+  layer: 4
+  aliases:
+  - I3DBlock
+  brain_region: unknown
+  auto_registered: true
+  status: pending_owner
+- module_id: vision_weight_adapter
+  python_path: common.L4_1_models.vision.vision_weight_adapter
+  class_name: VisionWeightAdapter
+  module_type: submodule
+  description: VisionWeightAdapter 模块
+  layer: 4
+  aliases:
+  - VisionWeightAdapter
+  brain_region: unknown
+  auto_registered: true
+  status: infra_sink

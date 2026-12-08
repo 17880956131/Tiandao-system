@@ -1,0 +1,41 @@
+# P573 液态子组件注册（modules 格式，注册表可加载）
+# 液态突触的两个独立算法组件，各自独立注册，由组合组件配置化接线
+_meta:
+  shard: liquid_subcomponents
+  key: composed.liquid.subcomponents
+  source: P573 液态突触配置化组合样板
+modules:
+- module_id: liquid_multitau
+  python_path: common.L4_1_models.liquid.variants.multitau
+  class_name: LiquidMultiTau
+  module_type: trainable_component
+  brain_region: liquid
+  description: 液态多时间常数神经元（快慢双通道，预测编码自监督）
+  params:
+    input_dim: 128
+    hidden_dim: 64
+    tau_fast: 0.2
+    tau_slow: 3.0
+    enable_recurrence: true   # [P582] 推理真递归积分开关（false 退回静态增益 k·e，兼容现状）
+    state_init: zero          # [P582] 状态初始化方式（当前仅 zero，扩展位预留）
+  enabled: true
+- module_id: liquid_vertical
+  python_path: common.L4_1_models.liquid.variants.vertical
+  class_name: VerticalLiquidNeurons
+  module_type: trainable_component
+  brain_region: liquid
+  description: 垂直液态神经元（双向注意力深处理）
+  params:
+    input_dim: 128
+    hidden_dim: 64
+  enabled: true
+- module_id: liquid_horizontal
+  python_path: common.L4_1_models.liquid.variants.horizontal
+  class_name: HorizontalLiquidNeurons
+  module_type: trainable_component
+  brain_region: liquid
+  description: 水平液态神经元（增量PCA动态拓扑）
+  params:
+    input_dim: 128
+    n_components: 10
+  enabled: true

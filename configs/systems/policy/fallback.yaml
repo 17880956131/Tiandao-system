@@ -1,0 +1,53 @@
+# ═══════════════════════════════════════════════════════════
+#  天道系统 — 降级/回退策略 (policy/fallback)
+#
+#  声明式降级链: 当主模块不可用时, 按 chain 顺序依次尝试后备实现。
+#  替代散落在代码里的硬编码 try/except 回退, 集中治理容错路径。
+#
+#  字段说明:
+#    name         : 策略名 (业务调用点引用)
+#    primary      : 主实现 python_path
+#    chain        : 降级链 (按顺序尝试)
+#    final_action : 全部失败后的兜底行为 (raise / return_none / return_default)
+#
+#  加载: tiandao.L2_0_tools.policy_loader.load_fallback_policies()
+# ═══════════════════════════════════════════════════════════
+
+_meta:
+  layer: "governance/policy"
+  description: "模块降级链声明 — 集中式容错治理"
+  version: "1.0"
+
+fallbacks:
+
+  # ── 知识检索: KG → API → 本地缓存 ──
+  - name: "knowledge_retrieval"
+    primary: "tiandao.L4_0_engines.knowledge.kg_query"
+    chain:
+      - "tiandao.L4_0_engines.knowledge.api_query"
+      - "tiandao.L4_0_engines.knowledge.local_cache_query"
+    final_action: "return_default"
+    default_value: {}
+
+  # ── 世界模型: 完整 → 简化 → 桩 ──
+  - name: "world_model_predict"
+    primary: "common.L3_0_base.base_world_model.BaseWorldModel"
+    chain:
+      - "tiandao.L4_0_engines.vision.factory.StubWorldModelWorld"
+    final_action: "return_none"
+
+  # ── 推理精度: FP16 → INT8 → CPU FP32 ──
+  - name: "inference_precision"
+    primary: "fp16_gpu"
+    chain:
+      - "int8_gpu"
+      - "fp32_cpu"
+    final_action: "raise"
+
+  # ── 注意力: Flash → Modular → 朴素 ──
+  - name: "attention_backend"
+    primary: "flash_attention"
+    chain:
+      - "modular_attention"
+      - "naive_attention"
+    final_action: "raise"

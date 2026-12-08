@@ -1,0 +1,155 @@
+models:
+  test_kg_align:
+    generational_stack:
+      enabled: true
+      max_generations: 5
+      blend_method: weighted_sum
+      alpha_decay: 0.8
+      consistency_loss_weight: 0.1
+      generations:
+      - generation: 1
+        phase: test
+        file: test.pt
+        loss: 0.5
+        alpha: 0.3
+        kg_version: 1.3.0-runtime
+        mode: delta
+        direction_cosine: null
+        delta_norm: null
+        committed_at_utc: '2026-11-08T16:21:57.653525+00:00'
+        committed_at_local: '2026-11-09T00:21:57.653525+08:00'
+        committed_at_human: 2026-11-09 00:21:57 中国标准时间
+        timezone_name: 中国标准时间
+        timezone_offset: +0800
+        epoch_seconds: 1794154917.653525
+        calendar:
+          year: 2026
+          century: 21
+          quarter: 4
+          iso_week: 46
+          day_of_year: 313
+        pid: 80892
+        hostname: LAPTOP-GMHCE64R
+  orchestrator_unified:
+    generational_stack:
+      enabled: true
+      max_generations: 5
+      blend_method: weighted_sum
+      alpha_decay: 0.8
+      consistency_loss_weight: 0.1
+      generations:
+      - generation: 39
+        phase: core_language
+        file: gen_39_full/manifest.json
+        loss: 2.8046397909056395
+        alpha: 1.0
+        kg_version: 1.3.0-runtime
+        mode: delta
+        direction_cosine: null
+        delta_norm: null
+        committed_at_utc: '2026-11-15T21:08:34.841335+00:00'
+        committed_at_local: '2026-11-16T05:08:34.841335+08:00'
+        committed_at_human: 2026-11-16 05:08:34 中国标准时间
+        timezone_name: 中国标准时间
+        timezone_offset: +0800
+        epoch_seconds: 1794776914.841335
+        calendar:
+          year: 2026
+          century: 21
+          quarter: 4
+          iso_week: 47
+          day_of_year: 320
+        pid: 31252
+        hostname: LAPTOP-GMHCE64R
+      - generation: 40
+        phase: core_language
+        file: gen_40_full/manifest.json
+        loss: 5.599933009594679
+        alpha: 1.0
+        kg_version: 1.3.0-runtime
+        mode: delta
+        direction_cosine: null
+        delta_norm: null
+        committed_at_utc: '2026-11-15T22:08:31.318628+00:00'
+        committed_at_local: '2026-11-16T06:08:31.318628+08:00'
+        committed_at_human: 2026-11-16 06:08:31 中国标准时间
+        timezone_name: 中国标准时间
+        timezone_offset: +0800
+        epoch_seconds: 1794780511.318628
+        calendar:
+          year: 2026
+          century: 21
+          quarter: 4
+          iso_week: 47
+          day_of_year: 320
+        pid: 31252
+        hostname: LAPTOP-GMHCE64R
+      - generation: 41
+        phase: core_language
+        file: gen_41_full/manifest.json
+        loss: 2.4578512888401747
+        alpha: 1.0
+        kg_version: 1.3.0-runtime
+        mode: delta
+        direction_cosine: null
+        delta_norm: null
+        committed_at_utc: '2026-11-15T23:07:47.790174+00:00'
+        committed_at_local: '2026-11-16T07:07:47.790174+08:00'
+        committed_at_human: 2026-11-16 07:07:47 中国标准时间
+        timezone_name: 中国标准时间
+        timezone_offset: +0800
+        epoch_seconds: 1794784067.790174
+        calendar:
+          year: 2026
+          century: 21
+          quarter: 4
+          iso_week: 47
+          day_of_year: 320
+        pid: 31252
+        hostname: LAPTOP-GMHCE64R
+      - generation: 42
+        phase: core_language
+        file: gen_42_full/manifest.json
+        loss: 0.11169244721531868
+        alpha: 1.0
+        kg_version: 1.3.0-runtime
+        mode: delta
+        direction_cosine: null
+        delta_norm: null
+        committed_at_utc: '2026-11-16T07:02:11.386720+00:00'
+        committed_at_local: '2026-11-16T15:02:11.386720+08:00'
+        committed_at_human: 2026-11-16 15:02:11 中国标准时间
+        timezone_name: 中国标准时间
+        timezone_offset: +0800
+        epoch_seconds: 1794812531.38672
+        calendar:
+          year: 2026
+          century: 21
+          quarter: 4
+          iso_week: 47
+          day_of_year: 320
+        pid: 29356
+        hostname: LAPTOP-GMHCE64R
+      - generation: 43
+        phase: core_language
+        file: gen_43_full/manifest.json
+        loss: 3.081138275563717
+        alpha: 1.0
+        kg_version: 1.3.0-runtime
+        mode: delta
+        direction_cosine: null
+        delta_norm: null
+        committed_at_utc: '2026-11-17T03:00:25.363709+00:00'
+        committed_at_local: '2026-11-17T11:00:25.363709+08:00'
+        committed_at_human: 2026-11-17 11:00:25 中国标准时间
+        timezone_name: 中国标准时间
+        timezone_offset: +0800
+        epoch_seconds: 1794884425.363709
+        calendar:
+          year: 2026
+          century: 21
+          quarter: 4
+          iso_week: 47
+          day_of_year: 321
+        pid: 17460
+        hostname: LAPTOP-GMHCE64R

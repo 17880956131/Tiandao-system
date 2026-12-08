@@ -1,0 +1,45 @@
+# =============================================================================
+# adaptivity.yaml — 精度/硬件/算力三机制联动自适应决策配置（P985 专项）
+#
+# 层级：系统级（P372 第一层：硬件能力 + 系统自适应决策）。
+# 消费方：AdaptivityCoordinator（src/common/L2_0_tools/hardware/adaptivity.py）
+#   → 训练引擎装配期（precision_governance_mixin._apply_precision_governance）
+#   → 算子分发（kernel_backend sync）
+#   → 权重加载 dtype 转换（apply_weight_dtype / load_weights_adaptive）
+#
+# ⚠️ 硬约束（规则 Q 诚实 + P556 边界 + P748-3 护栏）：
+#   1) fp8.enabled 默认 false：FP8 从未在真机验证（P556 三重合否决基于 Arc 无
+#      FP8 硬件）。未来真 FP8 硬件到位 + 人工开启 + 实测通过才可能被 auto 选中。
+#   2) fp16_weights 双重门控：本配置只提供能力门（min_ram_gb），实际启用仍需
+#      precision_governance.yaml 的 enabled=true（人工生产对照前置，P748-3）。
+#   3) 默认零行为变化：本机（无 GPU/FP8、精度治理默认关）auto 决策 = fp32/std/auto，
+#      与现状完全一致。
+# =============================================================================
+
+adaptivity:
+  # 决策器总开关（纯决策无副作用；false=跳过决策，各机制回退原配置行为）
+  enabled: true
+
+  # ── 精度自适应（训练侧）──────────────────────────────────────
+  precision:
+    # auto：按能力+配置自动判定；显式 fp32 / fp16_weights / fp8 覆盖自动判定
+    mode: auto
+    fp16_weights:
+      # 能力门：可用内存 ≥ 此值才允许 fp16 权重档位（GB；0=不限制）
+      # 语义：fp16 权重省驻留（P748 实测省 2.78GB），但 Adam m/v 11.1GB 不可省——
+      # 档位只减权重驻留，不改变训练硬账。
+      min_ram_gb: 0
+    fp8:
+      # 硬关（未验证）。仅真 FP8 硬件 + 人工开启才可能被选中
+      enabled: false
+
+  # ── 算子后端自适应（kernel_backend 分发）─────────────────────
+  kernel_backend:
+    # auto：probe 按硬件判定（现恒 std）；显式 std/flashmla/deepgemm/deepep 覆盖
+    requested: auto
+
+  # ── 权重加载 dtype 自适应 ─────────────────────────────────────
+  weight_load:
+    # auto：训练期跟随 precision 档位（fp16_weights→fp16，否则 fp32）；
+    #      推理期懒装载/GGUF 保持原路径（P910 实测 1.606GiB，不强制转换）
+    dtype: auto

@@ -1,0 +1,90 @@
+# =============================================================================
+# 媒体语料采集→转写→清洗/结构化管线配置（第二层，P372：系统↔模型级，数据管线/调度）
+# 代码侧唯一读取入口：load_yaml_config("media_corpus_pipeline")
+#   （路由见 configs/services/routes.yaml；落 configs/services 亦自动扫描注册）。
+# 路径纪律（P363/P382）：本文件只写 data/ 开头的规范相对路径；
+#   运行时代码一律经 path_canon.canonicalize() + path_constants.resolve()
+#   锚定项目根，禁止在 Python 里再写裸路径字符串。
+# 产物契约：三件套 = 结构化 jsonl（segments + 文本-音频配对 pair）+ manifest 账本
+#   + 训练直喂 txt。音频以相对路径引用落 data/extraction/，不内嵌大二进制。
+# 门控（零回归）：enabled=false 仅构建管道、不接入编排器自动接线；buffer_docking.enabled
+#   =false 初版只落盘，不接 WholeBrainDataBuffer。离线 manual 批处理由显式 run 入口调用。
+# 合规边界（规则Q 如实标注）：默认仅纳入自有/已授权样本；站点 ToS/版权/robots 约束
+#   由采集前人工确认，youtube 等 require_vpn 站点默认关闭，不自动联网下载。
+# =============================================================================
+
+# ── 装配总开关 ──────────────────────────────────────────────────────────────
+enabled: false                  # false=仅构建不接线（零回归）；不影响显式离线 run
+
+# ── 采集器（provider 可替换：local_file / ytdlp；下游不绑死实现）──────────────
+collector:
+  provider: local_file          # local_file=本地/局域网已有音频；ytdlp=yt-dlp 下载
+  sites:                        # 本轮启用的来源档位（local_file + 国内站编码不实测）
+    - local_file
+    - bilibili
+  vpn_required_sites:           # 需 VPN 的站点；未连 VPN 时命中即跳过并记日志
+    - youtube
+  require_vpn: false            # 本管线整体是否强制 VPN；国内站/离线样本 false
+  formats: "bestaudio/best"     # ytdlp 音画选择：优先纯音频轨
+  max_files_per_round: 5        # 每轮批量上限（限流）
+  min_fetch_interval_sec: 2.0   # 最小采集间隔（防爬爆；local_file 不联网不强制）
+  max_duration_sec: 600         # 单条时长上限（控内存/磁盘）
+  archive: data/extraction/media_corpus   # 音频引用落盘根目录（相对项目根）
+  ytdlp_module: yt_dlp          # ytdlp provider 的模块名（.venv 已装 yt-dlp 2026.07.04）
+
+# ── 转写（服务层直连 faster-whisper 取分段；不动模型内部）────────────────────
+asr:
+  provider: faster_whisper      # faster_whisper=本地分段直连；预留 real_asr/local_stt 替换位
+  model_dir: data/models/whisper/small     # 本地 ctranslate2 快照（离线，零 Hub 查询）
+  fallback_model_size: tiny     # 主模型不可用时的兜底档位（按名；离线缺权重则降级失败）
+  device: cpu
+  compute_type: int8
+  language: zh
+  keep_segments: true           # 必须保留 {start,end,text} 分段用于字幕/配对对齐
+  lazy_load: true               # 首次转写才加载模型（规则W 懒加载，不驻留）
+  release_after_batch: true     # 整批结束释放模型句柄 + gc，不留驻
+  beam_size: 1
+  vad_filter: true
+
+# ── 清洗：原始分段 → 语料行 ─────────────────────────────────────────────────
+clean:
+  min_segment_len: 2            # 最短分段字符数；短于此丢弃
+  max_segment_len: 128          # 最长分段字符数（对齐四头模型 max_seq_len=128）
+  min_printable_ratio: 0.85     # 可打印字符占比下限；低于判乱码/二进制残留丢弃
+  normalize_whitespace: true    # 控制字符清理、多空白折叠、行尾 trim
+  drop_silence: true            # 近静音/空分段丢弃
+  traditional_to_simplified: true  # 繁体→简体归一化（opencc t2s，id 计算前执行）
+
+# ── 去重：跨次幂等键 ────────────────────────────────────────────────────────
+dedup:
+  by: normalized_text           # 文本去重依据 = 归一化后文本
+  id_hash: md5                  # 记录 id = md5(normalized_text)[:id_prefix]
+  id_prefix: 12
+  source_hash: sha256           # 源音频指纹 = sha256(音频字节)（manifest 增量判定）
+  cross_run_in_memory: true     # 跨次运行：读既有 jsonl 的 id 集合到内存 set 去重
+
+# ── 产物输出（data/ 规范相对路径；运行时经 path_canon）──────────────────────
+outputs:
+  jsonl: data/datasets/media_corpus/segments.jsonl
+  manifest: data/datasets/media_corpus/manifest.json
+  txt: data/datasets/text/corpus_media.txt
+  ensure_parent_dirs: true      # 写盘前自动建父目录
+  jsonl_append: true            # jsonl 追加写（增量单调累积）
+  txt_append: true              # txt 追加写
+  jsonl_ensure_ascii: false     # json.dumps 保留中文
+
+# ── 训练对接：初版不接缓冲区，只落盘 ────────────────────────────────────────
+buffer_docking:
+  enabled: false                # true 才经 WholeBrainDataBuffer 入训练主链
+  buffer_config: unified_training
+  inject_runtime: false         # 预留运行期注入位；默认不触发
+  modality_tag: media_corpus    # 写入条目的 _modality 标记（质量门分组用）
+  include_segments: true        # 是否把分段列表随行写入缓冲（sample flatten 不保留 list 型键）
+  # [§48] 来源可信度：本地/外部采集音频转写默认 real_external；record 可显式覆盖，
+  # 非法标签归 untrusted，不静默冒充真实。
+  provenance: real_external
+
+# ── 调度：manual 离线批处理 ─────────────────────────────────────────────────
+scheduling:
+  mode: manual                  # manual / round / scheduled；初版 manual
+  dry_run_scan_only: false      # true 只扫描统计不写盘

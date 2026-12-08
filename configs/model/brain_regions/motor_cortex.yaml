@@ -1,0 +1,35 @@
+# 天道系统 - motor_cortex脑区训练/推理配置
+component:
+  module_id: motor_cortex
+  python_path: common.L4_1_models.neural.special.motor_cortex
+  class_name: MotorCortex
+  description: 运动皮层（通用运动规划+语音运动控制，发音参数生成）
+  brain_region: motor_cortex
+  trainable: true
+  trainable_component: true
+
+params:
+  state_dim: 64
+  output_dim: 64
+  vocal_param_dim: 16
+
+wiring:
+  input_sources:
+    - basal_ganglia_action
+    - cognitive_state
+    - emotion_state
+    - corrected_motor
+    - timing_signal
+  output_targets:
+    - motor_command
+    - vocal_params
+
+training:
+  loss_type: motor_reconstruction+vocal_smoothness+vocal_range
+  learning_rate: 0.0003
+  optimizer: adamw
+  loss_weight: 0.15
+
+inference:
+  device: xpu
+  batch_size: 4

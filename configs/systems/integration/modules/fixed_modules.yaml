@@ -1,0 +1,345 @@
+priority: 100
+modules:
+  triple_line_verification:
+    module_id: triple_line_verification
+    description: 三线并行验证器（认知频率/知识图谱/神经回路）— 验证不一致时残差直通不中断，把幻觉引导为想象力
+    python_path: common.L4_1_models.cognitive.triple.line.verification
+    class_name: TripleLineVerification
+    init_kwargs:
+      threshold: 0.5
+    enabled: true
+    tier: core
+    category: cognitive
+  demand_engine:
+    module_id: demand_engine
+    description: 内在需求生成引擎
+    python_path: common.L5_0_core.demand_engine
+    class_name: DemandEngine
+    factory_function: DEMAND_ENGINE
+    init_method: __init__
+    enabled: true
+    tier: core
+    category: cognitive
+  camera_eye_types:
+    description: 摄像头视觉类型定义
+    python_path: common.L5_0_core.camera.eye.types
+    class_name: CameraEyeTypes
+    enabled: true
+    tier: definitions
+    category: vision
+  adaptive_data_loader_dataclasses:
+    description: 自适应数据加载器数据类
+    python_path: common.L5_2_services.adaptive.data_storage.loader.chunk.types
+    class_name: ResourceScore
+    enabled: true
+    tier: definitions
+    category: data
+  live_camera_demo_types:
+    description: 实时摄像头演示类型定义
+    python_path: common.L5_2_services.live.camera.demo.types
+    class_name: Frame
+    enabled: true
+    tier: definitions
+    category: vision
+  multi_module_training_orchestrator_core:
+    description: 多模块训练编排器核心
+    python_path: common.L5_2_services.multi.module_registry.training.orchestrator.core
+    class_name: TrainingOrchestratorCore
+    enabled: true
+    tier: core
+    category: training
+  adaptive_entity_slots:
+    description: 自适应实体槽位管理
+    python_path: common.L4_0_engines.cognitive.context.cognitive.state.entity_slots
+    class_name: AdaptiveEntitySlots
+    enabled: true
+    tier: core
+    category: cognitive
+  introspect_integration:
+    description: 代码自省集成工具
+    python_path: common.L4_0_engines.cognitive.introspection.introspect_integration
+    class_name: CodeIntrospector
+    enabled: true
+    tier: tools
+    category: cognitive
+  resource_meter:
+    description: P74 统一资源消耗计量与限额告警（防断网护栏）
+    python_path: common.L4_0_engines.cognitive.resource_meter
+    class_name: ResourceMeter
+    enabled: true
+    tier: core
+    category: cognitive
+  yolo_weight_manager:
+    description: YOLO权重管理器
+    python_path: common.L4_0_engines.vision.yolo.weight.manager
+    class_name: YoloWeightManager
+    factory_function: get_yolo_manager
+    enabled: true
+    tier: tools
+    category: vision
+  curiosity_engine:
+    description: 好奇心引擎
+    python_path: common.L4_0_engines.cognitive.curiosity.engine
+    class_name: CuriosityEngine
+    enabled: true
+    tier: core
+    category: cognitive
+  optimization_engine:
+    description: 优化引擎
+    python_path: common.L2_0_tools.training.optimization.engine
+    class_name: CognitiveMatrixOptimizer
+    enabled: true
+    tier: tools
+    category: training
+  meditation_optimizer_types:
+    description: 冥想优化器类型定义
+    python_path: common.L2_0_tools.training.meditation.optimizer.types
+    class_name: MeditationState
+    enabled: true
+    tier: definitions
+    category: training
+  config_loader:
+    description: 配置加载器
+    python_path: common.L1_0_definitions.config.module_registry.config_loader
+    class_name: ConfigLoader
+    factory_function: load_config
+    enabled: true
+    tier: core
+    category: config
+  multimodal_integration:
+    description: 多模态集成模型 — 集成层，调用multimodal_fusion进行具体融合，提供统一推理接口
+    python_path: common.L3_0_base.models_multimodal.multimodal_integration
+    class_name: MultimodalIntegration
+    enabled: true
+    tier: core
+    category: multimodal
+    role: integration_layer
+    depends_on:
+    - multimodal_fusion
+    note: P146分工：集成层，不重复实现融合算法，调用multimodal_fusion
+  system_orchestrator:
+    description: 系统编排器
+    python_path: common.L5_2_services.orchestrators.system_orchestrator
+    class_name: SystemOrchestrator
+    enabled: true
+    tier: core
+    category: orchestration
+  stream_server:
+    description: 流式交互服务
+    python_path: common.L5_2_services.api.servers.stream
+    class_name: StreamServer
+    enabled: true
+    tier: services
+    category: api
+  memory_cleaner:
+    description: 内存清理器
+    python_path: common.L4_0_engines.memory.cleaner
+    class_name: MemoryCleaner
+    factory_function: clean_memories_on_startup
+    enabled: true
+    tier: tools
+    category: memory
+  simulation_engine_core:
+    description: 世界模拟引擎核心
+    python_path: common.L4_0_engines.world.simulation.engine_core
+    class_name: EventLogger
+    enabled: true
+    tier: core
+    category: simulation
+  hardware_registry:
+    description: 硬件注册表 (YAML驱动, 非硬编码)
+    python_path: common.L0_0_adapters.hardware.registry
+    class_name: HardwareRegistry
+    enabled: true
+    tier: core
+    category: hardware
+  pipeline_types:
+    description: 确定性渲染管道类型定义
+    python_path: common.L1_0_definitions.types.render.pipeline_types
+    class_name: RationalTimestep
+    enabled: true
+    tier: definitions
+    category: render
+  shannon_agent_registry:
+    description: Shannon Agent注册表 (声明式DAG)
+    python_path: common.L4_0_engines.research.shannon.agent_registry
+    class_name: AgentRegistry
+    enabled: true
+    tier: core
+    category: research
+  liquid_neural_bridge:
+    description: 液态神经桥接器
+    python_path: common.L4_0_engines.research.liquid.bridge
+    class_name: LiquidNeuralBridge
+    enabled: true
+    tier: core
+    category: research
+  chinese_multimodal_aligner:
+    description: 中文多模态对齐器 — 中文特定，四模态(音/形/意/象形)余弦相似度对齐，象形联想构建
+    python_path: common.L1_0_definitions.types.language.chinese.multimodal.aligner
+    class_name: ChineseMultimodalAligner
+    enabled: true
+    tier: core
+    category: language
+    role: chinese_specific_alignment
+    note: P146分工：中文特定对齐，与通用多模态融合不重复
+  liquid_neuron:
+    description: 液态时间常数神经元
+    python_path: common.L1_0_definitions.types.research.liquid._neuron
+    class_name: LiquidTimeConstantNeuron
+    enabled: true
+    tier: definitions
+    category: research
+  liquid_topology:
+    description: 动态拓扑管理器
+    python_path: common.L1_0_definitions.types.research.liquid._topology
+    class_name: DynamicTopology
+    enabled: true
+    tier: definitions
+    category: research
+  wave_monitor:
+    description: 认知波状态监测器
+    python_path: common.L4_0_engines.cognitive.wave_monitor
+    class_name: CognitiveWaveState
+    enabled: true
+    tier: tools
+    category: cognitive
+  prototype_convergence:
+    description: 原型收敛追踪器
+    python_path: common.L4_1_models.cognitive.concept.hardening
+    class_name: PrototypeConvergence
+    enabled: true
+    tier: tools
+    category: cognitive
+  multimodal_perception:
+    description: 多模态感知引擎 — 整合摄像头/麦克风/ASR/TTS/听觉管道，实现TrainableComponent接口，接入全脑训练引擎
+    python_path: common.L4_0_engines.perception.multimodal_engine
+    class_name: MultimodalPerceptionEngine
+    factory_function: register_perception_component
+    enabled: true
+    tier: core
+    category: multimodal
+    depends_on:
+    - sensory_bridge
+    - real_asr_tts_loop
+    - unified_multimodal_encoder
+  multimodal_language_bridge:
+    description: 多模态-语言桥接器 — 感知特征→语言前缀映射，门控自适应增长，多模态对齐损失
+    python_path: common.L4_0_engines.perception.language_bridge
+    class_name: MultimodalLanguageBridge
+    factory_function: register_bridge_component
+    enabled: true
+    tier: core
+    category: multimodal
+    depends_on:
+    - multimodal_perception
+    - four_head_language_model
+  hippocampus_memory:
+    description: 海马体记忆模块 — 短期记忆/长期记忆/记忆巩固/模式补全
+    python_path: common.L4_1_models.memory.hippocampus_module
+    class_name: HippocampusModule
+    enabled: true
+    tier: core
+    category: memory
+    role: memory_system
+    depends_on:
+    - language_four_head
+    - multimodal_perception
+    note: P147阶段1.1：记忆脑区基础架构，实现TrainableComponent接口
+  recursive_consciousness_core:
+    description: 递归意识核心 — 五层存在架构+四神模型+递归反思+自我指纹
+    python_path: common.L4_1_models.cognitive.cognition
+    class_name: RecursiveConsciousnessCore
+    enabled: true
+    tier: core
+    category: cognitive
+    role: consciousness_core
+    depends_on:
+    - hippocampus_memory
+    - language_four_head
+    note: P147阶段1.2：认知核心改造为TrainableComponent
+  qwen_vl_visual_encoder:
+    description: Qwen-VL视觉编码器 — 12层ViT，768维，多模态投影到1024维
+    python_path: common.L4_1_models.vision.qwen_vl_encoder
+    class_name: QwenVLVisualEncoder
+    enabled: true
+    tier: core
+    category: vision
+    role: visual_encoder
+    depends_on:
+    - multimodal_perception
+    - language_four_head
+    note: P147阶段1.3：视觉脑区接入全脑训练引擎，支持mmproj权重加载
+  auditory_encoder:
+    description: 听觉编码器 — 波形→mel→1D卷积→256维特征，SER情感/语气/韵律识别
+    python_path: common.L4_1_models.audio.auditory_encoder
+    class_name: AuditoryEncoder
+    enabled: true
+    tier: core
+    category: audio
+    role: auditory_cortex
+    depends_on:
+    - multimodal_perception
+    - language_four_head
+    note: P147阶段2.1：听觉脑区接入全脑训练引擎，复用sensory AudioEncoder
+  amygdala_emotion:
+    description: 杏仁核情感模块 — VAD三维情感，快慢通路融合，TD-λ条件反射，20种细粒度情绪标签
+    python_path: common.L4_1_models.emotion.amygdala
+    class_name: AmygdalaEmotionModule
+    enabled: true
+    tier: core
+    category: emotion
+    role: emotion_core
+    depends_on:
+    - auditory_encoder
+    - language_four_head
+    note: P147阶段2.3：情绪脑区接入全脑训练引擎
+  decision_execution_loop:
+    description: 决策执行循环 — 感知编码→决策策略→动作评估，强化学习风格
+    python_path: common.L4_1_models.decision.execution.loop
+    status: missing
+    class_name: DecisionExecutionLoop
+    enabled: true
+    tier: core
+    category: decision
+    role: decision_making
+    depends_on:
+    - recursive_consciousness_core
+    - amygdala_emotion
+    note: P147阶段2.3：决策脑区接入全脑训练引擎
+  world_model_core:
+    description: 世界模型核心 — 卷积编码器+动力学预测器，状态转移预测，想象/规划/预测
+    python_path: common.L4_1_models.world_model.trainable_adapter
+    class_name: BaseWorldModel
+    enabled: true
+    tier: core
+    category: world_model
+    role: world_simulation
+    depends_on:
+    - qwen_vl_visual_encoder
+    - hippocampus_memory
+    note: P147阶段3.1：世界模型脑区接入全脑训练引擎，动态添加TrainableComponent接口
+  causal_reasoning:
+    description: 因果推理网络 — 可微因果推理前端，复用CausalGraph后端，反事实推理
+    python_path: common.L4_1_models.reasoning_attention_trainable
+    class_name: CausalReasoningNetwork
+    enabled: true
+    tier: core
+    category: reasoning
+    role: causal_reasoning
+    depends_on:
+    - recursive_consciousness_core
+    - world_model_core
+    note: P147阶段3.2：推理脑区接入全脑训练引擎
+  attention_network:
+    description: 注意力网络 — 复用FourHeadAttention，多模态特征注意力加权，门控稀疏性
+    python_path: common.L4_1_models.reasoning_attention_trainable
+    class_name: AttentionNetwork
+    enabled: true
+    tier: core
+    category: attention
+    role: multimodal_attention
+    depends_on:
+    - multimodal_perception
+    - language_four_head
+    note: P147阶段3.2：注意力脑区接入全脑训练引擎，复用已有FourHeadAttention

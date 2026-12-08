@@ -1,0 +1,16 @@
+_meta:
+  shard: '185'
+  key: common.L1_0_definitions.permissions
+  page: null
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L1_0_definitions_permissions_permission_levels
+  python_path: common.L1_0_definitions.types.permissions.level_types
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  deprecated: true
+  brain_region: association
+  class_name: permission_levels
+  layer: 1

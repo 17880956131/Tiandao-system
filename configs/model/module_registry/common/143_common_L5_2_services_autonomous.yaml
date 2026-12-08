@@ -1,0 +1,18 @@
+_meta:
+  shard: '143'
+  key: common.L5_2_services.autonomous
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: chat_injection_detector
+  python_path: common.L5_2_services.autonomous.safety.protocol.monitor
+  class_name: ChatInjectionDetector
+  module_type: submodule
+  description: ChatInjectionDetector 模块
+  layer: 5
+  aliases:
+  - ChatInjectionDetector
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

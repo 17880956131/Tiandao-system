@@ -1,0 +1,28 @@
+id: whole_brain_adapt
+type: whole_brain_joint
+status: completed
+description: P270 间隔自适应验证：35 步，自适应后 compression=29（能力分73.7/缩放1.47），压缩应仅 gs=29 触发 1
+  次，收敛正常
+train:
+  steps: 35
+  real_sensors: false
+  save: false
+  seed: 42
+  lr: 0.0001
+  intent_injection: true
+  intent_injection_alpha: 0.3
+  compression_enabled: true
+  compression_bits: 8
+completed_at: '2026-09-12 16:31:35'
+result:
+  steps: 35
+  loss_start: 14.978
+  loss_end: 17.026
+  loss_head: 16.993
+  loss_tail: 18.342
+  converged: false
+  components: 25
+  elapsed_s: 73
+  source: physical
+  resume: null
+  resume_base_step: 0

@@ -1,0 +1,63 @@
+# ═══════════════════════════════════════════════════════════
+#  天道系统 — 模块废弃声明 (lifecycle/deprecation)
+#
+#  落地规则 J: "变体淘汰 → 旧版本标记废弃并计划删除"
+#
+#  声明式废弃管理: 每个废弃项含 弃用时间/删除计划/替代路径,
+#  给下游引用方留出宽限期, 避免直接删除导致 ImportError。
+#
+#  字段说明:
+#    module_id / symbol : 被废弃的模块或类
+#    deprecated_since   : 弃用起始版本
+#    remove_at          : 计划删除版本
+#    replaced_by        : 替代实现的 python_path
+#    reason             : 废弃原因
+#
+#  校验: python scripts/validate_config.py 会检查 replaced_by 结构
+# ═══════════════════════════════════════════════════════════
+
+_meta:
+  layer: "governance/lifecycle"
+  description: "废弃模块声明 — 提供宽限期, 引导迁移"
+  version: "1.0"
+
+deprecations:
+
+  # ── Attention 体系 (已归档到 archive/) ──
+  - symbol: "FourHeadAttention"
+    module_id: "tiandao.L4_1_models.transformer.four_head_attention"
+    deprecated_since: "8.6.0"
+    remove_at: "9.0.0"
+    replaced_by: "tiandao.L4_1_models.transformer.modular_attention.ModularAttention"
+    reason: "统一到 ModularAttention(variant=FOUR_HEAD), 兼容层见 four_head_compat.py"
+
+  - symbol: "EnhancedFourHeadAttention"
+    module_id: "tiandao.L4_1_models.transformer.optimized_four_head_attention"
+    deprecated_since: "8.6.0"
+    remove_at: "9.0.0"
+    replaced_by: "tiandao.L4_1_models.transformer.modular_attention.ModularAttention"
+    reason: "统一到 ModularAttention(variant=ENHANCED)"
+
+  # ── World Model 体系 (以 foundation 为准) ──
+  - symbol: "BaseWorldModel"
+    module_id: "tiandao.L4_1_models.world_model.core.base_model"
+    deprecated_since: "8.7.0"
+    remove_at: "9.0.0"
+    replaced_by: "common.L3_0_base.base_world_model.BaseWorldModel"
+    reason: "canonical 实现统一到 foundation, engines 重复体系废弃"
+
+  # ── Tool 体系 (以 foundation 为准) ──
+  - symbol: "BaseTool"
+    module_id: "tiandao.L2_0_tools.tools_core.tool_base"
+    deprecated_since: "8.7.0"
+    remove_at: "9.0.0"
+    replaced_by: "common.L3_0_base.tool_registry.BaseTool"
+    reason: "toolkit 重复定义, 统一到 foundation.tool_registry"
+
+  # ── Agent 类型 (以 base_agent 为准) ──
+  - symbol: "TieredMemory"
+    module_id: "common.L3_0_base.models_cognitive.agent_core"
+    deprecated_since: "8.7.0"
+    remove_at: "9.0.0"
+    replaced_by: "common.L3_0_base.base_agent.TieredMemory"
+    reason: "agent_core 与 base_agent 重复, 统一到 base_agent"

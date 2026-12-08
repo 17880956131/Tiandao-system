@@ -1,0 +1,17 @@
+_meta:
+  shard: '060'
+  key: tiandao.L2_0_tools.modeling_checkpoint
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.modeling.checkpoint.manager
+  python_path: common.L2_0_tools.modeling.checkpoint.manager
+  module_type: submodule
+  description: checkpoint manager 模块
+  parent_id: tiandao.L2_0_tools.modeling_checkpoint
+  brain_region: association
+  class_name: checkpoint_manager
+  layer: 2
+  deprecated: true
+  status: infra_sink

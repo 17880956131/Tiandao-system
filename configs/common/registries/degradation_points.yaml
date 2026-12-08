@@ -1,0 +1,27 @@
+# 降级点登记表 — Phase 10-治理收尾（L8 降级点全量登记）
+# [P0-降级登记 2026-08-05] 规则：新增任何 L8 降级点必须调用
+# DegradationMonitor.record(module, reason) 并登记到本表；
+# 已挂接 4 点，其余全库 try/except 降级点逐点挂接属 Phase 11 增量。
+degradation_points:
+  registered:
+    - module: cognitive_loop_backend.world_model_gateway
+      file: src/common/L4_0_engines/cognitive/cognitive_loop_backend.py
+      hook: _get_gateway except（世界模型网关不可用→降级规则预测）
+      state: wired
+      wired_at: 2026-08-05
+    - module: cognitive_loop_backend.gateway_imagine
+      file: src/common/L4_0_engines/cognitive/cognitive_loop_backend.py
+      hook: imagine 网关调用异常→降级规则预测
+      state: wired
+      wired_at: 2026-08-05
+    - module: cognitive_loop_backend.rule_predict
+      file: src/common/L4_0_engines/cognitive/cognitive_loop_backend.py
+      hook: imagine 规则降级分支快照解析异常
+      state: wired
+      wired_at: 2026-08-05
+    - module: memory_recall.tianshu
+      file: src/common/L4_0_engines/cognitive/memory_recall.py
+      hook: _tianshu_hits except（天书/KG 检索不可用→空列表）
+      state: wired
+      wired_at: 2026-08-05
+  rule: "新增 L8 降级点三要素：① record(module, reason) ② 本表登记 ③ 验证脚本可查"

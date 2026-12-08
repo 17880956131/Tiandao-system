@@ -1,0 +1,54 @@
+# =============================================================================
+# 多语言运行时注册表 — Tiandao OS 执行抽象层配置
+# =============================================================================
+# 版本: 1.0.0 | 生效: 2026-08-12 | 状态: 🔵 启用
+#
+# 设计目标:
+#   1. 系统侧不锁死单一语言：内核不绑定语言，运行时按需分层，按语言分派执行
+#   2. 配置驱动：每个运行时以 enabled 开关控制，探测失败优雅降级（L8）
+#   3. 与 mkosi 分层对应：base(默认) / ps7 / node 可选镜像 profile
+#
+# 使用方: common.L2_0_tools.runtime.runtime_selector
+# 参考:   docs/design/TiandaoOS多语言运行时层与执行抽象层专项方案.md
+# =============================================================================
+
+version: "1.0.0"
+description: >
+  多语言运行时能力注册表。系统侧任务执行经执行抽象层分派到已安装的
+  对应语言运行时；未安装的运行时记录缺失原因，任务优雅降级而非崩溃。
+
+# ─── 全局设置 ───
+settings:
+  strict_mode: false          # true=缺失运行时直接报错；false=缺失仅记录降级
+  validate_on_startup: true   # 系统启动时探测一次能力清单
+
+runtimes:
+
+  python:
+    enabled: true
+    cmd: python
+    version_flag: --version
+    usage: 系统主运行时（认知/训练/服务）
+    install_hint: base 镜像自带（mkosi 默认层）
+
+  pwsh:
+    enabled: true
+    cmd: pwsh
+    version_flag: -NoProfile -Command $PSVersionTable.PSVersion
+    usage: 系统管理 Shell / 任务自动化（PS Core，跨平台可嵌入）
+    install_hint: mkosi --profile ps7 或 apt install powershell
+
+  node:
+    enabled: true
+    cmd: node
+    version_flag: --version
+    usage: 前端构建 / 工具链
+    install_hint: mkosi --profile node 或 apt install nodejs
+
+  # 预留：未来按需扩展（Go/Rust 等），新增条目即自动纳入探测
+  # go:
+  #   enabled: false
+  #   cmd: go
+  #   version_flag: version
+  #   usage: 高性能工具链
+  #   install_hint: 预留

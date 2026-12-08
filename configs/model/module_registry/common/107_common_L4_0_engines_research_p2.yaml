@@ -1,0 +1,227 @@
+_meta:
+  shard: 107_p2
+  key: common.L4_0_engines.research
+  page: 2
+  total: 20
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: connected_component_analyzer
+  python_path: common.L4_0_engines.research.tesseract.engine
+  class_name: ConnectedComponentAnalyzer
+  module_type: submodule
+  description: ConnectedComponentAnalyzer 模块
+  layer: 4
+  aliases:
+  - ConnectedComponentAnalyzer
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: vision_recognition_pipeline
+  python_path: common.L4_0_engines.research.tesseract.engine
+  class_name: VisionRecognitionPipeline
+  module_type: submodule
+  description: VisionRecognitionPipeline 模块
+  layer: 4
+  aliases:
+  - VisionRecognitionPipeline
+  brain_region: vision
+  auto_registered: true
+  status: infra_sink
+- module_id: tesseract_patterns_engine
+  python_path: common.L4_0_engines.research.tesseract.engine
+  class_name: TesseractPatternsEngine
+  module_type: submodule
+  description: TesseractPatternsEngine 模块
+  layer: 4
+  aliases:
+  - TesseractPatternsEngine
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: trellis2_patterns_engine
+  python_path: common.L4_0_engines.research.trellis2.engine
+  class_name: Trellis2PatternsEngine
+  module_type: submodule
+  description: Trellis2PatternsEngine 模块
+  layer: 4
+  aliases:
+  - Trellis2PatternsEngine
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: sparse_var_len_attention
+  python_path: common.L4_0_engines.research.trellis2.engine_core
+  class_name: SparseVarLenAttention
+  module_type: submodule
+  description: SparseVarLenAttention 模块
+  layer: 4
+  aliases:
+  - SparseVarLenAttention
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: ada_ln_zero_modulator
+  python_path: common.L4_0_engines.research.trellis2.engine_core
+  class_name: AdaLNZeroModulator
+  module_type: submodule
+  description: AdaLNZeroModulator 模块
+  layer: 4
+  aliases:
+  - AdaLNZeroModulator
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: spatial_channel_transposer
+  python_path: common.L4_0_engines.research.trellis2.engine_core
+  class_name: SpatialChannelTransposer
+  module_type: submodule
+  description: SpatialChannelTransposer 模块
+  layer: 4
+  aliases:
+  - SpatialChannelTransposer
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: dense2_sparse_bridge
+  python_path: common.L4_0_engines.research.trellis2.tree.tree
+  class_name: Dense2SparseBridge
+  module_type: submodule
+  description: Dense2SparseBridge 模块
+  layer: 4
+  aliases:
+  - Dense2SparseBridge
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: multi_res_cascade_pipeline
+  python_path: common.L4_0_engines.research.trellis2.tree.tree
+  class_name: MultiResCascadePipeline
+  module_type: submodule
+  description: MultiResCascadePipeline 模块
+  layer: 4
+  aliases:
+  - MultiResCascadePipeline
+  brain_region: research
+  auto_registered: true
+  status: infra_sink
+- module_id: design_principle_check
+  python_path: common.L4_0_engines.research.ttt.design.validator
+  class_name: DesignPrincipleCheck
+  module_type: submodule
+  description: DesignPrincipleCheck 模块
+  layer: 4
+  aliases:
+  - DesignPrincipleCheck
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: ttt_design_validator
+  python_path: common.L4_0_engines.research.ttt.design.validator
+  class_name: TTTDesignValidator
+  module_type: submodule
+  description: TTTDesignValidator 模块
+  layer: 4
+  aliases:
+  - TTTDesignValidator
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: ttt_block_monitor
+  python_path: common.L4_0_engines.research.ttt.monitoring.probe
+  class_name: TTTBlockMonitor
+  module_type: submodule
+  description: TTTBlockMonitor 模块
+  layer: 4
+  aliases:
+  - TTTBlockMonitor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: ttt_monitoring_probe
+  python_path: common.L4_0_engines.research.ttt.monitoring.probe
+  class_name: TTTMonitoringProbe
+  module_type: submodule
+  description: TTTMonitoringProbe 模块
+  layer: 4
+  aliases:
+  - TTTMonitoringProbe
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: codebook_builder
+  python_path: common.L4_0_engines.research.turboquant.engine_core
+  class_name: CodebookBuilder
+  module_type: submodule
+  description: CodebookBuilder 模块
+  layer: 4
+  aliases:
+  - CodebookBuilder
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: qjl_sign_compressor
+  python_path: common.L4_0_engines.research.turboquant.engine_core
+  class_name: QJLSignCompressorEngineCore
+  module_type: submodule
+  description: QJLSignCompressor 模块
+  layer: 4
+  aliases:
+  - QJLSignCompressor
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: step_verification_layer
+  python_path: common.L4_0_engines.research.vibe.thinker
+  class_name: StepVerificationLayer
+  module_type: submodule
+  description: StepVerificationLayer 模块
+  layer: 4
+  aliases:
+  - StepVerificationLayer
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: active_ignorance
+  python_path: common.L4_0_engines.research.vibe.thinker
+  class_name: ActiveIgnorance
+  module_type: submodule
+  description: ActiveIgnorance 模块
+  layer: 4
+  aliases:
+  - ActiveIgnorance
+  brain_region: research
+  auto_registered: true
+  status: pending_assembly
+- module_id: vibe_thinker_engine
+  python_path: common.L4_0_engines.research.vibe.thinker
+  class_name: VibeThinkerEngine
+  module_type: submodule
+  description: VibeThinkerEngine 模块
+  layer: 4
+  aliases:
+  - VibeThinkerEngine
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: wave_priority_scheduler
+  python_path: common.L4_0_engines.research.waves.wave.priority.scheduler
+  class_name: WavePriorityScheduler
+  module_type: submodule
+  description: WavePriorityScheduler 模块
+  layer: 4
+  aliases:
+  - WavePriorityScheduler
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: spatial_claw_whole_brain_adapter
+  python_path: common.L4_0_engines.research.spatialclaw.whole_brain_system.adapter
+  class_name: SpatialClawWholeBrainAdapter
+  module_type: submodule
+  description: SpatialClawWholeBrainAdapter 模块
+  layer: 4
+  aliases:
+  - SpatialClawWholeBrainAdapter
+  brain_region: parietal
+  auto_registered: true
+  status: infra_sink

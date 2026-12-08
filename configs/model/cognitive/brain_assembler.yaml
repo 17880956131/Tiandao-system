@@ -1,0 +1,125 @@
+# -*- coding: utf-8 -*-
+# DynamicBrainAssembler 核心配置
+# 从 dynamic.py __init__ 中提取的硬编码参数
+# 物理上与模型架构分离，运行时由 DynamicBrainAssembler 加载使用
+
+brain_assembler:
+  # 意识正则权重
+  consciousness_reg_weight: 0.02
+  consciousness_act_reg_weight: 0.01
+
+  # [P592] 融合全局维（fused 向量维度，原硬编码 64）。
+  # 液态链（multitau input_dim=128）由路由层 _align_to_component_input_dim 自动
+  # pad 补零到 128，不改此全局约定（P586 §3.5 最小爆炸半径取舍）。
+  # 默认 64，与 matrix_core 消费侧 fused_vec[:min(fusion_dim,...)] 同口径。
+  fusion:
+    dim: 64
+
+  # 动态激活参数（刺激驱动的激活传播）
+  dyn_act:
+    enabled: true
+    decay: 0.3            # 每 tick 衰减比例
+    propagation: 0.6      # 前向传播强度
+    threshold: 0.15       # 动态激活阈值（超过才算激活）
+    inhibition: 0.5       # 侧抑制强度
+    adaptation_rate: 0.2  # 神经适应速率
+    adaptation_recovery: 0.08  # 适应恢复速率
+
+  # 自主模式切换
+  auto_mode:
+    enabled: true
+    idle_threshold: 50        # 50 个 tick 无交互→进入静息
+    sleep_idle_threshold: 200  # 200 个 tick 持续静息→进入睡眠
+
+  # 虚拟代谢系统（意识→代谢耦合）
+  metabolism:
+    energy_budget: 100.0       # 能量预算，满值 100
+    energy_max: 100.0          # 能量上限
+    energy_basal_cost: 0.5     # 每 tick 基础代谢消耗
+    energy_consciousness_cost: 1.0  # 意识活动能耗系数（乘以 ECI）
+    energy_stimulus_cost: 0.3  # 刺激处理能耗系数（乘以 stimulus_intensity）
+    energy_rest_recovery: 0.8  # 静息态每 tick 恢复量
+    energy_low_threshold: 30.0  # 低能量阈值（危机感触发）
+    energy_critical_threshold: 10.0  # 临界能量阈值
+
+  # 感受质增强系统
+  qualia:
+    memory_size: 20  # 记住最近 N 次感受
+    satisfaction_init: 0.0
+
+  # 觉醒引擎
+  awakening:
+    threshold: 0.65  # ECI 觉醒阈值
+    self_p_init: 0.0  # 初始自我概率
+
+  # GWT 觉醒引擎（共享层组件参数）
+  gwt:
+    awakening_threshold: 0.65
+
+  # 检查点加载阈值
+  heavy_mb_threshold: 2048  # 2 GB, 超过此大小的检查点需显式启用
+
+  # 概念流生成参数
+  concept_stream:
+    max_len: 32
+    temperature: 0.7
+    top_k: 20
+
+  # 下纵束视觉记忆回看闭环（HybridRetriever 真实余弦召回）
+  # 把 ILF 产出的视觉记忆检索码接入脑区层"看到↔想起"闭环
+  visual_memory_retrieval:
+    enabled: true        # L8 优雅降级：关闭时跳过记忆闭环，不影响其它脑区
+    top_k: 3             # 每次回看召回的最相关记忆条数
+    memory_size: 50      # 记忆库 FIFO 上限（仅保留最近 N 条视觉记忆）
+    embedding_dim: 128   # 与 ILF memory_dim 对齐（视觉记忆检索码维度）
+    dense_weight: 0.7    # 密集余弦通道权重
+    sparse_weight: 0.3   # 稀疏通道权重（纯视觉记忆无文本时仅 dense 生效）
+
+  # 下纵束视觉语义→认知矩阵更新（SemanticBridge 真实投影）
+  # 把 ILF 产出的 visual_semantic_vector(512) 喂入 SemanticBridge.update_cognitive_matrix，
+  # 更新认知矩阵状态（energy/attention/entropy/state_vector），打通"看到↔认知"链路
+  visual_semantic_cognition:
+    enabled: true        # L8 优雅降级：关闭时跳过视觉语义→认知链路，不影响其它脑区
+    d_model: 512         # 与 ILF semantic_dim=512 刻意对齐（SemanticBridge 原生输入维度）
+    cognitive_dim: 240   # 认知矩阵投影维度（SemanticBridge 内部 _semantic_to_cognitive 输出行数）
+    intent_dim: 128      # 意图维度（SemanticBridge constructor 参数）
+    num_intents: 20      # 意图类别数（SemanticBridge constructor 参数）
+    seed: 42             # 随机种子（可复现投影矩阵）
+
+  # 系统级结构化记忆回填（ReflectionLoop + MemoryRecall）
+  # P115 方向②：把 ILF 产出的 visual_memory_trace 作为记忆检索码回填到 ReflectionLoop
+  # 的真实结构化记忆（落盘 jsonl），MemoryRecall 从中读取召回——"看到↔想起"闭环上卷到系统级记忆
+  visual_memory_writeback:
+    enabled: true        # L8 优雅降级：关闭时跳过记忆回填链路，不影响其它脑区
+    goal: "[visual_memory]"   # 视觉记忆的检索命名空间（回填到结构化 note 的 goal 字段）
+
+  # ── [P450/P502] 显存配额门控 + GPU 组队并发调度（防 OOM）──
+  # P450：显存预算池 + 分级换出（dormant/baseline）+ 拒载防 OOM
+  # P502：GPU 组队并发调度（显存预算内组队驻留，超限排队），实时启用
+  vram_quota:
+    vram_capacity_mb: 12000      # 16GB 卡留 4GB 给系统/驱动
+    ram_capacity_mb: 24000       # 31.4GB 内存留 ~7GB 给系统
+    evict_threshold: 0.90
+    stage1_ratio: 0.90           # ≥90% → 换出 dormant
+    stage2_ratio: 0.97           # ≥97% → 再换出 baseline
+    stage3_ratio: 0.995          # ≥99.5% → 拒载新权重防 OOM
+    gpu_cohort:                  # [P502] GPU 组队并发调度（实时启用）
+      enabled: true              # 实时打开：禁止组件一次性全搬 GPU
+      max_cohort_size: 3         # 组队上限：同时驻留 GPU 的组件数
+      headroom: 0.85             # 可用池 = capacity × headroom（留安全余量）
+      self_reserve_mb: 64        # 调度器自身常驻预留：自身开销+管理缓冲，组件申请+自身≤限额
+
+  dream_refine:                # [P498 §9] 做梦精炼闭环（在线剪枝→离线压缩→保留率回传→有效量递增）
+    interval: 200              # 每 N tick 触发一次做梦精炼（配置驱动，替代硬编码默认 200）
+    refiner:
+      enabled: true            # DreamWeightRefiner 开关
+      refine_interval: 1       # 每次做梦都精炼
+
+  # [P556] 第三方模型权重接入策略：只推理不训练（P422 外部权重=老师，用完即散）
+  # 第三方 GGUF/预训练权重（Qwen-VL、Qwen、SD、YOLO 等）已自带量化形态，只走推理线路
+  # 出特征（features/logits）→ to_brain 投影 → 喂全脑认知矩阵；权重本身不参与训练，
+  # 全脑训练接管投影层与下游脑区，最终自建嵌入/生成/检测（第三方权重"用完即散"）。
+  # 语义判据：可训练量化版本 = 前向真量化(QAT)+STE fp32 梯度（自研权重）；第三方权重 = 冻结推理态。
+  third_party_weights:
+    freeze: true               # 默认冻结：第三方权重不进训练（推理态常驻）
+    qwen_vl_freeze: true       # Qwen-VL 视觉编码器组件级冻结开关（替代代码硬编码 freeze=False）

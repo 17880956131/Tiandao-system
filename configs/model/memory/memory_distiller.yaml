@@ -1,0 +1,92 @@
+# ==========================================================================
+# memory_distiller.yaml — 记忆蒸馏优化配置
+# ==========================================================================
+# 三层蒸馏策略：老化 → 压缩 → 蒸馏
+# ==========================================================================
+
+memory_distiller:
+  enabled: true
+  schedule_interval_s: 120
+  # 压缩/蒸馏产物保留天数
+  retention_days: 3
+
+  frequency_memories:
+    enabled: true
+    scan_globs:
+      - "data/frequency_memories_demo/*.mem"
+      - "data/frequency_memories/*.mem"
+      - "data/wave/memories/*.mem"
+    max_memories: 200
+    aging:
+      enabled: true
+      # 超过此天数的记忆标记为"老化"
+      age_threshold_days: 7
+      # 老化评分权重
+      score_weights:
+        age: 0.3
+        energy: 0.4
+        similarity: 0.2
+        recency: 0.1
+    compression:
+      enabled: true
+      # 将 N 个老化记忆压缩为 1 个摘要
+      compression_window: 20
+      # 压缩后输出目录
+      output_dir: "data/frequency_memories/compressed"
+      # 压缩摘要格式
+      summary_format: json
+    distillation:
+      enabled: true
+      # 蒸馏输出
+      output_dir: "data/frequency_memories/distilled"
+      # 从压缩后的摘要中提取 top_k 结构
+      top_k_patterns: 10
+      # 蒸馏后删除原始压缩摘要
+      remove_source: true
+
+  learn_traces:
+    enabled: true
+    scan_globs:
+      - "data/learn/learn_trace_*.json"
+      - "data/learn/embodied_trace_*.json"
+      - "data/learn/embodied_report_*.json"
+    max_traces: 100
+    aging:
+      enabled: true
+      age_threshold_hours: 24
+    compression:
+      enabled: true
+      # 窗口内合并为一个统计文件
+      window_hours: 1
+      output_dir: "data/learn/compressed"
+    distillation:
+      enabled: true
+      output_dir: "data/learn/distilled"
+      # 从压缩后的摘要中提取 top_k 结构
+      top_k_summaries: 20
+      remove_source: true
+
+  guard_checkpoints:
+    enabled: true
+    scan_globs:
+      - "data/storage/safety_guard/guard_checkpoint_*.json"
+    max_checkpoints: 50
+    aging:
+      enabled: true
+      age_threshold_days: 14
+    compression:
+      enabled: true
+      output_dir: "data/storage/safety_guard/compressed"
+      # 每 block_size 个 checkpoint 压缩为 1 个统计
+      block_size: 10
+    distillation:
+      enabled: true
+      output_dir: "data/storage/safety_guard/distilled"
+      remove_source: true
+
+  archives:
+    enabled: true
+    archive_dir: "data/archives"
+    # 归档后压缩为 .tar.gz
+    compress_archive: true
+    max_archive_age_days: 5

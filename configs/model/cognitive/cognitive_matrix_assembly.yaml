@@ -1,0 +1,712 @@
+_includes:
+  - model_cognitive_assembly_amygdala_system
+  - model_cognitive_assembly_attention_gating
+  - model_cognitive_assembly_decision_system
+  - model_cognitive_assembly_dynamic_activation
+  - model_cognitive_assembly_information_flow
+  - model_cognitive_assembly_knowledge_memory_system
+  - model_cognitive_assembly_language_system
+  - model_cognitive_assembly_metacognition_system
+  - model_cognitive_assembly_motor_system
+  - model_cognitive_assembly_reinforcement_system
+  - model_cognitive_assembly_sensory_input
+  - model_cognitive_assembly_world_model_system
+brain_fluid_orchestrator:
+  binding:
+    downstream: 认知矩阵下层（状态更新）
+    upstream: 认知矩阵上层（频率提取）
+  brain_function: 皮层-丘脑回路 — 全脑信息流总线（矩阵↔SNN↔液态 端到端闭环）
+  brain_region: corticothalamic_loop
+  class_name: BrainFluidOrchestrator
+  class_path: common.L4_1_models.snn.brain.fluid.orchestrator
+  description: "脑液编排器是天道系统的全脑信息流总线。\n每一步 tick()：\n  1. 从认知矩阵提取频率波动谱（矩阵状态的频域表示）\n \
+    \ 2. 频率→电流→LIF 脉冲序列（感觉换能 + 神经元编码）\n  3. 脉冲进入液态神经元池，侧向连接 + STDP 更新突触\n  4. 液态状态→解码\
+    \ SNN→发放率→特征向量\n  5. 特征向量作为认知矩阵的状态更新量写回\n这就是\"训练什么\"的答案：训练的是 STDP 突触权重 + LIF 阈值\
+    \ + 液态连接\n"
+  pipeline:
+  - description: 认知矩阵上层 → 频率波动谱 F(t)
+    output: frequency_spectrum
+    stage: cognitive_upper
+  - description: 频率→电流→LIF脉冲序列（速率编码）
+    output: spike_train
+    stage: snn_encoder
+    uses:
+    - lif_neuron_array
+    - pulse_encoder
+  - description: 脉冲→侧向连接→膜电位→STDP 权重更新
+    output: liquid_state
+    stage: liquid_bridge
+    uses:
+    - liquid_cognitive_bridge
+    - stdp_learning
+  - description: 液态状态→发放率→特征向量
+    output: firing_rate
+    stage: snn_decoder
+    uses:
+    - lif_neuron_array
+  - description: 发放率→认知矩阵状态更新量
+    output: cognitive_delta
+    stage: cognitive_lower
+cerebellum_system:
+  brain_function: 小脑 — 在线误差修正 + 前向模型 + 程序性学习
+  brain_region: cerebellum
+  components:
+  - brain_function: 小脑 — CMAC 在线修正（颗粒细胞→并行纤维→浦肯野细胞→LMS）
+    brain_region: cerebellum
+    capabilities:
+    - online_correction
+    - forward_model
+    - procedural_learning
+    class_name: CerebellumCMACController
+    class_path: common.L4_1_models.cerebellum.cmac
+    default_config:
+      input_dim: 64
+      learning_rate: 0.01
+      output_dim: 64
+      tile_count: 32
+      weight_count: 256
+    enabled: true
+    modality: universal
+    # [P583统一验证修复] cerebellum 阶段运动命令→CMAC LMS在线修正；S2 契约移植自 222（reference_only 失效层）。
+    invoke:
+      input_key: motor_cmd
+      method: forward
+      output_key: cmac_correction
+      stage: cerebellum
+    name: cerebellum_cmac_controller
+    priority: 36
+    role: core
+  - brain_function: 小脑清洁区 — 权重扫描与数据集清洁优化
+    brain_region: cerebellar_cleaner
+    capabilities:
+    - weight_scanning
+    - dataset_cleaning
+    - format_conversion
+    class_name: CleansingScanner
+    class_path: common.L4_0_engines.desktop.cleansing.scanner
+    enabled: true
+    invoke:
+      input_key: scan_target
+      method: scan
+      output_key: scan_report
+      stage: optimization
+    name: cleansing_scanner
+    priority: 37
+    role: auxiliary
+    trainable: false
+consciousness_space:
+  emergence:
+    attractor_dim: 8
+    convergence_threshold: 0.85
+    self_reference_depth: 3
+    temporal_window: 7
+  hilbert:
+    coherence_threshold: 0.3
+    decoherence_rate: 0.01
+    dim: 64
+    hamiltonian_type: cognitive
+    wave_equation: schrodinger_like
+  quantum_engine:
+    latent_dim: 64
+    measurement_basis: computational
+    quantum_qubits: 4
+    unified_dim: 128
+  stability:
+    max_decoherence: 0.5
+    method: lyapunov
+    recovery_rate: 0.1
+corpus_callosum:
+  brain_function: 胼胝体 — 左半球(认知) ↔ 右半球(感知) 通讯
+  brain_region: corpus_callosum
+  class_path: common.L4_0_engines.modeling.corpus_callosum
+  fiber_bundles:
+  - content: 视觉特征、图像表征
+    default_config: null
+    direction: perception_to_cognition
+    name: visual_fiber
+  - content: 声学特征、语音表征
+    default_config: null
+    direction: perception_to_cognition
+    name: auditory_fiber
+  - content: 语义向量、概念激活
+    default_config: null
+    direction: bidirectional
+    name: semantic_fiber
+  - content: 动作指令、运动规划
+    default_config: null
+    direction: cognition_to_action
+    name: motor_fiber
+  - content: 注意力权重、聚焦位置
+    default_config: null
+    direction: bidirectional
+    name: attention_fiber
+  - content: 记忆检索结果、编码状态
+    default_config: null
+    direction: bidirectional
+    name: memory_fiber
+  - content: 价值评估、情绪状态
+    default_config: null
+    direction: bidirectional
+    name: emotion_fiber
+  - content: 置信度、自我监控信号
+    default_config: null
+    direction: bidirectional
+    name: metacognition_fiber
+  - content: 视觉表征 → 记忆/语义表征（枕颞束直达）
+    default_config:
+      hash_seed: 20240823
+      memory_dim: 128
+      semantic_dim: 512
+    direction: ipsilateral_long_range
+    name: inferior_longitudinal_fiber
+  gating:
+    input_gate: 这条信息对侧需要吗？
+    strength_gate: 传多少？全部/摘要/仅关键特征
+    timing_gate: 何时传？立即/延迟/批量
+description: 认知意识矩阵 — 按人脑解剖分区的组件组装配置
+encoding_cortex:
+  brain_function: 高级感觉皮层 — 感觉信号 → 语义特征
+  brain_region: higher_sensory_cortex
+  components:
+  - brain_function: 颞叶 — 脉冲时序编码（事件驱动）
+    brain_region: temporal_lobe
+    capabilities:
+    - spike_encoding
+    - temporal_processing
+    - vision_processing
+    class_name: SNNProcessor
+    class_path: common.L4_1_models.snn.processor
+    default_config:
+      time_steps: 10
+    enabled: true
+    # [P583-S1] 不可接：SNNProcessor 配置输入维50与 fused(64) 不匹配，forward 报 mat1/mat2 shape mismatch；未挂 invoke 契约
+    modality: temporal
+    name: snn_encoder
+    priority: 20
+    role: encoder
+  - brain_function: 顶叶 — 联合皮层预测编码（JEPA）
+    brain_region: parietal_lobe
+    capabilities:
+    - representation_learning
+    - predictive_coding
+    class_name: JEPAEncoder
+    class_path: common.L4_1_models.cognitive.jepa.world_model.jepa_encoder
+    default_config: null
+    enabled: true
+    modality: predictive
+    name: jepa_encoder
+    priority: 21
+    role: encoder
+  - brain_function: 枕叶 V2-V5 — 脉冲卷积视觉处理
+    brain_region: occipital_v2_v5
+    capabilities:
+    - spike_cnn
+    - vision_processing
+    class_name: SpikingCNN
+    class_path: common.L4_1_models.snn.architectures.spiking_cnn
+    default_config:
+      input_dim: 128
+      out_channels: 64
+    enabled: true
+    # [P0-C 去重] 该 SpikingCNN 已由 training_components_register.yaml 显式注册（Tier1）；
+    # 此处置 trainable:false 阻止 auto_trainable_adapter 二次实例化出重复实例（回退：删除本行）。
+    trainable: false
+    # [P583-S1] 不可接：SpikingCNN.forward(input_spikes) 需5元组脉冲状态，非 fused 向量(unpack expected 5)；未挂 invoke 契约
+    modality: visual
+    name: spiking_cnn
+    priority: 22
+    role: auxiliary
+  - brain_function: 颞上回 — 脉冲循环序列处理
+    brain_region: superior_temporal_gyrus
+    capabilities:
+    - spike_rnn
+    - temporal_processing
+    class_name: SpikingRNN
+    class_path: common.L4_1_models.snn.architectures.spiking_rnn
+    default_config:
+      hidden_size: 256
+      input_size: 128
+      output_size: 128
+    enabled: true
+    # [P583-S1] 不可接：SpikingRNN.forward(input_spikes) 需3元组脉冲状态，非 fused 向量(unpack expected 3)；未挂 invoke 契约
+    modality: temporal
+    name: spiking_rnn
+    priority: 23
+    role: auxiliary
+  - brain_function: V2/V3 神经视觉编码 — NeuroVAE 概率性神经活动表征
+    brain_region: v2_v3_neuro
+    capabilities:
+    - neuro_visual_encoding
+    - variational_encoding
+    - visual_neural_state
+    class_name: NeuroTianwang
+    class_path: systems.tianwang.neuro
+    enabled: true
+    invoke:
+      input_key: visual
+      method: encode
+      output_key: neuro_visual_state
+      stage: encoding
+    modality: visual
+    name: tianwang_neuro
+    priority: 24
+    role: encoder
+    trainable: true
+executive_control:
+  brain_function: 前额叶 — 执行控制/专家路由/决策
+  brain_region: prefrontal_cortex
+  components:
+  - brain_function: 背外侧前额叶 — 混合专家路由
+    brain_region: dorsolateral_pfc
+    capabilities:
+    - conditional_computation
+    - expert_routing
+    class_name: MixtureOfExperts
+    class_path: common.L4_1_models.transformer.mix.of.experts
+    default_config:
+      hidden_dim: 256
+      input_dim: 512
+      num_experts: 4
+      output_dim: 512
+      top_k: 2
+    enabled: true
+    # [P583统一验证修复] decision 阶段混合专家路由；S2 契约移植自 222（reference_only 失效层）。
+    invoke:
+      input_key: decision_state
+      method: forward
+      output_key: moe_routed_state
+      stage: decision
+    name: mixture_of_experts
+    priority: 70
+    role: auxiliary
+  - brain_function: 腹外侧前额叶 — MCP 工具调用网关（天网多渠道接入）
+    brain_region: ventrolateral_pfc
+    capabilities:
+    - mcp_gateway
+    - tool_calling
+    - external_api
+    - multi_channel
+    class_name: TianWangMCPGateway
+    class_path: systems.tianwang.mcp_gateway
+    enabled: true
+    invoke:
+      input_key: tool_request
+      method: call_tool
+      output_key: tool_result
+      stage: execution
+    name: tianwang_mcp_gateway
+    priority: 71
+    role: auxiliary
+    trainable: false
+information_flow:
+  # [P1035 §13] 周期阶段配置（引擎直接读 self._config["information_flow"]，不展开 _includes）。
+  # 只放 periodic_stages，不写 serial_stages——保持缺失，使 run()/daemon_tick() 与今天行为一致。
+  periodic_stages:
+  - stage: concept_growth
+    enabled: true
+    interval_s: 10.0
+    max_concepts: 80
+    keep_top: 40
+    protect:
+    - 自我
+    description: 原实现 daemon.py:428-443，P1035 §13 首条单点迁移
+  - stage: self_correction
+    enabled: true
+    interval_s: 2.0
+    alpha: 0.04
+    self_p_threshold: 0.35
+    description: 原实现 daemon.py:524-542，P1035 §14 第二条迁移（T4 半有效：态矢锚定生效/Hamiltonian 缩放永久失败已静默照搬，不修）
+  - stage: awakening
+    enabled: true
+    interval_s: 2.0
+    introspect_every: 10
+    description: 原实现 daemon.py:352-423，P1035 §15 第三条迁移（T2 觉醒叙事+自省，0.5Hz；文案外置 awakening_narrative_templates.yaml）
+  - stage: consciousness_pipeline
+    enabled: true
+    interval_s: 0.5
+    stage_group: consciousness
+    # [P1035 §20] entropy/coherence/purity 抽样周期（entropy 的 eigvalsh 占单 tick 71.5%）。
+    # 1 = 每 tick 全算（旧行为）；越大越省 CPU，metrics 展示面刷新越慢。
+    metrics_every: 10
+    # [P1035-T1] handler 分段计时开关（trace_enabled=false 时仅 6 次 trivial 调用，零开销）。
+    # trace_sample=N 表示每 N tick 打一行分段账单（单位 ms：perc/qc/evolve/np/metlock/log/residual）。
+    trace_enabled: false
+    trace_sample: 10
+    description: 原实现 daemon.py:279-348，P1035 §18 第四条迁移（T1 六层 2Hz）。独立锁组：实测单 tick avg 37.96ms/p95 103.17ms/max 550.14ms，与三条 2s 弱泵分锁避免拖慢其节奏
+liquid_state_system:
+  brain_function: 皮层微回路液态计算 — 神经元群体动力学 + 神经调制
+  brain_region: cortical_microcircuit
+  components:
+  - brain_function: 皮层微回路 — 水平液态整合（跨模态横向特征压缩）
+    brain_region: cortical_microcircuit
+    capabilities:
+    - liquid_computing
+    - cross_modal_integration
+    - pca_reduction
+    class_name: HorizontalLiquidNeurons
+    class_path: common.L4_1_models.liquid.variants.horizontal
+    default_config:
+      input_dim: 128
+    enabled: true
+    # [P583-S1 / P0 收口] 维度失配已由统一适配层 adapter_liquid_fused（fused64→128，
+    # 见 unified_training.yaml unified_latent_projector.adapters）在装配期对齐；
+    # 剩余不可接原因：所在脑区 cortical_microcircuit 未激活(active=False)运行时不被收集，
+    # 且未挂 invoke 契约。故保持休眠：条目 enabled:true 仅为声明保留（规则 V），运行时
+    # 不实例化消费；脑区激活并补 invoke 契约后，下游按 adapter_liquid_fused 取 128 维输入。
+    name: horizontal_liquid_neurons
+    priority: 80
+    role: auxiliary
+  - brain_function: 皮层微回路 — 垂直液态处理（双向注意力 + 序列深度流）
+    brain_region: cortical_microcircuit
+    capabilities:
+    - liquid_computing
+    - bidirectional_attention
+    - sequence_processing
+    class_name: VerticalLiquidNeurons
+    class_path: common.L4_1_models.liquid.variants.vertical
+    default_config:
+      input_dim: 128
+    enabled: true
+    # [P583-S1 / P0 收口] 维度失配已由 adapter_liquid_fused(64→128) 装配期对齐；
+    # 剩余阻断：cortical_microcircuit 未激活不被收集、未挂 invoke 契约，保持休眠（规则 V）。
+    name: vertical_liquid_neurons
+    priority: 81
+    role: auxiliary
+  - brain_function: 皮层微回路 — 液态协调（水平×垂直整合输出）
+    brain_region: cortical_microcircuit
+    capabilities:
+    - liquid_coordination
+    - multimodal_fusion
+    class_name: LiquidCoordinationEngine
+    class_path: common.L4_1_models.liquid.variants.coordination
+    default_config:
+      hidden_dim: 64
+      input_dim: 128
+    enabled: true
+    # [P583-S1] 不可接：所在脑区 cortical_microcircuit 未激活(active=False)运行时不被收集（手动 forward 虽可跑(1,16)，但非活跃实例集消费路径）；未挂 invoke 契约
+    name: liquid_coordination_engine
+    priority: 82
+    role: auxiliary
+  - brain_function: 皮层微回路 — 液态认知桥（脉冲→侧向连接→膜电位→STDP→认知更新）
+    brain_region: cortical_microcircuit
+    capabilities:
+    - spike_to_state
+    - lateral_connection
+    - stdp_dynamics
+    class_name: LiquidCognitiveBridge
+    class_path: common.L4_1_models.liquid.variants.cognitive_bridge
+    default_config:
+      input_dim: 128
+    enabled: true
+    name: liquid_cognitive_bridge
+    priority: 83
+    role: core
+matrix_core:
+  brain_function: 中央枢纽 — 状态维持 + 多模态汇聚 + 意识开关
+  brain_region: midbrain_thalamus
+  class_name: CognitiveMatrixCore
+  class_path: common.L4_1_models.matrix.core
+  default_config:
+    entity_dim: 128
+    relation_dim: 32
+    state_dim: 128
+    time_steps: 4
+  plasticity:
+    alpha: 0.3
+    beta: 0.4
+    decay: 0.01
+    gamma: 0.3
+    learning_rate: 0.001
+matrix_processors:
+  brain_function: 海马 + 内嗅皮层 — 状态加工/记忆巩固/模式分离
+  brain_region: hippocampus_entorhinal
+  components:
+  - brain_function: 皮层表面 — 行波动力学（theta/beta 耦合）
+    brain_region: cortical_surface
+    capabilities:
+    - consciousness_wave
+    - cortical_dynamics
+    class_name: HilbertConsciousnessSpace
+    class_path: common.L4_1_models.hilbert.consciousness_space
+    default_config: null
+    enabled: true
+    # [P583-S3 接线] Hilbert 意识空间接 matrix_core 阶段（语义=verification/hilbert_coherence）；
+    # 消费 fused 态矢演化，输出 hilbert_state
+    invoke:
+      method: forward
+      stage: matrix_core
+      input_key: fused
+      output_key: hilbert_state
+    name: hilbert_consciousness
+    priority: 40
+    role: core
+  - brain_function: 海马 CA3-CA1 — 循环反馈学习（STDP + RL）
+    brain_region: hippocampus_ca3_ca1
+    capabilities:
+    - stdp_learning
+    - reinforcement_learning
+    class_name: FeedbackLearningSystem
+    class_path: common.L4_1_models.matrix.variants.multimodal
+    default_config:
+      action_dim: 5
+      cognitive_dim: 256
+      lr: 0.001
+    enabled: true
+    name: feedback_learning_system
+    priority: 41
+    role: core
+  - brain_function: 前额叶-丘脑回路 — 意识调制 Mixin
+    brain_region: prefrontal_thalamic_loop
+    capabilities:
+    - consciousness_modulation
+    class_name: ConsciousnessModulatedMixin
+    class_path: common.L3_0_base.base.consciousness.modulated
+    default_config: null
+    enabled: true
+    name: consciousness_bridge
+    priority: 42
+    role: core
+multimodal_association:
+  brain_function: 颞顶联合区 + 额顶网络 — 跨模态融合
+  brain_region: temporoparietal_junction
+  components:
+  - brain_function: 颞顶联合 — 多模态认知矩阵（4D 融合）
+    brain_region: temporoparietal_junction
+    capabilities:
+    - multimodal_cognition
+    - feature_fusion
+    - attention
+    class_name: MultimodalCognitiveMatrix
+    class_path: common.L4_1_models.matrix.variants.multimodal
+    default_config:
+      entity_dim: 64
+      relation_dim: 32
+      state_dim: 128
+      time_steps: 10
+    enabled: true
+    name: multimodal_cognitive_matrix
+    priority: 60
+    role: core
+    weight_source: multimodal_encoder
+  - brain_function: 额顶网络 — 多模态特征融合
+    brain_region: frontal_parietal_network
+    capabilities:
+    - cross_modal_alignment
+    - feature_fusion
+    class_name: MultimodalFusionMultimodalL4
+    class_path: common.L4_1_models.matrix.variants.multimodal
+    default_config: null
+    enabled: false
+    name: multimodal_fusion
+    priority: 61
+    role: auxiliary
+  - brain_function: 颞顶联合 — 通用子空间统一表征
+    brain_region: temporoparietal_junction
+    capabilities:
+    - shared_representation
+    - knowledge_transfer
+    class_name: UniversalSubspace
+    class_path: common.L4_1_models.neural.subspace.universal
+    default_config: null
+    enabled: true
+    name: universal_subspace
+    priority: 62
+    role: auxiliary
+neuron_foundation:
+  brain_function: 皮层微柱 — 通用神经元 + 突触可塑性（所有脑区的基础）
+  brain_region: cortical_minicolumn
+  components:
+  - brain_function: 皮层微柱 — LIF 脉冲神经元基类（所有脑区的计算原子）
+    brain_region: cortical_minicolumn
+    class_name: BaseLIFNeuron
+    class_path: common.L3_0_base.base.snn.lif_neuron
+    default_config:
+      input_dim: 128
+    enabled: true
+    # [P583-S1] LIF神经元基类进统一计算图：消费 fused，输出 s1_lif_neuron_out
+    invoke:
+      method: forward
+      stage: neuron_foundation
+      input_key: fused
+      output_key: s1_lif_neuron_out
+    name: lif_neuron
+    priority: 90
+    role: auxiliary
+  - brain_function: 皮层微柱 — LIF 神经元群体阵列（批量并行脉冲）
+    brain_region: cortical_minicolumn
+    capabilities:
+    - spike_encoding
+    - membrane_dynamics
+    - refractory
+    class_name: LIFNeuronArray
+    class_path: common.L4_1_models.snn.component_set.variants.lif_neurons
+    default_config:
+      num_neurons: 100
+      refractory_period: 5.0
+      tau: 20.0
+      threshold: 1.0
+    enabled: true
+    # [P583-S1] LIF神经元阵列进统一计算图：消费 fused，输出 s1_lif_array_out
+    invoke:
+      method: forward
+      stage: neuron_foundation
+      input_key: fused
+      output_key: s1_lif_array_out
+    name: lif_neuron_array
+    priority: 91
+    role: auxiliary
+  - brain_function: 皮层微柱 — 自适应 LIF 神经元（homeostatic 可塑阈值）
+    brain_region: cortical_minicolumn
+    capabilities:
+    - spike_encoding
+    - adaptive_threshold
+    - homeostasis
+    class_name: AdaptiveLIFNeuron
+    class_path: common.L4_1_models.snn.component_set.variants.lif_neurons
+    default_config:
+      input_dim: 128
+    enabled: true
+    # [P583-S1] 自适应LIF神经元进统一计算图：消费 fused，输出 s1_adaptive_lif_out
+    invoke:
+      method: forward
+      stage: neuron_foundation
+      input_key: fused
+      output_key: s1_adaptive_lif_out
+    name: adaptive_lif_neuron
+    priority: 92
+    role: auxiliary
+  - brain_function: 突触可塑性 — STDP 脉冲时序依赖可塑性（Hebbian 学习）
+    brain_region: synapse_plasticity
+    capabilities:
+    - stdp_learning
+    - synaptic_plasticity
+    - hebbian
+    class_name: STDPLearningRule
+    class_path: common.L4_1_models.neural.learning.stdp
+    default_config:
+      a_minus: 0.012
+      a_plus: 0.01
+      input_dim: 128
+      output_dim: 128
+      tau_post: 20.0
+      tau_pre: 20.0
+    enabled: true
+    # [P583-S1] 不可接：STDPLearningRule Linear(128,128) 期望128维，fused=64维 shape mismatch(mat1 1x64 vs mat2 128x128)；未挂 invoke 契约
+    name: stdp_learning
+    priority: 93
+    role: auxiliary
+  - brain_function: 突触可塑性 — STDP 简化版（脉冲时序权重更新）
+    brain_region: synapse_plasticity
+    capabilities:
+    - stdp_learning
+    - spike_timing
+    class_name: STDP
+    class_path: common.L4_1_models.snn.spike.processing
+    default_config: null
+    enabled: true
+    # [P583-S1] STDP脉冲时序处理进统一计算图：消费 fused，输出 s1_stdp_spike_out
+    invoke:
+      method: forward
+      stage: neuron_foundation
+      input_key: fused
+      output_key: s1_stdp_spike_out
+    name: stdp_spike
+    priority: 94
+    role: auxiliary
+  - brain_function: 感觉换能 — 连续信号→脉冲序列（速率/时间/群体编码）
+    brain_region: sensory_transduction
+    capabilities:
+    - rate_coding
+    - temporal_coding
+    - population_coding
+    class_name: PulseEncoder
+    class_path: common.L4_1_models.snn.spike.pulse_encoder
+    default_config:
+      max_frequency: 1.0
+      time_steps: 10
+    enabled: true
+    # [P583-S1] 脉冲编码器进统一计算图：消费 fused，输出 s1_pulse_encoder_out
+    invoke:
+      method: forward
+      stage: neuron_foundation
+      input_key: fused
+      output_key: s1_pulse_encoder_out
+    modality: universal
+    name: pulse_encoder
+    priority: 95
+    role: encoder
+sleep_system:
+  brain_function: 睡眠-清醒循环 — EWC保护 + 记忆回放 + 突触修剪
+  brain_region: sleep_wake_cycle
+  components:
+  - brain_function: 睡眠-清醒循环 — EWC权重保护 + 衰减 + 回放巩固
+    brain_region: sleep_wake_cycle
+    capabilities:
+    - memory_consolidation
+    - synaptic_scaling
+    - replay
+    class_name: SleepConsolidationSystem
+    class_path: common.L4_1_models.sleep.consolidation
+    default_config:
+      awake_threshold: 100
+      decay_rate: 0.9
+      ewc_lambda: 0.1
+      prune_threshold: 0.001
+      sleep_duration: 20
+    enabled: true
+    modality: universal
+    # [P583-S3 接线] 睡眠巩固系统挂 sleep 阶段（语义=memory_consolidation）；
+    # 输入由 IO 路由自动喂参，输出 sleep_consolidation_trace
+    invoke:
+      method: forward
+      stage: sleep
+      output_key: sleep_consolidation_trace
+    name: sleep_consolidation_system
+    priority: 96
+    role: auxiliary
+  - brain_function: 丘脑 — 会话状态快照（断点恢复）
+    brain_region: thalamus
+    capabilities:
+    - checkpoint_save
+    - checkpoint_restore
+    - incremental_backup
+    class_name: SessionSnapshotter
+    class_path: common.L5_1_system.terminal.snapshot
+    default_config:
+      checkpoint_interval: 300
+      max_checkpoints: 10
+      storage_backend: sqlite
+    enabled: true
+    name: session_snapshotter
+    priority: 97
+    role: auxiliary
+state_management:
+  brain_state:
+    active_threshold: 0.1
+    max_history: 50
+    snapshot_interval: 100
+  hilbert_state:
+    max_history: 100
+    measurement_history: 1000
+terminal_panel:
+  brain_function: 前额叶交互层 — 终端面板（用户快捷操作入口）
+  brain_region: prefrontal_interface
+  components:
+  - brain_function: 前额叶 — 终端编排器（快捷键/面板/CLI统一入口）
+    brain_region: prefrontal_cortex
+    capabilities:
+    - shortcut_panel
+    - mcp_server
+    - cli_access
+    class_name: TerminalOrchestrator
+    class_path: common.L5_1_system.terminal.orchestrator
+    default_config:
+      shortcuts:
+        restore: Ctrl+Shift+R
+        search: Ctrl+Shift+M
+        snapshot: Ctrl+Shift+S
+    enabled: true
+    name: terminal_orchestrator
+    priority: 170
+    role: interface
+version: '2.0'

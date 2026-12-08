@@ -1,0 +1,45 @@
+# ═══════════════════════════════════════════════════════════
+#  天道系统 — 配置版本迁移规则 (lifecycle/migration)
+#
+#  当配置 schema 演进 (v8.x → v9.0) 时, 声明字段的重命名/删除/默认值,
+#  由迁移器自动升级旧配置, 避免旧配置静默失效或启动报错。
+#
+#  操作类型:
+#    rename       : 字段重命名 {from, to}
+#    remove       : 删除字段 {field}
+#    set_default  : 新增字段默认值 {field, value}
+#    move         : 跨文件/跨层移动 {from, to}
+#
+#  应用: tiandao.L2_0_tools.config_migrator.migrate(config, "8.x", "9.0")
+# ═══════════════════════════════════════════════════════════
+
+_meta:
+  layer: "governance/lifecycle/migration"
+  from_version: "8.x"
+  to_version: "9.0"
+  description: "v8→v9 配置迁移规则 (示例框架, 待 v9 发布时填充)"
+
+migrations:
+
+  # ── module_registry.yaml ──
+  registry:
+    - op: "set_default"
+      field: "lifecycle_state"
+      value: "active"
+      note: "v9 新增模块生命周期状态字段, 旧模块默认 active"
+
+  # ── _system_mount.yaml ──
+  mount:
+    - op: "rename"
+      from: "init_method"
+      to: "factory"
+      note: "v9 统一工厂字段命名 (示例, 未启用)"
+      enabled: false
+
+  # ── environment/ ──
+  environment:
+    - op: "set_default"
+      field: "telemetry.exporter"
+      value: "none"
+      note: "v9 遥测新增 exporter 字段"
+      enabled: false

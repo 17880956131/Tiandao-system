@@ -1,0 +1,42 @@
+_meta:
+  shard: '108'
+  key: common.L4_0_engines.memory
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: memory_refinery
+  python_path: common.L4_0_engines.memory.refinery
+  class_name: MemoryRefinery
+  module_type: submodule
+  description: MemoryRefinery 模块
+  layer: 4
+  aliases:
+  - MemoryRefinery
+  brain_region: memory
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_0_engines_memory_optimizer
+  python_path: common.L4_0_engines.memory.optimizer
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: memory
+  class_name: optimizer
+  layer: 4
+- module_id: clean_report
+  python_path: common.L4_0_engines.memory.cleaner
+  class_name: CleanReport
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=clean_report）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: optimization_report
+  python_path: common.L4_0_engines.memory.optimizer
+  class_name: OptimizationReport
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=optimization_report）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

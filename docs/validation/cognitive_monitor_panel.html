@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P395 认知监控面板</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #0f1419;
+            color: #e6e1e8;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 28px;
+            background: linear-gradient(90deg, #6ee7b7, #60a5fa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+        .header .subtitle {
+            color: #8b949e;
+            font-size: 14px;
+        }
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            background: #1a1f2e;
+            border-radius: 12px;
+            padding: 16px 24px;
+            min-width: 160px;
+            text-align: center;
+            border: 1px solid #2d3348;
+        }
+        .stat-card .label {
+            font-size: 12px;
+            color: #8b949e;
+            margin-bottom: 6px;
+        }
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: bold;
+            font-family: "Courier New", monospace;
+        }
+        .stat-card .value.good { color: #6ee7b7; }
+        .stat-card .value.bad { color: #f87171; }
+        .stat-card .value.normal { color: #60a5fa; }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .chart-card {
+            background: #1a1f2e;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #2d3348;
+        }
+        .chart-card h3 {
+            font-size: 16px;
+            color: #e6e1e8;
+            margin-bottom: 15px;
+        }
+        .chart-container {
+            width: 100%;
+            height: 350px;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #8b949e;
+            font-size: 12px;
+        }
+        .pulse-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #6ee7b7;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .error-msg {
+            background: #2d1f1f;
+            border: 1px solid #f87171;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            color: #f87171;
+            margin: 20px;
+        }
+        @media (max-width: 768px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧠 全脑模型认知监控面板</h1>
+        <div class="subtitle"><span class="pulse-dot"></span>实时数据 · P395 后台认知监控</div>
+    </div>
+
+    <div id="error-box" class="error-msg" style="display:none;">
+        ⚠️ 无法连接到后端 API！<br>
+        请先启动认知监控 API 服务
+    </div>
+
+    <div class="stats-bar" id="stats-bar">
+        <div class="stat-card">
+            <div class="label">当前步数</div>
+            <div class="value normal" id="step-value">--</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">总损失</div>
+            <div class="value normal" id="total-loss-value">--</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">学得最好的模态</div>
+            <div class="value good" id="best-modality-value">--</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">学得最差的模态</div>
+            <div class="value bad" id="worst-modality-value">--</div>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3>📊 认知景观 — 各模态平均损失</h3>
+            <div class="chart-container" id="landscape-chart"></div>
+        </div>
+        <div class="chart-card">
+            <h3>📈 各模态损失对比</h3>
+            <div class="chart-container" id="compare-chart"></div>
+        </div>
+        <div class="chart-card full-width">
+            <h3>📉 总损失随训练步数变化趋势</h3>
+            <div class="chart-container" id="trend-chart" style="height: 300px;"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        P395 后台认知监控 · 天道系统 · 数据来自 /api/cognitive/*
+    </div>
+
+    <script>
+        // ===== API 地址 =====
+        const API_BASE = 'http://127.0.0.1:8080/api/cognitive';
+
+        // 初始化 ECharts
+        const landscapeChart = echarts.init(document.getElementById('landscape-chart'), 'dark');
+        const compareChart = echarts.init(document.getElementById('compare-chart'), 'dark');
+        const trendChart = echarts.init(document.getElementById('trend-chart'), 'dark');
+
+        // 更新统计卡片
+        function updateStats(statusData) {
+            document.getElementById('step-value').textContent = statusData.current_step || '--';
+            document.getElementById('total-loss-value').textContent = statusData.latest_total_loss ? statusData.latest_total_loss.toFixed(2) : '--';
+            document.getElementById('best-modality-value').textContent = statusData.best_modality || '--';
+            document.getElementById('worst-modality-value').textContent = statusData.worst_modality || '--';
+        }
+
+        // 更新认知景观柱状图
+        function updateLandscapeChart(landscapeData) {
+            const modalities = ['world_model', 'vision', 'audio', 'language'];
+            const modalityLosses = landscapeData.modality_losses || {};
+            const losses = modalities.map(m => {
+                const arr = modalityLosses[m];
+                return arr && arr.length > 0 ? arr[arr.length - 1] : 0;
+            });
+
+            landscapeChart.setOption({
+                backgroundColor: 'transparent',
+                tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+                grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+                xAxis: {
+                    type: 'category',
+                    data: modalities,
+                    axisLabel: { color: '#8b949e' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: { color: '#8b949e' },
+                    splitLine: { lineStyle: { color: '#2d3348' } }
+                },
+                series: [{
+                    type: 'bar',
+                    data: losses.map((v, i) => ({
+                        value: v,
+                        itemStyle: {
+                            color: ['#6ee7b7', '#60a5fa', '#a78bfa', '#f87171'][i]
+                        }
+                    })),
+                    label: { show: true, position: 'top', color: '#e6e1e8', formatter: '{c}' }
+                }]
+            });
+        }
+
+        // 更新各模态对比折线图
+        function updateCompareChart(landscapeData) {
+            const modalities = ['vision', 'language', 'audio', 'world_model'];
+            const modalityLosses = landscapeData.modality_losses || {};
+            const colors = ['#60a5fa', '#f87171', '#a78bfa', '#6ee7b7'];
+            const steps = landscapeData.steps || [];
+
+            const series = modalities.map((m, i) => ({
+                name: m,
+                type: 'line',
+                data: modalityLosses[m] || [],
+                smooth: true,
+                symbol: 'circle',
+                symbolSize: 6,
+                lineStyle: { width: 2, color: colors[i] },
+                itemStyle: { color: colors[i] }
+            }));
+
+            compareChart.setOption({
+                backgroundColor: 'transparent',
+                tooltip: { trigger: 'axis' },
+                legend: { data: modalities, textStyle: { color: '#8b949e' }, top: 0 },
+                grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+                xAxis: {
+                    type: 'category',
+                    data: steps,
+                    axisLabel: { color: '#8b949e' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: { color: '#8b949e' },
+                    splitLine: { lineStyle: { color: '#2d3348' } }
+                },
+                series: series
+            });
+        }
+
+        // 更新总损失趋势图
+        function updateTrendChart(landscapeData) {
+            trendChart.setOption({
+                backgroundColor: 'transparent',
+                tooltip: { trigger: 'axis' },
+                grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+                xAxis: {
+                    type: 'category',
+                    data: landscapeData.steps || [],
+                    axisLabel: { color: '#8b949e' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: { color: '#8b949e' },
+                    splitLine: { lineStyle: { color: '#2d3348' } }
+                },
+                series: [{
+                    name: '总损失',
+                    type: 'line',
+                    data: landscapeData.total_losses || [],
+                    smooth: true,
+                    symbol: 'circle',
+                    symbolSize: 6,
+                    lineStyle: { width: 3, color: '#60a5fa' },
+                    itemStyle: { color: '#60a5fa' },
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: 'rgba(96, 165, 250, 0.3)' },
+                            { offset: 1, color: 'rgba(96, 165, 250, 0.05)' }
+                        ])
+                    }
+                }]
+            });
+        }
+
+        // 从后端拉数据
+        async function fetchData() {
+            try {
+                // 拉状态
+                const statusRes = await fetch(`${API_BASE}/status`);
+                const statusJson = await statusRes.json();
+                if (statusJson.status === 'ok') {
+                    updateStats(statusJson.data);
+                    document.getElementById('error-box').style.display = 'none';
+                }
+
+                // 拉完整数据
+                const landscapeRes = await fetch(`${API_BASE}/landscape`);
+                const landscapeJson = await landscapeRes.json();
+                if (landscapeJson.status === 'ok') {
+                    updateLandscapeChart(landscapeJson.data);
+                    updateCompareChart(landscapeJson.data);
+                    updateTrendChart(landscapeJson.data);
+                }
+            } catch (e) {
+                document.getElementById('error-box').style.display = 'block';
+                console.error('拉数据失败:', e);
+            }
+        }
+
+        // 初始化
+        fetchData();
+        // 每 1 秒更新一次
+        setInterval(fetchData, 1000);
+
+        // 窗口大小变化时重绘
+        window.addEventListener('resize', () => {
+            landscapeChart.resize();
+            compareChart.resize();
+            trendChart.resize();
+        });
+    </script>
+</body>
+</html>

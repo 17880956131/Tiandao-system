@@ -1,0 +1,23 @@
+# 分布式计算编排器配置（补丁37 生产接线）
+# 运行时通过 DistributedComputeOrchestrator 把计算任务下发到 worker（TCP 协议）
+# 启用方式：enabled 置 true 并确保 worker 监听对应端口（L5DistributedComputeWorker）
+# 无存活 worker 时自动本地兜底执行（L8 优雅降级，不崩溃）
+
+enabled: false            # 生产安全默认关闭；置 true 启用分布式分发
+
+workers:                  # 本地多 worker 示例（127.0.0.1）；可改为局域网/云端主机地址
+  - host: "127.0.0.1"
+    port: 9750
+    node_id: "worker_0"
+    # 加权路由（weighted_routing: true 时生效）：capacity×reputation 选优
+    # capacity: 1.0      # 算力评分（负载感知：越高越优先）
+    # reputation: 1.0    # 信誉（能者上庸者下）
+    # allowed_ops: [compute_cpu, sense_sensor]   # 能力匹配（未声明=全部放行）
+  - host: "127.0.0.1"
+    port: 9751
+    node_id: "worker_1"
+
+timeout: 30.0             # 单次任务下发超时（秒）
+local_fallback: true      # 全部 worker 不可用时本地执行（L8 降级）
+partition: false          # true 时经 NodePartitioner 对 partition_key 路由（hash/range/replicate）
+weighted_routing: false   # [跨设备 V2-L4] true 时 _route 按 capacity×reputation×能力匹配加权选优（false=轮询零回归）

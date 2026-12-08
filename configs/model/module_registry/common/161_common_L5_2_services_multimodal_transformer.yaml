@@ -1,0 +1,18 @@
+_meta:
+  shard: '161'
+  key: common.L5_2_services.multimodal_transformer
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: multimodal_transformer_base
+  python_path: common.L5_2_services.multimodal_transformer.base
+  class_name: MultimodalTransformerBase
+  module_type: submodule
+  description: MultimodalTransformerBase 模块
+  layer: 5
+  aliases:
+  - MultimodalTransformerBase
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

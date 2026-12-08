@@ -1,0 +1,34 @@
+{
+  "ckpt": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\models\\wav2lip\\wav2lip.pth",
+  "ckpt_exists": true,
+  "ckpt_size_bytes": 435807851,
+  "face": "C:\\Users\\17880\\Desktop\\Tiandao-system\\services\\avatar\\models\\face.png",
+  "wav": "C:\\Users\\17880\\Desktop\\Tiandao-system\\services\\avatar\\output\\test.wav",
+  "output_mp4": "C:\\Users\\17880\\Desktop\\Tiandao-system\\docs\\validation\\evidence\\wav2lip\\wav2lip_test_output.mp4",
+  "load_seconds": 0.46,
+  "generate_seconds": 9.01,
+  "num_frames": 167,
+  "fps": 20.0,
+  "resolution": "384x384",
+  "per_frame_ms": 54.0,
+  "mouth_evidence": {
+    "upper_half_frame_diff": 0.039,
+    "lower_half_frame_diff": 0.12,
+    "lower_to_upper_diff_ratio": 3.071,
+    "upper_brightness_var": 0.0,
+    "lower_brightness_var": 0.007,
+    "distinct_lower_states": 150
+  },
+  "mem_peak": {
+    "machine_pct": 61.6,
+    "min_free_gb": 12.08
+  },
+  "mem_after": {
+    "machine_pct": 60.9,
+    "free_gb": 12.3
+  },
+  "mem_baseline": {
+    "machine_pct": 59.8,
+    "free_gb": 12.64
+  }
+}

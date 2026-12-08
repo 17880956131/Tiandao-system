@@ -1,0 +1,1153 @@
+_meta:
+  shard: 107_p1
+  key: common.L4_0_engines.research
+  page: 1
+  total: 100
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: device_interface
+  python_path: common.L4_0_engines.research.autoglm.engine
+  class_name: DeviceInterface
+  module_type: submodule
+  description: DeviceInterface 模块
+  layer: 4
+  aliases:
+  - DeviceInterface
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: device_registry
+  python_path: common.L4_0_engines.research.autoglm.engine
+  class_name: DeviceRegistry
+  module_type: submodule
+  description: DeviceRegistry 模块
+  layer: 4
+  aliases:
+  - DeviceRegistry
+  brain_region: research
+  auto_registered: true
+  status: infra_sink
+- module_id: action_parser
+  python_path: common.L4_0_engines.research.autoglm.engine
+  class_name: ActionParser
+  module_type: submodule
+  description: ActionParser 模块
+  layer: 4
+  aliases:
+  - ActionParser
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: agent_loop
+  python_path: common.L4_0_engines.research.autoglm.engine
+  class_name: AgentLoop
+  module_type: submodule
+  description: AgentLoop 模块
+  layer: 4
+  aliases:
+  - AgentLoop
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: auto_glm_patterns_engine
+  python_path: common.L4_0_engines.research.autoglm.engine
+  class_name: AutoGLMPatternsEngine
+  module_type: submodule
+  description: AutoGLMPatternsEngine 模块
+  layer: 4
+  aliases:
+  - AutoGLMPatternsEngine
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_0_engines_research_claw_integration
+  python_path: common.L4_0_engines.research.claw.integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: research
+  class_name: integration
+  layer: 4
+- module_id: sandbox_runner
+  python_path: common.L4_0_engines.research.claw.tool.system
+  class_name: SandboxRunner
+  module_type: submodule
+  description: SandboxRunner 模块
+  layer: 5
+  aliases:
+  - SandboxRunner
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: prompt_builder
+  python_path: common.L4_0_engines.research.claw.tool.system
+  class_name: PromptBuilder
+  module_type: submodule
+  description: PromptBuilder 模块
+  layer: 5
+  aliases:
+  - PromptBuilder
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: permission_pipeline_tool
+  python_path: common.L4_0_engines.research.claw.tool.system
+  class_name: PermissionPipelineTool
+  module_type: submodule
+  description: PermissionPipelineTool 模块
+  layer: 4
+  aliases:
+  - PermissionPipelineTool
+  brain_region: research
+  auto_registered: true
+  status: infra_sink
+- module_id: gödel_self_inspector
+  python_path: common.L4_0_engines.research.godel.agent.inspector
+  class_name: GödelSelfInspector
+  module_type: submodule
+  description: GödelSelfInspector 模块
+  layer: 4
+  aliases:
+  - GödelSelfInspector
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: gödel_decision_engine
+  python_path: common.L4_0_engines.research.godel.agent.orchestrator
+  class_name: GödelDecisionEngine
+  module_type: submodule
+  description: GödelDecisionEngine 模块
+  layer: 4
+  aliases:
+  - GödelDecisionEngine
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: gödel_agent
+  python_path: common.L4_0_engines.research.godel.agent.orchestrator
+  class_name: GödelAgent
+  module_type: submodule
+  description: GödelAgent 模块
+  layer: 4
+  aliases:
+  - GödelAgent
+  brain_region: decision
+  auto_registered: true
+  status: pending_owner
+- module_id: gödel_self_updater
+  python_path: common.L4_0_engines.research.godel.agent.updater
+  class_name: GödelSelfUpdater
+  module_type: submodule
+  description: GödelSelfUpdater 模块
+  layer: 4
+  aliases:
+  - GödelSelfUpdater
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: completeness_boundary
+  python_path: common.L4_0_engines.research.godel.boundary
+  class_name: CompletenessBoundary
+  module_type: submodule
+  description: CompletenessBoundary 模块
+  layer: 4
+  aliases:
+  - CompletenessBoundary
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: godel_meta_policy
+  python_path: common.L4_0_engines.research.godel.meta.policy
+  class_name: GodelMetaPolicy
+  module_type: submodule
+  description: GodelMetaPolicy 模块
+  layer: 4
+  aliases:
+  - GodelMetaPolicy
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: godel_meta_learner
+  python_path: common.L4_0_engines.research.godel.meta_learner
+  class_name: GodelMetaLearner
+  module_type: submodule
+  description: GodelMetaLearner 模块
+  layer: 4
+  aliases:
+  - GodelMetaLearner
+  brain_region: decision
+  auto_registered: true
+  status: pending_owner
+- module_id: godel_meta_bridge
+  python_path: common.L4_0_engines.research.integrated.module_collection.bridge
+  class_name: GodelMetaBridge
+  module_type: submodule
+  description: GodelMetaBridge 模块
+  layer: 4
+  aliases:
+  - GodelMetaBridge
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: integrated_modules_bridge
+  python_path: common.L4_0_engines.research.integrated.module_collection.bridge
+  class_name: IntegratedModulesBridge
+  module_type: submodule
+  description: IntegratedModulesBridge 模块
+  layer: 4
+  aliases:
+  - IntegratedModulesBridge
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: liquid_neural_bridge
+  python_path: common.L4_0_engines.research.liquid.bridge
+  class_name: LiquidNeuralBridge
+  module_type: submodule
+  description: LiquidNeuralBridge 模块
+  layer: 4
+  aliases:
+  - LiquidNeuralBridge
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: ltc_coupling_unit
+  python_path: common.L4_0_engines.research.liquid.coupling
+  class_name: LTCCouplingUnit
+  module_type: submodule
+  description: LTCCouplingUnit 模块
+  layer: 4
+  aliases:
+  - LTCCouplingUnit
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: dynamic_coupling_controller
+  python_path: common.L4_0_engines.research.liquid.coupling
+  class_name: DynamicCouplingController
+  module_type: submodule
+  description: DynamicCouplingController 模块
+  layer: 4
+  aliases:
+  - DynamicCouplingController
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: liquid_time_constant_neuron
+  python_path: common.L4_0_engines.research.liquid.neuron
+  class_name: LiquidTimeConstantNeuronNeuronL4
+  module_type: submodule
+  description: LiquidTimeConstantNeuron 模块
+  layer: 4
+  aliases:
+  - LiquidTimeConstantNeuron
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: liquid_neuron_population
+  python_path: common.L4_0_engines.research.liquid.neuron
+  class_name: LiquidNeuronPopulationNeuronL4
+  module_type: submodule
+  description: LiquidNeuronPopulation 模块
+  layer: 4
+  aliases:
+  - LiquidNeuronPopulation
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: dynamic_topology
+  python_path: common.L4_0_engines.research.liquid.topology
+  class_name: DynamicTopology
+  module_type: submodule
+  description: DynamicTopology 模块
+  layer: 4
+  aliases:
+  - DynamicTopology
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: npu_open_vino_accelerator
+  python_path: common.L4_0_engines.research.local.diffusion.benchmark
+  class_name: NPUOpenVINOAccelerator
+  module_type: submodule
+  description: NPUOpenVINOAccelerator 模块
+  layer: 4
+  aliases:
+  - NPUOpenVINOAccelerator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: resource_scheduler_bridge
+  python_path: common.L4_0_engines.research.local.diffusion.benchmark
+  class_name: ResourceSchedulerBridge
+  module_type: submodule
+  description: ResourceSchedulerBridge 模块
+  layer: 4
+  aliases:
+  - ResourceSchedulerBridge
+  brain_region: research
+  auto_registered: true
+  status: infra_sink
+- module_id: manas_growth_policy
+  python_path: common.L4_0_engines.research.manas.growth.policy
+  class_name: ManasGrowthPolicy
+  module_type: submodule
+  description: ManasGrowthPolicy 模块
+  layer: 4
+  aliases:
+  - ManasGrowthPolicy
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: meme_engine
+  python_path: common.L4_0_engines.research.memetics.engine
+  class_name: MemeEngine
+  module_type: submodule
+  description: MemeEngine 模块
+  layer: 4
+  aliases:
+  - MemeEngine
+  brain_region: association
+  auto_registered: true
+  status: deprecated  # [P904] 边缘自我改进机制冻结：研究层 memetics MemeEngine 旧设计"输出ToolSpec无人调用"，被统一训练图替代（规则V/P750），配置级停止消费
+- module_id: common_L4_0_engines_research_memetics_integration
+  python_path: common.L4_0_engines.research.memetics.integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: research
+  class_name: integration
+  layer: 4
+- module_id: meme_drift
+  python_path: common.L4_0_engines.research.memetics.variants.drift
+  class_name: MemeDrift
+  module_type: submodule
+  description: MemeDrift 模块
+  layer: 4
+  aliases:
+  - MemeDrift
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: meme_pool
+  python_path: common.L4_0_engines.research.memetics.variants.pool
+  class_name: MemePool
+  module_type: submodule
+  description: MemePool 模块
+  layer: 4
+  aliases:
+  - MemePool
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: meme_propagator
+  python_path: common.L4_0_engines.research.memetics.variants.propagator
+  class_name: MemePropagator
+  module_type: submodule
+  description: MemePropagator 模块
+  layer: 4
+  aliases:
+  - MemePropagator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: meme_scheduler
+  python_path: common.L4_0_engines.research.memetics.variants.scheduler
+  class_name: MemeScheduler
+  module_type: submodule
+  description: MemeScheduler 模块
+  layer: 4
+  aliases:
+  - MemeScheduler
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: meme_solidifier
+  python_path: common.L4_0_engines.research.memetics.variants.solidifier
+  class_name: MemeSolidifier
+  module_type: submodule
+  description: MemeSolidifier 模块
+  layer: 4
+  aliases:
+  - MemeSolidifier
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: meme_suppression
+  python_path: common.L4_0_engines.research.memetics.variants.suppression
+  class_name: MemeSuppression
+  module_type: submodule
+  description: MemeSuppression 模块
+  layer: 4
+  aliases:
+  - MemeSuppression
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_0_engines_research_micro_integration
+  python_path: common.L4_0_engines.research.micro.integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: research
+  class_name: integration
+  layer: 4
+- module_id: mirror_mind_observer
+  python_path: common.L4_0_engines.research.mirror_mind
+  class_name: MirrorMindObserver
+  module_type: submodule
+  description: MirrorMindObserver 模块
+  layer: 4
+  aliases:
+  - MirrorMindObserver
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: mirror_mind_mode
+  python_path: common.L4_0_engines.research.mirror_mind
+  class_name: MirrorMindMode
+  module_type: submodule
+  description: MirrorMindMode 模块
+  layer: 4
+  aliases:
+  - MirrorMindMode
+  brain_region: research
+  auto_registered: true
+  status: pending_assembly
+- module_id: multi_stream_delay_encoder
+  python_path: common.L4_0_engines.research.moss.encoder
+  class_name: MultiStreamDelayEncoder
+  module_type: submodule
+  description: MultiStreamDelayEncoder 模块
+  layer: 4
+  aliases:
+  - MultiStreamDelayEncoder
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: moss_patterns_engine
+  python_path: common.L4_0_engines.research.moss.patterns
+  class_name: MossPatternsEngine
+  module_type: submodule
+  description: MossPatternsEngine 模块
+  layer: 4
+  aliases:
+  - MossPatternsEngine
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: staged_resource_manager
+  python_path: common.L4_0_engines.research.moss.resource
+  class_name: StagedResourceManager
+  module_type: submodule
+  description: StagedResourceManager 模块
+  layer: 4
+  aliases:
+  - StagedResourceManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: multi_backend_router
+  python_path: common.L4_0_engines.research.moss.resource
+  class_name: MultiBackendRouter
+  module_type: submodule
+  description: MultiBackendRouter 模块
+  layer: 4
+  aliases:
+  - MultiBackendRouter
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: streaming_scheduler
+  python_path: common.L4_0_engines.research.moss.streaming
+  class_name: StreamingScheduler
+  module_type: submodule
+  description: StreamingScheduler 模块
+  layer: 4
+  aliases:
+  - StreamingScheduler
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: output_sizer
+  python_path: common.L4_0_engines.research.moss.streaming
+  class_name: OutputSizer
+  module_type: submodule
+  description: OutputSizer 模块
+  layer: 4
+  aliases:
+  - OutputSizer
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: chunk_tokenizer
+  python_path: common.L4_0_engines.research.moss.streaming
+  class_name: ChunkTokenizer
+  module_type: submodule
+  description: ChunkTokenizer 模块
+  layer: 4
+  aliases:
+  - ChunkTokenizer
+  brain_region: language
+  auto_registered: true
+  status: pending_owner
+- module_id: msa_adapter
+  python_path: common.L4_0_engines.research.msa.adapter
+  class_name: MSAAdapter
+  module_type: submodule
+  description: MSAAdapter 模块
+  layer: 4
+  aliases:
+  - MSAAdapter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: modality_uncertainty_estimator
+  python_path: common.L4_0_engines.research.multimodal.uncertainty.gate
+  class_name: ModalityUncertaintyEstimator
+  module_type: submodule
+  description: ModalityUncertaintyEstimator 模块
+  layer: 4
+  aliases:
+  - ModalityUncertaintyEstimator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: multimodal_uncertainty_gate
+  python_path: common.L4_0_engines.research.multimodal.uncertainty.gate
+  class_name: MultimodalUncertaintyGate
+  module_type: submodule
+  description: MultimodalUncertaintyGate 模块
+  layer: 4
+  aliases:
+  - MultimodalUncertaintyGate
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: depth_position_encoder
+  python_path: common.L4_0_engines.research.mythos.engine
+  class_name: DepthPositionEncoder
+  module_type: submodule
+  description: DepthPositionEncoder 模块
+  layer: 4
+  aliases:
+  - DepthPositionEncoder
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: per_depth_adapter
+  python_path: common.L4_0_engines.research.mythos.engine
+  class_name: PerDepthAdapter
+  module_type: submodule
+  description: PerDepthAdapter 模块
+  layer: 4
+  aliases:
+  - PerDepthAdapter
+  brain_region: research
+  auto_registered: true
+  status: infra_sink
+- module_id: stable_state_propagator
+  python_path: common.L4_0_engines.research.mythos.engine
+  class_name: StableStatePropagator
+  module_type: submodule
+  description: StableStatePropagator 模块
+  layer: 4
+  aliases:
+  - StableStatePropagator
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: adaptive_compute_gate
+  python_path: common.L4_0_engines.research.mythos.engine
+  class_name: AdaptiveComputeGate
+  module_type: submodule
+  description: AdaptiveComputeGate 模块
+  layer: 4
+  aliases:
+  - AdaptiveComputeGate
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: recursive_thinker
+  python_path: common.L4_0_engines.research.mythos.engine
+  class_name: RecursiveThinker
+  module_type: submodule
+  description: RecursiveThinker 模块
+  layer: 4
+  aliases:
+  - RecursiveThinker
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: mythos_patterns_engine
+  python_path: common.L4_0_engines.research.mythos.engine
+  class_name: MythosPatternsEngine
+  module_type: submodule
+  description: MythosPatternsEngine 模块
+  layer: 4
+  aliases:
+  - MythosPatternsEngine
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: atomic_file_store
+  python_path: common.L4_0_engines.research.odysseus.infra
+  class_name: AtomicFileStore
+  module_type: submodule
+  description: AtomicFileStore 模块
+  layer: 4
+  aliases:
+  - AtomicFileStore
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: endpoint_health_monitor
+  python_path: common.L4_0_engines.research.odysseus.infra
+  class_name: EndpointHealthMonitor
+  module_type: submodule
+  description: EndpointHealthMonitor 模块
+  layer: 5
+  aliases:
+  - EndpointHealthMonitor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: dependency_container
+  python_path: common.L4_0_engines.research.odysseus.infra
+  class_name: DependencyContainer
+  module_type: submodule
+  description: DependencyContainer 模块
+  layer: 4
+  aliases:
+  - DependencyContainer
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: token_bucket_limiter
+  python_path: common.L4_0_engines.research.odysseus.infra
+  class_name: TokenBucketLimiter
+  module_type: submodule
+  description: TokenBucketLimiter 模块
+  layer: 4
+  aliases:
+  - TokenBucketLimiter
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: context_budget_tracker
+  python_path: common.L4_0_engines.research.odysseus.infra
+  class_name: ContextBudgetTracker
+  module_type: submodule
+  description: ContextBudgetTracker 模块
+  layer: 4
+  aliases:
+  - ContextBudgetTracker
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: path_guard
+  python_path: common.L4_0_engines.research.odysseus.infra
+  class_name: PathGuard
+  module_type: submodule
+  description: PathGuard 模块
+  layer: 4
+  aliases:
+  - PathGuard
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: odysseus_infra
+  python_path: common.L4_0_engines.research.odysseus.infra
+  class_name: OdysseusInfra
+  module_type: submodule
+  description: OdysseusInfra 模块
+  layer: 4
+  aliases:
+  - OdysseusInfra
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: semaphore
+  python_path: common.L4_0_engines.research.oma.engine
+  class_name: Semaphore
+  module_type: submodule
+  description: Semaphore 模块
+  layer: 4
+  aliases:
+  - Semaphore
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: dependency_task_queue
+  python_path: common.L4_0_engines.research.oma.engine
+  class_name: DependencyTaskQueue
+  module_type: submodule
+  description: DependencyTaskQueue 模块
+  layer: 4
+  aliases:
+  - DependencyTaskQueue
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: short_circuit_detector
+  python_path: common.L4_0_engines.research.oma.engine
+  class_name: ShortCircuitDetector
+  module_type: submodule
+  description: ShortCircuitDetector 模块
+  layer: 4
+  aliases:
+  - ShortCircuitDetector
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: lifecycle_hooks
+  python_path: common.L4_0_engines.research.oma.engine
+  class_name: LifecycleHooks
+  module_type: submodule
+  description: LifecycleHooks 模块
+  layer: 4
+  aliases:
+  - LifecycleHooks
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: concurrency_pool
+  python_path: common.L4_0_engines.research.oma.engine
+  class_name: ConcurrencyPool
+  module_type: submodule
+  description: ConcurrencyPool 模块
+  layer: 4
+  aliases:
+  - ConcurrencyPool
+  brain_region: research
+  auto_registered: true
+  status: infra_sink
+- module_id: goal_decomposer
+  python_path: common.L4_0_engines.research.oma.engine
+  class_name: GoalDecomposer
+  module_type: submodule
+  description: GoalDecomposer 模块
+  layer: 4
+  aliases:
+  - GoalDecomposer
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: oma_patterns_engine
+  python_path: common.L4_0_engines.research.oma.engine
+  class_name: OMAPatternsEngine
+  module_type: submodule
+  description: OMAPatternsEngine 模块
+  layer: 4
+  aliases:
+  - OMAPatternsEngine
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: oma_task_scheduler
+  python_path: common.L4_0_engines.research.oma.engine
+  class_name: OMATaskScheduler
+  module_type: submodule
+  description: OMATaskScheduler 模块
+  layer: 4
+  aliases:
+  - OMATaskScheduler
+  brain_region: frontal
+  auto_registered: true
+  status: infra_sink
+- module_id: dual_path_bridge
+  python_path: common.L4_0_engines.research.omni.engine
+  class_name: DualPathBridge
+  module_type: submodule
+  description: DualPathBridge 模块
+  layer: 4
+  aliases:
+  - DualPathBridge
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: multi_head_adapter
+  python_path: common.L4_0_engines.research.omni.engine
+  class_name: MultiHeadAdapter
+  module_type: submodule
+  description: MultiHeadAdapter 模块
+  layer: 4
+  aliases:
+  - MultiHeadAdapter
+  brain_region: research
+  auto_registered: true
+  status: infra_sink
+- module_id: scale_balanced_fusion
+  python_path: common.L4_0_engines.research.omni.engine
+  class_name: ScaleBalancedFusion
+  module_type: submodule
+  description: ScaleBalancedFusion 模块
+  layer: 4
+  aliases:
+  - ScaleBalancedFusion
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: streaming_sync
+  python_path: common.L4_0_engines.research.omni.engine
+  class_name: StreamingSync
+  module_type: submodule
+  description: StreamingSync 模块
+  layer: 4
+  aliases:
+  - StreamingSync
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: vad_interrupt
+  python_path: common.L4_0_engines.research.omni.engine
+  class_name: VADInterrupt
+  module_type: submodule
+  description: VADInterrupt 模块
+  layer: 4
+  aliases:
+  - VADInterrupt
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: omni_patterns_engine
+  python_path: common.L4_0_engines.research.omni.engine
+  class_name: OmniPatternsEngine
+  module_type: submodule
+  description: OmniPatternsEngine 模块
+  layer: 4
+  aliases:
+  - OmniPatternsEngine
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: paper_content_extractor
+  python_path: common.L4_0_engines.research.paper.content.extractor
+  class_name: PaperContentExtractor
+  module_type: submodule
+  description: PaperContentExtractor 模块
+  layer: 4
+  aliases:
+  - PaperContentExtractor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: paper_discovery_scanner
+  python_path: common.L4_0_engines.research.paper.discovery.scanner
+  class_name: PaperDiscoveryScanner
+  module_type: submodule
+  description: PaperDiscoveryScanner 模块
+  layer: 4
+  aliases:
+  - PaperDiscoveryScanner
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_0_engines_research_perception_system_adapter
+  python_path: common.L4_0_engines.research.perception.system_adapter
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: sensorimotor
+  class_name: system_adapter
+  layer: 4
+- module_id: many_worlds_branch_engine
+  python_path: common.L4_0_engines.research.quantum.immortality
+  class_name: ManyWorldsBranchEngine
+  module_type: submodule
+  description: ManyWorldsBranchEngine 模块
+  layer: 4
+  aliases:
+  - ManyWorldsBranchEngine
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: everetts_prison
+  python_path: common.L4_0_engines.research.quantum.immortality
+  class_name: EverettsPrison
+  module_type: submodule
+  description: EverettsPrison 模块
+  layer: 4
+  aliases:
+  - EverettsPrison
+  brain_region: audio
+  auto_registered: true
+  status: pending_owner
+- module_id: quantum_immortality_experiment
+  python_path: common.L4_0_engines.research.quantum.immortality
+  class_name: QuantumImmortalityExperiment
+  module_type: submodule
+  description: QuantumImmortalityExperiment 模块
+  layer: 4
+  aliases:
+  - QuantumImmortalityExperiment
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: time_budgeted_rsi_runner
+  python_path: common.L4_0_engines.research.rsi.time.budgeted.rsi
+  class_name: TimeBudgetedRSIRunner
+  module_type: submodule
+  description: TimeBudgetedRSIRunner 模块
+  layer: 4
+  aliases:
+  - TimeBudgetedRSIRunner
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: sana_patterns_engine
+  python_path: common.L4_0_engines.research.sana.engine_core
+  class_name: SanaPatternsEngine
+  module_type: submodule
+  description: SanaPatternsEngine 模块
+  layer: 4
+  aliases:
+  - SanaPatternsEngine
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: sana_world_model_optimizer
+  python_path: common.L4_0_engines.research.sana.world.opt.optimizer
+  class_name: SanaWorldModelOptimizer
+  module_type: submodule
+  description: SanaWorldModelOptimizer 模块
+  layer: 4
+  aliases:
+  - SanaWorldModelOptimizer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: agent_definition
+  python_path: common.L4_0_engines.research.shannon.agent_registry
+  class_name: AgentDefinition
+  module_type: submodule
+  description: AgentDefinition 模块
+  layer: 4
+  aliases:
+  - AgentDefinition
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: agent_registry
+  python_path: common.L4_0_engines.research.shannon.agent_registry
+  class_name: AgentRegistry
+  module_type: submodule
+  description: AgentRegistry 模块
+  layer: 4
+  aliases:
+  - AgentRegistry
+  brain_region: research
+  auto_registered: true
+  status: infra_sink
+- module_id: checkpoint_manager
+  python_path: common.L4_0_engines.research.shannon.checkpoint.manager
+  class_name: ShannonCheckpointMgr
+  module_type: submodule
+  description: CheckpointManager 模块
+  layer: 4
+  aliases:
+  - CheckpointManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: dual_error_classifier
+  python_path: common.L4_0_engines.research.shannon.error.classifier
+  class_name: DualErrorClassifier
+  module_type: submodule
+  description: DualErrorClassifier 模块
+  layer: 4
+  aliases:
+  - DualErrorClassifier
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_0_engines_research_shannon_integration
+  python_path: common.L4_0_engines.research.shannon.integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: research
+  class_name: integration
+  layer: 4
+- module_id: dag_orchestrator
+  python_path: common.L4_0_engines.research.shannon.orchestrator
+  class_name: DAGOrchestrator
+  module_type: submodule
+  description: DAGOrchestrator 模块
+  layer: 4
+  aliases:
+  - DAGOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: output_validator
+  python_path: common.L4_0_engines.research.shannon.output.validator
+  class_name: OutputValidatorOutput
+  module_type: submodule
+  description: OutputValidator 模块
+  layer: 4
+  aliases:
+  - OutputValidator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_0_engines_research_shannon_pipeline
+  python_path: common.L4_0_engines.research.shannon.pipeline
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: research
+  class_name: pipeline
+  layer: 4
+- module_id: workflow_container
+  python_path: common.L4_0_engines.research.shannon.workflow.container
+  class_name: WorkflowContainer
+  module_type: submodule
+  description: WorkflowContainer 模块
+  layer: 4
+  aliases:
+  - WorkflowContainer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: spatial_claw_sandbox
+  python_path: common.L4_0_engines.research.spatialclaw.agent
+  class_name: SpatialClawSandbox
+  module_type: submodule
+  description: SpatialClawSandbox 模块
+  layer: 4
+  aliases:
+  - SpatialClawSandbox
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: agent_mode
+  python_path: common.L4_0_engines.research.spatialclaw.agent
+  class_name: AgentMode
+  module_type: submodule
+  description: AgentMode 模块
+  layer: 4
+  aliases:
+  - AgentMode
+  brain_region: parietal
+  auto_registered: true
+  status: pending_owner
+- module_id: spatial_claw_agent
+  python_path: common.L4_0_engines.research.spatialclaw.agent
+  class_name: SpatialClawAgent
+  module_type: submodule
+  description: SpatialClawAgent 模块
+  layer: 4
+  aliases:
+  - SpatialClawAgent
+  brain_region: parietal
+  auto_registered: true
+  status: pending_owner
+- module_id: spatial_claw_kernel
+  python_path: common.L4_0_engines.research.spatialclaw.kernel
+  class_name: SpatialClawKernel
+  module_type: submodule
+  description: SpatialClawKernel 模块
+  layer: 4
+  aliases:
+  - SpatialClawKernel
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: spatial_claw_tiandao_adapter
+  python_path: common.L4_0_engines.research.spatialclaw.whole_brain_system.adapter
+  class_name: SpatialClawTiandaoAdapter
+  module_type: submodule
+  description: SpatialClawTiandaoAdapter 模块
+  layer: 4
+  aliases:
+  - SpatialClawTiandaoAdapter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: ctc_decoder
+  python_path: common.L4_0_engines.research.tesseract.engine
+  class_name: CTCDecoder
+  module_type: submodule
+  description: CTCDecoder 模块
+  layer: 4
+  aliases:
+  - CTCDecoder
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: adaptive_otsu_filter
+  python_path: common.L4_0_engines.research.tesseract.engine
+  class_name: AdaptiveOtsuFilter
+  module_type: submodule
+  description: AdaptiveOtsuFilter 模块
+  layer: 4
+  aliases:
+  - AdaptiveOtsuFilter
+  brain_region: research
+  auto_registered: true
+  status: pending_owner
+- module_id: liquid_time_constant_neuron_neuron_l4
+  python_path: common.L4_0_engines.research.liquid.neuron
+  class_name: LiquidTimeConstantNeuronNeuronL4
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=liquid_time_constant_neuron_neuron_l4）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: growth_event
+  python_path: common.L4_0_engines.research.manas.growth.policy
+  class_name: GrowthEvent
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=growth_event）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: msa_stats
+  python_path: common.L4_0_engines.research.msa.adapter
+  class_name: MSAStats
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=msa_stats）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: extracted_paper_content
+  python_path: common.L4_0_engines.research.paper.content.extractor
+  class_name: ExtractedPaperContent
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=extracted_paper_content）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: arxiv_paper
+  python_path: common.L4_0_engines.research.paper.discovery.scanner
+  class_name: ArxivPaper
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=arxiv_paper）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: shannon_checkpoint_mgr
+  python_path: common.L4_0_engines.research.shannon.checkpoint.manager
+  class_name: ShannonCheckpointMgr
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=shannon_checkpoint_mgr）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: output_validator_output
+  python_path: common.L4_0_engines.research.shannon.output.validator
+  class_name: OutputValidatorOutput
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=output_validator_output）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: spatial_claw_report
+  python_path: common.L4_0_engines.research.spatialclaw.whole_brain_system.adapter
+  class_name: SpatialClawReport
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=spatial_claw_report）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

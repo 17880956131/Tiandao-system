@@ -1,0 +1,110 @@
+_meta:
+  shard: '133'
+  key: common.L5_0_core.cognitive
+  page:
+  total: 6
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: compute_budget_scheduler
+  python_path: common.L5_0_core.cognitive.resources
+  class_name: ComputeBudgetScheduler
+  module_type: submodule
+  description: ComputeBudgetScheduler 模块
+  layer: 5
+  aliases:
+  - ComputeBudgetScheduler
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: cognitive_degradation_manager
+  python_path: common.L5_0_core.cognitive.resources
+  class_name: CognitiveDegradationManager
+  module_type: submodule
+  description: CognitiveDegradationManager 模块
+  layer: 5
+  aliases:
+  - CognitiveDegradationManager
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: decision_cache
+  python_path: common.L5_0_core.cognitive.resources
+  class_name: DecisionCache
+  module_type: submodule
+  description: DecisionCache 模块
+  layer: 5
+  aliases:
+  - DecisionCache
+  brain_region: decision
+  auto_registered: true
+  status: infra_sink
+- module_id: base_ai_client
+  python_path: common.L5_0_core.cognitive.resources
+  class_name: BaseAIClient
+  module_type: submodule
+  description: BaseAIClient 模块
+  layer: 5
+  aliases:
+  - BaseAIClient
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: ai_client_factory
+  python_path: common.L5_0_core.cognitive.resources
+  class_name: AIClientFactory
+  module_type: submodule
+  description: AIClientFactory 模块
+  layer: 5
+  aliases:
+  - AIClientFactory
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: cognitive_resource_orchestrator
+  python_path: common.L5_0_core.cognitive.resources
+  class_name: CognitiveResourceOrchestrator
+  module_type: submodule
+  description: CognitiveResourceOrchestrator 模块
+  layer: 5
+  aliases:
+  - CognitiveResourceOrchestrator
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: demand_engine
+  python_path: common.L5_0_core.demand_engine
+  class_name: DemandEngine
+  module_type: submodule
+  description: 需求引擎模块
+  layer: 5
+  aliases:
+  - DemandEngine
+  brain_region: cognitive
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - demand_processing
+  requires: []
+  status: active
+- module_id: processor
+  python_path: common.L5_0_core.cognitive.loop.processor
+  class_name: UnifiedCognitiveLoopCognitiveL5
+  module_type: submodule
+  description: UnifiedCognitiveLoopCognitiveL5 模块
+  layer: 5
+  aliases:
+  - UnifiedCognitiveLoopCognitiveL5
+  brain_region: unknown
+  auto_registered: true
+  status: infra_sink
+- module_id: hybrid
+  python_path: common.L5_0_core.cognitive.nlg.hybrid
+  class_name: CognitiveNLGHybrid
+  module_type: submodule
+  description: CognitiveNLGHybrid 模块
+  layer: 5
+  aliases:
+  - CognitiveNLGHybrid
+  brain_region: unknown
+  auto_registered: true
+  status: infra_sink

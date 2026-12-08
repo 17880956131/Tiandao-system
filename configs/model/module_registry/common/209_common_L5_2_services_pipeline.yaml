@@ -1,0 +1,16 @@
+_meta:
+  shard: '209'
+  key: common.L5_2_services.pipeline
+  page: null
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L5_2_services_pipeline_scheduler_bridges
+  python_path: _UNAVAILABLE_bridges
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: unavailable
+  deprecated: true
+  brain_region: association
+  class_name: bridges
+  layer: 5

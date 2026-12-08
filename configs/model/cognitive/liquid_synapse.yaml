@@ -1,0 +1,26 @@
+liquid_synapse:
+  enabled: true
+  perception:
+    alpha: 0.25
+    amplitude: 0.5
+    beta: 10.0
+    decay_stp: 0.95
+    delta_beta: 0.1
+    delta_decay: 1.0
+    delta_enabled: true
+    # [P987] 真实写入开关：翻 true（生产启用）——前向向量化 T 循环真实执行记忆写入
+    delta_write_enabled: true
+    # [P987] 地址式读写口开关：翻 true（生产启用）——真实装配实例外部可用 addr_write/addr_read
+    addr_port_enabled: true
+    dt: 0.1
+    enabled: true
+    facilitation: 0.3
+    growth_enabled: true
+    growth_threshold: 0.6
+    infer_growth: false  # [P420] 推理期不点亮 W_base（可复现）；生长仅训练场景
+    learn_threshold: false
+    spike_threshold: 1.0
+    tau: 0.1
+    tau_base: 20.0
+    tau_min: 2.0
+    th_init: 0.685

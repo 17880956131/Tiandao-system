@@ -1,0 +1,25 @@
+# 数字人操作非侵入纪律配置（P729 配置化收尾——P728 三处硬编码收口）
+# 读取方：src/common/L0_0_adapters/hardware/backend/variants/simulated.py
+# 层级：系统级（第一层 configs/systems/——数字人操作纪律属系统行为）
+# 变更：改本文件即可，无需改代码
+
+# 前台白名单——数字人可操作目标窗口（标题子串，小写匹配）
+# 前台窗口匹配白名单/桌面/无前台 → 允许操作；否则视为用户活跃 → 延迟 → 放弃
+agent_target_titles:
+  - 记事本
+  - notepad
+  - 计算器
+  - calc
+  - 命令提示符
+  - cmd
+  - 运行
+  - 资源管理器
+  - explorer
+
+# 用户活跃延迟等待上限（毫秒）——前台被用户占用时轮询等待，超时放弃操作
+# P728 固定 3 秒 → 配置化；默认 3000（行为与 P728 一致）
+user_active_delay_ms: 3000
+
+# 数字人工作区矩形 (left, top, width, height)——坐标限定
+# null=不限定（主桌面全屏操作，P728 实证行为）；离屏工作区启用后设值限定
+workspace_region: null

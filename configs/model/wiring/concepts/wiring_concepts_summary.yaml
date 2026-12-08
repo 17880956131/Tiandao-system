@@ -1,0 +1,38 @@
+concepts:
+  world_model:
+    name: 世界模型
+    files: 44
+    classes: 65
+    duplicates: 3
+  knowledge_graph:
+    name: 知识图谱
+    files: 33
+    classes: 37
+    duplicates: 9
+  cognitive_matrix:
+    name: 认知矩阵
+    files: 18
+    classes: 18
+    duplicates: 1
+  snn:
+    name: SNN脉冲神经网络
+    files: 31
+    classes: 42
+    duplicates: 2
+optimization_priority:
+- concept: knowledge_graph
+  name: 知识图谱
+  duplicate_count: 9
+  priority: P1
+- concept: world_model
+  name: 世界模型
+  duplicate_count: 3
+  priority: P2
+- concept: snn
+  name: SNN脉冲神经网络
+  duplicate_count: 2
+  priority: P2
+- concept: cognitive_matrix
+  name: 认知矩阵
+  duplicate_count: 1
+  priority: P2

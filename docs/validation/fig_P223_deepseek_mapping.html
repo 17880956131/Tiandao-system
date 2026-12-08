@@ -1,0 +1,69 @@
+<html style="margin:0;padding:0;">
+<div style="background-color:transparent;box-sizing:border-box;">
+  <div style="font-family:'PingFang SC','Microsoft YaHei',sans-serif;padding:4px 2px;box-sizing:border-box;">
+
+    <div style="font-size:15px;font-weight:600;color:#1A1B1C;margin-bottom:2px;">DeepSeek V4.1-Flash → 天道项目参考映射</div>
+    <div style="font-size:12px;color:#6B7280;margin-bottom:12px;">非对称 Causal-Encoder-Decoder（8B 理解 / 16B 生成 / 200B Engram 查表）· 2026-09-10 发布</div>
+
+    <!-- 双栏对比 -->
+    <div style="display:flex;gap:12px;flex-wrap:wrap;box-sizing:border-box;">
+
+      <!-- 左：DeepSeek -->
+      <div style="flex:1 1 300px;min-width:0;padding:12px;background:rgba(158,172,234,0.08);border:1px solid rgba(158,172,234,0.35);border-radius:12px;box-sizing:border-box;">
+        <div style="font-size:13px;font-weight:600;color:#4A4A68;margin-bottom:8px;">DeepSeek V4.1 架构</div>
+
+        <div style="font-size:12px;color:#374151;line-height:1.6;">
+          <div style="padding:6px 8px;background:#FFFFFF;border-radius:8px;margin-bottom:6px;box-sizing:border-box;">
+            <b style="color:#5A5A8A;">8B Causal-Encoder</b> · 理解/建表征<br>
+            <span style="color:#6B7280;">魔改：内部 Causal Masking → 前缀 KV 可跨轮复用</span>
+          </div>
+          <div style="text-align:center;color:#9EACEA;font-size:11px;">↓ 备好 KV Cache（Prefill）</div>
+          <div style="padding:6px 8px;background:#FFFFFF;border-radius:8px;margin:6px 0;box-sizing:border-box;">
+            <b style="color:#5A5A8A;">16B Decoder</b> · 自回归生成<br>
+            <span style="color:#6B7280;">高容量激活压制幻觉（Decode）</span>
+          </div>
+          <div style="padding:6px 8px;background:#FFFFFF;border-radius:8px;box-sizing:border-box;">
+            <b style="color:#5A5A8A;">200B Engram 查表</b><br>
+            <span style="color:#6B7280;">固定搭配词典，降低 Token 计算（552B 中占 200B）</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右：天道项目 -->
+      <div style="flex:1 1 300px;min-width:0;padding:12px;background:rgba(148,216,195,0.08);border:1px solid rgba(148,216,195,0.4);border-radius:12px;box-sizing:border-box;">
+        <div style="font-size:13px;font-weight:600;color:#2F5E50;margin-bottom:8px;">天道项目对应（语言区）</div>
+
+        <div style="font-size:12px;color:#374151;line-height:1.6;">
+          <div style="padding:6px 8px;background:#FFFFFF;border-radius:8px;margin-bottom:6px;box-sizing:border-box;border-left:3px solid #389E0D;">
+            <b style="color:#2F5E50;">HermesEncoder</b> · 理解/意图编码<br>
+            <span style="color:#389E0D;">✅ 本轮：causal_mask 默认 True（对齐魔改）<br>前缀一致性 4.77e-07 → 可前缀缓存</span>
+          </div>
+          <div style="text-align:center;color:#94D8C3;font-size:11px;">↓ 表征 → 认知意识矩阵</div>
+          <div style="padding:6px 8px;background:#FFFFFF;border-radius:8px;margin:6px 0;box-sizing:border-box;border-left:3px solid #8BC8EA;">
+            <b style="color:#2F5E50;">HermesDecoder</b> · 生成<br>
+            <span style="color:#6B7280;">⏳ cross-attention 参数已留未接通（后续专项）</span>
+          </div>
+          <div style="padding:6px 8px;background:#FFFFFF;border-radius:8px;box-sizing:border-box;border-left:3px solid #FAAD14;">
+            <b style="color:#2F5E50;">区级非对称预算</b><br>
+            <span style="color:#389E0D;">✅ 已同构：REGISTRY importance_weight（语言 50%）→ BudgetPlanner → SIOF</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部状态行 -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;box-sizing:border-box;">
+      <div style="flex:1 1 160px;min-width:0;padding:8px 10px;background:rgba(82,196,26,0.08);border-radius:8px;box-sizing:border-box;font-size:12px;color:#389E0D;">
+        ✅ 已落地：HermesEncoder 因果化（P223）
+      </div>
+      <div style="flex:1 1 160px;min-width:0;padding:8px 10px;background:rgba(250,173,20,0.08);border-radius:8px;box-sizing:border-box;font-size:12px;color:#AD6800;">
+        ⏳ 后续：阶段异构精度 / Engram 概念缓存 / Decoder cross-attn / 四头 KV
+      </div>
+      <div style="flex:1 1 160px;min-width:0;padding:8px 10px;background:rgba(158,172,234,0.08);border-radius:8px;box-sizing:border-box;font-size:12px;color:#5A5A8A;">
+        📄 P223 专项文档：docs/validation/
+      </div>
+    </div>
+
+  </div>
+</div>
+</html>

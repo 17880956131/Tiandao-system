@@ -1,0 +1,56 @@
+# 模型架构树索引
+# ============================================
+# 目的：第三方模型架构的分类索引
+# 作用：加载第三方权重时，按架构族查找对应的识别规则和映射规则
+# 规则：加新架构自动更新这里
+# ============================================
+
+_meta:
+  version: "1.0"
+  created: "2026-09-23"
+  description: "第三方模型架构树索引，加载权重时按架构族查找规则"
+  last_updated: "2026-09-23"
+
+# ============================================
+# 架构族分类
+# ============================================
+families:
+
+  # ─── 稠密 Transformer 族 ───
+  dense_transformer:
+    path: "dense/"
+    description: "标准的 Decoder-only Transformer，没有 MoE"
+    subfamilies:
+      - qwen          # 阿里通义千问
+      - llama         # Meta LLaMA
+      - mistral       # Mistral AI
+      - gemma         # Google Gemma
+      - phi           # Microsoft Phi
+      - gpt2          # OpenAI GPT-2
+
+  # ─── 混合专家（MoE）Transformer 族 ───
+  moe_transformer:
+    path: "moe/"
+    description: "混合专家架构，每层有多个专家，稀疏激活"
+    subfamilies:
+      - mixtral       # Mistral MoE 版
+      - deepseek_moe  # DeepSeek MoE 版（细粒度专家 + 共享专家）
+      # auto_discovered/  # 自动发现的新 MoE 架构
+
+  # ─── 多模态族 ───
+  multimodal:
+    path: "multimodal/"
+    description: "视觉编码器、多模态投影层等"
+    subfamilies:
+      - clip          # CLIP 视觉编码器
+      - mmproj        # 多模态投影文件
+
+# ============================================
+# 统计
+# ============================================
+stats:
+  total_architectures: 10
+  dense_count: 6
+  moe_count: 2
+  multimodal_count: 2
+  auto_discovered_count: 0

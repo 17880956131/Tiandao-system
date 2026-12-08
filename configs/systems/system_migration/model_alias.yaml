@@ -1,0 +1,170 @@
+# ══════════════════════════════════════════════════════════════
+#  天道系统 — 模型/类名别名映射表 v1.0
+#
+#  目的：追踪三才四层架构迁移中所有类名的旧→新变化
+#  规则：本文件是类名别名的唯一权威来源
+#
+#  格式:
+#    old_class:          旧类名（可能在多个文件中被引用）
+#    new_class:          新类名
+#    old_module:         旧模块路径
+#    new_module:         新模块路径
+#    status:             renamed | split | merged | not_found
+#    note:               变更说明
+# ══════════════════════════════════════════════════════════════
+
+version: "1.0"
+description: "三才四层架构迁移 — 类名别名映射表"
+
+aliases:
+  # ── 认知矩阵核心 ──
+  - old_class: "CognitiveMatrixUnified"
+    new_class: "CognitiveMatrixCore"
+    old_module: "tiandao.L4_1_models.cognitive.cognitive_matrix_unified"
+    new_module: "common.L4_1_models.matrix.core"
+    status: renamed
+    note: "认知矩阵统一 → 认知矩阵核心"
+
+  - old_class: "get_cognitive_matrix"
+    new_class: "CognitiveMatrixCore"
+    old_module: "tiandao.L4_1_models.cognitive.cognitive_matrix_unified"
+    new_module: "common.L4_1_models.matrix.core"
+    status: renamed
+    note: "工厂函数 → 直接类实例化"
+
+  - old_class: "HilbertConsciousnessSpace"
+    new_class: "HilbertConsciousnessSpace"
+    old_module: "tiandao_modules.core.hilbert_consciousness_space"
+    new_module: "common.L4_1_models.hilbert.consciousness_space"
+    status: renamed
+    note: "类名不变，模块路径变更"
+
+  # ── 编码器 ──
+  - old_class: "VisionEncoder"
+    new_class: "VisionEncoder"
+    old_module: "tiandao_core.models.cognitive.vision_encoder"
+    new_module: "common.L4_1_models.sensory.vision_encoder"
+    status: found
+    note: "类名不变，模块路径变更"
+
+  - old_class: "AudioEncoder"
+    new_class: "AudioEncoder"
+    old_module: "tiandao_core.models.cognitive.audio_models"
+    new_module: "common.L4_1_models.sensory.variants.audio_models"
+    status: found
+    note: "类名不变，模块路径变更"
+
+  - old_class: "TouchEncoder"
+    new_class: "TouchEncoder"
+    old_module: "tiandao_modules.core.unified_multimodal_trainer"
+    new_module: "common.L4_1_models.perception.touch.touch_encoder"
+    status: found
+    note: "类名不变，模块路径变更"
+
+  - old_class: "JEPAEncoder"
+    new_class: "JEPAEncoder"
+    old_module: "tiandao.L4_1_models.cognitive.jepa.world_model.jepa_encoder"
+    new_module: "systems.tiandao.L4_1_models.cognitive.jepa.world_model.jepa_encoder"
+    status: found
+    note: "仅添加 systems. 前缀"
+
+  # ── 训练/融合 ──
+  - old_class: "TextBranch_Internal"
+    new_class: "TextBranch_Internal"
+    old_module: "tiandao_base.core.trunk_pipeline"
+    new_module: "common.L2_0_tools.training.trunk_utils"
+    status: found
+    note: "类名不变，模块路径变更"
+
+  - old_class: "SelfAssemblingModel"
+    new_class: "SelfAssemblingModel"
+    old_module: "tiandao.L4_0_engines.evolution.self_evolving.self_evolving_model"
+    new_module: "systems.tiandao.L4_0_engines.evolution.self_evolving.self.evolving.model"
+    status: found
+    note: "类名不变，模块路径沉积为子目录"
+
+  # ── 意识/希尔伯特 ──
+  - old_class: "TrainableConsciousnessBridge"
+    new_class: "ConsciousnessBridge"
+    old_module: "tiandao_core.core.trainable_consciousness_bridge"
+    new_module: "systems.tiandao.L4_0_engines.cognitive.integrations.bridges.trainable.consciousness"
+    status: renamed
+    note: "类名简化：TrainableConsciousnessBridge → ConsciousnessBridge"
+
+  - old_class: "CognitiveHilbertBridge"
+    new_class: "CognitiveHilbertBridge"
+    old_module: "tiandao_modules.core.hilbert_consciousness_space"
+    new_module: "common.L4_1_models.hilbert.consciousness_space"
+    status: found
+    note: "类名不变，模块路径变更"
+
+  # ── 验证 ──
+  - old_class: "TripleLineVerification"
+    new_class: "TripleLineVerification"
+    old_module: "tiandao_core.models.cognitive.triple_line_verification"
+    new_module: "systems.tiandao.L4_1_models.cognitive.triple.line.verification"
+    status: found
+    note: "类名不变，模块路径沉积为子目录"
+
+  # ── 世界模型 ──
+  - old_class: "SimplifiedWorldModel"
+    new_class: "SimplifiedWorldModel"
+    old_module: "common.L3_0_base.models_cognitive.world_model"
+    new_module: "common.L3_0_base.models_cognitive.world_model.simplified"
+    status: found
+    note: "模块路径细化到子模块"
+
+  # ── 决策 ──
+  - old_class: "GodelDecisionEngine"
+    new_class: "DecisionEngine"
+    old_module: "tiandao.L4_0_engines.research.godel.agent.orchestrator"
+    new_module: "systems.tiandao.L4_0_engines.decision.engine"
+    status: renamed
+    note: "GodelDecisionEngine → DecisionEngine"
+
+  # ── 安全 ──
+  - old_class: "RecursiveSafetyGuard"
+    new_class: "SafetyGuard"
+    old_module: "tiandao.L5_0_core.safety_guard"
+    new_module: "systems.tiandao.L4_0_engines.safety.security.shield"
+    status: renamed
+    note: "SafetyGuard → 功能拆入 safety/security/"
+
+  # ── 已丢失（需要重新实现） ──
+  - old_class: "EmbodiedPipeline"
+    new_class: ""
+    old_module: "tiandao.L5_0_core.embodied_pipeline"
+    new_module: ""
+    status: not_found
+    note: "具身管道 — 功能已集成到其他模块，需要确认是否需要独立重建"
+
+  - old_class: "EmbodiedCamera"
+    new_class: ""
+    old_module: "tiandao.L5_0_core.embodied_camera"
+    new_module: ""
+    status: not_found
+    note: "具身摄像头 — 被 camera_eye 覆盖"
+
+  - old_class: "SentimentEngine"
+    new_class: ""
+    old_module: "tiandao.L5_0_core.sentiment_engine"
+    new_module: ""
+    status: not_found
+    note: "情感引擎 — 完全丢失"
+
+  - old_class: "TripleBridge"
+    new_class: ""
+    old_module: "tiandao.L5_0_core.triple_bridge"
+    new_module: ""
+    status: not_found
+    note: "三重桥 — 完全丢失"
+
+# ══ 全局通用别名规则（类名不变仅模块变）══
+global_alias_rules:
+  - desc: "编码器类名不变 → path 从 tiandao_core/cognitive 变到 common/L4_1_models/sensory"
+    class_pattern: "Encoder$"
+    target_module_prefix: "common.L4_1_models.sensory"
+
+  - desc: "认知矩阵相关 → 从 unified 变到 core/variants"
+    class_pattern: "CognitiveMatrix"
+    target_module_prefix: "common.L4_1_models.matrix"

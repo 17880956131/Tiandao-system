@@ -1,0 +1,19 @@
+# 推理期 OOV/生僻词词向量生成器配置（P439 O1 / P435 §4.2 方向③）
+# 用途：热词直查（P423 活跃子词表）未命中时，用液态突触按"邻域语义种子+语境脉冲"
+#       现场生成 OOV 词向量，补静态词表盲区（生僻词/新词/领域词）
+# 配置名（config_router 自动扫描注册）：model_liquid_oov
+# 接入：src/common/L4_1_models/liquid/oov_generator.py（LiquidOovGenerator）
+# 说明：纯推理期辅助，不参与训练期 CE 打分（P435 接入定位收敛）；
+#       enabled=false 或配置缺失时生成器禁用，调用方回退 UNK（零回归）
+
+description: 推理期 OOV 词向量生成器（液态突触双路之"生成兜底"）
+
+liquid_oov:
+  enabled: true
+  embed_dim: 128          # 词向量维度（对齐语言区 d_model 投影后维度，按需调整）
+  context_amp: 0.01       # 语境调制幅度（推理期微调；P435 实证训练放大 1800 倍，推理期取小）
+  delta_beta: 0.1         # Delta 记忆写入强度
+  delta_decay: 0.99       # Delta 记忆遗忘系数
+  amplitude: 0.5          # 液态突触有效性调制幅度
+  amp_init: 0.3           # 突触权重初始化幅度（P435 v1 教训：必须 ∝ 1/√in_f 防饱和）
+  seed_strategy: neighbor_mean  # 种子策略：neighbor_mean（邻域均值）/ unk_seed（UNK 向量）

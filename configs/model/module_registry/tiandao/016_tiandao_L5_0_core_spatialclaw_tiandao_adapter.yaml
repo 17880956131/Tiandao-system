@@ -1,0 +1,17 @@
+_meta:
+  shard: '016'
+  key: tiandao.L5_0_core.spatialclaw_tiandao_adapter
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L4_0_engines.research.spatialclaw.whole_brain_system.adapter
+  python_path: common.L4_0_engines.research.spatialclaw.whole_brain_system.adapter
+  module_type: submodule
+  description: SpatialClaw天网适配器 - 天网→SpatialClaw桥+5策略全覆盖+三线验证空间线
+  parent_id: tiandao.L5_0_core
+  brain_region: parietal
+  class_name: spatialclaw_tiandao_adapter
+  layer: 5
+  deprecated: true
+  status: infra_sink

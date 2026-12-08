@@ -1,0 +1,18 @@
+_meta:
+  shard: '179'
+  key: common.L5_2_services.webwright
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: webwright_browser_navigation
+  python_path: common.L5_2_services.webwright.browser.adapter.navigation
+  class_name: WebwrightBrowserNavigation
+  module_type: submodule
+  description: WebwrightBrowserNavigation 模块
+  layer: 5
+  aliases:
+  - WebwrightBrowserNavigation
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

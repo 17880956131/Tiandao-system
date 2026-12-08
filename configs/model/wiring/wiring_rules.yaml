@@ -1,0 +1,2499 @@
+- id: turboquant_memory_optimization
+  source: cognition_core
+  target: memory_system
+  via: transform
+  priority: 65
+  intent: 认知矩阵 → TurboQuant量化优化 → 内存系统
+  pyramid_direction: down
+- id: model_fusion_pipeline
+  source: cognition_core
+  target: model_registry
+  via: fuse
+  priority: 66
+  intent: 多模型 → ModelFusion融合 → 统一模型
+  pyramid_direction: down
+- id: external_teacher_guidance
+  source: cognition_core
+  target: verification_system
+  via: invoke
+  priority: 67
+  intent: 外部教师 → TeacherGuidedVerification → 验证反馈
+  pyramid_direction: down
+- id: mcp_protocol_bridge
+  source: cognition_core
+  target: external_tools
+  via: transform
+  priority: 68
+  intent: 认知状态 → MCP协议 → 外部工具调用
+  pyramid_direction: down
+- id: cognitive_integrator_fuse
+  source: cognition_core
+  target: multi_system
+  via: fuse
+  priority: 69
+  intent: 多系统状态 → CognitiveIntegrator → 统一认知
+  pyramid_direction: same
+- id: permission_system_gate
+  source: cognition_core
+  target: security_service
+  via: gate
+  priority: 70
+  intent: 认知决策 → PermissionSystem → 安全门控
+  pyramid_direction: down
+- id: hybrid_retrieval_flow
+  source: cognition_core
+  target: knowledge_base
+  via: invoke_chain
+  priority: 71
+  intent: 认知查询 → HybridRetriever → 知识检索
+  pyramid_direction: down
+- id: semantic_bridge_align
+  source: cognition_core
+  target: embedding_space
+  via: align
+  priority: 72
+  intent: 认知状态 → SemanticBridge → 语义嵌入对齐
+  pyramid_direction: down
+- id: subpixel_registration_flow
+  source: vision_system
+  target: perception_service
+  via: transform
+  priority: 73
+  intent: 原始图像 → SubPixelRegistration → 亚像元配准
+  pyramid_direction: down
+- id: ancps_noise_immunity
+  source: vision_system
+  target: security_service
+  via: gate
+  priority: 74
+  intent: 图像特征 → ANCPSEngine → 噪声免疫检测
+  pyramid_direction: down
+- id: perception_to_knowledge
+  source: perception_service
+  target: knowledge_service
+  via: transform
+  priority: 10
+  intent: 感知特征 → 知识采集入口
+  pyramid_direction: down
+- id: knowledge_to_cognition
+  source: knowledge_service
+  target: cognition_core
+  via: fuse
+  priority: 20
+  intent: 知识向量 → 认知矩阵融合
+  pyramid_direction: down
+- id: perception_to_cognition
+  source: perception_service
+  target: cognition_core
+  via: fuse
+  priority: 15
+  intent: 感知特征 → 认知矩阵直接融合
+  pyramid_direction: down
+- id: cognition_to_execution
+  source: cognition_core
+  target: execution_service
+  via: invoke_chain
+  priority: 30
+  intent: 认知决策 → 任务执行流水线
+  pyramid_direction: down
+- id: cognition_to_security
+  source: cognition_core
+  target: security_service
+  via: invoke
+  priority: 25
+  intent: 认知状态 → 安全约束检查
+  pyramid_direction: down
+- id: security_coalition
+  source: security_service
+  target: execution_service
+  via: invoke
+  priority: 35
+  intent: 安全约束 → 执行控制（组内协同通过内部路由）
+  pyramid_direction: same
+- id: monitoring_observe_all
+  source: monitoring_service
+  target:
+  - perception_service
+  - knowledge_service
+  - cognition_core
+  - security_service
+  - execution_service
+  via: invoke
+  priority: 100
+  intent: 流轨迹监控横切观察各功能组
+  pyramid_direction: same
+- id: infra_serve_all
+  source: infra_service
+  target:
+  - perception_service
+  - knowledge_service
+  - cognition_core
+  - security_service
+  - execution_service
+  - monitoring_service
+  via: registry
+  priority: 0
+  intent: 基础设施为各组提供组件加载与注册
+  pyramid_direction: down
+- id: cognitive_to_execution_composite
+  source: cognitive_capability
+  target: execution_capability
+  via: invoke_chain
+  priority: 30
+  intent: 认知能力包 → 执行能力包（端到端认知执行链路）
+  pyramid_direction: same
+- id: execution_to_evolution_feedback
+  source: execution_capability
+  target: evolution_capability
+  via: invoke
+  priority: 40
+  intent: 执行结果反馈 → 进化引擎（闭环自进化）
+  pyramid_direction: up
+  pyramid_rationale: 执行层结果反馈给进化引擎属于闭环自进化回路，不是常规架构调用
+- id: infra_supports_all_capabilities
+  source: infra_support
+  target:
+  - cognitive_capability
+  - execution_capability
+  - research_toolkit
+  via: registry
+  priority: 5
+  intent: 基础设施包为所有能力包提供加载器/工具/流式支持
+  pyramid_direction: up
+  pyramid_rationale: L2 基础设施层向 L4+ 能力包提供注册服务——这是 DI/注册模式，不是架构层级调用
+- id: research_feeds_cognitive
+  source: research_toolkit
+  target: cognitive_capability
+  via: fuse
+  priority: 15
+  intent: 研究工具集产出 → 认知能力包融合（实验结果注入认知矩阵）
+  pyramid_direction: up
+  pyramid_rationale: L2 研究工具的实验结果向上游 L4 认知矩阵注入——数据喂养模式，不是架构调用
+- id: bootstrap_subscription_bridge
+  source: bootstrap_initiator
+  target: perception_service
+  via: invoke
+  priority: 5
+  intent: 'P493: 感知订阅管道装配（bootstrap_subscriptions）纳入装配排列，感知模块前初始化——解决此前在主流程后期调用晚于感知启动的时序冲突'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_0_engines.cognitive.perception.subscription
+    class_name: PerceptionSubscriptionManager
+    target_attr: _extension_modules
+    target_key: perception_subscription_manager
+    skip_init: true
+    init_args: {}
+    post_init: factory_subscription_bridge
+    description: 感知订阅管道装配（P493，Kahn 拓扑感知前初始化）
+- id: bootstrap_lif_neuron_array
+  source: bootstrap_initiator
+  target: neuron_foundation
+  via: invoke
+  priority: 1
+  intent: 'P0-01: LIFNeuronArray 初始化（替代 bootstrap.py L707-L713）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.snn.component_set.variants.lif_neurons
+    class_name: LIFNeuronArray
+    target_attr: _extension_modules
+    target_key: lif_neuron_array
+    init_args:
+      num_neurons: 100
+      tau: 20.0
+      threshold: 1.0
+      refractory_period: 5.0
+    description: LIFNeuronArray(100神经元, tau=20)
+- id: bootstrap_adaptive_lif
+  source: bootstrap_initiator
+  target: neuron_foundation
+  via: invoke
+  priority: 2
+  intent: 'P0-02: AdaptiveLIFNeuron 初始化（替代 bootstrap.py L715-L720）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.snn.component_set.variants.lif_neurons
+    class_name: AdaptiveLIFNeuron
+    target_attr: _extension_modules
+    target_key: adaptive_lif_neuron
+    init_args:
+      tau: 20.0
+      threshold: 1.0
+      adaptive_threshold: true
+    description: AdaptiveLIFNeuron(自适应阈值)
+- id: bootstrap_stdp_learning
+  source: bootstrap_initiator
+  target: neuron_foundation
+  via: invoke
+  priority: 3
+  intent: 'P0-03: STDPLearningRule 初始化（替代 bootstrap.py L722-L728）'
+  pyramid_direction: down
+  component:
+    variant_family: stdp_learning_rule
+    variant_name: standard
+    target_attr: _extension_modules
+    target_key: stdp_learning
+    init_args:
+      input_dim: 128
+      output_dim: 128
+      tau_pre: 20.0
+      tau_post: 20.0
+      a_plus: 0.01
+      a_minus: 0.012
+    description: STDPLearningRule(128→128, Hebbian可塑性)
+- id: bootstrap_pulse_encoder
+  source: bootstrap_initiator
+  target: neuron_foundation
+  via: invoke
+  priority: 4
+  intent: 'P0-04: PulseEncoder 初始化（替代 bootstrap.py L730-L736）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.snn.spike.pulse_encoder
+    class_name: PulseEncoder
+    target_attr: _extension_modules
+    target_key: pulse_encoder
+    init_args:
+      time_steps: 10
+      max_frequency: 1.0
+    description: PulseEncoder(10步, 连续→脉冲)
+- id: bootstrap_horizontal_liquid
+  source: bootstrap_initiator
+  target: liquid_state_system
+  via: invoke
+  priority: 5
+  intent: 'P0-05: HorizontalLiquidNeurons 初始化（替代 bootstrap.py L740-L746）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.liquid.variants.horizontal
+    class_name: HorizontalLiquidNeurons
+    target_attr: _extension_modules
+    target_key: horizontal_liquid
+    init_args:
+      input_dim: 128
+    description: HorizontalLiquidNeurons(跨模态横向整合)
+- id: bootstrap_vertical_liquid
+  source: bootstrap_initiator
+  target: liquid_state_system
+  via: invoke
+  priority: 6
+  intent: 'P0-06: VerticalLiquidNeurons 初始化（替代 bootstrap.py L748-L754）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.liquid.variants.vertical
+    class_name: VerticalLiquidNeurons
+    target_attr: _extension_modules
+    target_key: vertical_liquid
+    init_args:
+      input_dim: 128
+    description: VerticalLiquidNeurons(双向注意力+序列深度流)
+- id: bootstrap_liquid_coordination
+  source: bootstrap_initiator
+  target: liquid_state_system
+  via: invoke
+  priority: 7
+  intent: 'P0-07: LiquidCoordinationEngine 初始化（替代 bootstrap.py L756-L762）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.liquid.variants.coordination
+    class_name: LiquidCoordinationEngine
+    target_attr: _extension_modules
+    target_key: liquid_coordination
+    init_args: {}
+    description: LiquidCoordinationEngine(水平×垂直整合)
+- id: bootstrap_liquid_cognitive_bridge
+  source: bootstrap_initiator
+  target: liquid_state_system
+  via: invoke
+  priority: 8
+  intent: 'P0-08: LiquidCognitiveBridge 初始化（替代 bootstrap.py L764-L770）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.liquid.variants.cognitive_bridge
+    class_name: LiquidCognitiveBridge
+    target_attr: _extension_modules
+    target_key: liquid_cognitive_bridge
+    init_args:
+      entity_dim: 64
+      state_dim: 64
+    description: LiquidCognitiveBridge(脉冲→认知矩阵)
+- id: bootstrap_spiking_cnn
+  source: bootstrap_initiator
+  target: neuron_foundation
+  via: invoke
+  priority: 9
+  intent: 'P0-09: SpikingCNN 初始化（替代 bootstrap.py L540-L546）'
+  pyramid_direction: down
+  component:
+    variant_family: spiking_cnn_encoder
+    variant_name: standard
+    target_attr: _extension_modules
+    target_key: spiking_cnn
+    init_args:
+      num_classes: 64
+    description: SpikingCNN(脉冲视觉编码)
+- id: bootstrap_hilbert_space
+  source: bootstrap_initiator
+  target: matrix_core
+  via: invoke
+  priority: 10
+  intent: 'P0-10: HilbertConsciousnessSpace 初始化（替代 bootstrap.py L363-L388）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.hilbert.consciousness_space
+    class_name: HilbertConsciousnessSpace
+    target_attr: H
+    target_key: null
+    init_args:
+      dim: 64
+    description: Hilbert(64D)
+    post_init: register_concepts
+- id: bootstrap_dual_cognitive
+  source: bootstrap_initiator
+  target: matrix_core
+  via: invoke
+  priority: 12
+  intent: 'P0-11: ConsciousCognitiveMatrix 初始化（替代 bootstrap.py L609-L633）'
+  pyramid_direction: down
+  component:
+    variant_family: cognitive_matrix_core
+    variant_name: standard
+    target_attr: dual_cognitive
+    target_key: null
+    init_args:
+      entity_dim: 64
+      relation_dim: 32
+      state_dim: 128
+    description: CognitiveMatrixCore(认知矩阵核心)
+    post_init: bind_brain_fluid
+- id: bootstrap_brain_fluid
+  source: bootstrap_initiator
+  target: brain_fluid_orchestrator
+  via: invoke
+  priority: 11
+  intent: 'P0-12: BrainFluidOrchestrator 初始化（替代 bootstrap.py L600-L607）'
+  pyramid_direction: down
+  component:
+    variant_family: brain_fluid_orchestrator
+    variant_name: standard
+    target_attr: _extension_modules
+    target_key: brain_fluid
+    init_args:
+      entity_dim: 64
+      state_dim: 64
+    description: BrainFluidOrchestrator(SNN脑液编排)
+- id: bootstrap_working_memory
+  source: bootstrap_initiator
+  target: matrix_processors
+  via: invoke
+  priority: 13
+  intent: 'P0-13: WorkingMemoryBuffer + GABA 初始化（替代 bootstrap.py L391-L410）'
+  pyramid_direction: down
+  component:
+    variant_family: working_memory_buffer
+    variant_name: standard
+    class_name_extra:
+      gaba: GABAInhibitoryNetwork
+      dual_memory: DualHilbertMemory
+    target_attr: working_memory
+    target_key: null
+    init_args:
+      capacity: 12
+      decay_rate: 0.07
+    description: WorkingMemoryBuffer(12槽) + GABA + DualHilbertMemory
+    extra_init:
+      gaba:
+        target_sparsity: 0.3
+        inhibition_strength: 0.4
+      dual_memory:
+        semantic_decay: 0.008
+        episodic_decay: 0.15
+        max_episodes: 50
+    post_init: seed_dual_memory
+- id: bootstrap_vision_encoder
+  source: bootstrap_initiator
+  target: sensory_input
+  via: invoke
+  priority: 14
+  intent: 'P1-01: VisionEncoder 初始化（替代 bootstrap.py L453-L461）'
+  pyramid_direction: down
+  component:
+    variant_family: vision_encoder
+    variant_name: sensory
+    target_attr: vision_encoder
+    target_key: null
+    init_args:
+      model_type: lightweight
+    description: VisionEncoder(lightweight)
+- id: bootstrap_audio_encoder
+  source: bootstrap_initiator
+  target: sensory_input
+  via: invoke
+  priority: 15
+  intent: 'P1-02: AudioEncoder 初始化（替代 bootstrap.py L463-L471）'
+  pyramid_direction: down
+  component:
+    variant_family: audio_encoder_sensory
+    variant_name: standard
+    target_attr: audio_encoder
+    target_key: null
+    init_args:
+    - 80
+    - 512
+    - 256
+    description: AudioEncoder(80,512,256)
+- id: bootstrap_touch_encoder
+  source: bootstrap_initiator
+  target: sensory_input
+  via: invoke
+  priority: 16
+  intent: 'P1-03: TouchEncoder 初始化（替代 bootstrap.py L473-L481）'
+  pyramid_direction: down
+  component:
+    variant_family: touch_encoder_sensory
+    variant_name: standard
+    target_attr: _extension_modules
+    target_key: touch_encoder
+    init_args:
+    - 64
+    - 128
+    - 256
+    description: TouchEncoder(64,128,256)
+- id: bootstrap_env_sensor
+  source: bootstrap_initiator
+  target: sensory_input
+  via: invoke
+  priority: 17
+  intent: 'P1-04: EnvironmentSensor 初始化（环境传感器）'
+  pyramid_direction: down
+  component:
+    variant_family: env_sensor_device
+    variant_name: standard
+    target_attr: _extension_modules
+    target_key: env_sensor
+    description: EnvironmentSensor(环境传感器)
+- id: bootstrap_reflection_signature
+  source: bootstrap_initiator
+  target: cognitive_core
+  via: invoke
+  priority: 18
+  intent: 'P1-05: ReflectionSignature 初始化（反射签名）'
+  pyramid_direction: down
+  component:
+    variant_family: reflection_engine_loop
+    variant_name: standard
+    target_attr: _extension_modules
+    target_key: reflection_signature
+    description: ReflectionSignature(反射签名)
+- id: bootstrap_self_organizing
+  source: bootstrap_initiator
+  target: cognitive_core
+  via: invoke
+  priority: 19
+  intent: 'P1-06: SelfOrganizingSystem 初始化（自组织系统）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_0_engines.evolution.self_evolving.self.evolving.pipeline
+    class_name: SelfOrganizingSystem
+    target_attr: _extension_modules
+    target_key: self_organizing
+    description: SelfOrganizingSystem(自组织系统)
+- id: bootstrap_fusion_weight
+  source: bootstrap_initiator
+  target: attention_gating
+  via: invoke
+  priority: 20
+  intent: 'P1-07: FusionWeight 初始化（多模态融合权重）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.core.fusion_weight
+    class_name: FusionWeight
+    target_attr: _extension_modules
+    target_key: fusion_weight
+    description: FusionWeight(多模态融合权重)
+- id: bootstrap_align_fc
+  source: bootstrap_initiator
+  target: attention_gating
+  via: invoke
+  priority: 21
+  intent: 'P1-08: AlignFC 初始化（特征对齐）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.core.align_fc
+    class_name: AlignFC
+    target_attr: _extension_modules
+    target_key: align_fc
+    description: AlignFC(特征对齐)
+- id: bootstrap_four_head_attention
+  source: bootstrap_initiator
+  target: attention_gating
+  via: invoke
+  priority: 17
+  intent: 'P1-04: FourHeadAttention 初始化（替代 bootstrap.py L548-L555）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.transformer.four.head.compat
+    class_name: FourHeadAttention
+    target_attr: _extension_modules
+    target_key: four_head_attention
+    init_args:
+      d_model: 256
+      d_k: 32
+      num_heads: 8
+      dropout: 0.1
+    description: FourHeadAttention(d_model=256)
+- id: bootstrap_universal_subspace
+  source: bootstrap_initiator
+  target: multimodal_association
+  via: invoke
+  priority: 18
+  intent: 'P1-05: UniversalSubspace 初始化（替代 bootstrap.py L557-L565）'
+  pyramid_direction: down
+  component:
+    variant_family: universal_subspace_projector
+    variant_name: standard
+    target_attr: _extension_modules
+    target_key: universal_subspace
+    init_args:
+      subspace_dim: 64
+      num_heads: 4
+      projection_depth: 2
+    description: UniversalSubspace(subspace_dim=64)
+- id: bootstrap_jepa_encoder
+  source: bootstrap_initiator
+  target: encoding_cortex
+  via: invoke
+  priority: 19
+  intent: 'P1-06: JEPAEncoder 初始化（替代 bootstrap.py L567-L574）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.cognitive.jepa.world_model.jepa_encoder
+    class_name: JEPAEncoder
+    target_attr: _extension_modules
+    target_key: jepa_encoder
+    init_args:
+      visual_dim: 64
+      embedding_dim: 128
+    description: JEPAEncoder(visual_dim=64)
+- id: bootstrap_hippocampus
+  source: bootstrap_initiator
+  target: knowledge_memory_system
+  via: invoke
+  priority: 20
+  intent: 'P1-07: Hippocampus 初始化（替代 bootstrap.py L662-L671）'
+  pyramid_direction: down
+  component:
+    variant_family: hippocampus_memory
+    variant_name: standard
+    target_attr: _extension_modules
+    target_key: hippocampus
+    init_args:
+      episodic_buffer_size: 20
+      consolidate_every: 5
+    description: Hippocampus(episodic_buffer=20)
+- id: bootstrap_dopamine
+  source: bootstrap_initiator
+  target: reinforcement_system
+  via: invoke
+  priority: 21
+  intent: 'P1-08: Dopamine 初始化（替代 bootstrap.py L673-L680）'
+  pyramid_direction: down
+  component:
+    variant_family: dopamine_reward
+    variant_name: standard
+    target_attr: _extension_modules
+    target_key: dopamine
+    init_args:
+      gamma: 0.9
+      alpha: 0.1
+    description: Dopamine(gamma=0.9)
+- id: bootstrap_cerebellum
+  source: bootstrap_initiator
+  target: cerebellum_system
+  via: invoke
+  priority: 22
+  intent: 'P1-09: Cerebellum 初始化（替代 bootstrap.py L682-L689）'
+  pyramid_direction: down
+  component:
+    variant_family: cerebellum_refine
+    variant_name: standard
+    target_attr: _extension_modules
+    target_key: cerebellum
+    init_args:
+      state_dim: 64
+      memory_depth: 4
+    description: Cerebellum(state_dim=64)
+- id: bootstrap_motor_cortex
+  source: bootstrap_initiator
+  target: motor_system
+  via: invoke
+  priority: 23
+  intent: 'P1-10: MotorCortex 初始化（替代 bootstrap.py L691-L703）'
+  pyramid_direction: down
+  component:
+    variant_family: motor_cortex_plan
+    variant_name: standard
+    class_name_extra:
+      action_executor: ActionExecutor
+    target_attr: _extension_modules
+    target_key: motor_cortex
+    init_args:
+      state_dim: 64
+      output_dim: 64
+    description: MotorCortex(state_dim=64) + ActionExecutor
+- id: bootstrap_amygdala_emotion
+  source: bootstrap_initiator
+  target: amygdala_system
+  via: invoke
+  priority: 24
+  intent: 'P1-11: AmygdalaEmotionModule 初始化（替代 bootstrap.py L774-L780）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.emotion.amygdala
+    class_name: AmygdalaEmotionModule
+    target_attr: _extension_modules
+    target_key: amygdala
+    init_args:
+      emotion_dim: 64
+      fast_path_enabled: true
+      td_alpha: 0.1
+      td_gamma: 0.9
+    description: AmygdalaEmotionModule(VAD情感编码)
+- id: bootstrap_cerebellum_cmac
+  source: bootstrap_initiator
+  target: cerebellum_system
+  via: invoke
+  priority: 25
+  intent: 'P1-12: CerebellumCMAC 初始化（替代 bootstrap.py L782-L788）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.cerebellum.cmac
+    class_name: CerebellumCMACController
+    target_attr: _extension_modules
+    target_key: cerebellum_cmac
+    init_args:
+      input_dim: 64
+      output_dim: 64
+      learning_rate: 0.01
+      tile_count: 32
+      weight_count: 256
+    description: CerebellumCMAC(LMS在线修正)
+- id: bootstrap_sleep_consolidation
+  source: bootstrap_initiator
+  target: sleep_system
+  via: invoke
+  priority: 26
+  intent: 'P1-13: SleepConsolidation 初始化（替代 bootstrap.py L790-L796）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.sleep.consolidation
+    class_name: SleepConsolidationSystem
+    target_attr: _extension_modules
+    target_key: sleep_consolidation
+    init_args:
+      sleep_duration: 20
+      awake_threshold: 100
+      ewc_lambda: 0.1
+      decay_rate: 0.9
+      prune_threshold: 0.001
+    description: SleepConsolidation(EWC+回放+突触缩放)
+- id: bootstrap_web_fetcher
+  source: bootstrap_initiator
+  target: execution_service
+  via: invoke
+  priority: 21
+  intent: 'P1-14: RealWebFetcher 初始化'
+  pyramid_direction: down
+  component:
+    variant_family: web_fetcher_real
+    variant_name: standard
+    target_attr: _extension_modules
+    target_key: web_fetcher
+    init_args:
+      max_results: 3
+      timeout: 8.0
+    description: RealWebFetcher(联网搜索)
+- id: bootstrap_snn_processor
+  source: bootstrap_initiator
+  target: matrix_processors
+  via: invoke
+  priority: 22
+  intent: 'P1-15: SNNProcessor 初始化'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.snn.processor
+    class_name: SNNProcessor
+    target_attr: _extension_modules
+    target_key: snn_processor
+    init_args:
+      time_steps: 8
+    description: SNNProcessor(脉冲神经网络处理器)
+- id: bootstrap_multimodal_integration
+  source: bootstrap_initiator
+  target: multimodal_system
+  via: invoke
+  priority: 23
+  intent: 'P1-16: MultimodalIntegration 初始化'
+  pyramid_direction: down
+  component:
+    import_path: common.L3_0_base.models_multimodal.multimodal_integration
+    class_name: MultimodalIntegration
+    target_attr: _extension_modules
+    target_key: multimodal_integration
+    init_args:
+      config: {}
+    description: MultimodalIntegration(多模态融合)
+- id: bootstrap_emotion_modulator
+  source: bootstrap_initiator
+  target: emotional_system
+  via: invoke
+  priority: 24
+  intent: 'P1-17: EmotionModulator 初始化'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.tts.emotion_modulator
+    class_name: EmotionModulator
+    target_attr: _extension_modules
+    target_key: emotion_modulator
+    init_args: {}
+    description: EmotionModulator(情感调节)
+- id: bootstrap_world_model_factory
+  source: bootstrap_initiator
+  target: world_model_system
+  via: invoke
+  priority: 25
+  intent: 'P1-18: WorldModelFactory 初始化'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.world_model.core.factory
+    class_name: WorldModelFactory
+    target_attr: _extension_modules
+    target_key: world_model_factory
+    init_args: {}
+    description: WorldModelFactory(世界模型工厂)
+- id: bootstrap_dream_time_model
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 26
+  intent: 'P1-19: DreamTimeModel 初始化'
+  pyramid_direction: down
+  component:
+    variant_family: dream_time
+    variant_name: standard
+    target_attr: _extension_modules
+    target_key: dream_time_model
+    init_args:
+      dim: 64
+      curiosity_threshold: 0.1
+    description: DreamTimeModel(梦境时间膨胀)
+- id: bootstrap_thalamus
+  source: bootstrap_initiator
+  target: sensory_system
+  via: invoke
+  priority: 27
+  intent: 'P1-20: Thalamus 初始化'
+  pyramid_direction: down
+  component:
+    variant_family: thalamus_relay
+    variant_name: standard
+    target_attr: _extension_modules
+    target_key: thalamus
+    init_args:
+      input_dim: 64
+    description: Thalamus(丘脑-感觉门控)
+- id: bootstrap_basal_ganglia
+  source: bootstrap_initiator
+  target: decision_system
+  via: invoke
+  priority: 28
+  intent: 'P1-21: BasalGanglia 初始化'
+  pyramid_direction: down
+  component:
+    variant_family: basal_ganglia_action
+    variant_name: standard
+    target_attr: _extension_modules
+    target_key: basal_ganglia
+    init_args:
+      max_candidates: 20
+      num_selected: 3
+    description: BasalGanglia(基底节-动作选择)
+- id: bootstrap_cognitive_weight_stack
+  source: bootstrap_initiator
+  target: weight_management
+  via: invoke
+  priority: 29
+  intent: 'P2-01: CognitiveWeightStack 初始化（多代权重叠加）'
+  pyramid_direction: down
+  component:
+    import_path: common.L2_0_tools.modeling.weights.cognitive_stack
+    class_name: CognitiveWeightStack
+    target_attr: _cognitive_stack
+    target_key: null
+    init_args:
+      max_generations: 5
+      blend_method: weighted_sum
+      alpha_decay: 0.8
+    description: CognitiveWeightStack(认知权重世代堆栈)
+    post_init: load_generations_from_registry
+- id: bootstrap_cognitive_consistency_loss
+  source: bootstrap_initiator
+  target: loss_functions
+  via: invoke
+  priority: 30
+  intent: 'P2-02: CognitiveConsistencyLoss 初始化（认知一致性损失）'
+  pyramid_direction: down
+  component:
+    import_path: common.L2_0_tools.modeling.losses.cognitive_consistency
+    class_name: CognitiveConsistencyLoss
+    target_attr: _generational_loss
+    target_key: null
+    init_args:
+      consistency_weight: 0.1
+      diversity_weight: 0.01
+      ewc_weight: 0.05
+      temperature: 2.0
+      history_decay: 0.8
+    description: CognitiveConsistencyLoss(认知一致性损失)
+- id: bootstrap_sensor_acquisition
+  source: bootstrap_initiator
+  target: hardware_sensors
+  via: invoke
+  priority: 31
+  intent: 'P2-03: SensorAcquisitionOrchestrator 初始化（物理传感器采集编排）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_0_engines.hardware.sensors.acquisition.orchestrator
+    class_name: SensorAcquisitionOrchestrator
+    target_attr: _sensor_acquisition
+    target_key: null
+    init_args:
+      camera_id: 0
+      camera_fps: 10.0
+      audio_chunk_duration: 0.1
+      touch_poll_hz: 20.0
+      enable_camera: true
+      enable_microphone: true
+      enable_touchpad: true
+      buffer_size: 200
+    description: SensorAcquisitionOrchestrator(物理传感器采集编排器)
+- id: bootstrap_sensory_self_supervised
+  source: bootstrap_initiator
+  target: training_tools
+  via: invoke
+  priority: 32
+  intent: 'P2-04: SensorySelfSupervisedComponent 初始化（传感器自监督训练器）'
+  pyramid_direction: down
+  component:
+    import_path: common.L2_0_tools.training.sensory_self_supervised
+    class_name: SensorySelfSupervisedComponent
+    target_attr: _sensory_self_supervised
+    target_key: null
+    init_args:
+      model_orchestrator: null
+      device: auto
+      lr: 0.0001
+      batch_size: 8
+      train_interval: 2.0
+      min_samples_before_train: 16
+      generation_commit_steps: 100
+    description: SensorySelfSupervisedComponent(传感器自监督训练器)
+    post_init: bind_sensor_pool_and_cognitive_stack
+- id: dba_sensory_input
+  source: sensory_input
+  target: encoding_cortex
+  via: transform
+  priority: 50
+  intent: 'DBA sensory_input → encoding: 感觉输入编码（wiring_groups 驱动）'
+  pyramid_direction: down
+- id: dba_association
+  source: matrix_processors
+  target:
+  - knowledge_memory_system
+  - world_model_system
+  - metacognition_system
+  via: invoke
+  priority: 50
+  intent: 'DBA association: 知识检索+世界模拟+内省（wiring_groups 驱动）'
+  pyramid_direction: down
+- id: dba_decision
+  source: decision_system
+  target: motor_system
+  via: invoke
+  priority: 50
+  intent: 'DBA decision: 价值评估+策略选择（wiring_groups 驱动）'
+  pyramid_direction: down
+- id: dba_output
+  source:
+  - language_system
+  - motor_system
+  target: reinforcement_system
+  via: invoke_chain
+  priority: 50
+  intent: 'DBA output: 语言生成+动作执行（wiring_groups 驱动）'
+  pyramid_direction: down
+- id: dba_feedback
+  source: reinforcement_system
+  target:
+  - neuron_foundation
+  - liquid_state_system
+  via: invoke
+  priority: 50
+  intent: 'DBA feedback: 奖励→STDP→塑性→记忆巩固（wiring_groups 驱动）'
+  pyramid_direction: down
+- id: integration_claw_to_intent
+  source: claw_integration
+  target: intent_router
+  via: invoke
+  priority: 45
+  intent: Claw-Code AgentOrchestrator → IntentRouter 升级（NL路由智能化）
+  pyramid_direction: down
+- id: integration_claw_to_safety
+  source: claw_integration
+  target: safety_system
+  via: invoke
+  priority: 46
+  intent: Claw-Code PermissionPipeline → SafetyBase（四级权限管线）
+  pyramid_direction: down
+- id: integration_shannon_to_orchestrator
+  source: shannon_engine
+  target: orchestrator
+  via: invoke_chain
+  priority: 47
+  intent: Shannon DAG管道 → 认知编排器（五阶段11Agent流水线）
+  pyramid_direction: down
+- id: integration_health_to_monitor
+  source: health_monitor
+  target: monitoring_service
+  via: invoke
+  priority: 48
+  intent: BootHealth → 监控服务（启动/配置/引擎健康状态上报）
+  pyramid_direction: down
+- id: integration_codegraph_to_cognitive
+  source: codegraph_engine
+  target: cognition_core
+  via: fuse
+  priority: 49
+  intent: CodeGraph 语义桥接 → 认知矩阵（代码符号→概念嵌入）
+  pyramid_direction: down
+- id: integration_opencli_to_execution
+  source: opencli_engine
+  target: execution_service
+  via: invoke
+  priority: 50
+  intent: OpenCLI → 执行服务（多格式输出/模块管理）
+  pyramid_direction: down
+- id: integration_modules_bridge
+  source: integrated_modules_bridge
+  target:
+  - event_bus
+  - hallucination_suppressor
+  - output_validator
+  - meta_cognition
+  - brain_fluid
+  - execution_guard
+  via: invoke
+  priority: 51
+  intent: IntegratedModulesBridge → 六组件初始化（配置驱动替代硬编码bootstrap）
+  pyramid_direction: down
+- id: bridge_to_training_pipeline
+  source: integrated_modules_bridge
+  target: training_pipeline
+  via: invoke_chain
+  priority: 52
+  intent: 集成桥 → 训练流水线（验证→事件→脑液→元认知闭环）
+  pyramid_direction: down
+- id: trainer_data_flow
+  source: trainer_config
+  target: data_pipeline
+  via: transform
+  priority: 53
+  intent: 训练配置 → 数据管道（批次划分/分词/加载）
+  pyramid_direction: down
+- id: trainer_forward_loop
+  source: data_pipeline
+  target: trainer_core
+  via: invoke_chain
+  priority: 54
+  intent: 数据管道 → 前向传播 → 训练循环 → 模型评估
+  pyramid_direction: down
+- id: retrieval_knowledge_flow
+  source: knowledge_query
+  target: hybrid_retriever
+  via: transform
+  priority: 55
+  intent: 知识查询 → 混合检索 → 语义桥接
+  pyramid_direction: down
+- id: optimization_core_flow
+  source: quant_optimizer
+  target: model_fusion
+  via: fuse
+  priority: 56
+  intent: 量化优化 → 模型融合 → 外部教导验证
+  pyramid_direction: down
+- id: core_models_align_flow
+  source: align_fc
+  target: fusion_weight
+  via: transform
+  priority: 57
+  intent: 特征对齐 → 融合权重 → SelfAssemblingModel
+  pyramid_direction: down
+- id: protocol_mcp_flow
+  source: mcp_protocol
+  target: permission_system
+  via: gate
+  priority: 58
+  intent: MCP协议 → 安全沙箱权限检查 → 认知集成器
+  pyramid_direction: down
+- id: vision_subpixel_flow
+  source: cyclic_shift_matrix
+  target: ancps_engine
+  via: transform
+  priority: 59
+  intent: 循环移位矩阵 → ANCPS互功率谱 → 非匹配抑制
+  pyramid_direction: down
+- id: kg_builder_flow
+  source: entity_extractor
+  target: relation_extractor
+  via: fuse
+  priority: 60
+  intent: 实体抽取 → 关系抽取 → 知识融合 → KGSelfBuilder
+  pyramid_direction: down
+- id: wave_monitor_safety_flow
+  source: wave_diff_analyzer
+  target: safety_system
+  via: gate
+  priority: 61
+  intent: 波值差异分析 → 安全接线（wire_wave_monitor_to_safety）
+  pyramid_direction: down
+- id: worldview_construction_flow
+  source: curiosity_sampler
+  target: worldview_orchestrator
+  via: invoke_chain
+  priority: 62
+  intent: 好奇心采样 → 课程阶段 → 世界观构建里程碑
+  pyramid_direction: down
+- id: chinese_multimodal_flow
+  source: audio_encoder
+  target:
+  - glyph_encoder
+  - semantic_encoder
+  via: align
+  priority: 63
+  intent: 音/形/意编码 → 多模态对齐 → 语义融合
+  pyramid_direction: down
+- id: omni_pipeline_flow
+  source: sensor_packets
+  target: omni_pipeline
+  via: transform
+  priority: 64
+  intent: 传感器数据包 → OmniModalPipeline（标准化→编码→融合→认知表征）
+  pyramid_direction: down
+- id: omni_encoder_fusion
+  source: omni_pipeline
+  target:
+  - cognitive_matrix
+  - knowledge_service
+  via: fuse
+  priority: 65
+  intent: 全模态融合结果 → 认知矩阵注入 + 知识服务更新
+  pyramid_direction: down
+- id: auto_register_startup
+  source: bootstrap_initiator
+  target: auto_register_service
+  via: invoke
+  priority: 1
+  intent: 系统启动 → AutoRegisterService（扫描未注册模块→自动注册→热更新）
+  pyramid_direction: down
+  pyramid_rationale: 自动注册服务是基础设施，需要在所有模块加载前启动
+  component:
+    import_path: common.L2_0_tools.connectors.auto_register
+    class_name: AutoRegisterService
+    target_attr: _extension_modules
+    target_key: auto_register_service
+    init_args: {}
+    description: AutoRegisterService(自动注册服务)
+- id: auto_register_hot_reload
+  source: auto_register_service
+  target: infra_service
+  via: invoke
+  priority: 5
+  intent: AutoRegister → InfraService（注册完成后触发热更新）
+  pyramid_direction: same
+- id: real_tools_register
+  source: tool_registry
+  target:
+  - real_file_tools
+  - real_code_tools
+  - real_knowledge_tools
+  via: register
+  priority: 10
+  intent: 工具注册表 → 真实工具集成器（文件操作/代码执行/知识检索）
+  pyramid_direction: down
+- id: real_tools_to_execution
+  source: real_tools_integrator
+  target: execution_service
+  via: invoke
+  priority: 35
+  intent: 真实工具执行 → 执行服务（完成执行链末端补全）
+  pyramid_direction: down
+- id: weight_export_bridge_flow
+  source: model_weights
+  target: weight_export_bridge
+  via: transform
+  priority: 66
+  intent: 模型权重 → WeightExportBridge（GGUF/HF/ONNX导出+量化+混合推理）
+  pyramid_direction: down
+- id: weight_export_sync
+  source: weight_export_bridge
+  target: infra_service
+  via: invoke
+  priority: 67
+  intent: 权重导出桥 → 基础设施服务（权重同步调度）
+  pyramid_direction: same
+- id: kg_verify_flow
+  source: ownthink_kg
+  target:
+  - fact_consistency_checker
+  - knowledge_graph_encoder
+  - training_signals
+  via: fuse
+  priority: 68
+  intent: OwnThink KG → 三线验证集成（事实一致性+概念编码+训练信号）
+  pyramid_direction: down
+- id: kg_verify_to_validator
+  source: kg_verify_bridge
+  target: output_validator
+  via: invoke
+  priority: 69
+  intent: KG验证桥 → 输出验证器（矛盾检测规则注入）
+  pyramid_direction: down
+- id: tiangong_execution_flow
+  source: tiangong_system
+  target:
+  - work_monitor
+  - ponytail_filter
+  - manus_executor
+  via: invoke
+  priority: 70
+  intent: 天工系统 → 工作监视+代码精简+Manus执行器
+  pyramid_direction: down
+- id: tiangong_to_execution_service
+  source: tiangong_system
+  target: execution_service
+  via: invoke
+  priority: 71
+  intent: 天工执行 → 执行服务（任务执行闭环）
+  pyramid_direction: same
+- id: pretrained_seed_inject
+  source: seed_model
+  target: self_assembling_model
+  via: transform
+  priority: 72
+  intent: 种子权重 → SelfAssemblingModel（GGUF/HF提取→参数映射→state_dict注入）
+  pyramid_direction: down
+- id: pretrained_seed_registry
+  source: pretrained_injector
+  target: weight_registry
+  via: invoke
+  priority: 73
+  intent: 种子注入器 → 权重注册表（gen0来源追溯+ProvenanceTracker注册）
+  pyramid_direction: down
+- id: self_evolving_bootstrap_flow
+  source: bootstrap_initiator
+  target: self_evolving_orchestrator
+  via: invoke_chain
+  priority: 74
+  intent: 系统引导 → 自演化编排器（硬件探测→自组装→日志重放→权重加载）
+  pyramid_direction: down
+- id: self_evolving_train_loop
+  source: self_evolving_orchestrator
+  target:
+  - training_pipeline
+  - weight_stack
+  - replay_logger
+  via: invoke_chain
+  priority: 75
+  intent: 自演化编排 → 训练管道+权重叠加+日志记录（闭环自训练）
+  pyramid_direction: down
+- id: knowledge_stream_flow
+  source: knowledge_stream_server
+  target:
+  - kg_query_service
+  - ollama_provider
+  - distillation_engine
+  - touch_sensor
+  - cognitive_immune
+  via: gate
+  priority: 76
+  intent: 知识流服务 → KG查询+Ollama+蒸馏+触觉+免疫（多端点聚合）
+  pyramid_direction: down
+- id: knowledge_stream_to_cognitive
+  source: knowledge_stream_server
+  target: cognitive_matrix
+  via: align
+  priority: 77
+  intent: 知识流 → 认知矩阵（实时知识注入）
+  pyramid_direction: down
+- id: optimization_core_flow
+  source: optimization_core
+  target:
+  - turboquant_optimizer
+  - joint_accelerator
+  - model_fusion
+  via: fuse
+  priority: 78
+  intent: 优化核心 → TurboQuant量化+联合加速+模型融合
+  pyramid_direction: down
+- id: optimization_to_training
+  source: optimization_core
+  target: training_pipeline
+  via: invoke
+  priority: 79
+  intent: 优化核心 → 训练管道（训练前模型优化）
+  pyramid_direction: down
+- id: cognitive_retrieval_flow
+  source: cognitive_retrieval
+  target:
+  - knowledge_queries
+  - hybrid_retriever
+  - semantic_bridge
+  via: align
+  priority: 80
+  intent: 认知检索层 → 知识查询+混合检索+语义桥接
+  pyramid_direction: down
+- id: retrieval_to_kg
+  source: cognitive_retrieval
+  target: knowledge_graph
+  via: fuse
+  priority: 81
+  intent: 认知检索 → 知识图谱（检索结果注入KG）
+  pyramid_direction: down
+- id: cognitive_protocol_flow
+  source: cognitive_protocol
+  target:
+  - mcp_protocol
+  - cognitive_integrator
+  - permission_system
+  via: gate
+  priority: 82
+  intent: 认知协议层 → MCP协议+认知集成器+权限系统
+  pyramid_direction: down
+- id: protocol_to_claw
+  source: cognitive_protocol
+  target: claw_system
+  via: invoke
+  priority: 83
+  intent: 认知协议 → Claw-Code（协议层与工具系统对接）
+  pyramid_direction: down
+- id: bootstrap_topology_executor
+  source: bootstrap_initiator
+  target: topology_executor
+  via: invoke
+  priority: 33
+  intent: 'B1: DynamicTopologyExecutor 初始化（动态自适应拓扑执行器）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_0_engines.infra.topology.dynamic.topology.executor
+    class_name: DynamicTopologyExecutor
+    target_attr: _topology_executor
+    target_key: null
+    skip_init: true
+    init_args: {}
+    description: DynamicTopologyExecutor(动态拓扑执行器)
+    post_init: factory_topology_executor
+- id: bootstrap_consciousness_bridge
+  source: bootstrap_initiator
+  target: consciousness_bridge
+  via: invoke
+  priority: 34
+  intent: 'B4: TrainableConsciousnessBridge 初始化（意识桥接）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_0_engines.cognitive.integrations.bridges.trainable.consciousness
+    class_name: TrainableConsciousnessBridge
+    target_attr: bridge
+    target_key: null
+    skip_init: true
+    init_args: {}
+    description: TrainableConsciousnessBridge(意识桥接)
+    post_init: factory_consciousness_bridge
+- id: bootstrap_generative_vision
+  source: bootstrap_initiator
+  target: vision_encoder
+  via: invoke
+  priority: 35
+  intent: 'B5: GenerativeVisionEncoder 初始化（生成式视觉编码器）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.vision.generative.vision.encoder
+    class_name: GenerativeVisionEncoder
+    target_attr: vision_model
+    target_key: null
+    skip_init: true
+    init_args: {}
+    description: GenerativeVisionEncoder(生成式视觉编码器)
+    post_init: factory_vision_model
+- id: bootstrap_environment_sensor
+  source: bootstrap_initiator
+  target: environment_sensor
+  via: invoke
+  priority: 36
+  intent: 'B6: EnvironmentSensor 初始化（环境感知器）'
+  pyramid_direction: down
+  component:
+    variant_family: env_sensor_device
+    variant_name: standard
+    target_attr: env_sensor
+    target_key: null
+    init_args:
+      image_size: 64
+    description: EnvironmentSensor(环境感知器)
+- id: bootstrap_curiosity_engine
+  source: bootstrap_initiator
+  target: curiosity_engine
+  via: invoke
+  priority: 37
+  intent: 'B7: CuriosityEngine 初始化（好奇心引擎）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_0_engines.cognitive.curiosity.engine
+    class_name: CuriosityEngine
+    target_attr: curiosity
+    target_key: null
+    init_args:
+      history_size: 20
+    description: CuriosityEngine(好奇心引擎)
+- id: bootstrap_brainstorm_engine
+  source: bootstrap_initiator
+  target: brainstorm_engine
+  via: invoke
+  priority: 37
+  intent: 'B7b: BrainstormEngine 初始化（脑洞引擎）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_0_engines.cognitive.imagination.engine
+    class_name: BrainstormEngine
+    target_attr: _extension_modules
+    target_key: brainstorm_engine
+    init_args: {}
+    description: BrainstormEngine(脑洞引擎 — 创意生成与验证)
+- id: bootstrap_config_integrator
+  source: bootstrap_initiator
+  target: config_integrator
+  via: invoke
+  priority: 38
+  intent: 'B8: ConfigIntegrator 初始化（配置集成器）'
+  pyramid_direction: down
+  component:
+    import_path: common.L1_0_definitions.config.integrator
+    class_name: ConfigIntegrator
+    target_attr: config_integrator
+    target_key: null
+    skip_init: true
+    init_args: {}
+    description: ConfigIntegrator(配置集成器)
+    post_init: factory_config_integrator
+- id: bootstrap_field_energy
+  source: bootstrap_initiator
+  target: field_energy
+  via: invoke
+  priority: 39
+  intent: 'B9: FieldEnergyModel 初始化（场态能量模型）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_0_engines.cognitive.field_energy.field.energy.model
+    class_name: FieldEnergyModel
+    target_attr: _extension_modules
+    target_key: field_energy
+    init_args: {}
+    description: FieldEnergyModel(场态能量模型)
+- id: bootstrap_concept_projector
+  source: bootstrap_initiator
+  target: concept_projector
+  via: invoke
+  priority: 40
+  intent: 'B10: ConceptProjector 初始化（概念投影器）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_0_engines.cognitive.concepts.concept_projector
+    class_name: ConceptProjector
+    target_attr: concept_projector
+    target_key: null
+    init_args: {}
+    description: ConceptProjector(概念投影器)
+- id: bootstrap_deep_transformer
+  source: bootstrap_initiator
+  target: deep_transformer
+  via: invoke
+  priority: 41
+  intent: 'B11: DeepTransformerStack 初始化（深度Transformer堆叠）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.transformer.variants.deep_stack
+    class_name: DeepTransformerStack
+    target_attr: _extension_modules
+    target_key: deep_transformer
+    skip_init: true
+    init_args: {}
+    description: DeepTransformerStack(深度Transformer堆叠)
+    post_init: factory_deep_transformer
+- id: bootstrap_godel_agent
+  source: bootstrap_initiator
+  target: godel_agent
+  via: invoke
+  priority: 42
+  intent: 'B12: GodelAgent 初始化（自指智能体）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_0_engines.research.godel
+    class_name: GodelAgent
+    target_attr: godel
+    target_key: null
+    skip_init: true
+    init_args: {}
+    description: GodelAgent(自指智能体)
+    post_init: factory_godel_agent
+- id: bootstrap_weight_registry
+  source: bootstrap_initiator
+  target: weight_registry
+  via: invoke
+  priority: 43
+  intent: 'B2: WeightRegistry 初始化（权重注册表）'
+  pyramid_direction: down
+  component:
+    import_path: common.L2_0_tools.modeling.weights.weight_registry
+    class_name: WeightRegistry
+    target_attr: _weight_registry
+    target_key: null
+    init_args: {}
+    description: WeightRegistry(权重注册表)
+- id: bootstrap_four_separation
+  source: bootstrap_initiator
+  target: four_separation_manager
+  via: invoke
+  priority: 44
+  intent: 'B3: FourSeparationManager 初始化（四分离管理器）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.matrix.four_separation_manager
+    class_name: get_four_separation_manager
+    target_attr: _fsm
+    target_key: null
+    init_args: {}
+    description: FourSeparationManager(四分离管理器)
+- id: bootstrap_tts_voice_adapter
+  source: bootstrap_initiator
+  target: tts_system
+  via: invoke
+  priority: 43
+  intent: 'B13: TTSVoiceAdapter 初始化（语音合成适配器）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_0_engines.desktop.services.tts_adapter
+    class_name: TTSVoiceAdapter
+    target_attr: _extension_modules
+    target_key: tts_voice_adapter
+    init_args:
+      backend: rule
+    description: TTSVoiceAdapter(波值驱动语音合成)
+# [P877] 训练→推理闭环第一段：推理侧装配训练侧 ConceptGraphIntegration（神经概念图）。
+# 与下方 bootstrap_knowledge_graph（存储型实体/关系 KG）并存：本规则 target_key=concept_graph，
+# 不替换、不占用 knowledge_graph 存储型实例（后者仍被 env_curiosity_learner 的 _kg 消费）。
+# init_kwargs 与训练侧 training_components_register.yaml 的 concept_graph 段严格一致。
+- id: bootstrap_concept_graph
+  source: bootstrap_initiator
+  target: concept_graph
+  via: invoke
+  priority: 44
+  intent: 'P877: ConceptGraphIntegration 推理侧装配（训练概念图，消费 orchestrator_unified 世代概念权重）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_1_models.multimodal.concept.graph.integration
+    class_name: ConceptGraphIntegration
+    target_attr: _extension_modules
+    target_key: concept_graph
+    init_args:
+      concept_dim: 128
+      hidden_dim: 256
+      num_concepts: 100
+    description: ConceptGraphIntegration(训练侧神经概念图，加载 orchestrator_unified 概念嵌入)
+    post_init: load_orchestrator_concept_graph
+- id: bootstrap_knowledge_graph
+  source: bootstrap_initiator
+  target: knowledge_graph
+  via: invoke
+  priority: 45
+  intent: 'B14: KnowledgeGraph 初始化（知识图谱载体）'
+  pyramid_direction: down
+  component:
+    import_path: common.L3_0_base.models_cognitive.kg.graph
+    class_name: KnowledgeGraph
+    target_attr: _extension_modules
+    target_key: knowledge_graph
+    init_args:
+      name: knowledge_graph
+    description: KnowledgeGraph(知识图谱实体/关系存储)
+- id: bootstrap_self_state_fingerprinter
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 46
+  intent: 'B15: SelfStateFingerprinter 初始化（塔珀公式映射：高维自我状态→64bit紧凑指纹）'
+  pyramid_direction: down
+  pyramid_rationale: 自指状态指纹器为元认知层提供数学基础，支持O(1)自我状态比对
+  component:
+    import_path: common.L4_1_models.cognitive.fingerprint
+    class_name: SelfStateFingerprinter
+    target_attr: _extension_modules
+    target_key: self_state_fingerprinter
+    skip_init: true
+    init_args:
+      algorithm: xxhash
+    description: SelfStateFingerprinter(塔珀公式映射自指状态指纹)
+    post_init: factory_self_state_fingerprinter
+- id: bootstrap_completeness_boundary
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 47
+  intent: 'B16: CompletenessBoundary 初始化（决策完备性边界检测：指纹环/深度爆炸/熵停滞）'
+  pyramid_direction: down
+  pyramid_rationale: 借鉴塔珀公式的不可达真理特性，检测搜索过程中的不可证明状态
+  component:
+    import_path: common.L4_0_engines.research.godel.boundary
+    class_name: CompletenessBoundary
+    target_attr: _extension_modules
+    target_key: completeness_boundary
+    init_args:
+      max_depth: 17
+      entropy_epsilon: 0.01
+      cycle_detection: true
+    description: CompletenessBoundary(决策完备性边界检测器)
+- id: bootstrap_env_curiosity_learner
+  source: bootstrap_initiator
+  target: env_curiosity_learner
+  via: invoke
+  priority: 48
+  intent: 'B17: EnvironmentalCuriosityLearner 初始化（环境好奇心学习引擎：检测→查询→学习→注入）'
+  pyramid_direction: down
+  pyramid_rationale: 环境感知发现未知事物 → 联网搜索学习 → 注入认知训练，形成感知-学习闭环
+  component:
+    import_path: common.L4_0_engines.cognitive.curiosity.environment_learner
+    class_name: EnvironmentalCuriosityLearner
+    target_attr: _extension_modules
+    target_key: env_curiosity_learner
+    skip_init: true
+    init_args: {}
+    description: EnvironmentalCuriosityLearner(环境好奇心学习引擎)
+    post_init: factory_env_curiosity_learner
+- id: bootstrap_web_fetcher
+  source: bootstrap_initiator
+  target: cognitive_system
+  via: invoke
+  priority: 45
+  intent: 联网取数通道装配（模型经系统访问互联网取数，Bing 零依赖）
+  pyramid_direction: down
+  component:
+    import_path: common.L3_0_base.models_cognitive.web_fetcher.real
+    class_name: RealWebFetcher
+    target_attr: _extension_modules
+    target_key: web_fetcher
+    skip_init: true
+    init_args: {}
+    description: RealWebFetcher(联网取数通道，Bing 零依赖)
+    post_init: factory_web_fetcher
+- id: bootstrap_cognitive_moe_router
+  source: bootstrap_initiator
+  target: cognitive_system
+  via: invoke
+  priority: 60
+  intent: 'B18: CognitiveMoERouter 初始化（认知混合专家路由器）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_0_engines.infra.architecture.grafts
+    class_name: CognitiveMoERouter
+    target_attr: _extension_modules
+    target_key: cognitive_moe_router
+    init_args: {}
+    description: CognitiveMoERouter(认知MoE路由器 — 按激活强度路由155个认知模块)
+- id: bootstrap_gaba_network
+  source: bootstrap_initiator
+  target: cognitive_system
+  via: invoke
+  priority: 61
+  intent: 'B19: GABAInhibitoryNetwork 初始化（GABA抑制性中间神经元）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_0_engines.cognitive.enhancements.cognitive_enhancements
+    class_name: GABAInhibitoryNetwork
+    target_attr: _extension_modules
+    target_key: gaba_network
+    init_args:
+      target_sparsity: 0.3
+      inhibition_strength: 0.4
+      homeo_rate: 0.05
+    description: GABAInhibitoryNetwork(GABA抑制网络 — 侧抑制+稀疏+稳态)
+- id: bootstrap_self_assembling_model
+  source: bootstrap_initiator
+  target: language_system
+  via: invoke
+  priority: 62
+  intent: 'B20: SelfAssemblingModel 初始化（自组装模型 — 硬件+任务驱动动态装配）'
+  pyramid_direction: down
+  component:
+    import_path: common.L4_0_engines.modeling.self.assembling.model
+    class_name: SelfAssemblingModel
+    target_attr: _extension_modules
+    target_key: self_assembling_model
+    skip_init: true
+    init_args: {}
+    description: SelfAssemblingModel(自组装模型 — 认知状态→自然语言生成)
+    post_init: factory_self_assembling_model
+- id: fingerprint_to_reflection_flow
+  source: self_state_fingerprinter
+  target: reflection_engine
+  via: transform
+  priority: 85
+  intent: 自指指纹 → 反思引擎（状态指纹注入反思签名）
+  pyramid_direction: down
+- id: boundary_to_godel_flow
+  source: completeness_boundary
+  target: godel_agent
+  via: gate
+  priority: 86
+  intent: 边界检测 → GodelAgent（不可达状态触发不可证明声明）
+  pyramid_direction: same
+- id: reflection_signature_flow
+  source: reflection_engine
+  target:
+  - L3_reflection_engine
+  - L4_reflection_engine
+  via: align
+  priority: 87
+  intent: 反思签名协议 → 跨层反思对齐（L3/L4统一状态签名比对）
+  pyramid_direction: same
+- id: bootstrap_serotonin_stabilizer
+  source: bootstrap_initiator
+  target: emotion_system
+  via: invoke
+  priority: 55
+  intent: '自动接入: 中缝核 — 血清素情绪稳定与冲动控制'
+  pyramid_direction: down
+  pyramid_rationale: 中缝核 — 血清素情绪稳定与冲动控制 — 自动发现接入
+  component:
+    import_path: common.L4_1_models.neural.neurotransmitter_systems
+    class_name: SerotoninStabilizer
+    target_attr: _extension_modules
+    target_key: serotonin_stabilizer
+    init_args: {}
+    description: SerotoninStabilizer(中缝核 — 血清素情绪稳定与冲动控制)
+- id: bootstrap_glutamate_excitatory
+  source: bootstrap_initiator
+  target: learning_system
+  via: invoke
+  priority: 30
+  intent: '自动接入: 谷氨酸 — 兴奋性传导与突触可塑性'
+  pyramid_direction: up
+  pyramid_rationale: 谷氨酸 — 兴奋性传导与突触可塑性 — 自动发现接入
+  component:
+    import_path: common.L4_1_models.neural.neurotransmitter_systems
+    class_name: GlutamateExcitatoryNetwork
+    target_attr: _extension_modules
+    target_key: glutamate_excitatory
+    init_args: {}
+    description: GlutamateExcitatoryNetwork(谷氨酸 — 兴奋性传导与突触可塑性)
+- id: bootstrap_acetylcholine_arousal
+  source: bootstrap_initiator
+  target: attention_system
+  via: invoke
+  priority: 35
+  intent: '自动接入: 基底前脑 — 乙酰胆碱注意力门控与觉醒调节'
+  pyramid_direction: down
+  pyramid_rationale: 基底前脑 — 乙酰胆碱注意力门控与觉醒调节 — 自动发现接入
+  component:
+    import_path: common.L4_1_models.neural.neurotransmitter_systems
+    class_name: AcetylcholineArousal
+    target_attr: _extension_modules
+    target_key: acetylcholine_arousal
+    init_args: {}
+    description: AcetylcholineArousal(基底前脑 — 乙酰胆碱注意力门控与觉醒调节)
+- id: bootstrap_noradrenaline_alertness
+  source: bootstrap_initiator
+  target: consciousness_system
+  via: invoke
+  priority: 25
+  intent: '自动接入: 蓝斑核 — 去甲肾上腺素警觉与应急响应'
+  pyramid_direction: down
+  pyramid_rationale: 蓝斑核 — 去甲肾上腺素警觉与应急响应 — 自动发现接入
+  component:
+    import_path: common.L4_1_models.neural.neurotransmitter_systems
+    class_name: NoradrenalineAlertness
+    target_attr: _extension_modules
+    target_key: noradrenaline_alertness
+    init_args: {}
+    description: NoradrenalineAlertness(蓝斑核 — 去甲肾上腺素警觉与应急响应)
+- id: bootstrap_serotonin_stabilizer
+  source: bootstrap_initiator
+  target: emotion_system
+  via: invoke
+  priority: 45
+  intent: '自动接入: 中缝核 — 血清素情绪稳定与冲动控制'
+  pyramid_direction: down
+  pyramid_rationale: 中缝核 — 血清素情绪稳定与冲动控制 — 自动发现接入
+  component:
+    import_path: common.L4_1_models.neural.neurotransmitter_systems
+    class_name: SerotoninStabilizer
+    target_attr: _extension_modules
+    target_key: serotonin_stabilizer
+    init_args: {}
+    description: SerotoninStabilizer(中缝核 — 血清素情绪稳定与冲动控制)
+- id: bootstrap_occipital_visual_cortex
+  source: bootstrap_initiator
+  target: vision_system
+  via: invoke
+  priority: 15
+  intent: '自动接入: 枕叶皮层 — V1/V2/V4 层级视觉特征提取'
+  pyramid_direction: up
+  pyramid_rationale: 枕叶皮层 — V1/V2/V4 层级视觉特征提取 — 自动发现接入
+  component:
+    import_path: common.L4_1_models.neural.neurotransmitter_systems
+    class_name: OccipitalVisualCortex
+    target_attr: _extension_modules
+    target_key: occipital_visual_cortex
+    init_args: {}
+    description: OccipitalVisualCortex(枕叶皮层 — V1/V2/V4 层级视觉特征提取)
+- id: bootstrap_decorated_module
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 装饰器示例'
+  pyramid_direction: down
+  pyramid_rationale: 装饰器示例 — 自动发现接入
+  component:
+    import_path: common.L2_0_tools.module_auto_base
+    class_name: DecoratedModule
+    target_attr: _extension_modules
+    target_key: decorated_module
+    init_args: {}
+    description: DecoratedModule(装饰器示例)
+- id: bootstrap_teacher_consciousness_injector
+  source: bootstrap_initiator
+  target: consciousness_system
+  via: invoke
+  priority: 90
+  intent: '自动接入: 前额叶 — 教师意识注入编排（配置驱动）'
+  pyramid_direction: down
+  pyramid_rationale: 前额叶 — 教师意识注入编排（配置驱动） — 自动发现接入
+  component:
+    import_path: common.L2_0_tools.training.teaching.consciousness_injector
+    class_name: TeacherConsciousnessInjector
+    target_attr: _extension_modules
+    target_key: teacher_consciousness_injector
+    init_args: {}
+    description: TeacherConsciousnessInjector(前额叶 — 教师意识注入编排（配置驱动）)
+- id: bootstrap_teacher_round_table_bridge
+  source: bootstrap_initiator
+  target: consciousness_system
+  via: invoke
+  priority: 92
+  intent: '自动接入: 前额叶 — 教师圆桌桥接（Ollama↔圆桌协议↔意识注入）'
+  pyramid_direction: down
+  pyramid_rationale: 前额叶 — 教师圆桌桥接（Ollama↔圆桌协议↔意识注入） — 自动发现接入
+  component:
+    import_path: common.L2_0_tools.training.teaching.round_table_bridge
+    class_name: TeacherRoundTableBridge
+    target_attr: _extension_modules
+    target_key: teacher_round_table_bridge
+    init_args: {}
+    description: TeacherRoundTableBridge(前额叶 — 教师圆桌桥接（Ollama↔圆桌协议↔意识注入）)
+- id: bootstrap_model_system_bridge
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 背外侧前额叶整合区 — 系统间决策桥接'
+  pyramid_direction: down
+  pyramid_rationale: 背外侧前额叶整合区 — 系统间决策桥接 — 自动发现接入
+  component:
+    import_path: common.L4_0_engines.bridge.model_system_bridge
+    class_name: L4ModelSystemBridge
+    target_attr: _extension_modules
+    target_key: model_system_bridge
+    init_args: {}
+    description: L4ModelSystemBridge(背外侧前额叶整合区 — 系统间决策桥接)
+- id: bootstrap_tiangong_ponytail_filter
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 小脑优化区 — 代码精简与优化过滤'
+  pyramid_direction: down
+  pyramid_rationale: 小脑优化区 — 代码精简与优化过滤 — 自动发现接入
+  component:
+    import_path: common.L4_0_engines.desktop.task_builder.ponytail.filter
+    class_name: TiangongPonytailFilter
+    target_attr: _extension_modules
+    target_key: tiangong_ponytail_filter
+    init_args: {}
+    description: TiangongPonytailFilter(小脑优化区 — 代码精简与优化过滤)
+- id: bootstrap_cleansing_scanner
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 小脑清洁区 — 权重扫描与数据集清洁优化'
+  pyramid_direction: down
+  pyramid_rationale: 小脑清洁区 — 权重扫描与数据集清洁优化 — 自动发现接入
+  component:
+    import_path: common.L4_0_engines.desktop.cleansing.scanner
+    class_name: CleansingScanner
+    target_attr: _extension_modules
+    target_key: cleansing_scanner
+    init_args: {}
+    description: CleansingScanner(清洗扫描/小脑清洁区 — 权重扫描与数据集清洁优化)
+- id: bootstrap_manus_tiangong_executor
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 前运动皮层执行区 — 任务计划与工具调用'
+  pyramid_direction: down
+  pyramid_rationale: 前运动皮层执行区 — 任务计划与工具调用 — 自动发现接入
+  component:
+    import_path: common.L4_0_engines.pipelines.execution.tiangong
+    class_name: ManusTiangongExecutor
+    target_attr: _extension_modules
+    target_key: manus_tiangong_executor
+    init_args: {}
+    description: ManusTiangongExecutor(前运动皮层执行区 — 任务计划与工具调用)
+- id: bootstrap_recursive_safety_guard
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 眶额皮层 — 递归安全守护与规则约束检查'
+  pyramid_direction: down
+  pyramid_rationale: 眶额皮层 — 递归安全守护与规则约束检查 — 自动发现接入
+  component:
+    import_path: common.L4_0_engines.safety.recursive.safety.guard
+    class_name: RecursiveSafetyGuard
+    target_attr: _extension_modules
+    target_key: recursive_safety_guard
+    init_args: {}
+    description: RecursiveSafetyGuard(眶额皮层 — 递归安全守护与规则约束检查)
+- id: bootstrap_cognitive_anomaly_detector
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 丘脑异常检测区 — 认知异常检测与AI病毒识别'
+  pyramid_direction: down
+  pyramid_rationale: 丘脑异常检测区 — 认知异常检测与AI病毒识别 — 自动发现接入
+  component:
+    import_path: common.L4_0_engines.safety.security.ai.virus.defense
+    class_name: CognitiveAnomalyDetector
+    target_attr: _extension_modules
+    target_key: cognitive_anomaly_detector
+    init_args: {}
+    description: CognitiveAnomalyDetector(丘脑异常检测区 — 认知异常检测与AI病毒识别)
+- id: bootstrap_ai_virus_defense_orchestrator
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 下丘脑防御区 — AI病毒防御编排与主动对抗'
+  pyramid_direction: down
+  pyramid_rationale: 下丘脑防御区 — AI病毒防御编排与主动对抗 — 自动发现接入
+  component:
+    import_path: common.L4_0_engines.safety.security.ai.virus.defense
+    class_name: AIVirusDefenseOrchestrator
+    target_attr: _extension_modules
+    target_key: ai_virus_defense_orchestrator
+    init_args: {}
+    description: AIVirusDefenseOrchestrator(下丘脑防御区 — AI病毒防御编排与主动对抗)
+- id: bootstrap_hilbert_consciousness_space
+  source: bootstrap_initiator
+  target: consciousness_system
+  via: invoke
+  priority: 40
+  intent: '自动接入: 皮层表面 — 量子希尔伯特意识空间（态矢演化+Born测量）'
+  pyramid_direction: up
+  pyramid_rationale: 皮层表面 — 量子希尔伯特意识空间（态矢演化+Born测量） — 自动发现接入
+  component:
+    import_path: common.L4_1_models.hilbert.consciousness_space
+    class_name: HilbertConsciousnessSpace
+    target_attr: _extension_modules
+    target_key: hilbert_consciousness_space
+    init_args: {}
+    description: HilbertConsciousnessSpace(皮层表面 — 量子希尔伯特意识空间（态矢演化+Born测量）)
+- id: bootstrap_unified_rl_system
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 自动接入模块'
+  pyramid_direction: down
+  pyramid_rationale: 自动接入模块 — 自动发现接入
+  component:
+    import_path: common.L4_1_models.reinforcement_learning.unified_rl
+    class_name: UnifiedRL
+    target_attr: _extension_modules
+    target_key: unified_rl_system
+    init_args: {}
+    description: UnifiedRL(自动接入模块)
+- id: bootstrap_ppo_agent
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 自动接入模块'
+  pyramid_direction: down
+  pyramid_rationale: 自动接入模块 — 自动发现接入
+  component:
+    import_path: common.L4_1_models.reinforcement_learning.algorithms.policy_optimization
+    class_name: PPOAgent
+    target_attr: _extension_modules
+    target_key: ppo_agent
+    init_args: {}
+    description: PPOAgent(自动接入模块)
+- id: bootstrap_intrinsic_reward_system
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 自动接入模块'
+  pyramid_direction: down
+  pyramid_rationale: 自动接入模块 — 自动发现接入
+  component:
+    import_path: common.L4_1_models.reinforcement_learning.motivation.intrinsic_reward
+    class_name: IntrinsicRewardSystem
+    target_attr: _extension_modules
+    target_key: intrinsic_reward_system
+    init_args: {}
+    description: IntrinsicRewardSystem(自动接入模块)
+- id: bootstrap_brain_fluid_orchestrator
+  source: bootstrap_initiator
+  target: consciousness_system
+  via: invoke
+  priority: 40
+  intent: '自动接入: 脑脊液介质 — SNN脉冲编码 + 液态神经网络 + 神经递质传递'
+  pyramid_direction: down
+  pyramid_rationale: 脑脊液介质 — SNN脉冲编码 + 液态神经网络 + 神经递质传递 — 自动发现接入
+  component:
+    import_path: common.L4_1_models.snn.brain.fluid.orchestrator
+    class_name: BrainFluidOrchestrator
+    target_attr: _extension_modules
+    target_key: brain_fluid_orchestrator
+    init_args: {}
+    description: BrainFluidOrchestrator(脑脊液介质 — SNN脉冲编码 + 液态神经网络 + 神经递质传递)
+- id: bootstrap_semantic_spike_encoder
+  source: bootstrap_initiator
+  target: language_system
+  via: invoke
+  priority: 19
+  intent: '自动接入: Wernicke区 — 语言语义脉冲编码'
+  pyramid_direction: up
+  pyramid_rationale: Wernicke区 — 语言语义脉冲编码 — 自动发现接入
+  component:
+    import_path: common.L4_1_models.snn.encoding.semantic_spike_encoder
+    class_name: SemanticSpikeEncoder
+    target_attr: _extension_modules
+    target_key: semantic_spike_encoder
+    init_args: {}
+    description: SemanticSpikeEncoder(Wernicke区 — 语言语义脉冲编码)
+- id: bootstrap_tianlao_prison
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 苍白球 — 违规实体隔离与惩戒执行'
+  pyramid_direction: down
+  pyramid_rationale: 苍白球 — 违规实体隔离与惩戒执行 — 自动发现接入
+  component:
+    import_path: common.L5_0_core.security.ops.prison
+    class_name: TianlaoPrison
+    target_attr: _extension_modules
+    target_key: tianlao_prison
+    init_args: {}
+    description: TianlaoPrison(苍白球 — 违规实体隔离与惩戒执行)
+- id: bootstrap_tiandun_shield
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 前额叶防护盾 — 关键词匹配与基础防护'
+  pyramid_direction: down
+  pyramid_rationale: 前额叶防护盾 — 关键词匹配与基础防护 — 自动发现接入
+  component:
+    import_path: common.L5_0_core.security.ops.shield
+    class_name: TiandunShield
+    target_attr: _extension_modules
+    target_key: tiandun_shield
+    init_args: {}
+    description: TiandunShield(前额叶防护盾 — 关键词匹配与基础防护)
+- id: bootstrap_tianmao_spear
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 丘脑探测区 — 主动安全探测与威胁狩猎'
+  pyramid_direction: down
+  pyramid_rationale: 丘脑探测区 — 主动安全探测与威胁狩猎 — 自动发现接入
+  component:
+    import_path: common.L5_0_core.security.ops.spear
+    class_name: TianmaoSpear
+    target_attr: _extension_modules
+    target_key: tianmao_spear
+    init_args: {}
+    description: TianmaoSpear(丘脑探测区 — 主动安全探测与威胁狩猎)
+- id: bootstrap_tianbing_army
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 辅助运动区 — 多代理部署与并发执行管理'
+  pyramid_direction: down
+  pyramid_rationale: 辅助运动区 — 多代理部署与并发执行管理 — 自动发现接入
+  component:
+    import_path: systems.tianbing.army
+    class_name: TianbingArmy
+    target_attr: _extension_modules
+    target_key: tianbing_army
+    init_args: {}
+    description: TianbingArmy(辅助运动区 — 多代理部署与并发执行管理)
+- id: bootstrap_tianbing_scheduler
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 前辅助运动区 — 多级反馈队列调度与负载感知'
+  pyramid_direction: down
+  pyramid_rationale: 前辅助运动区 — 多级反馈队列调度与负载感知 — 自动发现接入
+  component:
+    import_path: systems.tianbing.scheduler
+    class_name: TianbingScheduler
+    target_attr: _extension_modules
+    target_key: tianbing_scheduler
+    init_args: {}
+    description: TianbingScheduler(前辅助运动区 — 多级反馈队列调度与负载感知)
+- id: bootstrap_adaptive_rate_limiter
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 下丘脑调节区 — 自适应限流与DDoS检测'
+  pyramid_direction: down
+  pyramid_rationale: 下丘脑调节区 — 自适应限流与DDoS检测 — 自动发现接入
+  component:
+    import_path: systems.tiandun.detector
+    class_name: AdaptiveRateLimiter
+    target_attr: _extension_modules
+    target_key: adaptive_rate_limiter
+    init_args: {}
+    description: AdaptiveRateLimiter(下丘脑调节区 — 自适应限流与DDoS检测)
+- id: bootstrap_behavior_profiler
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 杏仁核画像区 — 行为画像与余弦相似度异常检测'
+  pyramid_direction: down
+  pyramid_rationale: 杏仁核画像区 — 行为画像与余弦相似度异常检测 — 自动发现接入
+  component:
+    import_path: systems.tiandun.detector
+    class_name: BehaviorProfiler
+    target_attr: _extension_modules
+    target_key: behavior_profiler
+    init_args: {}
+    description: BehaviorProfiler(杏仁核画像区 — 行为画像与余弦相似度异常检测)
+- id: bootstrap_security_scorer
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 腹内侧前额叶 — 综合安全评分与威胁评级'
+  pyramid_direction: down
+  pyramid_rationale: 腹内侧前额叶 — 综合安全评分与威胁评级 — 自动发现接入
+  component:
+    import_path: systems.tiandun.detector
+    class_name: SecurityScorer
+    target_attr: _extension_modules
+    target_key: security_scorer
+    init_args: {}
+    description: SecurityScorer(腹内侧前额叶 — 综合安全评分与威胁评级)
+- id: bootstrap_work_monitor
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 前额叶运动规划 — 任务监控与进度跟踪'
+  pyramid_direction: down
+  pyramid_rationale: 前额叶运动规划 — 任务监控与进度跟踪 — 自动发现接入
+  component:
+    import_path: systems.tiangong.work_monitor
+    class_name: WorkMonitor
+    target_attr: _extension_modules
+    target_key: work_monitor
+    init_args: {}
+    description: WorkMonitor(前额叶运动规划 — 任务监控与进度跟踪)
+- id: bootstrap_recidivism_detector
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 腹侧纹状体 — 累犯模式检测与自适应信用衰减'
+  pyramid_direction: down
+  pyramid_rationale: 腹侧纹状体 — 累犯模式检测与自适应信用衰减 — 自动发现接入
+  component:
+    import_path: systems.tianlao.analyzer
+    class_name: RecidivismDetector
+    target_attr: _extension_modules
+    target_key: recidivism_detector
+    init_args: {}
+    description: RecidivismDetector(腹侧纹状体 — 累犯模式检测与自适应信用衰减)
+- id: bootstrap_capacity_predictor
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 背侧纹状体 — 隔离区容量预测与违规聚类'
+  pyramid_direction: down
+  pyramid_rationale: 背侧纹状体 — 隔离区容量预测与违规聚类 — 自动发现接入
+  component:
+    import_path: systems.tianlao.analyzer
+    class_name: CapacityPredictor
+    target_attr: _extension_modules
+    target_key: capacity_predictor
+    init_args: {}
+    description: CapacityPredictor(背侧纹状体 — 隔离区容量预测与违规聚类)
+- id: bootstrap_shared_environment
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 颞极环境区 — 刺激源循环与资源限制管理'
+  pyramid_direction: down
+  pyramid_rationale: 颞极环境区 — 刺激源循环与资源限制管理 — 自动发现接入
+  component:
+    import_path: systems.tianqun.environment
+    class_name: SharedEnvironment
+    target_attr: _extension_modules
+    target_key: shared_environment
+    init_args: {}
+    description: SharedEnvironment(颞极环境区 — 刺激源循环与资源限制管理)
+- id: bootstrap_evolution_engine
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 额极皮层演化区 — 变异/交叉/新生演化驱动'
+  pyramid_direction: down
+  pyramid_rationale: 额极皮层演化区 — 变异/交叉/新生演化驱动 — 自动发现接入
+  component:
+    import_path: systems.tianqun.evolution
+    class_name: EvolutionEngine
+    target_attr: _extension_modules
+    target_key: evolution_engine
+    init_args: {}
+    description: EvolutionEngine(额极皮层演化区 — 变异/交叉/新生演化驱动)
+- id: bootstrap_gene_pool
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 背外侧前额叶基因库 — 基因型存储与演化操作'
+  pyramid_direction: down
+  pyramid_rationale: 背外侧前额叶基因库 — 基因型存储与演化操作 — 自动发现接入
+  component:
+    import_path: systems.tianqun.gene_pool
+    class_name: GenePool
+    target_attr: _extension_modules
+    target_key: gene_pool
+    init_args: {}
+    description: GenePool(背外侧前额叶基因库 — 基因型存储与演化操作)
+- id: bootstrap_population_manager
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 额极演化中心 — 种群级演化策略管理'
+  pyramid_direction: down
+  pyramid_rationale: 额极演化中心 — 种群级演化策略管理 — 自动发现接入
+  component:
+    import_path: systems.tianqun.population
+    class_name: PopulationManager
+    target_attr: _extension_modules
+    target_key: population_manager
+    init_args: {}
+    description: PopulationManager(额极演化中心 — 种群级演化策略管理)
+- id: bootstrap_selection_pressure
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 腹外侧前额叶选择区 — fitness评估与淘汰决策'
+  pyramid_direction: down
+  pyramid_rationale: 腹外侧前额叶选择区 — fitness评估与淘汰决策 — 自动发现接入
+  component:
+    import_path: systems.tianqun.selection
+    class_name: SelectionPressure
+    target_attr: _extension_modules
+    target_key: selection_pressure
+    init_args: {}
+    description: SelectionPressure(腹外侧前额叶选择区 — fitness评估与淘汰决策)
+- id: bootstrap_knowledge_collector
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 内嗅皮层输入层 — 多源知识采集接入'
+  pyramid_direction: down
+  pyramid_rationale: 内嗅皮层输入层 — 多源知识采集接入 — 自动发现接入
+  component:
+    import_path: systems.tianshu.collector
+    class_name: KnowledgeCollector
+    target_attr: _extension_modules
+    target_key: knowledge_collector
+    init_args: {}
+    description: KnowledgeCollector(内嗅皮层输入层 — 多源知识采集接入)
+- id: bootstrap_concept_embedding
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 内侧颞叶概念嵌入层'
+  pyramid_direction: down
+  pyramid_rationale: 内侧颞叶概念嵌入层 — 自动发现接入
+  component:
+    import_path: systems.tianshu.embedding
+    class_name: ConceptEmbedding
+    target_attr: _extension_modules
+    target_key: concept_embedding
+    init_args: {}
+    description: ConceptEmbedding(内侧颞叶概念嵌入层)
+- id: bootstrap_entity_relation_extractor
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 鼻周皮层 — 实体关系抽取'
+  pyramid_direction: down
+  pyramid_rationale: 鼻周皮层 — 实体关系抽取 — 自动发现接入
+  component:
+    import_path: systems.tianshu.extractor
+    class_name: EntityRelationExtractor
+    target_attr: _extension_modules
+    target_key: entity_relation_extractor
+    init_args: {}
+    description: EntityRelationExtractor(鼻周皮层 — 实体关系抽取)
+- id: bootstrap_knowledge_fusion
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 海马旁回融合层 — 置信度累积+冲突检测'
+  pyramid_direction: down
+  pyramid_rationale: 海马旁回融合层 — 置信度累积+冲突检测 — 自动发现接入
+  component:
+    import_path: systems.tianshu.fusion
+    class_name: KnowledgeFusionSys36
+    target_attr: _extension_modules
+    target_key: knowledge_fusion
+    init_args: {}
+    description: KnowledgeFusionSys36(海马旁回融合层 — 置信度累积+冲突检测)
+- id: bootstrap_knowledge_reasoning
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 前额叶角回 — 知识推理引擎'
+  pyramid_direction: down
+  pyramid_rationale: 前额叶角回 — 知识推理引擎 — 自动发现接入
+  component:
+    import_path: systems.tianshu.reasoning
+    class_name: ReasoningEngine
+    target_attr: _extension_modules
+    target_key: knowledge_reasoning
+    init_args: {}
+    description: ReasoningEngine(前额叶角回 — 知识推理引擎)
+- id: bootstrap_graph_storage
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 海马长时记忆 — 图数据库持久化'
+  pyramid_direction: down
+  pyramid_rationale: 海马长时记忆 — 图数据库持久化 — 自动发现接入
+  component:
+    import_path: systems.tianshu.storage
+    class_name: GraphStorage
+    target_attr: _extension_modules
+    target_key: graph_storage
+    init_args: {}
+    description: GraphStorage(海马长时记忆 — 图数据库持久化)
+- id: bootstrap_cognitive_matrix_sync
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 胼胝体记忆通路 — 天书↔认知矩阵双向同步'
+  pyramid_direction: down
+  pyramid_rationale: 胼胝体记忆通路 — 天书↔认知矩阵双向同步 — 自动发现接入
+  component:
+    import_path: systems.tianshu.sync
+    class_name: CognitiveMatrixSync
+    target_attr: _extension_modules
+    target_key: cognitive_matrix_sync
+    init_args: {}
+    description: CognitiveMatrixSync(胼胝体记忆通路 — 天书↔认知矩阵双向同步)
+- id: bootstrap_tianwang_mcp_gateway
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 腹外侧前额叶 — MCP协议网关与外部工具调用'
+  pyramid_direction: down
+  pyramid_rationale: 腹外侧前额叶 — MCP协议网关与外部工具调用 — 自动发现接入
+  component:
+    import_path: systems.tianwang.mcp_gateway
+    class_name: TianWangMCPGateway
+    target_attr: _extension_modules
+    target_key: tianwang_mcp_gateway
+    init_args: {}
+    description: TianWangMCPGateway(腹外侧前额叶 — MCP协议网关与外部工具调用)
+- id: bootstrap_neuro_tianwang
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: V2/V3神经视觉层 — NeuroVAE变分神经编码'
+  pyramid_direction: down
+  pyramid_rationale: V2/V3神经视觉层 — NeuroVAE变分神经编码 — 自动发现接入
+  component:
+    import_path: systems.tianwang.neuro
+    class_name: NeuroTianwang
+    target_attr: _extension_modules
+    target_key: neuro_tianwang
+    init_args: {}
+    description: NeuroTianwang(V2/V3神经视觉层 — NeuroVAE变分神经编码)
+- id: bootstrap_neuro_guard
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 前扣带皮层 — 神经守护与流轨迹可逆性监控'
+  pyramid_direction: down
+  pyramid_rationale: 前扣带皮层 — 神经守护与流轨迹可逆性监控 — 自动发现接入
+  component:
+    import_path: systems.tianyan.neuro_guard
+    class_name: NeuroGuard
+    target_attr: _extension_modules
+    target_key: neuro_guard
+    init_args: {}
+    description: NeuroGuard(前扣带皮层 — 神经守护与流轨迹可逆性监控)
+- id: bootstrap_visualizer_registry
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 后顶叶皮层 — 神经活动可视化与插件管理'
+  pyramid_direction: down
+  pyramid_rationale: 后顶叶皮层 — 神经活动可视化与插件管理 — 自动发现接入
+  component:
+    import_path: systems.tianyan.visualizer
+    class_name: VisualizerRegistry
+    target_attr: _extension_modules
+    target_key: visualizer_registry
+    init_args: {}
+    description: VisualizerRegistry(后顶叶皮层 — 神经活动可视化与插件管理)
+- id: bootstrap_example_module
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 示例模块'
+  pyramid_direction: down
+  pyramid_rationale: 示例模块 — 自动发现接入
+  component:
+    import_path: common.L2_0_tools.module_auto_base
+    class_name: ExampleModule
+    target_attr: _extension_modules
+    target_key: example_module
+    init_args: {}
+    description: ExampleModule(示例模块)
+- id: bootstrap_hypothesis_reasoner
+  source: bootstrap_initiator
+  target: reasoning_system
+  via: invoke
+  priority: 75
+  intent: '自动接入: 推理 — 消费多假设世界模型的待验证假设，输出因果验证优先级'
+  pyramid_direction: up
+  pyramid_rationale: 推理 — 消费多假设世界模型的待验证假设，输出因果验证优先级 — 自动发现接入
+  component:
+    import_path: common.L4_1_models.reasoning.hypothesis_reasoner
+    class_name: HypothesisReasoner
+    target_attr: _extension_modules
+    target_key: hypothesis_reasoner
+    init_args: {}
+    description: HypothesisReasoner(推理 — 消费多假设世界模型的待验证假设，输出因果验证优先级)
+- id: bootstrap_wifi_csi
+  source: bootstrap_initiator
+  target: sensory_system
+  via: invoke
+  priority: 77
+  intent: '自动接入: 感知 — WiFi 电磁场模糊感知（多假设编码）'
+  pyramid_direction: up
+  pyramid_rationale: 感知 — WiFi 电磁场模糊感知（多假设编码） — 自动发现接入
+  component:
+    import_path: common.L4_1_models.sensory.wifi_csi
+    class_name: WiFiCsiComponent
+    target_attr: _extension_modules
+    target_key: wifi_csi
+    init_args: {}
+    description: WiFiCsiComponent(感知 — WiFi 电磁场模糊感知（多假设编码）)
+- id: bootstrap_multi_hypothesis_world_model
+  source: bootstrap_initiator
+  target: world_model_system
+  via: invoke
+  priority: 76
+  intent: '自动接入: 世界模型 — 消费模糊感知假设，随机预测未来多假设场景'
+  pyramid_direction: up
+  pyramid_rationale: 世界模型 — 消费模糊感知假设，随机预测未来多假设场景 — 自动发现接入
+  component:
+    import_path: common.L4_1_models.world_model.multi_hypothesis
+    class_name: MultiHypothesisWorldModel
+    target_attr: _extension_modules
+    target_key: multi_hypothesis_world_model
+    init_args: {}
+    description: MultiHypothesisWorldModel(世界模型 — 消费模糊感知假设，随机预测未来多假设场景)
+- id: bootstrap_cerebellum_predictor
+  source: bootstrap_initiator
+  target: motor_system
+  via: invoke
+  priority: 65
+  intent: '自动接入: 小脑 — 时序预测与运动协调'
+  pyramid_direction: up
+  pyramid_rationale: 小脑 — 时序预测与运动协调 — 自动发现接入
+  component:
+    import_path: common.L4_1_models.neural.cerebellum
+    class_name: Cerebellum
+    target_attr: _extension_modules
+    target_key: cerebellum_predictor
+    init_args: {}
+    description: Cerebellum(小脑 — 时序预测与运动协调)
+- id: bootstrap_game_theory_integrator
+  source: bootstrap_initiator
+  target: metacognition_system
+  via: invoke
+  priority: 100
+  intent: '自动接入: 博弈论整合器 — 20种博弈模型注册与Nash均衡求解'
+  pyramid_direction: down
+  pyramid_rationale: 博弈论整合器 — 20种博弈模型注册与Nash均衡求解 — 自动发现接入
+  component:
+    import_path: common.L4_0_engines.evolution.game_theory.game.theory.integrator
+    class_name: GameTheoryIntegrator
+    target_attr: _extension_modules
+    target_key: game_theory_integrator
+    init_args: {}
+    description: GameTheoryIntegrator(博弈论整合器 — 20种博弈模型注册与Nash均衡求解)

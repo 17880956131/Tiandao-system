@@ -1,0 +1,16 @@
+# 帧注意力门控与背景记忆配置（2026-08-21）
+# 定位：无人机拍摄画面大量无效信息（重复/静止/低变化帧）——"忽略但不屏蔽，
+#       有用但不忘却"=注意力选择，非信息删除
+# 读方：src/common/L4_0_engines/cognitive/frame_attention_gate.py（FrameAttentionGate 单例）
+# 接线：PerceptionHud.translate scene/control 帧处理（novel→转译 / 忽略→沿用上轮+进背景记忆）
+# L8：差异检测异常/帧不可用 → novel=True 放行零回归
+# 诚实：aHash+帧差为像素级相似检测（非语义）；背景记忆为低分辨率摘要（非原始帧，内存/隐私纪律）
+version: '1.0'
+description: 帧注意力门控 — 忽略无效信息但保留背景记忆
+frame_attention_gate:
+  enabled: true
+  novelty_threshold: 0.35          # 差异得分 ≥ 此值=值得注意（novel）；< =忽略（冗余帧）
+  hash_size: 8                     # 平均哈希格（8×8=64 bit，汉明距离基准）
+  summary_size: 32                 # 背景记忆摘要分辨率（32×32 灰度，降内存）
+  background_keep: 60              # 每流背景记忆滑动窗口条数（保留不删，可回溯）
+  min_interval_s: 0.5              # 同流判新最小间隔（防高频推流全 novel；推流频控在发送端）

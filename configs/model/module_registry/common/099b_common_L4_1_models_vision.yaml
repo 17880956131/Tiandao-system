@@ -1,0 +1,111 @@
+_meta:
+  shard: 099b
+  key: common.L4_1_models.vision
+  page:
+  total: 4
+  source: P380 Vision拆分后补注册（2026-09-23）
+modules:
+- module_id: vision_localizer
+  python_path: common.L4_1_models.vision.vision_localizer_component
+  class_name: VisionLocalizerComponent
+  module_type: trainable_component
+  description: 视觉定位组件（VisionLocalizer）
+  layer: 4
+  aliases:
+  - VisionLocalizerComponent
+  brain_region: vision
+  auto_registered: false
+  status: active
+- module_id: vision_understander
+  python_path: common.L4_1_models.vision.vision_understander_component
+  class_name: VisionUnderstanderComponent
+  module_type: trainable_component
+  description: 视觉理解组件（VisionUnderstander）
+  layer: 4
+  aliases:
+  - VisionUnderstanderComponent
+  brain_region: vision
+  auto_registered: false
+  status: active
+- module_id: vision_shared_vae
+  python_path: common.L4_1_models.vision.shared.vae
+  class_name: SharedVAE
+  module_type: shared_backbone
+  description: >-
+    [P1057 实验] 视觉重建 VAE。类/实现复用 ≠ 权重复用：跨独立实例为多份独立权重（假共享，
+    P1055 §4.2）；唯一运行时构造点为 imagination_trainer 惰性新建，配置层无跨组件权重
+    引用声明。保留回退，待装配/共享接线证据后再评估升级。
+  layer: 4
+  aliases:
+  - SharedVAE
+  - vision_vae
+  brain_region: vision
+  auto_registered: false
+  concept: vision_reconstruction_vae
+  route: route_two_auxiliary
+  role: auxiliary_reconstruction
+  status: experimental
+  consumers:
+  - imagination_trainer（vae=None 时惰性实例化）
+  fallback:
+    primary: whole_brain_ae
+    note: 主干视觉重建走 WholeBrainAE vision 分支（vision_z 编码-重建）
+  evidence:
+  - P1055 §4.2 跨实例假共享/惰性构造取证
+- module_id: shared_vision_backbone
+  python_path: common.L4_1_models.vision.shared.backbone
+  class_name: SharedVisionBackbone
+  module_type: submodule
+  description: >-
+    [P1057 实验] 共享视觉 Transformer 骨干（设计意图：Latent/Pixel Stream 与 VLA/想象两侧
+    同实例注入）。当前为声明桩：invoke={}、无 default_config/params，消费者 backbone=None
+    回退各自路径；跨独立实例假共享（P1055 §4.1），配置层无 shared_modules/shared_from 接线。
+    保留回退，禁止以"无调用"删除（规则 V）。
+  layer: 4
+  aliases:
+  - SharedVisionBackbone
+  brain_region: vision
+  auto_registered: true
+  concept: vision_backbone
+  route: route_two_auxiliary
+  role: reserved_shared_backbone
+  status: experimental
+  consumers: []
+  fallback:
+    primary: vision_encoder_visual
+    note: 主干视觉分支骨干为 VisionEncoderVisual（被 UnifiedMultimodalEncoder 懒加载）
+  evidence:
+  - P1055 §4.1 类内一套权重/跨实例假共享取证
+  - P1056 §六 声明桩七层链取证
+- module_id: adapter_learning_metrics
+  python_path: common.L4_1_models.vision.adapter_dual_camera_learner
+  class_name: AdapterLearningMetrics
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=adapter_learning_metrics）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: camera_frame_pair
+  python_path: common.L4_1_models.vision.dual_camera_learner
+  class_name: CameraFramePair
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=camera_frame_pair）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: vision_transformer_block
+  python_path: common.L4_1_models.vision.qwen_vl_encoder
+  class_name: VisionTransformerBlock
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=vision_transformer_block）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: conv_encoder
+  python_path: common.L4_1_models.vision.generative.vision.encoder
+  class_name: ConvEncoder
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=conv_encoder）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

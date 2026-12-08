@@ -1,0 +1,18 @@
+# P380 视觉组合组件
+# 把 vision_localizer + vision_understander 组合成一个视觉脑区组件
+
+vision_composed:
+  class: ComposedComponent
+  provides: ["vision"]
+  status: active
+  description: 视觉脑区组合组件（定位+理解）
+  brain_region: vision
+  sub_components:
+    - vision_localizer
+    - vision_understander
+  fusion: concat
+  output_dim: 256
+  loss_type: weighted_sum
+  loss_weights:
+    vision_localizer: 1.0
+    vision_understander: 0.5

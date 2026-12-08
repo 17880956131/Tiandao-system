@@ -1,0 +1,16 @@
+# 天道系统 - visual_encoder脑区训练/推理配置
+component:
+  module_id: vision_encoder
+  python_path: common.L4_1_models.sensory.vision_encoder
+  class_name: VisionEncoderL425
+  description: 视觉编码器（L4-25）
+  brain_region: visual_processing
+  trainable: true
+  trainable_component: true
+
+training:
+  model_type: lightweight
+  enable_decoder: true
+  image_size: 64
+  visual_dim: 128
+  hidden_dim: 512

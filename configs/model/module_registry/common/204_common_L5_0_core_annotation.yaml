@@ -1,0 +1,26 @@
+_meta:
+  shard: '204'
+  key: common.L5_0_core.annotation
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L5_0_core_annotation_pipeline
+  python_path: common.L5_0_core.annotation.pipeline
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: pipeline
+  layer: 5
+- module_id: core
+  python_path: common.L5_0_core.annotation.core
+  class_name: AnnotationStore
+  module_type: submodule
+  description: AnnotationStore 模块
+  layer: 5
+  aliases:
+  - AnnotationStore
+  brain_region: unknown
+  auto_registered: true
+  status: infra_sink

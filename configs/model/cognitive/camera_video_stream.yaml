@@ -1,0 +1,10 @@
+# [P83] 摄像头真实视频流接入配置
+# 定位：摄像头真实帧流 → ContinuousVideoUnderstanding 持续理解（CNN+光流+LSTM+意识空间），
+#       模型真实"看"物理世界；感知附加训练已由 RealtimeTrainingData 既有通路承载。
+# 硬约束：配置驱动 L8 优雅降级（无摄像头/管道不可用 → 状态降级不 crash）/
+#         L12 零网络（全本地） / L10 诚实（真实帧 source=physical 标注）/
+#         摄像头资源不释放（只读传感器池，不新建句柄）
+camera_video_stream:
+  enabled: true             # 摄像头视频理解接入（用户明确要求接入；无摄像头如实降级）
+  interval_s: 0.5           # 采集节流（视频理解管道 CNN+LSTM 开销较大；0.5s≈2Hz）
+  camera_topic: camera/rgb  # 传感器池 topic（UnifiedHardwarePool 物理帧所在；兜底 sensory_bridge）

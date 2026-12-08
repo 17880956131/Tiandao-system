@@ -1,0 +1,17 @@
+# 系统侧视频渲染桥配置（全脑视频双轨·出口 A，2026-08-22）
+# 模型侧（魂）自持 VideoDecoder + VideoDirectorClosedLoop（出口 B，脑内预演→操控做片）；
+# 系统侧（魄）渲染桥：全脑分镜场景 → 提示词/动作序列 → 外部视频/剪辑工具合成成品。
+#
+# 默认关（L8 降级）：provider 不可用或未配置时返回 None，调用方用结构化分镜场景文本兜底。
+video_render:
+  enabled: false                # true=启用系统侧渲染桥；false=关闭（默认，零回归）
+  provider: local_stub          # local_ffmpeg（本地 ffmpeg 从帧序列合成视频）| external_video_api（需 api_key）| local_stub（降级）
+  local_ffmpeg:                 # 本地视频合成（帧序列→mp4）
+    fps: 12                     # 默认帧率
+    output_dir: "data/render/"  # 合成视频输出目录
+  external_video_api:           # 外部视频生成/剪辑 API（预留，需配置）
+    base_url: ""                # 端点（未配置则降级）
+    api_key: ""                 # API key（用户提供后填写；留空走 L8 降级）
+    model: ""                   # 模型/服务版本
+    timeout_s: 60
+  output_dir: data/render/      # 合成视频输出目录

@@ -1,0 +1,121 @@
+# 通用模型引擎路由配置 (P499)
+# 引擎层入口：所有引擎机制都通过这个路由器访问
+# 配置驱动：加新引擎只改这里，不改 Python 代码
+
+# ── 硬件检测 ──
+hardware:
+  enabled: true
+  scan_on_startup: true
+
+# ── 推理引擎（模型加载与推理）──
+inference_engines:
+  llama_cpp:
+    # [P1052-隔离] 第三方 GGUF 引擎：enabled 保持 true，由统一主开关
+    # TIANDAO_ALLOW_THIRD_PARTY（默认关闭）决定是否注册；置 1 即可重新接入，
+    # 无需再改本文件，单开关可插拔。默认隔离时不加载、不拉起 worker、不碰 gguf。
+    enabled: true
+    third_party: true
+    class: common.L4_0_engines.llama_cpp_engine.LlamaCppEngine
+    # P363：权重路径/后端/设备/量化单点真源在 configs/model/standard_inference.yaml，
+    # 引擎自行走配置路由加载；此处 config 仅作可选覆盖，留空不硬编码路径。
+    config: {}
+    priority: 10  # 数字越小优先级越高
+
+  full_brain:
+    # [P1052-隔离] 自研全脑推理（零第三方）。保持 enabled=false：
+    # 其 load() 仅轻量构造 BrainSoul，但 think() 需 awaken 全区域装配，实测
+    # 系统内存冲到 74.4%/RSS 5.66GB 且 think 访问违例崩溃，在 65% 约束下不成立。
+    # 待分阶段懒加载区域（未来）后再启用。代码本身无第三方依赖。
+    enabled: false
+    class: common.L4_0_engines.full_brain_engine.FullBrainEngine
+    config: {}
+    priority: 20
+
+  openvino:
+    enabled: auto  # auto = 有 GPU/NPU 才加载
+    class: common.L4_0_engines.openvino_engine.OpenVinoEngine
+    config: {}
+    requires_hardware: xpu_available  # 需要什么硬件才加载
+    priority: 15
+
+# ── 默认激活的推理引擎 ──
+default_active: llama_cpp
+
+# ── 状态管理引擎 ──
+state:
+  enabled: true
+  brain_state_manager:
+    class: whole_brain.state.brain_state.BrainStateManager
+    singleton: true
+  hilbert_state_manager:
+    class: whole_brain.state.hilbert_space.HilbertStateManager
+    singleton: false
+
+# ── 组件注册表引擎 ──
+# P499: 已下沉到 common/L4_0_engines/system/component_registry.py
+registry:
+  enabled: true
+  class: common.L4_0_engines.system.component_registry.CognitiveComponentRegistry
+  get_instance_func: common.L4_0_engines.system.component_registry.get_component_registry
+  config_path: cognitive_matrix_assembly
+  auto_load_on_startup: true
+
+# ── 动态装配引擎 ──
+assembly:
+  enabled: true
+  class: whole_brain.assembler.dynamic.DynamicBrainAssembler
+
+# ── 训练循环引擎 ──
+training:
+  enabled: true
+  class: common.L4_0_engines.training.whole_brain.training_engine.WholeBrainTrainingEngine
+  mixins:
+    # P499: 已下沉到 common/L4_0_engines/training/
+    online_learning:
+      class: common.L4_0_engines.training.online_learning_mixin.OnlineLearningMixin
+    auto_trainable:
+      class: common.L4_0_engines.training.auto_trainable_mixin.WholeBrainAutoTrainableMixin
+
+# ── 权重生命周期引擎 ──
+weights:
+  enabled: true
+  checkpoint_dir: data/checkpoints
+  loaders:
+    # P499: 已下沉到 common/L4_0_engines/training/
+    checkpoint_loading:
+      class: common.L4_0_engines.training.checkpoint_loading_mixin.CheckpointLoadingMixin
+    seed_layer_loading:
+      class: common.L4_0_engines.training.seed_layer_loading_mixin.SeedLayerLoadingMixin
+  quantization:
+    default_bits: 8
+    enable_dynamic_quant: true
+    enable_sparsity: true
+    enable_pruning: true
+
+# ── 硬件协调引擎 ──
+hardware_scheduler:
+  enabled: true
+  scan_on_startup: true
+  vram_quota:
+    # P499: 已下沉到 common/L4_0_engines/hardware/
+    class: common.L4_0_engines.hardware.vram_quota_mixin.VramQuotaMixin
+    total_mb: 12000
+    warn_threshold: 0.9
+    critical_threshold: 0.97
+
+# ── 系统管理引擎 ──
+system:
+  enabled: true
+  mixins:
+    # P499: 已下沉到 common/L4_0_engines/system/
+    activation_tracking:
+      class: common.L4_0_engines.system.activation_tracking_mixin.ActivationTrackingMixin
+    component_management:
+      class: common.L4_0_engines.system.component_management_mixin.ComponentManagementMixin
+
+# ── 推理缓存引擎 ──
+inference_cache:
+  enabled: true
+  # P499: 已下沉到 common/L4_0_engines/inference/
+  kv_cache:
+    class: common.L4_0_engines.inference.kv_cache_manager.KVCacheManager

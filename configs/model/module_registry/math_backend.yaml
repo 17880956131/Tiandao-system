@@ -1,0 +1,69 @@
+# 数学后端注册清单（P714 数学内核解耦专项）
+# ============================================
+# 目标：把数学算法和 PyTorch 解耦，未来可切 Numpy（无 GPU 也能跑）。
+# 接口层位于 src/common/L5_0_core/math/，后端实现在 backends/ 子包。
+# 规则：算法层只面向 MathBackend 编程，通过 get_math_backend(name) 选后端。
+# ============================================
+
+_meta:
+  version: "1.0"
+  created: "2026-10-15"
+  description: "数学内核后端注册（P714：算法与硬件分离，pytorch/numpy 可切换）"
+
+# 后端支持表
+backends:
+  pytorch: "PyTorch (CPU/XPU，GPU 可用)"
+  numpy: "NumPy (CPU only，无 GPU 也能跑)"
+
+# ============================================
+# 组件清单
+# ============================================
+components:
+  - module_id: math_backend
+    file: "src/common/L5_0_core/math/__init__.py"
+    class: "get_math_backend"
+    provides: ["math_backend"]
+    status: active
+    description: "数学后端工厂函数。get_math_backend('pytorch') / get_math_backend('numpy') 返回 MathBackend 实例；算法层只面向 MathBackend 接口编程。"
+
+  - module_id: math_backend:abstract_base
+    file: "src/common/L5_0_core/math/backend_base.py"
+    class: "MathBackend"
+    provides: ["math_backend_interface"]
+    status: active
+    description: "数学后端抽象基类（纯接口，禁止 import torch/numpy）。"
+
+  - module_id: math_backend:matrix_ops
+    file: "src/common/L5_0_core/math/matrix.py"
+    class: "MatrixOps"
+    provides: ["math_matrix_ops"]
+    status: active
+    description: "矩阵运算抽象接口（matmul/add/mul/transpose/reshape）。"
+
+  - module_id: math_backend:activation_ops
+    file: "src/common/L5_0_core/math/activation.py"
+    class: "ActivationOps"
+    provides: ["math_activation_ops"]
+    status: active
+    description: "激活函数抽象接口（relu/sigmoid/softmax/tanh）。"
+
+  - module_id: math_backend:loss_ops
+    file: "src/common/L5_0_core/math/loss.py"
+    class: "LossOps"
+    provides: ["math_loss_ops"]
+    status: active
+    description: "损失函数抽象接口（cross_entropy/mse/l1）。"
+
+  - module_id: math_backend:pytorch_impl
+    file: "src/common/L5_0_core/math/backends/pytorch_backend.py"
+    class: "PyTorchBackend"
+    provides: ["math_backend", "torch_impl"]
+    status: active
+    description: "PyTorch 后端实现（CPU/XPU），float32。"
+
+  - module_id: math_backend:numpy_impl
+    file: "src/common/L5_0_core/math/backends/numpy_backend.py"
+    class: "NumpyBackend"
+    provides: ["math_backend", "numpy_impl"]
+    status: active
+    description: "NumPy 后端实现（CPU only，无 GPU 也能跑），float32，softmax/CE 手写保证数值稳定。"

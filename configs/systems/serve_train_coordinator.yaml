@@ -1,0 +1,56 @@
+# 训练-服务协作调度器配置（补丁38）
+# 运行时持续学习：一边服务（推理/交互）一边训练（空闲窗口）一边学习（权重热切换）
+# 启用方式：enabled 置 true（与批量重训不并存——协调器启用即替代批量训练）
+# 优先级：服务优先——用户交互后 defer_after_interaction_s 内训练让位，训练中交互可打断
+#
+# ── [运行拓扑单一决策点] 主载体 ─────────────────────────────
+# active_carrier:
+#   - self_evolving（默认）：SelfEvolvingOrchestrator 为认知/训练主驱动；
+#     serve_train_coordinator 自动不启训练 tick（纯备）。
+#   - serve_train：由本协调器承担主训练节奏（运行时持续学习启用）。
+topology:
+  # [P463 修复] self_evolving → serve_train：实际装配用 SystemOrchestrator
+  # （start.py _bootstrap_orchestrator），SelfEvolvingOrchestrator 不在装配路径，
+  # 原配置声明 self_evolving 为训练主载体 = 配置与装配不一致 → 训练侧无人跑。
+  # 改由 serve_train_coordinator 承担主训练 tick（运行时持续学习真正启用）。
+  active_carrier: serve_train
+
+coordinator:
+  enabled: true                 # 候选启用；实际是否在岗由 topology.active_carrier 单一决策决定
+  interval_s: 20                # tick 间隔（秒）[P485 节流] 10→20：放缓训练节奏降内存增速
+  train_steps_per_tick: 2       # 每个空闲 tick 训练步数 [P485 节流] 5→2：每 tick 少训练
+  switch_after_steps: 20        # 累计训练步数达此值触发权重热切换（服务下次推理用新权重）
+  defer_after_interaction_s: 30 # 用户交互后让位秒数（服务优先）
+  phase: core_language          # 训练相位（统一引擎 WholeBrainTrainingEngine）
+  # [P1035 §36 准入判据修正] 装配前绝对 GB 门（替代原百分比门作为裁剪路径准入闸）。
+  # 门语义（框架纠正口径）：门保护的是「准入之后能不能持续跑下去」，不是「准入那一下
+  # 能不能过」。故本值 = 当前声明训练范围（白名单 trainable_groups + freeze_components
+  # + offload_frozen）的预估常驻（参数+优化器态+激活）+ 安全边际，不是准入构造代价，
+  # 也不是旧全量基线百分比。
+  #   判据（仅当 P881 freeze_components 非空=已声明裁剪时生效）：
+  #     avail_gb >= max(admission_required_free_gb, danger_free_gb)
+  #   danger_free_gb 读 configs/systems/architecture/growth_policy.yaml
+  #     hardware.danger_free_gb（默认 2.0，读不到才用默认），为绝对底线。
+  #   若 P881 freeze_components 为空（=未裁剪/全量活动）：本值不生效，自动退回
+  #     standby_threshold(0.62) 百分比硬门——全量路径仍按旧口径保护，绝不因新判据
+  #     放行全量活动撞红线。
+  # standby_threshold(0.62) 数值锁死不动，语义 = 全量/超范围活动的硬崩保护 + 装配后水位保护。
+  admission_required_free_gb: 4.0   # 裁剪后训练范围(白名单trainable参数)预估常驻+安全边际(GB)；白名单空时不生效
+
+# [P489 推理相位] 非文字推理闭环：感知特征提取 → 空间/物理/因果推理 → 痕迹 → 回流训练
+inference_phase:
+  enabled: true                 # 训练 tick 前执行推理相位（组件未装配自动降级跳过）
+  feature_extraction: true      # 感知特征提取（vision encode_flat / audio encode）
+  trace_collection: true        # 推理痕迹收集（reasoning_trace_collector）
+
+# [P892 X3] 语言生成质量采样：standard_language_generate 零消费端接通。
+# 推理相位后按 interval_ticks 对引擎标准语言层做一次生成采样并记账（纯观测，
+# 不 backward/不训练）；默认关零回归，置 true 激活。engine.evaluate 周期评估由
+# unified_training.yaml adaptive_training 闭环承担，不在此重复调用。
+language_quality_sample:
+  enabled: false
+  interval_ticks: 10            # 每 N 个协调器 tick 采样一次
+  prompt: "请用一句话描述你看到的环境。"
+  max_new_tokens: 32
+  temperature: 0.8
+  top_k: 20

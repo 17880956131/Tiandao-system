@@ -1,0 +1,178 @@
+{
+  "timestamp": "2026-08-31 11:11:21",
+  "results": {
+    "training_cycle": true,
+    "inference_cycle": true,
+    "brain_regions": true,
+    "joint_validation": true
+  },
+  "core_modules": [
+    {
+      "name": "input_projection",
+      "params": 33024,
+      "trainable": 33024,
+      "type": "Linear"
+    },
+    {
+      "name": "norm_1",
+      "params": 512,
+      "trainable": 512,
+      "type": "LayerNorm"
+    },
+    {
+      "name": "activation_1",
+      "params": 0,
+      "trainable": 0,
+      "type": "GELU"
+    },
+    {
+      "name": "hidden_1",
+      "params": 65792,
+      "trainable": 65792,
+      "type": "Linear"
+    },
+    {
+      "name": "norm_2",
+      "params": 512,
+      "trainable": 512,
+      "type": "LayerNorm"
+    },
+    {
+      "name": "activation_2",
+      "params": 0,
+      "trainable": 0,
+      "type": "GELU"
+    },
+    {
+      "name": "hidden_2",
+      "params": 65792,
+      "trainable": 65792,
+      "type": "Linear"
+    },
+    {
+      "name": "norm_3",
+      "params": 512,
+      "trainable": 512,
+      "type": "LayerNorm"
+    },
+    {
+      "name": "output_projection",
+      "params": 32896,
+      "trainable": 32896,
+      "type": "Linear"
+    },
+    {
+      "name": "plasticity",
+      "params": 5,
+      "trainable": 5,
+      "type": "ParameterDict"
+    },
+    {
+      "name": "_fusion_gate",
+      "params": 53376,
+      "trainable": 53376,
+      "type": "Sequential"
+    },
+    {
+      "name": "_input_proj",
+      "params": 36992,
+      "trainable": 36992,
+      "type": "Linear"
+    },
+    {
+      "name": "_wave_evolver",
+      "params": 885504,
+      "trainable": 885504,
+      "type": "Sequential"
+    },
+    {
+      "name": "consciousness_decoder",
+      "params": 165504,
+      "trainable": 165504,
+      "type": "Sequential"
+    },
+    {
+      "name": "consciousness_predictor",
+      "params": 33799,
+      "trainable": 33799,
+      "type": "Sequential"
+    },
+    {
+      "name": "sequence_projection",
+      "params": 33152,
+      "trainable": 33152,
+      "type": "Sequential"
+    },
+    {
+      "name": "prediction_projection",
+      "params": 16768,
+      "trainable": 16768,
+      "type": "Sequential"
+    },
+    {
+      "name": "concept_projection",
+      "params": 262528,
+      "trainable": 262528,
+      "type": "Sequential"
+    },
+    {
+      "name": "sequence_fusion_gate",
+      "params": 65664,
+      "trainable": 65664,
+      "type": "Sequential"
+    },
+    {
+      "name": "concept_decoder",
+      "params": 11305612,
+      "trainable": 11305612,
+      "type": "FreqProbConceptStreamDecoder"
+    }
+  ],
+  "bridge_modules": [
+    {
+      "name": "_four_head",
+      "params": 299339,
+      "trainable": 299339,
+      "type": "ModularAttention"
+    },
+    {
+      "name": "_kan_layer",
+      "params": 262144,
+      "trainable": 262144,
+      "type": "KANTorchLayer"
+    },
+    {
+      "name": "_liquid_integrator",
+      "params": 12352,
+      "trainable": 12352,
+      "type": "LiquidSynapseTemporalIntegrator"
+    },
+    {
+      "name": "_percept_proj",
+      "params": 24704,
+      "trainable": 24704,
+      "type": "Linear"
+    }
+  ],
+  "inference_results": [
+    {
+      "input": "你好",
+      "output": "你好他u伍而认行君着耍,敢尬真少色木验",
+      "time": 7.426849126815796,
+      "success": true
+    },
+    {
+      "input": "什么是天道",
+      "output": "什么是天道量年密着演追爷真搭而长去色感电或顶间氏鱼）",
+      "time": 1.372781753540039,
+      "success": true
+    },
+    {
+      "input": "解释一下认知模型",
+      "output": "解释一下认知模型观作相机拟桌发狮电石红卤捷而应虎量二羅而存着认",
+      "time": 1.7158818244934082,
+      "success": true
+    }
+  ],
+  "all_passed": true
+}

@@ -1,0 +1,34 @@
+_meta:
+  shard: '150'
+  key: common.L5_2_services.dynamic_topology
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: dynamic_topology_base
+  python_path: common.L5_2_services.dynamic_topology.base
+  class_name: DynamicTopologyBase
+  module_type: submodule
+  description: DynamicTopologyBase 模块
+  layer: 5
+  aliases:
+  - DynamicTopologyBase
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L5_2_services_dynamic_topology_feedback
+  python_path: common.L5_2_services.dynamic_topology.feedback
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: feedback
+  layer: 5
+- module_id: feedback_collector_feedback
+  python_path: common.L5_2_services.dynamic_topology.feedback
+  class_name: FeedbackCollectorFeedback
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=feedback_collector_feedback）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

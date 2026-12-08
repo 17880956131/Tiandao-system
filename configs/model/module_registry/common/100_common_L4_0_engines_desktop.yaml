@@ -1,0 +1,663 @@
+_meta:
+  shard: '100'
+  key: common.L4_0_engines.desktop
+  page:
+  total: 49
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: think_act_verify_loop
+  python_path: common.L4_0_engines.desktop.mano.engine
+  class_name: ThinkActVerifyLoop
+  module_type: submodule
+  description: ThinkActVerifyLoop 模块
+  layer: 4
+  aliases:
+  - ThinkActVerifyLoop
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: manus_cloud_vm_agent
+  python_path: common.L4_0_engines.desktop.manus.cloud.vm.agent
+  class_name: ManusCloudVMAgent
+  module_type: submodule
+  description: ManusCloudVMAgent 模块
+  layer: 4
+  aliases:
+  - ManusCloudVMAgent
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: safe_browser_controller
+  python_path: common.L4_0_engines.desktop.safe.browser.controller
+  class_name: SafeBrowserController
+  module_type: submodule
+  description: SafeBrowserController 模块
+  layer: 4
+  aliases:
+  - SafeBrowserController
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: base_service
+  python_path: common.L4_0_engines.desktop.services.base_service
+  class_name: BaseService
+  module_type: submodule
+  description: BaseService 模块
+  layer: 4
+  aliases:
+  - BaseService
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: result_cache
+  python_path: common.L4_0_engines.desktop.services.cache
+  class_name: ResultCache
+  module_type: submodule
+  description: ResultCache 模块
+  layer: 4
+  aliases:
+  - ResultCache
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: data_purifier
+  python_path: common.L4_0_engines.desktop.services.data.fetcher
+  class_name: DataPurifier
+  module_type: submodule
+  description: DataPurifier 模块
+  layer: 4
+  aliases:
+  - DataPurifier
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: data_manager
+  python_path: common.L4_0_engines.desktop.services.data.manager
+  class_name: DataManager
+  module_type: submodule
+  description: DataManager 模块
+  layer: 4
+  aliases:
+  - DataManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: learning_scheduler
+  python_path: common.L4_0_engines.desktop.services.datacollect.learner
+  class_name: LearningScheduler
+  module_type: submodule
+  description: LearningScheduler 模块
+  layer: 4
+  aliases:
+  - LearningScheduler
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: model_update_pusher
+  python_path: common.L4_0_engines.desktop.services.datacollect.pusher
+  class_name: ModelUpdatePusher
+  module_type: submodule
+  description: ModelUpdatePusher 模块
+  layer: 4
+  aliases:
+  - ModelUpdatePusher
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: duix_aiapi_client
+  python_path: common.L4_0_engines.desktop.services.duix.api.client
+  class_name: DuixAIAPIClient
+  module_type: submodule
+  description: DuixAIAPIClient 模块
+  layer: 4
+  aliases:
+  - DuixAIAPIClient
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: client_service_coordinator
+  python_path: common.L4_0_engines.desktop.services.manager
+  class_name: ClientServiceCoordinator
+  module_type: submodule
+  description: ClientServiceCoordinator 模块
+  layer: 4
+  aliases:
+  - ClientServiceCoordinator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: system_tray
+  python_path: common.L4_0_engines.desktop.services.os_shell
+  class_name: SystemTray
+  module_type: submodule
+  description: SystemTray 模块
+  layer: 4
+  aliases:
+  - SystemTray
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: validator
+  python_path: common.L4_0_engines.desktop.services.security
+  class_name: ValidatorSecurity
+  module_type: submodule
+  description: Validator 模块
+  layer: 4
+  aliases:
+  - Validator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: social_channel
+  python_path: common.L4_0_engines.desktop.services.social.channel.adapter
+  class_name: SocialChannel
+  module_type: submodule
+  description: SocialChannel 模块
+  layer: 4
+  aliases:
+  - SocialChannel
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: tts_voice_adapter
+  python_path: common.L4_0_engines.desktop.services.tts_adapter
+  class_name: TTSVoiceAdapter
+  module_type: submodule
+  description: TTSVoiceAdapter 模块
+  layer: 4
+  aliases:
+  - TTSVoiceAdapter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: cookie_manager
+  python_path: common.L4_0_engines.desktop.services.web.scraper.engine
+  class_name: CookieManager
+  module_type: submodule
+  description: CookieManager 模块
+  layer: 4
+  aliases:
+  - CookieManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: smart_browser_config
+  python_path: common.L4_0_engines.desktop.smart.browser.controller.smartbrowserconfig
+  class_name: SmartBrowserConfig
+  module_type: submodule
+  description: SmartBrowserConfig 模块
+  layer: 4
+  aliases:
+  - SmartBrowserConfig
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: smart_browser_controller
+  python_path: common.L4_0_engines.desktop.smart.browser.controller.smartbrowsercontroller
+  class_name: SmartBrowserController
+  module_type: submodule
+  description: SmartBrowserController 模块
+  layer: 4
+  aliases:
+  - SmartBrowserController
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: user_activity_state
+  python_path: common.L4_0_engines.desktop.smart.browser.controller.useractivitystate
+  class_name: UserActivityState
+  module_type: submodule
+  description: UserActivityState 模块
+  layer: 4
+  aliases:
+  - UserActivityState
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: tiandao_hud
+  python_path: common.L4_0_engines.desktop.system_hud
+  class_name: TiandaoHUD
+  module_type: submodule
+  description: TiandaoHUD 模块
+  layer: 4
+  aliases:
+  - TiandaoHUD
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: tiangong_ponytail_filter
+  python_path: common.L4_0_engines.desktop.task_builder.ponytail.filter
+  class_name: TiangongPonytailFilter
+  module_type: submodule
+  description: TiangongPonytailFilter 模块
+  layer: 4
+  aliases:
+  - TiangongPonytailFilter
+  brain_region: association
+  auto_registered: true
+  status: active
+- module_id: virtual_desktop_backend
+  python_path: common.L4_0_engines.desktop.virtual_desktop
+  class_name: VirtualDesktopBackend
+  module_type: submodule
+  description: VirtualDesktopBackend 模块
+  layer: 4
+  aliases:
+  - VirtualDesktopBackend
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: virtual_browser
+  python_path: common.L4_0_engines.desktop._demo
+  class_name: VirtualBrowser
+  module_type: submodule
+  description: VirtualBrowser 模块
+  layer: 5
+  aliases:
+  - VirtualBrowser
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: webwright_browser_adapter
+  python_path: common.L4_0_engines.desktop.webwright.browser.adapter
+  class_name: WebwrightBrowserAdapter
+  module_type: submodule
+  description: WebwrightBrowserAdapter 模块
+  layer: 4
+  aliases:
+  - WebwrightBrowserAdapter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: webwright_repair_extension
+  python_path: common.L4_0_engines.desktop.webwright.repair.extension
+  class_name: WebwrightRepairExtension
+  module_type: submodule
+  description: WebwrightRepairExtension 模块
+  layer: 4
+  aliases:
+  - WebwrightRepairExtension
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: bidirectional_validator
+  python_path: common.L4_0_engines.desktop.mano.engine
+  class_name: BidirectionalValidator
+  module_type: submodule
+  description: BidirectionalValidator 模块
+  layer: 4
+  aliases:
+  - BidirectionalValidator
+  brain_region: desktop
+  auto_registered: true
+  status: pending_owner
+- module_id: closed_loop_feedback
+  python_path: common.L4_0_engines.desktop.mano.engine
+  class_name: ClosedLoopFeedback
+  module_type: submodule
+  description: ClosedLoopFeedback 模块
+  layer: 4
+  aliases:
+  - ClosedLoopFeedback
+  brain_region: desktop
+  auto_registered: true
+  status: pending_owner
+- module_id: attention_pruner
+  python_path: common.L4_0_engines.desktop.mano.engine
+  class_name: AttentionPruner
+  module_type: submodule
+  description: AttentionPruner 模块
+  layer: 4
+  aliases:
+  - AttentionPruner
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: edge_quant_adapter
+  python_path: common.L4_0_engines.desktop.mano.engine
+  class_name: EdgeQuantAdapter
+  module_type: submodule
+  description: EdgeQuantAdapter 模块
+  layer: 4
+  aliases:
+  - EdgeQuantAdapter
+  brain_region: desktop
+  auto_registered: true
+  status: infra_sink
+- module_id: mano_patterns_engine
+  python_path: common.L4_0_engines.desktop.mano.engine
+  class_name: ManoPatternsEngine
+  module_type: submodule
+  description: ManoPatternsEngine 模块
+  layer: 4
+  aliases:
+  - ManoPatternsEngine
+  brain_region: desktop
+  auto_registered: true
+  status: active
+- module_id: connection_pool
+  python_path: common.L4_0_engines.desktop.services.cache
+  class_name: ConnectionPool
+  module_type: submodule
+  description: ConnectionPool 模块
+  layer: 4
+  aliases:
+  - ConnectionPool
+  brain_region: desktop
+  auto_registered: true
+  status: infra_sink
+- module_id: async_resource_manager
+  python_path: common.L4_0_engines.desktop.services.cache
+  class_name: AsyncResourceManager
+  module_type: submodule
+  description: AsyncResourceManager 模块
+  layer: 4
+  aliases:
+  - AsyncResourceManager
+  brain_region: desktop
+  auto_registered: true
+  status: infra_sink
+- module_id: data_fetcher
+  python_path: common.L4_0_engines.desktop.services.data.fetcher
+  class_name: DataFetcher
+  module_type: submodule
+  description: DataFetcher 模块
+  layer: 4
+  aliases:
+  - DataFetcher
+  brain_region: desktop
+  auto_registered: true
+  status: pending_owner
+- module_id: unified_data_pipeline
+  python_path: common.L4_0_engines.desktop.services.data.fetcher
+  class_name: UnifiedDataPipeline
+  module_type: submodule
+  description: UnifiedDataPipeline 模块
+  layer: 4
+  aliases:
+  - UnifiedDataPipeline
+  brain_region: desktop
+  auto_registered: true
+  status: infra_sink
+- module_id: fetcher_corpus_patch
+  python_path: common.L4_0_engines.desktop.services.data.fetcher_corpus_patch
+  class_name: FetcherCorpusPatch
+  module_type: submodule
+  description: 'P573续 联网/scraper/收藏→训练语料装配链补丁（get_data_pipeline 单例；门控配置 network_corpus_gate.yaml）'
+  layer: 4
+  aliases:
+  - FetcherCorpusPatch
+  - DataPipelineGate
+  brain_region: desktop
+  auto_registered: true
+  status: infra_sink
+- module_id: data_manager_factory
+  python_path: common.L4_0_engines.desktop.services.data.manager
+  class_name: DataManagerFactory
+  module_type: submodule
+  description: DataManagerFactory 模块
+  layer: 4
+  aliases:
+  - DataManagerFactory
+  brain_region: desktop
+  auto_registered: true
+  status: infra_sink
+- module_id: shell_command_parser
+  python_path: common.L4_0_engines.desktop.services.os_shell
+  class_name: ShellCommandParser
+  module_type: submodule
+  description: ShellCommandParser 模块
+  layer: 4
+  aliases:
+  - ShellCommandParser
+  brain_region: desktop
+  auto_registered: true
+  status: pending_owner
+- module_id: file_watcher
+  python_path: common.L4_0_engines.desktop.services.os_shell
+  class_name: FileWatcher
+  module_type: submodule
+  description: FileWatcher 模块
+  layer: 4
+  aliases:
+  - FileWatcher
+  brain_region: desktop
+  auto_registered: true
+  status: pending_owner
+- module_id: common.L4_0_engines.desktop.services.os_shell
+  python_path: common.L4_0_engines.desktop.services.os_shell
+  class_name: TiandaoShell
+  module_type: submodule
+  description: TiandaoShell 模块
+  layer: 4
+  aliases:
+  - TiandaoShell
+  - tiandao_shell
+  brain_region: desktop
+  auto_registered: true
+  status: pending_assembly
+- module_id: sanitizer
+  python_path: common.L4_0_engines.desktop.services.security
+  class_name: L4DesktopSecuritySanitizer
+  module_type: submodule
+  description: Sanitizer 模块
+  layer: 4
+  aliases:
+  - Sanitizer
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: input_validator
+  python_path: common.L4_0_engines.desktop.services.security
+  class_name: InputValidator
+  module_type: submodule
+  description: InputValidator 模块
+  layer: 4
+  aliases:
+  - InputValidator
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: social_channel_adapter
+  python_path: common.L4_0_engines.desktop.services.social.channel.adapter
+  class_name: SocialChannelAdapter
+  module_type: submodule
+  description: SocialChannelAdapter 模块
+  layer: 4
+  aliases:
+  - SocialChannelAdapter
+  brain_region: social_cognition
+  auto_registered: true
+  status: infra_sink
+- module_id: html_to_markdown
+  python_path: common.L4_0_engines.desktop.services.web.scraper.engine
+  class_name: HTMLToMarkdown
+  module_type: submodule
+  description: HTMLToMarkdown 模块
+  layer: 4
+  aliases:
+  - HTMLToMarkdown
+  brain_region: desktop
+  auto_registered: true
+  status: pending_owner
+- module_id: web_scraper_engine
+  python_path: common.L4_0_engines.desktop.services.web.scraper.engine
+  class_name: WebScraperEngine
+  module_type: submodule
+  description: WebScraperEngine 模块
+  layer: 4
+  aliases:
+  - WebScraperEngine
+  brain_region: desktop
+  auto_registered: true
+  status: pending_owner
+- module_id: virtual_desktop_manager
+  python_path: common.L4_0_engines.desktop.virtual_desktop
+  class_name: VirtualDesktopManager
+  module_type: submodule
+  description: VirtualDesktopManager 模块
+  layer: 4
+  aliases:
+  - VirtualDesktopManager
+  brain_region: desktop
+  auto_registered: true
+  status: infra_sink
+- module_id: common.L4_0_engines.desktop.cleansing.scanner
+  python_path: common.L4_0_engines.desktop.cleansing.scanner
+  class_name: CleansingScanner
+  module_type: submodule
+  description: CleansingScanner 清洗扫描模块
+  layer: 4
+  aliases:
+  - TianJieScanner
+  - tian_jie_scanner
+  brain_region: desktop
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_0_engines_desktop_mano_integration
+  python_path: common.L4_0_engines.desktop.mano.integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: desktop
+  class_name: integration
+  layer: 4
+- module_id: whole_brain_shell
+  python_path: common.L4_0_engines.desktop.services.os_shell
+  class_name: WholeBrainShell
+  module_type: submodule
+  description: WholeBrainShell 模块
+  layer: 4
+  aliases:
+  - WholeBrainShell
+  brain_region: desktop
+  auto_registered: true
+  status: pending_owner
+- module_id: system_hud
+  python_path: common.L4_0_engines.desktop.system_hud
+  class_name: SystemHUD
+  module_type: submodule
+  description: SystemHUD 模块
+  layer: 4
+  aliases:
+  - SystemHUD
+  brain_region: desktop
+  auto_registered: true
+  status: pending_owner
+- module_id: task_builder_ponytail_filter
+  python_path: common.L4_0_engines.desktop.task_builder.ponytail.filter
+  class_name: TaskBuilderPonytailFilter
+  module_type: submodule
+  description: TaskBuilderPonytailFilter 模块
+  layer: 4
+  aliases:
+  - TaskBuilderPonytailFilter
+  brain_region: desktop
+  auto_registered: true
+  status: pending_owner
+- module_id: vm_resource_quota
+  python_path: common.L4_0_engines.desktop.manus.cloud.vm.agent
+  class_name: VMResourceQuota
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=vm_resource_quota）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: real_vm_file_system
+  python_path: common.L4_0_engines.desktop.manus.cloud.vm.real_backend
+  class_name: RealVMFileSystem
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=real_vm_file_system）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: service_response
+  python_path: common.L4_0_engines.desktop.services.base_service
+  class_name: ServiceResponse
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=service_response）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: service_manager_services
+  python_path: common.L4_0_engines.desktop.services.manager
+  class_name: ServiceManagerServices
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=service_manager_services）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: validator_security
+  python_path: common.L4_0_engines.desktop.services.security
+  class_name: ValidatorSecurity
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=validator_security）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: duix_api_response
+  python_path: common.L4_0_engines.desktop.services.duix.api.client
+  class_name: DuixAPIResponse
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=duix_api_response）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: cookie_store
+  python_path: common.L4_0_engines.desktop.services.web.scraper.engine
+  class_name: CookieStore
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=cookie_store）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: self_repair_context
+  python_path: common.L4_0_engines.desktop.webwright.browser.adapter
+  class_name: SelfRepairContext
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=self_repair_context）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: repair_candidate
+  python_path: common.L4_0_engines.desktop.webwright.repair.extension
+  class_name: RepairCandidate
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=repair_candidate）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: media_asr_provider
+  python_path: common.L4_0_engines.desktop.services.media.asr_provider
+  class_name: SegmentASR
+  module_type: submodule
+  description: 'P1038续 媒体语料管线分段 ASR 提供者（faster-whisper 本地快照懒加载；返回 {start,end,text} segments；配置 media_corpus_pipeline.yaml，enabled=false 零回归）'
+  layer: 4
+  aliases:
+  - SegmentASR
+  brain_region: desktop
+  auto_registered: true
+  status: infra_sink
+- module_id: media_collector
+  python_path: common.L4_0_engines.desktop.services.media.collector
+  class_name: MediaCollector
+  module_type: submodule
+  description: 'P1038续 媒体语料采集器（local_file + 预留 bilibili/ytdlp provider；限流/去重/源哈希；配置 media_corpus_pipeline.yaml，enabled=false 零回归）'
+  layer: 4
+  aliases:
+  - MediaCollector
+  brain_region: desktop
+  auto_registered: true
+  status: infra_sink
+- module_id: media_corpus_pipeline
+  python_path: common.L4_0_engines.desktop.services.media.pipeline
+  class_name: MediaCorpusPipeline
+  module_type: submodule
+  description: 'P1038续 离线媒体语料管线（采集→分段转写→清洗去重→jsonl/manifest/txt 三件套落盘；buffer_docking=false 不接训练缓冲；scheduling=manual；配置 media_corpus_pipeline.yaml，enabled=false 零回归）'
+  layer: 4
+  aliases:
+  - MediaCorpusPipeline
+  - MediaPipeline
+  brain_region: desktop
+  auto_registered: true
+  status: infra_sink

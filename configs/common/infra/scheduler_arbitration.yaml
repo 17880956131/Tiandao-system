@@ -1,0 +1,32 @@
+# 调度仲裁 + 状态转移规则配置（P500 扩展）
+# 归属：引擎层（L4_0_engines/infra/）——训练/服务/感知环节仲裁 + 调度状态机校验，
+# 由 ServeTrainCoordinator / 编排可选装配（调度决策辅助，不改现有分时行为）。
+# 默认关（enabled:false，零回归）；启用需多环节调度仲裁场景。
+
+scheduler_arbitration:
+  # [P488 本能-基础结构强制] 引擎层本能功能持续打开：调度仲裁是支撑全脑模型训练/服务
+  # 协同的本能基础逻辑，默认开（训练本能优先持续执行，交互/感知紧急时经 blocked 让位）。
+  enabled: true
+  initial_state: idle            # 调度状态机初始状态
+
+  # 候选环节（role -> priority/state）——仲裁 winner = 最高优先且非阻塞
+  # train 最高（0.9）→ 默认持续执行训练（学习本能）；service/perceive 仅在
+  # 交互/感知紧急（blocked={train}）时让位胜出——等价 ServeTrain 现有"服务优先，
+  # 空闲训练"行为，仲裁化表达（零回归）。
+  candidates:
+    train:      {priority: 0.9, state: active}    # 训练（学习本能，优先持续）
+    service:    {priority: 0.8, state: active}    # 服务推理（交互让位时胜）
+    decide:     {priority: 0.6, state: active}    # 自主决策
+    perceive:   {priority: 0.4, state: active}    # 感知
+    idle:       {priority: 0.1, state: active}    # 空闲
+
+  # 调度状态集合
+  states: [idle, train, service, defer, switch]
+
+  # 状态转移规则（允许迁移表）——非法迁移被状态机拒绝
+  transitions:
+    idle:    [train, service, defer]
+    train:   [idle, service, switch]
+    service: [idle, train, defer]
+    defer:   [idle, service]
+    switch:  [idle, train, service]

@@ -1,0 +1,242 @@
+# -*- coding: utf-8 -*-
+# 品牌名单一来源 (Brand Identity Single Source of Truth)
+#
+# [架构-品牌分离原则 2026-07-31]
+# 底层是中性的"全脑认知意识人工智能系统模型架构框架"
+# "天道/Tiandao" 只是当前实例化的可替换品牌外壳
+# 所有品牌信息必须从此文件读取，禁止在源码硬编码
+#
+# [项目核心定位联动 2026-07-31]
+# 项目核心定位：详见 docs/design/项目核心定位声明.md
+# 核心价值三角：无权重冷启动 + 数据训练成长 + 意识承载与上传
+# 预训练权重=测试辅助工具，非新用户必需品
+#
+# 切换品牌示例:
+#   1. 修改本文件的 display_name / logger_prefix / cli_prompt 等字段
+#   2. 修改 c4_systems.*.brand_display 为新品牌名
+#   3. 运行时所有读取 BRAND API 的代码自动切换
+#   4. 旧硬编码"天道"需按阶段计划渐进迁移
+
+brand:
+  # 底层代码引用的稳定键（不随品牌切换变化）
+  canonical_name: "WholeBrainSystem"
+
+  # 用户可见名（可切换）
+  display_name: "天道"
+  display_name_en: "Tiandao"
+  display_name_full: "天道认知意识矩阵系统"
+
+  # 架构描述（中性，不随品牌切换变化）
+  architecture_name: "全脑认知意识人工智能系统模型架构框架"
+  architecture_name_en: "Whole-Brain Cognitive Consciousness AI System Architecture Framework"
+
+  # 别名与概念衍射（2026-07-31 新增）
+  # 让不同命名体系互通：中文/英文/简称/概念名均可解析到 canonical_name
+  aliases:
+    # ========================================
+    # 模型的别名（都是指全脑模型，不是指系统）
+    # ========================================
+    # 直接命名，一眼看清楚：这些都是模型的别名
+    model_aliases:
+      - "全脑认知意识模型"           # 中文全称（模型）
+      - "WB-CCM"                    # 模型缩写（Whole-Brain Cognitive Consciousness Model）
+      - "主模型"                     # 历史指代（模型）
+      - "全脑模型"                   # 常用简称（模型）
+      - "全脑"                       # 更短简称（模型）
+      - "内脑模型"                   # 用户指代（模型）
+      - "人工智能模型"               # 模型的本质化命名
+      - "意识模型"                   # 用户指代（模型）
+      - "认知模型"                   # 用户指代（模型）
+      - "全脑认知意识矩阵模型"       # 全称（模型）
+      - "全脑认知意识矩阵模型框架架构" # 用户说的全称（模型）
+      - "系统模型"                   # 系统里面的核心模型（指向模型）
+      - "brain_model"               # 英文简写（模型）
+      - "whole_brain_model"          # 英文全称（模型）
+      - "whole_brain"                # 更短英文（模型）
+      - "WholeBrain"                 # 大写变体（模型）
+      - "TiandaoCoreModel"          # 历史别名（已废弃，指向主模型）
+      - "SelfAssemblingModel"        # 历史别名（仅语言区，指向主模型）
+
+    # ========================================
+    # 系统的别名（都是指整个系统，不是指模型）
+    # ========================================
+    # 直接命名，一眼看清楚：这些都是系统的别名
+    system_aliases:
+      - "天道"                       # 品牌名（系统）
+      - "Tiandao"                    # 英文品牌名（系统）
+      - "天道系统"                   # 中文全称（系统）
+      - "天道认知意识矩阵系统"       # 完整全称（系统）
+      - "TiandaoSystem"              # 英文全称（系统）
+      - "模型系统"                   # 以模型为核心的系统（指向整个系统）
+
+    # ========================================
+    # 兼容旧代码：旧代码读 architecture_aliases / brand_aliases
+    # 新代码读 model_aliases / system_aliases（更直观）
+    # 内容是一样的，只是名字不同
+    # ========================================
+    architecture_aliases:
+      - "全脑认知意识模型"
+      - "WB-CCM"
+      - "主模型"
+      - "全脑模型"
+      - "全脑"
+      - "内脑模型"
+      - "人工智能模型"
+      - "意识模型"
+      - "认知模型"
+      - "全脑认知意识矩阵模型"
+      - "全脑认知意识矩阵模型框架架构"
+      - "系统模型"
+      - "brain_model"
+      - "whole_brain_model"
+      - "whole_brain"
+      - "WholeBrain"
+      - "TiandaoCoreModel"
+      - "SelfAssemblingModel"
+
+    brand_aliases:
+      - "天道"
+      - "Tiandao"
+      - "天道系统"
+      - "天道认知意识矩阵系统"
+      - "TiandaoSystem"
+      - "模型系统"
+
+    # 概念别名（项目核心定位的关键概念，跨语言互通）
+    # 键=规范概念名，值=该概念的所有别名列表
+    concept_aliases:
+      "无权重冷启动": ["zero-weight cold start", "无种子冷启动", "from-scratch boot", "realtime 模式"]
+      "意识承载与上传": ["consciousness hosting & upload", "意识上传", "L5 consciousness closure", "意识承载"]
+      "认知梯度": ["cognitive gradient", "代际权重差", "∇C", "inter-generational gradient"]
+      "认知统筹": ["cognitive blend", "世代融合", "blend injection", "统筹权重注入"]
+      "世代化叠加": ["generational stacking", "逐代 push", "世代快照保留"]
+      "预训练种子": ["pretrained seed", "GGUF 种子", "测试辅助种子"]
+
+  # 运行时标识
+  logger_prefix: "tiandao"              # 日志前缀: getLogger("tiandao.brain_soul")
+  cli_prompt: "tiandao> "               # CLI 提示符
+  env_prefix: "TIANDAO"                 # 环境变量前缀: TIANDAO_ENV
+  config_key: "tiandao"                 # 配置键名
+
+  # 部署标识（默认中性；品牌实例部署时可按需覆盖为品牌值）
+  container_name: "whole-brain-system"    # Docker 容器名
+  systemd_service: "whole-brain.service"  # systemd 单元名
+  android_package: "com.wholebrain.app"   # Android 包名
+  state_file: "whole_brain_state.json"    # 状态文件名
+
+  # 路径标识（默认中性规范路径；品牌层/历史引用经 systems.tiandao 兼容层仍可用）
+  module_path: "systems.whole_brain_system"   # Python 模块路径（规范）
+  data_dir: "whole_brain_system"              # 数据目录名
+
+# C4 业务系统品牌映射
+# - arch_name: 中性架构层名（底层代码应使用此名）
+# - brand_display: 品牌展示名（用户可见，可切换）
+# - brand_path: 品牌层 Python 包路径（当前实例化）
+# - role: 系统角色描述
+c4_systems:
+  WholeBrainSystem:
+    brand_display: "天道"
+    brand_path: "systems.whole_brain_system"
+    role: "core"
+    description: "主认知系统（魄）— 单例顶层启动器，集成 WB-CCM 主模型"
+
+  PerceptionGateway:
+    brand_display: "天网"
+    brand_path: "systems.perception_gateway"
+    role: "perception"
+    description: "感知入口 — 视觉/听觉/触觉编码、MCP 网关、社交接入"
+
+  KnowledgeEngine:
+    brand_display: "天书"
+    brand_path: "systems.knowledge_engine"
+    role: "knowledge"
+    description: "知识引擎 — 知识图谱、推理、向量化、认知同步"
+
+  ExecutionAgency:
+    brand_display: "天兵"
+    brand_path: "systems.execution_agency"
+    role: "execution"
+    description: "执行代理 — VM 沙箱、任务部署、并发执行"
+
+  IsolationLayer:
+    brand_display: "天牢"
+    brand_path: "systems.isolation_layer"
+    role: "isolation"
+    description: "隔离管控 — 实体关押、沙箱隔离、记忆管理"
+
+  DefenseChain:
+    brand_display: "天盾"
+    brand_path: "systems.defense_chain"
+    role: "defense"
+    description: "防御体系 — 输入验证、限流、加密、访问控制"
+
+  OffenseLayer:
+    brand_display: "天矛"
+    brand_path: "systems.offense_layer"
+    role: "offense"
+    description: "主动防御 — AI 病毒防御、认知异常检测、主动探测"
+
+  RuleEngine:
+    brand_display: "天规"
+    brand_path: "systems.rule_engine"
+    role: "rule"
+    description: "安全约束 — 递归安全守护、规则约束、合规检查"
+
+  CleansingScanner:
+    brand_display: "天劫"
+    brand_path: "systems.cleansing_scanner"
+    role: "cleansing"
+    description: "清洗扫描 — 权重清洗、文件扫描、数据净化"
+
+  TaskBuilder:
+    brand_display: "天工"
+    brand_path: "systems.task_builder"
+    role: "construction"
+    description: "任务建造 — 任务执行、代码建造、工作监视"
+
+  MonitoringLayer:
+    brand_display: "天眼"
+    brand_path: "systems.monitoring_layer"
+    role: "monitoring"
+    description: "流轨迹安全 — 流轨迹监控、安全守护、可视化"
+
+  DecisionReasoner:
+    brand_display: "天机"
+    brand_path: "systems.decision_reasoner"
+    role: "reasoning"
+    description: "决策推理系统"
+    registered: true  # [阶段2-3] 已补登到 systems_overview.yaml
+
+  EvolutionCommunity:
+    brand_display: "天群"
+    brand_path: "systems.evolution_community"
+    role: "evolution"
+    description: "进化社区运行时 — 多实例演化生命周期"
+    registered: true  # [阶段2-3] 已补登到 systems_overview.yaml
+
+# ========================================
+# 产品列表（P758 阶段③：三实体品牌分离）
+# - 每个实体作为独立产品可有自己的品牌名
+# - 三者组合 = 完整天道（brand.canonical_name = WholeBrainSystem）
+# - resolve_product(product_name) → {product, entity, arch_canonical}
+# - entity 维度：agent_system（魄）/ engine（处理引擎）/ model（全脑模型·魂）
+# - 兼容：缺 products 列表时退化为现状 resolve() 单品牌衍射
+# ========================================
+products:
+  - product_name: "AgenticCore"
+    entity: "agent_system"
+    arch_canonical: "WholeBrainSystem"
+    display_name: "天道·魄"
+    aliases: ["AgenticCore", "智能体核心", "魄"]
+
+  - product_name: "ComputeEngine"
+    entity: "engine"
+    arch_canonical: "WholeBrainSystem"
+    display_name: "天道·引擎"
+    aliases: ["ComputeEngine", "计算引擎", "引擎"]
+
+  - product_name: "BrainModel"
+    entity: "model"
+    arch_canonical: "WB-CCM"
+    display_name: "天道·魂"
+    aliases: ["BrainModel", "全脑模型", "WB-CCM"]

@@ -1,0 +1,18 @@
+_meta:
+  shard: '153'
+  key: common.L5_2_services.game_theory
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: game_theory_base
+  python_path: common.L5_2_services.game_theory.base
+  class_name: GameTheoryBase
+  module_type: submodule
+  description: GameTheoryBase 模块
+  layer: 5
+  aliases:
+  - GameTheoryBase
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

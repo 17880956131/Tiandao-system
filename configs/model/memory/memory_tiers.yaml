@@ -1,0 +1,199 @@
+# ==========================================================================
+# memory_tiers.yaml — 三层记忆分层配置（MEM1 参照专项 L3）
+# ==========================================================================
+# 来源：docs/design/MEM1记忆推理协同机制专项方案.md
+# 立项：2026-08-30
+#
+# 三层记忆架构（对应 MEM1 作者指出的 IS 只适合工作记忆）：
+#   L1 工作记忆（Working Memory）  — 当前任务，滚动更新，对应 MEM1 <IS>
+#   L2 长期记忆（Long-term Memory）— 跨任务持久，对应 knowledge_memory_system(BR7)
+#   L3 原始轨迹（Raw Trace）       — 审计/恢复，对应 data/storage/logs
+#
+# 巩固通道：L1 → L2 通过 dream_consolidator(BR21) + sleep_system(BR26)
+#           睡眠/离线期，高价值 working_memory slot 巩固为长期记忆
+# ==========================================================================
+
+memory_tiers:
+  enabled: true  # [P441] 启用三层记忆（时间戳思维导图补充的时间导航底座）
+
+  # ── L1 工作记忆（当前任务，滚动更新）──
+  working_memory:
+    description: "当前任务的工作记忆槽，对应 MEM1 <IS> 内部状态"
+    max_slots_per_region: 20          # 每个脑区最多保留的工作记忆槽数
+    value_threshold: 0.15              # 低于此价值的 slot 被修剪
+    default_eviction: "value_based"    # 淘汰策略：value_based / lru / fifo
+    slot_fields:                        # WorkingMemorySlot 六字段
+      - goal
+      - confirmed_facts
+      - missing_info
+      - failed_attempts
+      - constraints
+      - next_action
+    consciousness_modulation:
+      enabled: true                     # 意识水平调制遗忘激进度
+      high_consciousness_retention: 1.2  # 高意识(1.0)→保留倾向强
+      low_consciousness_retention: 0.6   # 低意识(0.0)→遗忘倾向强
+    integration:
+      enabled: false                    # integrate_observation 记忆整合融入信息流
+      mode: "rule_based"                # rule_based / rl_trained（远期）
+      auto_prune_after_integration: false  # 整合后自动修剪低价值 slot
+
+  # ── L2 长期记忆（跨任务持久）──
+  long_term_memory:
+    description: "跨任务持久记忆，对应 knowledge_memory_system(BR7) / BaseMemorySystem"
+    max_capacity: 10000
+    eviction_policy: "value_based"      # 价值驱动淘汰
+    memory_types:
+      - episodic       # 情景记忆
+      - semantic       # 语义记忆
+      - procedural     # 程序记忆
+    importance_decay:
+      enabled: true
+      decay_rate_per_day: 0.01          # 每日重要性衰减率
+      floor: 0.05                        # 重要性下限
+    consolidation:
+      from_working_memory: true          # 从工作记忆巩固
+      min_importance: 0.6                # 最低巩固重要性
+      min_confirmation_count: 3          # 最低确认次数
+      trigger: "sleep_or_offline"        # 巩固触发时机：睡眠/离线期
+
+  # ── L3 原始轨迹（审计/恢复）──
+  raw_trace:
+    description: "完整原始轨迹，用于审计/调试/故障恢复，不参与实时推理"
+    storage_path: "data/storage/raw_traces"
+    retention_days: 30                   # 保留天数
+    compression:
+      enabled: true
+      format: "tar.gz"
+    audit_fields:
+      - timestamp
+      - region_id
+      - observation
+      - integration_result
+      - pruned_slots
+
+  # ── 巩固通道（L1 → L2）──
+  consolidation_channel:
+    description: "工作记忆→长期记忆巩固通道，对应 dream_consolidator(BR21) + sleep_system(BR26)"
+    enabled: false
+    trigger_conditions:
+      - "sleep_mode_activated"           # 睡眠模式激活
+      - "offline_period_detected"        # 离线期检测
+      - "manual_consolidation_request"   # 手动巩固请求
+    consolidation_policy:
+      high_value_slots: "direct_promote"  # 高价值 slot 直接提升为长期记忆
+      medium_value_slots: "merge_and_promote"  # 中价值 slot 合并后提升
+      low_value_slots: "discard"          # 低价值 slot 丢弃
+    value_thresholds:
+      high: 0.7
+      medium: 0.4
+      low: 0.0
+    post_consolidation:
+      remove_from_working_memory: true    # 巩固后从工作记忆移除
+      log_consolidation: true             # 记录巩固日志
+
+  # ── 价值评分配置（F2 compute_slot_value）──
+  value_scoring:
+    description: "工作记忆槽综合价值评分配置"
+    weights:
+      importance: 0.4
+      relevance_decay: 0.3
+      confirmation_bonus: 0.2
+      goal_relevance: 0.1
+    confirmation_bonus:
+      max_count: 10                       # 确认次数上限（超过不再加分）
+    consciousness_modifier:
+      base: 0.6
+      scale: 0.6                          # modifier = base + scale * consciousness_level
+    time_decay:
+      default_rate: 0.01                  # 默认时间衰减率
+
+  # ══════════════════════════════════════════════════════════════
+  # 第二阶段（2026-08-30 追加）：长上下文数值漂移与关键事实保护
+  # 参考：知乎文章"AI本地部署不如官方版的元凶找到了：734个依赖包"
+  #   Level1Techs thr3e 实验核心发现：
+  #   - INT4 KV缓存在88k上下文时Top-1翻转率逼近50%，工具调用无法恢复
+  #   - 注意力后端切换（FlashAttention2 vs Triton）导致Cisco接口名翻转
+  #   - 英伟达NVFP4权重量化表现最差，AWQ INT4(W4A16)用Agentic数据集校准表现最好
+  #   - 张量并行诡异现象：TP1成功→TP2失败→TP4成功（NCCL归约数值差异）
+  #   - vLLM nightly容器含734个软件包，每个都可能引入数值差异
+  # 天道系统应对：在工作记忆层面做关键事实硬保护 + 数值漂移监控 + 工具调用验证
+  # ══════════════════════════════════════════════════════════════
+
+  # ── 关键事实保护（对应 WorkingMemorySlot.critical / protected_fields）──
+  critical_fact_protection:
+    description: "关键事实硬保护：目标约束、工具调用关键参数、已确认核心事实不被价值修剪淘汰"
+    enabled: true                           # 默认开启（纯数据标记，零性能开销）
+    auto_mark_rules:
+      tool_call_params: true                # 工具调用参数自动标记为 critical
+      goal_constraints: true                # 目标约束自动标记为 critical
+      confirmed_core_facts: true            # 被确认≥3次的核心事实自动标记为 critical
+    protection_policy:
+      critical_slots_always_kept: true      # critical slot 不参与价值修剪
+      protected_fields_not_overwritten: true # protected_fields 不被 integrate_observation 覆盖
+      critical_budget_half: true            # critical slot 占用保留名额的一半
+    pending_tool_call:
+      enabled: true                          # 待执行工具调用存入 slot.pending_tool_call
+      verify_before_execute: true            # 执行前二次验证参数
+      abort_on_critical_mismatch: true      # 关键参数不匹配时中止执行
+
+  # ── 数值漂移监控（对应 NumericalDriftRecord / BrainStateManager.record_numerical_drift）──
+  numerical_drift_monitoring:
+    description: "长上下文中的logit翻转监控，超阈值时触发告警或降级"
+    enabled: false                           # 默认关（需推理框架提供logit采样接口）
+    sampling:
+      interval_tokens: 32                    # 每隔N个token采样一次全词表logit（参考thr3e）
+      precision: "FP64"                      # 事后计算KL散度和Top-1一致性的精度
+    thresholds:
+      info_flip_rate: 0.05                   # 低于此值为正常
+      warning_flip_rate: 0.2                 # 超过此值为告警
+      critical_flip_rate: 0.4                # 超过此值为临界（参考INT4在88k逼近50%）
+    actions:
+      on_warning: "monitor_closely"          # 告警：密切监控
+      on_critical: "degrade_to_conservative" # 临界：建议降级到BF16 KV缓存
+      auto_degrade: false                     # 是否自动降级（默认手动确认）
+    history:
+      max_records: 100                        # 最多保留的漂移记录数
+      persist_to_disk: false                  # 是否持久化到磁盘
+    tracked_metrics:
+      - top1_flip_rate                        # Top-1翻转率
+      - kl_divergence                         # KL散度
+      - attention_backend                     # 注意力后端
+      - kv_cache_precision                    # KV缓存精度
+      - weight_quantization                   # 权重量化方案
+      - tensor_parallel                       # 张量并行度
+
+  # ── I头注入信号精度保护（天道系统四头注意力独有）──
+  i_head_precision_protection:
+    description: "四头注意力I头（意图头）注入工作记忆状态时的精度保护，防止量化噪声淹没意识调制信号"
+    enabled: true                            # 默认开启（配置级声明，需推理框架对接）
+    injection_precision: "BF16"              # I头注入使用BF16/FP32，不参与KV缓存量化
+    exclude_from_kv_quantization: true       # I头注入向量不被KV缓存量化（INT4/INT8）
+    consciousness_modulation_signal:
+      min_signal_to_noise: 3.0                # 意识调制信号最低信噪比（dB）
+      amplify_on_low_snr: true                # 低信噪比时放大意识调制信号
+    reference: "四头注意力=Q+K+V+I(意图), I头对接认知意识矩阵（compat.py）"
+
+  # ── 环境一致性校验（对应734个依赖包问题）──
+  environment_consistency:
+    description: "推理环境关键配置校验与记录，确保可复现（对应vLLM 734个依赖包问题）"
+    enabled: true                            # 默认开启（纯记录，零性能开销）
+    check_on_startup: true                    # 系统启动时校验并记录
+    tracked_config:
+      - attention_backend                     # 注意力后端（flash_attn_2 / flash_inference / triton）
+      - kv_cache_precision                    # KV缓存精度（BF16 / INT8 / INT4）
+      - weight_quantization                   # 权重量化方案（BF16 / FP8 / INT8 / NVFP4 / AWQ）
+      - tensor_parallel                       # 张量并行度
+      - nccl_config                           # NCCL配置
+      - gpu_model                             # GPU型号
+      - driver_version                        # 驱动版本
+      - cuda_version                          # CUDA版本
+      - vllm_version                          # vLLM版本
+      - python_version                        # Python版本
+    log_to: "logs/environment_consistency.json"
+    warn_on_unknown_backend: true             # 未知注意力后端时告警
+    recommend_config:
+      long_context: "BF16_KV_cache"           # 长上下文推荐BF16 KV缓存（thr3e实验验证最稳定）
+      tool_calling: "BF16_KV_cache"           # 工具调用场景推荐BF16 KV缓存
+      memory_limited: "INT8_KV_cache"         # 显存受限时可用INT8（能挣扎恢复）
+      avoid: "INT4_KV_cache_for_long_context" # 避免长上下文用INT4（翻转率逼近50%）

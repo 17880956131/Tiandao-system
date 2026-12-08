@@ -1,0 +1,187 @@
+{
+  "input": "你好，请用一句中文介绍你自己。",
+  "errors": [],
+  "broker_ping": {
+    "ok": true,
+    "msg": "pong"
+  },
+  "think": {
+    "answer": "我是天道系统（Tiandao System）端侧全脑认知模型的语音助手，通过全脑模型驱动，能够理解并回应用户的问题，提供信息和帮助。",
+    "latency_ms": 524.7
+  },
+  "tts_wavs": [
+    {
+      "text": "我是天道系统（Tiandao System）端侧全脑认知模型的语音助手",
+      "path": "data\\tts_cache\\2b29359703c912a2.wav",
+      "bytes": 277792,
+      "sr": 22050,
+      "duration_s": 6.298,
+      "evidence_copy": "C:\\Users\\17880\\Desktop\\Tiandao-system\\docs\\validation\\evidence\\P1036_realtime_avatar\\stage1_b1_broker_tts.wav"
+    },
+    {
+      "text": "通过全脑模型驱动",
+      "path": "data\\tts_cache\\2d4f88a43ca9ac52.wav",
+      "bytes": 105456,
+      "sr": 22050,
+      "duration_s": 2.39
+    },
+    {
+      "text": "能够理解并回应用户的问题",
+      "path": "data\\tts_cache\\f5da3d66e8b92a95.wav",
+      "bytes": 131872,
+      "sr": 22050,
+      "duration_s": 2.989
+    },
+    {
+      "text": "提供信息和帮助",
+      "path": "data\\tts_cache\\a3deab8e47e21ecd.wav",
+      "bytes": 97210,
+      "sr": 22050,
+      "duration_s": 2.203
+    }
+  ],
+  "non_rest_morphs": {
+    "Fcl_MTH_Small": 0.919,
+    "Fcl_MTH_U": 1.0,
+    "Fcl_MTH_O": 0.251,
+    "Fcl_MTH_Close": 0.375,
+    "Fcl_MTH_Up": 0.4,
+    "Fcl_MTH_I": 0.373,
+    "Fcl_MTH_A": 0.556,
+    "Fcl_MTH_Down": 0.08,
+    "Fcl_MTH_Large": 0.556,
+    "Fcl_MTH_E": 0.212
+  },
+  "morph_snapshots": [
+    {
+      "Fcl_MTH_Close": 0.3743601336415546,
+      "Fcl_MTH_Up": 0.12
+    },
+    {
+      "Fcl_MTH_Small": 0.7879272707303365,
+      "Fcl_MTH_Up": 0.32000000000000006,
+      "Fcl_MTH_E": 0.21207272926966347
+    },
+    {
+      "Fcl_MTH_Close": 0.08392604192097985,
+      "Fcl_MTH_Up": 0.12
+    },
+    {
+      "Fcl_MTH_Small": 0.9061985448996226
+    },
+    {
+      "Fcl_MTH_Small": 0.9004389635721842,
+      "Fcl_MTH_Up": 0.16000000000000003
+    },
+    {
+      "Fcl_MTH_Small": 0.8810927590727806,
+      "Fcl_MTH_U": 0.63,
+      "Fcl_MTH_O": 0.1189072409272194
+    },
+    {
+      "Fcl_MTH_Small": 0.8718288946151733,
+      "Fcl_MTH_U": 0.9831711053848267,
+      "Fcl_MTH_Down": 0.08000000000000002
+    },
+    {
+      "Fcl_MTH_Small": 0.8789439169565837,
+      "Fcl_MTH_Up": 0.12
+    },
+    {
+      "Fcl_MTH_Close": 0.06963709741830815,
+      "Fcl_MTH_Up": 0.4,
+      "Fcl_MTH_I": 0.07442903220653535
+    },
+    {
+      "Fcl_MTH_Small": 0.8884698569774627,
+      "Fcl_MTH_Up": 0.4,
+      "Fcl_MTH_I": 0.11153014302253723
+    },
+    {
+      "Fcl_MTH_Small": 0.8998701859513919,
+      "Fcl_MTH_Up": 0.32000000000000006,
+      "Fcl_MTH_E": 0.10012981404860814
+    },
+    {
+      "Fcl_MTH_Close": 0.3693747932848055,
+      "Fcl_MTH_Up": 0.16000000000000003
+    },
+    {
+      "Fcl_MTH_Small": 0.9010795811812082,
+      "Fcl_MTH_Up": 0.4,
+      "Fcl_MTH_I": 0.09892041881879171
+    },
+    {
+      "Fcl_MTH_Small": 0.7486627316474914,
+      "Fcl_MTH_U": 0.63,
+      "Fcl_MTH_O": 0.2513372683525085
+    },
+    {
+      "Fcl_MTH_Close": 0.013439685106277466,
+      "Fcl_MTH_Up": 0.12
+    },
+    {
+      "Fcl_MTH_Small": 0.9116541918118795,
+      "Fcl_MTH_Up": 0.16000000000000003
+    },
+    {
+      "Fcl_MTH_Small": 0.9135458052158356,
+      "Fcl_MTH_Up": 0.4,
+      "Fcl_MTH_I": 0.08645419478416444
+    },
+    {
+      "Fcl_MTH_Close": 0.10053287446498871,
+      "Fcl_MTH_Up": 0.12
+    },
+    {
+      "Fcl_MTH_Small": 0.8379752298196157,
+      "Fcl_MTH_Up": 0.4,
+      "Fcl_MTH_I": 0.16202477018038433
+    },
+    {
+      "Fcl_MTH_Close": 0.07834571848313021,
+      "Fcl_MTH_Up": 0.32000000000000006,
+      "Fcl_MTH_E": 0.07373234252134958
+    }
+  ],
+  "state_timeline": [
+    [
+      268103984.0,
+      "thinking"
+    ],
+    [
+      268104531.0,
+      "speaking"
+    ],
+    [
+      268115015.0,
+      "listening"
+    ]
+  ],
+  "rest_after_stop": {
+    "Fcl_MTH_Neutral": 1.0
+  },
+  "final_state": "listening",
+  "echo_active_after": false,
+  "mem_before": {
+    "machine_pct": 62.8,
+    "used_gb": 19.73,
+    "total_gb": 31.43,
+    "proc_rss_mb": 59.6
+  },
+  "mem_after": {
+    "machine_pct": 64.5,
+    "used_gb": 20.27,
+    "total_gb": 31.43,
+    "proc_rss_mb": 367.4
+  },
+  "checks": {
+    "think_nonempty": true,
+    "tts_wav_produced": true,
+    "tts_wav_duration_gt_0": true,
+    "lip_non_rest_seen": true,
+    "lip_rest_after_stop": true,
+    "state_back_listening": true,
+    "echo_gate_reset": true
+  }
+}

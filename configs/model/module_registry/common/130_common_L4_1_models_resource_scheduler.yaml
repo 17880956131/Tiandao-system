@@ -1,0 +1,18 @@
+_meta:
+  shard: '130'
+  key: common.L4_1_models.resource_scheduler
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: resource_scheduler
+  python_path: common.L4_1_models.resource_scheduler
+  class_name: ResourceScheduler
+  module_type: submodule
+  description: ResourceScheduler 模块
+  layer: 4
+  aliases:
+  - ResourceScheduler
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

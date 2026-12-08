@@ -1,0 +1,30 @@
+# 手机端系统治理接口层注册清单（P823）
+# ============================================
+# 目标：把手机端系统治理能力（电池/内存/存储/进程/应用/权限/AppOps/磁盘占用）
+#       抽象为后端原语接口，服务层面向接口编程，后端可切 adb / mock / shizuku。
+# 接口层配置：configs/systems/mobile_governance.yaml（后端注册表，P372 系统级）。
+# 规则：服务层只面向后端原语接口编程，经配置选择后端（对齐 P714 数学后端解耦）。
+# ============================================
+
+_meta:
+  version: "1.0"
+  created: "2026-10-20"
+  description: "手机端系统治理接口层组件注册（P823：后端可切换 adb/mock/shizuku）"
+
+# ============================================
+# 组件清单
+# ============================================
+components:
+  - module_id: mobile_governance:service
+    file: "src/common/L3_0_base/hardware/mobile/mobile_governance.py"
+    class: "MobileGovernanceService"
+    provides: ["mobile_governance"]
+    status: active
+    description: "手机端系统治理服务层。面向后端原语接口编程，经 mobile_governance.yaml 选择后端（adb/mock），提供自检基线、可疑应用评分、权限回收与缓存清理能力。"
+
+  - module_id: mobile_governance:mock_backend
+    file: "src/common/L3_0_base/hardware/mobile/governance_mock.py"
+    class: "MockGovernanceBackend"
+    provides: ["mobile_governance_mock"]
+    status: active
+    description: "Mock 后端（确定性 canned 数据，对齐 P196 模拟传感器先例）。离线验证/PC 开发闭环用，不触碰真机、不发起 adb 命令；含 1 个可疑样例应用（installer=unknown+短信/定位权限+包名含 root 特征词）。"

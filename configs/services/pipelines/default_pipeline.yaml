@@ -1,0 +1,125 @@
+# =============================================================================
+# 天道系统 — 动态管线配置 (v2.0 — 可配置执行顺序 + 策略选择)
+# =============================================================================
+
+version: "2.0.0"
+description: "动态认知管线 — 核心算法策略化 | 执行顺序可配 | 特征维度可配"
+
+# ═══════════════════════════════════════════════════════════════
+# 核心配置
+# ═══════════════════════════════════════════════════════════════
+core:
+  version: "v2"
+  learning_rate: 0.01
+  memory_decay: 0.9
+  feature_dim: 128          # 统一特征维度 (不再硬编码, 可配置)
+  attention_dim: 128
+  memory_dim: 256
+  weight_path: "weights/core/v2/cognitive_matrix.npz"
+
+# ═══════════════════════════════════════════════════════════════
+# 策略选择 (核心算法也插件化)
+# ═══════════════════════════════════════════════════════════════
+fusion_strategy: "gated_attention"     # static_weighted | gated_attention
+state_update_strategy: "ema"           # ema | momentum
+
+# ═══════════════════════════════════════════════════════════════
+# 执行步骤 (顺序完全可配, 可条件执行)
+# ═══════════════════════════════════════════════════════════════
+execution_steps:
+  - name: "vision"
+    source: "vision"
+    action: "extract"
+    plugin_id: "vision.yolo_v8"
+    config:
+      confidence_threshold: 0.5
+
+  - name: "kg"
+    source: "kg"
+    action: "query"
+    plugin_id: "kg.vector_search"
+    depends_on: []
+    config:
+      top_k: 10
+
+  - name: "physics"
+    source: "physics"
+    action: "predict"
+    plugin_id: "physics.pde_solver"
+    config:
+      grid_size: 64
+
+  # 融合步骤: 依赖前三个步骤的输出
+  - name: "fuse"
+    source: "fuse"
+    action: "fuse"
+    depends_on: ["vision", "kg", "physics"]
+
+  # 状态更新: 在融合后执行
+  - name: "state_update"
+    source: "cognitive"
+    action: "update"
+    depends_on: ["fuse"]
+
+# ═══════════════════════════════════════════════════════════════
+# 插件配置 (可插拔部分)
+# ═══════════════════════════════════════════════════════════════
+plugins:
+  vision:
+    name: "vision.yolo_v8"
+    version: "1.2.0"
+    enabled: true
+    adapter: "pad_truncate"       # pad_truncate | linear_projection
+    config:
+      confidence_threshold: 0.5
+      weight_path: "weights/plugins/yolo_v8/v1.2.0/model.npz"
+
+  kg:
+    name: "kg.vector_search"
+    version: "1.0.0"
+    enabled: true
+    adapter: "pad_truncate"
+    config:
+      top_k_results: 10
+
+  physics:
+    name: "physics.pde_solver"
+    version: "3.0.0"
+    enabled: true
+    adapter: "pad_truncate"
+    config:
+      grid_size: 64
+
+  language:
+    name: "language.four_head_transformer"
+    version: "2.1.0"
+    enabled: false
+    adapter: "linear_projection"
+    config:
+      max_sequence_length: 512
+
+  memory:
+    name: "memory.lstm"
+    version: "1.0.0"
+    enabled: false
+    adapter: "pad_truncate"
+    config:
+      memory_size: 1024
+
+# ═══════════════════════════════════════════════════════════════
+# 特征适配器配置 (消除128-dim硬编码)
+# ═══════════════════════════════════════════════════════════════
+feature_adapters:
+  default:
+    type: "pad_truncate"
+    target_dim: 128
+
+  by_source:
+    yolo_v8:
+      type: "linear_projection"
+      source_dim: 512
+      target_dim: 128
+    four_head_transformer:
+      type: "linear_projection"
+      source_dim: 768
+      target_dim: 128

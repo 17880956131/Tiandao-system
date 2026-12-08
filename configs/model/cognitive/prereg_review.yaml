@@ -1,0 +1,15 @@
+# 预引转正评审配置 — Phase 10-规则治理 P0-B（预引设期限，防黑洞）
+# [P0-B 规则治理登记] "预引 Phase N+1"只登记不推进 → 成为永久免责条款；
+#   预引默认期限 window_days 天，文档已完成（状态含 ✅）仍含未转正预引 →
+#   列入"预引黑洞"清单（进入下周期必做或显式关闭）。
+prereg_review:
+  enabled: true
+  window_days: 7
+  scan_dirs:
+    - docs/design
+  prereg_markers:
+    - "预引"
+    - "属 Phase"
+    - "待构建"
+    - "属后续"
+    - "待执行"

@@ -1,0 +1,98 @@
+# Gemma 架构族配置
+# ============================================
+# 包含：Gemma / Gemma 2 / Gemma 3
+# ============================================
+
+meta:
+  family: "gemma"
+  version: "1.0"
+  confidence: 0.90
+  created: "2026-09-23"
+  description: "Google Gemma 系列，用 GeGLU 激活，不是 SwiGLU"
+
+# ============================================
+# 架构指纹识别规则
+# ============================================
+fingerprint:
+  gguf_arch_prefix:
+    - "gemma"
+  
+  weight_name_keywords:
+    - "model.layers"
+    - "self_attn"
+  
+  special_features:
+    - "gqa"
+    - "geglu"          # 关键特征：Gemma 用 GeGLU，不是 SwiGLU
+    - "rope"
+
+# ============================================
+# 默认结构参数
+# ============================================
+default_config:
+  hidden_dim: 3072
+  num_layers: 28
+  num_heads: 16
+  num_kv_heads: 16
+  vocab_size: 256000
+  context_length: 8192
+  attention_mechanism: "mha"
+
+# ============================================
+# 权重映射规则
+# 注意：Gemma 的命名和 LLaMA 有点不一样
+# ============================================
+weight_mapping:
+
+  - source: "model.embed_tokens.weight"
+    target: "embedding.weight"
+    transpose: false
+
+  # Attention
+  - source: "model.layers.{i}.self_attn.q_proj.weight"
+    target: "layers.{i}.attention.W_Q.weight"
+    transpose: true
+  - source: "model.layers.{i}.self_attn.k_proj.weight"
+    target: "layers.{i}.attention.W_K.weight"
+    transpose: true
+  - source: "model.layers.{i}.self_attn.v_proj.weight"
+    target: "layers.{i}.attention.W_V.weight"
+    transpose: true
+  - source: "model.layers.{i}.self_attn.o_proj.weight"
+    target: "layers.{i}.attention.W_O.weight"
+    transpose: true
+
+  # MLP (GeGLU，不是 SwiGLU)
+  - source: "model.layers.{i}.mlp.gate_proj.weight"
+    target: "layers.{i}.mlp.W_gate.weight"
+    transpose: true
+  - source: "model.layers.{i}.mlp.up_proj.weight"
+    target: "layers.{i}.mlp.W_up.weight"
+    transpose: true
+  - source: "model.layers.{i}.mlp.down_proj.weight"
+    target: "layers.{i}.mlp.W_down.weight"
+    transpose: true
+
+  # Norm
+  - source: "model.layers.{i}.input_layernorm.weight"
+    target: "layers.{i}.norm1.weight"
+    transpose: false
+  - source: "model.layers.{i}.post_attention_layernorm.weight"
+    target: "layers.{i}.norm2.weight"
+    transpose: false
+
+  # Final norm
+  - source: "model.norm.weight"
+    target: "output_norm.weight"
+    transpose: false
+
+  # Gemma 没有独立的 lm_head，和 embedding 共享
+  # （如果有的话再加）
+
+# ============================================
+# 层数裁剪
+# ============================================
+layer_cropping:
+  enabled: true
+  max_layers: 6
+  strategy: "first_n"

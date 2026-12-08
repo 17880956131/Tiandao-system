@@ -1,0 +1,24 @@
+layer:
+  id: layer5
+  name: engines
+  order: 5
+  config_type: folder
+  config_path: layers/layer5_engines/
+  dependencies: []
+  forbidden_dependencies: []
+sub_files:
+- engines_agents.yaml
+- engines_cognitive.yaml
+- engines_data.yaml
+- engines_perception.yaml
+- engines_pipelines.yaml
+- engines_safety.yaml
+- engines_system.yaml
+- engines_tools.yaml
+modules_count: 755
+domain_count: 8
+total_modules: 648
+config_type: folder
+modules: {}
+note: 配置已按功能域拆分到子文件夹中
+total_sub_files: 8

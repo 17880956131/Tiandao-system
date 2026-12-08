@@ -1,0 +1,51 @@
+_meta:
+  shard: '127'
+  key: common.L4_1_models.quantum
+  page:
+  total: 4
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: quantum_cognitive_system
+  python_path: common.L4_1_models.quantum.cognitive.model
+  class_name: QuantumCognitiveSystem
+  module_type: submodule
+  description: QuantumCognitiveSystem 模块
+  layer: 4
+  aliases:
+  - QuantumCognitiveSystem
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: quantum_module
+  python_path: common.L4_1_models.quantum.cognitive.model
+  class_name: QuantumModule
+  module_type: submodule
+  description: QuantumModule 模块
+  layer: 4
+  aliases:
+  - QuantumModule
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: quantum_memory_system
+  python_path: common.L4_1_models.quantum.cognitive.model
+  class_name: QuantumMemorySystem
+  module_type: submodule
+  description: QuantumMemorySystem 模块
+  layer: 4
+  aliases:
+  - QuantumMemorySystem
+  brain_region: memory
+  auto_registered: true
+  status: pending_owner
+- module_id: quantum_cognitive_analyzer
+  python_path: common.L4_1_models.quantum.cognitive.model
+  class_name: QuantumCognitiveAnalyzer
+  module_type: submodule
+  description: QuantumCognitiveAnalyzer 模块
+  layer: 4
+  aliases:
+  - QuantumCognitiveAnalyzer
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner

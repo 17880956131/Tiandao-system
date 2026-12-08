@@ -1,0 +1,29 @@
+_meta:
+  shard: '132'
+  key: common.L4_1_models.unified_model
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: unified_tiandao_model
+  python_path: common.L4_1_models.unified_model
+  class_name: UnifiedTiandaoModel
+  module_type: submodule
+  description: UnifiedTiandaoModel 模块
+  layer: 4
+  aliases:
+  - UnifiedTiandaoModel
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: unified_whole_brain_model
+  python_path: common.L4_1_models.unified_model
+  class_name: UnifiedWholeBrainModel
+  module_type: submodule
+  description: UnifiedWholeBrainModel 模块
+  layer: 4
+  aliases:
+  - UnifiedWholeBrainModel
+  brain_region: association
+  auto_registered: true
+  status: pending_owner

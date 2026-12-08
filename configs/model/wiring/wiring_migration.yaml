@@ -1,0 +1,38 @@
+version: '1.3'
+description: 迁移映射 — 原硬编码文件到配置规则的映射
+pyramid_layer: 0
+generated_at: '2026-07-15T09:40:07.277755'
+migration_hints:
+  replaceable_by_rules:
+  - old_file: tiandao_security_orchestra.py（四合一硬编码）
+    replaced_by: security_coalition
+    migrated: true
+  - old_pattern: '*_bridge.py / *_adapter.py（invoke 类，209个）'
+    replaced_by: invokers 模块组 + wiring_rules
+    migrated: false
+    note: 渐进迁移中，新连接强制走配置
+  - old_pattern: '*_fusion.py / *_align.py（fuse 类，34个）'
+    replaced_by: fusers 模块组
+    migrated: false
+    note: 渐进迁移中
+  - old_pattern: meta_cognition/*_mixin.py（6个Mixin类）
+    replaced_by: meta_cognition/variants/ + __getattr__ 懒加载聚合
+    migrated: true
+    note: 已完成变体沉积，所有Mixin类迁移到variants/子目录
+  note: 迁移是渐进的：新连接强制走配置；存量连接文件标记 @deprecated 后分批降解
+  ab_dual_track:
+    classifier: 过期硬编码/_legacy/classify_wiring_ab.py
+    result: 生成产物（临时文件，未纳入版本库）
+    note: A/B 分类为一次性治理产物，随目录迁移（configs/model/wiring/）已废弃，分类器脚本已归档
+    A_connection_type:
+      verdict: A
+      criteria: import≥2 算法组件 + 含接线方法(register/tick/fuse/route...)
+      treatment: 接线提取 → 本文件 wiring_rules → 接入中央接线图
+      count_snapshot: 156
+      migrated_count: 12
+    B_self_contained:
+      verdict: B
+      criteria: 零/少算法 import + dataclass 为主 / 纯类型定义
+      treatment: 金字塔下沉 → common 对应 L 层 → 复用类型/函数共享
+      count_snapshot: 157
+      migrated_count: 89

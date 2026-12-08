@@ -1,0 +1,632 @@
+{
+  "total": 124,
+  "by_type": {
+    "R3": 5,
+    "R4": 15,
+    "R5": 6,
+    "R6": 77,
+    "R7": 21
+  },
+  "violations": [
+    {
+      "type": "R3",
+      "path": "src/common/L3_0_base/inter_system_communication",
+      "desc": "多词压扁（3 词）：inter_system_communication/"
+    },
+    {
+      "type": "R3",
+      "path": "src/common/L4_0_engines/infra/training/end_to_end",
+      "desc": "多词压扁（3 词）：end_to_end/"
+    },
+    {
+      "type": "R3",
+      "path": "src/common/L4_0_engines/research/spatialclaw/whole_brain_system",
+      "desc": "多词压扁（3 词）：whole_brain_system/"
+    },
+    {
+      "type": "R3",
+      "path": "src/common/L5_2_services/whole_brain_system",
+      "desc": "多词压扁（3 词）：whole_brain_system/"
+    },
+    {
+      "type": "R3",
+      "path": "src/systems/whole_brain_system",
+      "desc": "多词压扁（3 词）：whole_brain_system/"
+    },
+    {
+      "type": "R4",
+      "path": "src/common/L1_0_definitions/types/cognitive/perception_loop/unified/perception/loop",
+      "desc": "深层嵌套：7 层（超 6 层上限）"
+    },
+    {
+      "type": "R4",
+      "path": "src/common/L4_0_engines/vision/visualization/target/matrix/visualizer/matplotlib",
+      "desc": "深层嵌套：7 层（超 6 层上限）"
+    },
+    {
+      "type": "R4",
+      "path": "src/common/L4_0_engines/vision/visualization/target/matrix/visualizer/plotly",
+      "desc": "深层嵌套：7 层（超 6 层上限）"
+    },
+    {
+      "type": "R4",
+      "path": "src/common/L4_1_models/components/alignment/multi/model/alignment/state",
+      "desc": "深层嵌套：7 层（超 6 层上限）"
+    },
+    {
+      "type": "R4",
+      "path": "src/common/L4_1_models/components/physics/freq/pinn/world/physics",
+      "desc": "深层嵌套：7 层（超 6 层上限）"
+    },
+    {
+      "type": "R4",
+      "path": "src/common/L4_1_models/components/physics/freq/pinn/world/physics/freq",
+      "desc": "深层嵌套：8 层（超 6 层上限）"
+    },
+    {
+      "type": "R4",
+      "path": "src/common/L4_1_models/multimodal/concept/graph/fusion/cross/modal",
+      "desc": "深层嵌套：7 层（超 6 层上限）"
+    },
+    {
+      "type": "R4",
+      "path": "src/common/L4_1_models/neural/unified/matrix/storage/concept/storage",
+      "desc": "深层嵌套：7 层（超 6 层上限）"
+    },
+    {
+      "type": "R4",
+      "path": "src/common/L4_1_models/world_model/component_set/alignment/feature/alignment/feature",
+      "desc": "深层嵌套：7 层（超 6 层上限）"
+    },
+    {
+      "type": "R4",
+      "path": "src/common/L4_1_models/world_model/component_set/alignment/multi/model/alignment",
+      "desc": "深层嵌套：7 层（超 6 层上限）"
+    },
+    {
+      "type": "R4",
+      "path": "src/common/L4_1_models/world_model/component_set/alignment/multi/model/alignment/state",
+      "desc": "深层嵌套：8 层（超 6 层上限）"
+    },
+    {
+      "type": "R4",
+      "path": "src/common/L4_1_models/world_model/component_set/perception/multimodal/perception/optical",
+      "desc": "深层嵌套：7 层（超 6 层上限）"
+    },
+    {
+      "type": "R4",
+      "path": "src/common/L4_1_models/world_model/component_set/physics/freq/pinn/world",
+      "desc": "深层嵌套：7 层（超 6 层上限）"
+    },
+    {
+      "type": "R4",
+      "path": "src/common/L4_1_models/world_model/component_set/physics/freq/pinn/world/physics",
+      "desc": "深层嵌套：8 层（超 6 层上限）"
+    },
+    {
+      "type": "R4",
+      "path": "src/common/L4_1_models/world_model/component_set/physics/freq/pinn/world/physics/freq",
+      "desc": "深层嵌套：9 层（超 6 层上限）"
+    },
+    {
+      "type": "R5",
+      "path": "src/common/L2_0_tools/modeling/weights/core",
+      "desc": "位置词/层级词目录名：core/（非功能概念）"
+    },
+    {
+      "type": "R5",
+      "path": "src/common/L3_0_base/base/module",
+      "desc": "位置词/层级词目录名：module/（非功能概念）"
+    },
+    {
+      "type": "R5",
+      "path": "src/common/L4_0_engines/stc/core",
+      "desc": "位置词/层级词目录名：core/（非功能概念）"
+    },
+    {
+      "type": "R5",
+      "path": "src/common/L4_1_models/core",
+      "desc": "位置词/层级词目录名：core/（非功能概念）"
+    },
+    {
+      "type": "R5",
+      "path": "src/common/L4_1_models/world_model/core",
+      "desc": "位置词/层级词目录名：core/（非功能概念）"
+    },
+    {
+      "type": "R5",
+      "path": "src/common/L5_2_services/core",
+      "desc": "位置词/层级词目录名：core/（非功能概念）"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L2_0_tools/engines_toolkit/diffusion/local/diffusion",
+      "desc": "隔层重复嵌套：'diffusion' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L2_0_tools/inference/search/unified/search",
+      "desc": "隔层重复嵌套：'search' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L2_0_tools/infra/storage/unified/storage",
+      "desc": "隔层重复嵌套：'storage' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L2_0_tools/plugins/packages/meta/cognition/meta",
+      "desc": "隔层重复嵌套：'meta' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L2_0_tools/training/end/to/end",
+      "desc": "隔层重复嵌套：'end' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L2_0_tools/training/unified/training",
+      "desc": "隔层重复嵌套：'training' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L3_0_base/base/encoder/vision/encoder",
+      "desc": "隔层重复嵌套：'encoder' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L3_0_base/cognitive/strategy/cognitive",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L3_0_base/cognitive/strategy/cognitive/strategy",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/commercial/cognitive",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/consciousness/audio/consciousness",
+      "desc": "隔层重复嵌套：'consciousness' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/context/cognitive",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/context/cognitive/state",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/distillation/alg3/distillation",
+      "desc": "隔层重复嵌套：'distillation' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/federated/mobile/federated",
+      "desc": "隔层重复嵌套：'federated' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/fitness/cognitive",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/fitness/cognitive/fitness",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/healing/self/healing",
+      "desc": "隔层重复嵌套：'healing' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/language/consciousness/language",
+      "desc": "隔层重复嵌套：'language' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/language/consciousness/language/consciousness",
+      "desc": "隔层重复嵌套：'language' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/modulators/ponytail/cognitive",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/nlg/cognitive",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/nlg/cognitive/transformer",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/pe_field/pe/field/cognitive",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/profile/user/profile",
+      "desc": "隔层重复嵌套：'profile' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/strategy/cognitive",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/strategy/cognitive/strategy",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/cognitive/strategy/unified/cognitive",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/evolution/lse/evolution",
+      "desc": "隔层重复嵌套：'evolution' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/evolution/recursive/evolution",
+      "desc": "隔层重复嵌套：'evolution' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/hardware/compute/adaptive/compute",
+      "desc": "隔层重复嵌套：'compute' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/hardware/compute/dynamic/compute",
+      "desc": "隔层重复嵌套：'compute' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/hardware/compute/dynamic/compute/engine",
+      "desc": "隔层重复嵌套：'compute' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/hardware/unified/hardware",
+      "desc": "隔层重复嵌套：'hardware' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/infra/command/frontback/command",
+      "desc": "隔层重复嵌套：'command' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/infra/neural/self/growing/neural",
+      "desc": "隔层重复嵌套：'neural' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/infra/output/unified/output",
+      "desc": "隔层重复嵌套：'output' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/infra/sandbox/smolvm/sandbox",
+      "desc": "隔层重复嵌套：'sandbox' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/infra/storage/unified/storage",
+      "desc": "隔层重复嵌套：'storage' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/infra/topology/dynamic/topology",
+      "desc": "隔层重复嵌套：'topology' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/knowledge/semantic/unified/semantic",
+      "desc": "隔层重复嵌套：'semantic' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/knowledge/temporal/knowledge",
+      "desc": "隔层重复嵌套：'knowledge' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/language/chinese/glyph/chinese",
+      "desc": "隔层重复嵌套：'chinese' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/language/chinese/glyph/chinese/glyph",
+      "desc": "隔层重复嵌套：'chinese' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/language/chinese/semantic/chinese",
+      "desc": "隔层重复嵌套：'chinese' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/language/chinese/semantic/chinese/semantic",
+      "desc": "隔层重复嵌套：'chinese' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/safety/recursive/safety",
+      "desc": "隔层重复嵌套：'safety' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_0_engines/vision/yolo/vision",
+      "desc": "隔层重复嵌套：'vision' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/cognitive/dual/demand/cognitive",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/cognitive/historical/cognitive",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/cognitive/historical/cognitive/axis",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/cognitive/minimal/cognitive",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/cognitive/visual/cognitive",
+      "desc": "隔层重复嵌套：'cognitive' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/components/alignment/feature/alignment",
+      "desc": "隔层重复嵌套：'alignment' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/components/alignment/feature/alignment/feature",
+      "desc": "隔层重复嵌套：'alignment' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/components/alignment/multi/model/alignment",
+      "desc": "隔层重复嵌套：'alignment' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/components/alignment/multi/model/alignment/state",
+      "desc": "隔层重复嵌套：'alignment' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/components/perception/multimodal/perception",
+      "desc": "隔层重复嵌套：'perception' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/components/perception/multimodal/perception/optical",
+      "desc": "隔层重复嵌套：'perception' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/components/physics/freq/pinn/world/physics",
+      "desc": "隔层重复嵌套：'physics' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/components/physics/freq/pinn/world/physics/freq",
+      "desc": "隔层重复嵌套：'physics' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/multimodal/concept/graph/fusion/concept",
+      "desc": "隔层重复嵌套：'concept' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/multimodal/concept/graph/fusion/graph",
+      "desc": "隔层重复嵌套：'graph' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/neural/unified/matrix/storage/concept/storage",
+      "desc": "隔层重复嵌套：'storage' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/neural/unified/neural",
+      "desc": "隔层重复嵌套：'neural' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/vision/generative/vision",
+      "desc": "隔层重复嵌套：'vision' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/world_model/component_set/alignment/feature/alignment",
+      "desc": "隔层重复嵌套：'alignment' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/world_model/component_set/alignment/feature/alignment/feature",
+      "desc": "隔层重复嵌套：'alignment' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/world_model/component_set/alignment/multi/model/alignment",
+      "desc": "隔层重复嵌套：'alignment' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/world_model/component_set/alignment/multi/model/alignment/state",
+      "desc": "隔层重复嵌套：'alignment' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/world_model/component_set/perception/multimodal/perception",
+      "desc": "隔层重复嵌套：'perception' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/world_model/component_set/perception/multimodal/perception/optical",
+      "desc": "隔层重复嵌套：'perception' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/world_model/component_set/physics/freq/pinn/world/physics",
+      "desc": "隔层重复嵌套：'physics' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L4_1_models/world_model/component_set/physics/freq/pinn/world/physics/freq",
+      "desc": "隔层重复嵌套：'physics' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L5_2_services/end/to/end",
+      "desc": "隔层重复嵌套：'end' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L5_2_services/end/to/end/training",
+      "desc": "隔层重复嵌套：'end' 在路径中出现 2 次"
+    },
+    {
+      "type": "R6",
+      "path": "src/common/L5_2_services/end/to/end/training/pipeline",
+      "desc": "隔层重复嵌套：'end' 在路径中出现 2 次"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L1_0_definitions/types/knowledge_graph",
+      "desc": "同概念重复：knowledge/ vs knowledge_graph/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L1_0_definitions/types/self_optimizing",
+      "desc": "同概念重复：self/ vs self_optimizing/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L1_0_definitions/types/world_model",
+      "desc": "同概念重复：world/ vs world_model/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L2_0_tools/engines/knowledge_graph",
+      "desc": "同概念重复：knowledge/ vs knowledge_graph/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L2_0_tools/engines_toolkit",
+      "desc": "同概念重复：engines/ vs engines_toolkit/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L2_0_tools/training/train_system",
+      "desc": "同概念重复：train/ vs train_system/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L4_0_engines/cognitive/perception_loop",
+      "desc": "同概念重复：perception/ vs perception_loop/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L4_0_engines/cognitive/perception_space",
+      "desc": "同概念重复：perception/ vs perception_space/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L4_0_engines/evolution/continuous_learning",
+      "desc": "同概念重复：continuous/ vs continuous_learning/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L4_0_engines/evolution/self_evolving",
+      "desc": "同概念重复：self/ vs self_evolving/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L4_0_engines/evolution/self_improve",
+      "desc": "同概念重复：self/ vs self_improve/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L4_0_engines/infra/backup_storage",
+      "desc": "同概念重复：backup/ vs backup_storage/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L5_2_services/api_registry",
+      "desc": "同概念重复：api/ vs api_registry/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L5_2_services/model_management",
+      "desc": "同概念重复：model/ vs model_management/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L5_2_services/model_registry",
+      "desc": "同概念重复：model/ vs model_registry/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L5_2_services/module_registry/auto_scanner",
+      "desc": "同概念重复：auto/ vs auto_scanner/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L5_2_services/multimodal_transformer",
+      "desc": "同概念重复：multimodal/ vs multimodal_transformer/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L5_2_services/physical_data",
+      "desc": "同概念重复：physical/ vs physical_data/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L5_2_services/runtime_validator",
+      "desc": "同概念重复：runtime/ vs runtime_validator/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L5_2_services/self_optimizing",
+      "desc": "同概念重复：self/ vs self_optimizing/（同层共存）"
+    },
+    {
+      "type": "R7",
+      "path": "src/common/L5_2_services/unified/backup_storage",
+      "desc": "同概念重复：backup/ vs backup_storage/（同层共存）"
+    }
+  ]
+}

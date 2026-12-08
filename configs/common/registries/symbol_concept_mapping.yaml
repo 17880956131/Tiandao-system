@@ -1,0 +1,56 @@
+# -*- coding: utf-8 -*-
+# 符号-概念映射（2026-09-10 品牌脱离·方法级）
+# 目的：方法/工厂名只承担“短符号”职责，含义以本文件为权威登记，
+#       避免品牌名硬编码进符号后“丢了文章看不懂”。
+# 规范名 = 新代码应使用的符号；旧名保留为别名/兼容引用（除特别注明）。
+symbol_concept_mapping:
+  bind_subsystems:
+    old_name: bind_tiandao
+    concept: "子引擎接线绑定"
+    detail: "把感知/认知/生成子引擎或桥(flow/visual/spatial_grid/scene_graph/knowledge_graph/diffusion/world_model/causal)绑定进对应空间管道"
+    scope: common.L4_0_engines.pipelines.spatial.{perception,cognitive_map,reasoning,generation}
+  map_to_whole_brain_keys:
+    old_name: map_to_tiandao_keys
+    concept: "权重键名映射"
+    detail: "第三方 GGUF 权重的键名映射到全脑模型键名"
+    scope: common.L4_1_models.transformer.gguf_weight_loader 等
+  get_shared_cognitive_detector:
+    old_name: get_shared_tiandao_detector
+    concept: "共享检测器实例"
+    detail: "获取进程内共享的认知目标检测器实例"
+    scope: common.L4_0_engines.vision.shared.vision
+  _train_epoch_whole_brain:
+    old_name: _train_epoch_tiandao
+    concept: "整脑训练单步"
+    detail: "训练循环混入训练器的整脑(whole-brain)单 epoch 分支"
+    scope: common.L3_0_base.mixins.trainer.loop.mixin
+  _find_source_root:
+    old_name: _find_tiandao_root
+    concept: "源码根定位"
+    detail: "定位当前项目/源码根目录"
+    scope: common.L4_0_engines.pipelines.meta.introspector
+  from_detector_outputs:
+    old_name: from_tiandao_detector
+    concept: "检测输出转语义数组"
+    detail: "把检测结果(dict 列表)转换为下游语义/注意力输入数组"
+    scope: common.L4_0_engines.cognitive.integrations.variants.visual
+  convert_to_tiandao:
+    old_name: convert_to_tiandao
+    concept: "天道历法换算(产品概念，保留原名)"
+    detail: "公历日期换算为天道纪年（产品层历法，非品牌模块命名，保留原名，仅登记概念）"
+    scope: common.L4_1_models.cognitive.historical.cognitive.axis.calendar
+  get_cleansing_scanner:
+    old_name: get_tian_jie_scanner
+    concept: "清洗扫描器工厂"
+    detail: "获取清洗扫描器实例（配置驱动，configs/common/desktop/cleansing.yaml，经 P327 路由名 cleansing）"
+    scope: common.L4_0_engines.desktop.cleansing.scanner（清洗扫描 canonical）
+  get_tian_jie:
+    old_name: get_tian_jie
+    concept: "清洗入口(惰性桩，返回 None)"
+    detail: "desktop 清洗入口惰性占位桩，零引用，已归置 过期硬编码/接线文件_源代码孤岛/ (tian_jie_stub_L2.py / tian_jie_stub_L4.py)"
+    scope: 已归置（原 common.{L2_0_tools,L4_0_engines}.desktop.tian_jie）
+  recognize:
+    old_name: recognize（新增认读对外接口，无旧名）
+    concept: "认读/理解"
+    detail: "语言四头模型认读通路对外入口：文本(+感知前缀)→ReadingEncoder 语义(intent_vec)→意图；与 generate(写字)分离，P211 降级"
+    scope: FourHeadLanguageModel.recognize (language_four_head)

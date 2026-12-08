@@ -1,0 +1,67 @@
+_meta:
+  shard: '073'
+  key: common.L2_0_tools.plugins
+  page:
+  total: 6
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.plugins.packages.trainer
+  python_path: common.L2_0_tools.plugins.packages.trainer
+  module_type: submodule
+  description: trainer 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: learning
+  class_name: trainer
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.plugins.packages.trainer
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.packages.types
+  python_path: common.L2_0_tools.plugins.packages.types
+  module_type: submodule
+  description: types 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: types
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.plugins.packages.types
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.packages.weight
+  python_path: common.L2_0_tools.plugins.packages.weight
+  module_type: submodule
+  description: weight 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: weight
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.plugins.packages.weight
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.sdk.client_sdk
+  python_path: common.L2_0_tools.plugins.sdk.client_sdk
+  module_type: submodule
+  description: client sdk 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: client_sdk
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.plugins.sdk.client_sdk
+  status: infra_sink
+- module_id: common_L2_0_tools_plugins_agent_plugin_registry
+  python_path: common.L2_0_tools.plugins.agent.plugin.registry
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: agent
+  class_name: registry
+  layer: 2
+- module_id: common_L2_0_tools_plugins_packages_meta_feature_integrator
+  python_path: common.L2_0_tools.plugins.packages.meta.feature.integrator
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: integrator
+  layer: 2

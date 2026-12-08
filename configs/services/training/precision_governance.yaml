@@ -1,0 +1,51 @@
+# =============================================================================
+# precision_governance.yaml — 全脑逐叶子精度治理配置（P748 第3档）
+#
+# 层级：系统↔模型层（P372），由 WholeBrainTrainingEngine 装配期读取
+# （precision_governance_mixin.py，load_yaml_config 路由）。
+#
+# ⚠️ 硬约束：enabled 默认 false（关）。开启前必须先完成：
+#   1) 重启后生产 N 步对照（loss / grad 范数 / 发放率，P748 §5.2）无回归；
+#   2) 生产权重口径探针（等可用 checkpoint）确认 fp16 rel L2 不逼近 1e-2。
+#
+# 机制（已 tmp 实证，torch 2.14.1 CPU）：
+#   - cast 语义：p.data = p.data.half()（原地换数据不改 Parameter 对象，id(p) 不变，
+#     P366 优化器 id(p)/data_ptr 去重不破坏）；
+#   - p.grad_dtype = fp32（torch 官方混合精度杠杆）→ backward 产出 fp32 grad；
+#   - 前向 upcast 包装：cast 模块 forward 内 .float() 升回 fp32 计算（保持 fp32 图契约，
+#     避免 matmul dtype 错配崩溃——实测裸 cast 会立刻崩）；
+#   - Adam state 预填 fp32（zeros_like(p, dtype=fp32)，len(state)==0 才填，
+#     torch 懒初始化不覆盖）→ exp_avg/exp_avg_sq 锁 fp32，训练连续性不降级。
+#
+# 作者：豆包 Doubao · 子智能体 o_000E221SpjA
+# 生成方式：AI 生成
+# 生成模型：豆包（版本不可见，诚实约束）
+# 生成日期：2026-10-16
+# =============================================================================
+
+precision:
+  # 总开关：默认关（硬约束）。显式 true 才执行 cast。
+  enabled: false
+
+  # cast 对象类型白名单（按模块类名）：仅这些类型的 weight 可降 fp16。
+  # 实测依据：大 Linear/Conv 矩阵乘加 rel L2≈2e-4，比判据 1e-2 低两个数量级（探针报告 §2）。
+  cast_targets:
+    - Linear
+    - Conv1d
+    - Conv2d
+    - Conv3d
+
+  # 跳过名单（探针护栏，必须落实）：
+  #   - LayerNorm/GroupNorm/RMSNorm 仿射：本就不在 cast_targets（非 Linear/Conv），
+  #     显式列出作防御双保险（若未来 cast_targets 扩大）；
+  #   - _state_param：CognitiveMatrixCore 4D 状态张量，保留 fp32（保守，已训练权重口径未测）；
+  #   - 非浮点/不可降算子：surrigate/exp/z-score 相关参数。
+  skip_whitelist:
+    - LayerNorm
+    - GroupNorm
+    - RMSNorm
+    - _state_param
+
+  # 组件级白名单（组件 id）：列出的组件整体跳过（默认空=不跳过）。
+  # 预留：生产 N 步对照发现某组件敏感时，在此登记其 id（trainable_components key）。
+  component_skip: []

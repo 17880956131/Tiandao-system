@@ -1,0 +1,18 @@
+_meta:
+  shard: 224_sandbox_ext
+  key: common.L4_0_engines.infra.sandbox
+  page: 1
+  total: 1
+  source: P724 ctx_read 文件读取沙箱扩展（2026-10-15）
+modules:
+- module_id: sandbox_executor
+  python_path: common.L4_0_engines.infra.sandbox.sandbox
+  class_name: SandboxExecutor
+  module_type: submodule
+  description: 安全沙箱执行器（AST 审核 + 资源限制 + ctx_read 文件读取沙箱）
+  layer: 4
+  aliases:
+  - SandboxExecutor
+  brain_region: infra
+  auto_registered: true
+  status: active

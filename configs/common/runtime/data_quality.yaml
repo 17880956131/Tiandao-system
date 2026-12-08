@@ -1,0 +1,22 @@
+# data_quality.yaml — 感知数据质量管理规则（[P437B-优化点6]）
+# 配置驱动：质量门禁阈值/策略全在此声明，不写死在代码里。
+# 加载：config_router（configs/ 自动扫描注册，load_yaml_config("common_runtime_data_quality")）
+# 挂载：WholeBrainDataBuffer.add → DataQualityGate.check()（P362 数据管线公共环节）
+
+enabled: true
+
+# 异常检测（3σ + 突变）
+anomaly:
+  z_score_threshold: 3.0      # 3σ 触发异常标记
+  spike_ratio: 3.0            # 与最近值比值超 3x 触发突变标记
+  history_window: 30          # 统计窗口（条）
+
+# 置信度
+confidence:
+  self_check_priority: true   # metadata.self_check 自带置信度优先
+  z_penalty_per_sigma: 15.0   # 无自检时 z-score 每偏离 1σ 扣 15 分
+
+# 缺失处理
+missing:
+  fill_short_term: true       # 短期缺失：前值线性插值
+  max_fill_streak: 5          # 连续插值上限（条，超过触发降级标记）

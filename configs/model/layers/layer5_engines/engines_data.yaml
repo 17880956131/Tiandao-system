@@ -1,0 +1,466 @@
+description: engines层的data功能域
+domain: data
+module_count: 27
+modules:
+  adaptive_compute_pipeline:
+    dependencies: []
+    description: 自适应硬件加速管线(HardwareFingerprintCPUcores+RAM+GPUvram+NPUtops→6级TierConfigTINY到MAXIMUM+MultiDevicePipelineGPU→YOLO+光流+NPU→DDIM+CPU→认知矩阵+RealTimeAdaptiveOrchestrator帧循环+延迟监控(>2x→降级<0.5x→升级>4x→紧急)+视频输出+LivePerfDashboard)
+    enabled: true
+    exports:
+    - DeviceCapability
+    - HardwareFingerprint
+    - PipelineTier
+    - TierConfig
+    - TIER_TABLE
+    - select_tier
+    - MultiDevicePipeline
+    - RealTimeAdaptiveOrchestrator
+    - create_pipeline
+    - demo_adaptive_pipeline
+    input_from: action_recorder:output
+    layer: core
+    module_id: _UNAVAILABLE_adaptive_compute_pipeline
+    order: 1
+    pipeline: services
+    python_path: _UNAVAILABLE_adaptive_compute_pipeline
+  annotation_engine:
+    dependencies: []
+    description: 数据标注引擎(点→线→网渐进式构建) - AnnotationStore(JSON6级存储:raw/review/verified/lines/nets/archive)+AnnotationEngine(auto_annotate:置信度分层conf≥0.9自动接受/0.5≤conf<0.9人工审核/conf<0.5主动学习)+PointToLineSequencer(帧间IoU匹配+轨迹追踪+空间关系left_of/above/near+因果序列)+LineToNetInducer(高频模式挖掘→三元组归纳→KG自动注入+KGSelfBuilder文本抽取)
+    enabled: true
+    exports:
+    - AnnotationEngine
+    - AnnotationStore
+    - PointToLineSequencer
+    - LineToNetInducer
+    - AnnotationPoint
+    - AnnotationLine
+    - AnnotationNet
+    - AnnotationStatus
+    - AnnotationType
+    - create_annotation_engine
+    - demo_dining_table_scenario
+    input_from: aligned_vocab_trainer:output
+    layer: core
+    module_id: common.L5_0_core.annotation.core
+    order: 5
+    pipeline: services
+    python_path: common.L5_0_core.annotation.core
+  compute_backend:
+    dependencies: []
+    description: ComputeBackend(硬件抽象计算后端)—probe()自动检测CUDA>MPS>CPU+统一算子(fnorm/matmul/fftn/softmax/outer/energy)+numpy↔torch透明桥接+操作级路由(大块→GPU,小块→CPU)+memory_usage显存监控
+    enabled: true
+    exports:
+    - ComputeBackend
+    - DeviceInfo
+    input_from: commercial_cognitive_system:output
+    layer: core
+    module_id: common.L4_0_engines.hardware.compute.backend
+    order: 24
+    pipeline: services
+    python_path: common.L4_0_engines.hardware.compute.backend
+    status: legacy
+  data_collector:
+    dependencies: []
+    description: 用户行为数据采集器 - 自动聚合/批量上报/定时刷新
+    enabled: true
+    exports:
+    - DataCollector
+    init_priority: 20
+    layer: services
+    module_id: tiandao.L4_0_engines.desktop.services.datacollect.collector
+    order: 0
+    pipeline: services
+    python_path: common.L4_0_engines.desktop.services.datacollect.collector
+  data_fetcher:
+    dependencies: []
+    description: '联网数据获取与清洗管道(补全实时自学习数据入口): FetchSource(6源URL/API/SEARCH/RSS/TEXT/FILE)+FetchConfig(超时30s/重试2次/限速0.5s/最大10MB)+FetchResult(含success/age_sec属性)+PurifyLevel(4级NONE/LIGHT/STANDARD/STRICT)+DataPurifier(HTML→文本+脚本/样式/噪声移除+去重5000缓存+中英文检测+置信度计算)+DataFetcher(多源fetch+Batch+回调+限速+自动重试+fetch_and_purify组合)+PurifiedData(句子切分+实体提取+语言检测)+UnifiedDataPipeline(统一管道:
+      联网数据→Purifier→GlobalPreprocessor→经验池→STDP 完整对接)'
+    enabled: true
+    exports:
+    - FetchSource
+    - FetchConfig
+    - FetchResult
+    - PurifyLevel
+    - PurifiedData
+    - DataPurifier
+    - DataFetcher
+    - UnifiedDataPipeline
+    layer: services
+    module_id: common.L4_0_engines.desktop.services.data.fetcher
+    order: 0
+    pipeline: services
+    python_path: common.L4_0_engines.desktop.services.data.fetcher
+  device_manager:
+    dependencies: []
+    description: 动态设备管理器—读取configs/common/hardware/device_manager.yaml(16设备+6类型+6训练管线)+分层探测(opencv/speech_recognition/pyttsx3/cuda)+能力tier映射+环境自适应剖面(daytime/nighttime/low_power)+训练管线设备绑定
+    enabled: true
+    exports:
+    - DeviceManager
+    - DeviceInfo
+    - PipelineBinding
+    - get_device_manager
+    input_from: deployment_tier:output
+    layer: core
+    module_id: common.L4_0_engines.hardware.device.manager
+    order: 11
+    pipeline: perception
+    python_path: common.L4_0_engines.hardware.device.manager
+  duix_api_client:
+    dependencies: []
+    description: Duix.Avatar API客户端 - 封装4API(train_model/synthesize_audio/synthesize_video/cleanup)+真/mock双模式+session管理+GPU感知
+    enabled: true
+    exports:
+    - DuixAIAPIClient
+    - DuixAPIResponse
+    - DuixTaskStatus
+    input_from: dream_reality_anchoring:output
+    layer: services
+    module_id: common.L4_0_engines.desktop.services.duix.api.client
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.desktop.services.duix.api.client
+  dynamic_compute_engine:
+    dependencies: []
+    description: 结构突变CPU-GPU协同计算引擎 - GPUMemoryPool(Arena分配器+双缓冲+碎片整理+延迟回收+对齐64B)+AdaptiveKernel(JIT缓存shape/op_type→compiled_kernel+NumbaLIF/STDP/Laplacian/Softmax+设备选择benchmarkLUT)+HeterogeneousScheduler(离线LUT+异步流水线+优先级抢占CRITICAL/HIGH→CPU+BACKGROUND→GPU+split双设备)+MutationAwareCompiler(IR增量重编译:新增/参数变化→重编译+删除→延迟回收+形状变化→稀疏元数据更新+old/new
+      IR对比)
+    enabled: true
+    exports:
+    - DynamicComputeEngine
+    - GPUMemoryPool
+    - AdaptiveKernel
+    - HeterogeneousScheduler
+    - MutationAwareCompiler
+    - DeviceType
+    - TaskPriority
+    - OpType
+    - IRNode
+    - ComputeTask
+    - create_compute_engine
+    - demo_mutation_pipeline
+    input_from: dual_line_verification:output
+    layer: core
+    module_id: _UNAVAILABLE_dynamic_compute_engine
+    order: 14
+    pipeline: perception
+    python_path: _UNAVAILABLE_dynamic_compute_engine
+  hardware_aware_encoder:
+    dependencies: []
+    description: 硬件感知编码器 - 对标MusaCoder,GPU硬件参数知识图谱(300+参数)+SM/寄存器/共享内存语义编码,支持Ampere/Hopper/Blackwell/MUSA
+    enabled: true
+    exports:
+    - HardwareKnowledgeGraph
+    - GPUArchitecture
+    - MemoryTier
+    - WarpSpec
+    - TensorCoreSpec
+    input_from: geometric_verifier:output
+    layer: core
+    module_id: common.L4_0_engines.hardware.aware.encoder
+    order: 17
+    pipeline: models
+    python_path: common.L4_0_engines.hardware.aware.encoder
+  learning_scheduler:
+    dependencies:
+    - data_collector
+    description: 持续学习调度器 - 条件触发/数据聚合/模型更新触发
+    enabled: true
+    exports:
+    - LearningScheduler
+    init_priority: 21
+    layer: services
+    module_id: tiandao.L4_0_engines.desktop.services.datacollect.learner
+    order: 2
+    pipeline: services
+    python_path: common.L4_0_engines.desktop.services.datacollect.learner
+  manus_cloud_vm_agent:
+    dependencies: []
+    description: Manus云端VM代理 - 对标Manus架构,5大工具(FS+终端+编辑器+浏览器+Jupyter)+沙箱隔离+可回滚快照(filesystem
+      diff)+VMToolCall审计+VMResourceQuota配额(auto-decompose)
+    enabled: true
+    exports:
+    - ManusCloudVMAgent
+    - VMToolType
+    - VMState
+    - VMResourceQuota
+    - VMSnapshot
+    - VMToolCall
+    - VMFileSystem
+    - VMTerminal
+    - VMBrowser
+    - VMCodeEditor
+    input_from: manas_growth_policy:output
+    layer: core
+    module_id: common.L4_0_engines.desktop.manus.cloud.vm.agent
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.desktop.manus.cloud.vm.agent
+  model_update_pusher:
+    dependencies:
+    - learning_scheduler
+    description: 模型更新推送器 - 广播通知/差异下发/客户端管理
+    enabled: true
+    exports:
+    - ModelUpdatePusher
+    init_priority: 22
+    layer: services
+    module_id: tiandao.L4_0_engines.desktop.services.datacollect.pusher
+    order: 3
+    pipeline: services
+    python_path: common.L4_0_engines.desktop.services.datacollect.pusher
+  os_shell:
+    dependencies: []
+    description: 'AI OS Shell三合一引擎: SystemTray(系统托盘GUI/CLI双模+pystray图标+右键菜单s/r/c/q+命令处理+回调on_quit/show/restart+历史记录)+ShellCommandParser(11条内置命令涵盖浏览器/记事本/资源管理器/截图/锁屏/音量/系统信息/计算器/终端/睡眠+自定义注册+确认机制+关键词别名匹配)+FileWatcher(watchdog/poll双模文件系统监听+事件存储+alert回调+统计)'
+    enabled: true
+    exports:
+    - SystemTray
+    - ShellCommandParser
+    - FileWatcher
+    - TiandaoShell
+    input_from: data_fetcher:output
+    layer: services
+    module_id: tiandao.L4_0_engines.desktop.services.os_shell
+    order: 1
+    pipeline: services
+    python_path: common.L4_0_engines.desktop.services.os_shell
+  sensor_pool_orchestrator:
+    dependencies: []
+    description: 传感器池+象形神经网络+硬件令牌三合一 - UnifiedSensorPool(单例deque环形缓冲+pub-sub+异步预处理管道)+PictographicNeuralEncoder(CNN字形+笔画LSTM+部首嵌入+拼音→128D多模态汉字嵌入)+HardwareTokenManager(优先级令牌CRITICAL/HIGH/NORMAL/LOW+超时+抢占+速率限制)
+    enabled: true
+    exports:
+    - UnifiedSensorPool
+    - PictographicNeuralEncoder
+    - HardwareTokenManager
+    - SensorType
+    - TokenPriority
+    - SensorFrame
+    - HardwareToken
+    - PictographicEncodingResult
+    - auto_configure
+    input_from: self_optimizing_hal:output
+    layer: core
+    module_id: common.L4_0_engines.hardware.sensors.sensor.pool.orchestrator
+    order: 5
+    pipeline: security
+    python_path: common.L4_0_engines.hardware.sensors.sensor.pool.orchestrator
+  service_manager:
+    dependencies: []
+    description: 服务管理器 - 多服务生命周期管理(api_server/web_client/desktop_client)+拓扑排序启动+健康检查(HTTP
+      200)+自动重启(≤3次)+资源监控(CPU/内存/磁盘)+故障告警+性能采集(psutil)
+    enabled: true
+    exports:
+    - ServiceManager
+    input_from: model_update_pusher:output
+    layer: services
+    module_id: common.L4_0_engines.desktop.services.manager
+    order: 4
+    pipeline: services
+    python_path: common.L4_0_engines.desktop.services.manager
+  services_base_service:
+    dependencies: []
+    description: ServiceStatus+ErrorCode+ServiceResponse 等5个类
+    enabled: true
+    exports: []
+    input_from: os_shell:output
+    layer: services
+    module_id: tiandao.L4_0_engines.desktop.services.base_service
+    order: 2
+    pipeline: services
+    python_path: common.L4_0_engines.desktop.services.base_service
+  services_cache:
+    dependencies: []
+    description: CacheEntry+ResultCache+ConnectionPool 等4个类
+    enabled: true
+    exports: []
+    input_from: services_base_service:output
+    layer: services
+    module_id: tiandao.L4_0_engines.desktop.services.cache
+    order: 3
+    pipeline: services
+    python_path: common.L4_0_engines.desktop.services.cache
+  services_security:
+    dependencies: []
+    description: ValidationType+ValidationRule+ValidationResult 等6个类
+    enabled: true
+    exports: []
+    input_from: services_cache:output
+    layer: services
+    module_id: tiandao.L4_0_engines.desktop.services.security
+    order: 4
+    pipeline: services
+    python_path: common.L4_0_engines.desktop.services.security
+  social_channel_adapter:
+    dependencies: []
+    description: 社交频道适配器 - 对标Agent-Reach 30.8K Star可插拔频道架构,5频道(Web/Twitter/Reddit/GitHub/YouTube)+Doctor自检+Cookie认证+可插拔上下游工具
+    enabled: true
+    exports:
+    - SocialChannelAdapter
+    - SocialChannel
+    - ChannelConfig
+    - ChannelDoctorReport
+    - ChannelStatus
+    - AuthMethod
+    - SocialSearchResult
+    - WebChannel
+    - TwitterChannel
+    - RedditChannel
+    - GitHubChannel
+    - YouTubeChannel
+    input_from: sensory_cache:output
+    layer: services
+    module_id: common.L4_0_engines.desktop.services.social.channel.adapter
+    order: 54
+    pipeline: models
+    python_path: common.L4_0_engines.desktop.services.social.channel.adapter
+  supercomputer_adapter:
+    dependencies:
+    - path_manager
+    - deployment_tier
+    description: 超级计算机适配器 - NodePartitioner(13模块→HASH/RANGE/REPLICATE三策略分片映射)+SupercomputerAdapter(Lustre/GPFS分布式FS桥接+SLURM/PBS作业生成)+SuperDeployOrchestrator(一键超算部署)
+    enabled: true
+    exports:
+    - PartitionStrategy
+    - NodePartition
+    - NodePartitioner
+    - ClusterTopology
+    - SupercomputerAdapter
+    - SuperDeployOrchestrator
+    - deploy_to_supercomputer
+    layer: core
+    module_id: tiandao.L4_0_engines.hardware.compute.supercomputer_adapter
+    order: 10
+    pipeline: security
+    python_path: common.L4_0_engines.hardware.compute.supercomputer_adapter
+  cleansing_scanner:
+    dependencies: []
+    description: 清洗扫描系统—权重清洗+大文件拆分+记忆蒸馏 三模块联动
+    enabled: true
+    exports:
+    - CleansingScanner
+    - TianJieReport
+    - get_cleansing_scanner
+    input_from: task_broker:output
+    layer: core
+    module_id: common.L4_0_engines.desktop.cleansing.scanner
+    order: 15
+    pipeline: security
+    python_path: common.L4_0_engines.desktop.cleansing.scanner
+  tiandao.L5_0_core.adaptive_compute_pipeline:
+    dependencies:
+    - tiandao.L5_0_core.flow_cognitive_bridge
+    - tiandao.L5_0_core.local_diffusion_engine
+    - tiandao.L5_0_core.yolo_vision_chain
+    description: DeviceCapability+HardwareFingerprint+PipelineTier 等6个类 导出:DeviceCapability,HardwareFingerprint,PipelineTier,TierConfig,TIER_TABLE
+    enabled: true
+    exports:
+    - DeviceCapability
+    - HardwareFingerprint
+    - PipelineTier
+    - TierConfig
+    - TIER_TABLE
+    - TIER_BY_CAPABILITY
+    - select_tier
+    - MultiDevicePipeline
+    - RealTimeAdaptiveOrchestrator
+    - create_pipeline
+    - demo_adaptive_pipeline
+    layer: core
+    module_id: _UNAVAILABLE_adaptive_compute_pipeline
+    order: 16
+    pipeline: security
+    python_path: _UNAVAILABLE_adaptive_compute_pipeline
+  tiandao.L5_0_core.annotation_engine:
+    dependencies:
+    - common.L4_1_models.hilbert.consciousness_space
+    - tiandao.L5_0_core.kg_self_builder
+    - tiandao.L5_0_core.yolo_vision_chain
+    - tiandao.L4_1_models.cognitive.knowledge_graph
+    description: AnnotationStatus+AnnotationType+AnnotationPoint 等9个类 导出:AnnotationStatus,AnnotationType,AnnotationPoint,AnnotationLine,AnnotationNet
+    enabled: true
+    exports:
+    - AnnotationStatus
+    - AnnotationType
+    - AnnotationPoint
+    - AnnotationLine
+    - AnnotationNet
+    - AnnotationStore
+    - AnnotationEngine
+    - PointToLineSequencer
+    - LineToNetInducer
+    - create_annotation_engine
+    - demo_dining_table_scenario
+    layer: core
+    module_id: common.L5_0_core.annotation.core
+    order: 23
+    pipeline: security
+    python_path: common.L5_0_core.annotation.core
+  tiangong_ponytail_filter:
+    dependencies: []
+    description: 天工Ponytail过滤器 - 4级强度(off/lite/full/ultra)+规则提示注入+代码后过滤+6类pattern正则(import清理/pass移除/单行简化/死代码/函数折叠)+ponytail:注释标记升级路径+token/lines减量统计
+    enabled: true
+    exports:
+    - TiangongPonytailFilter
+    - PonytailIntensity
+    - PonytailFilterResult
+    - PONYTAIL_RULE_PROMPT
+    - PONYTAIL_RULE_ULTRA
+    - PONYTAIL_RULE_LITE
+    imports:
+    - code_simplification_ladder
+    input_from: tiangong_duix_plugin:output
+    layer: core
+    module_id: common.L4_0_engines.desktop.task_builder.ponytail.filter
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.desktop.task_builder.ponytail.filter
+  web_scraper_engine:
+    dependencies: []
+    description: 零API密钥采集引擎 - 对标Agent-Reach无密钥设计,三级fallback(JinaReader→原始请求+Cookie→文本提取)+HTML→Markdown清洗+Cookie管理
+    enabled: true
+    exports:
+    - WebScraperEngine
+    - CookieManager
+    - CookieStore
+    - HTMLToMarkdown
+    input_from: visualizer_plugin:output
+    layer: services
+    module_id: common.L4_0_engines.desktop.services.web.scraper.engine
+    order: 70
+    pipeline: models
+    python_path: common.L4_0_engines.desktop.services.web.scraper.engine
+  webwright_browser_adapter:
+    dependencies: []
+    description: Webwright浏览器适配器 - 对标Microsoft Webwright(code-as-action网页浏览),任务分解→脚本生成(one-shot+parameterized
+      tool)→执行+自我验证+report artifact输出+self-repair retry loop+anti-blocking+state persistence+security
+      sandbox
+    enabled: true
+    exports:
+    - WebwrightBrowserAdapter
+    - WebwrightStepResult
+    - WebwrightRunResult
+    - AntiBlockingConfig
+    - BrowserState
+    - SelfRepairContext
+    imports:
+    - anysearch_adapter
+    - web_scraper_engine
+    input_from: wave_priority_scheduler:output
+    layer: core
+    module_id: common.L4_0_engines.desktop.webwright.browser.adapter
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.desktop.webwright.browser.adapter
+  webwright_repair_extension:
+    dependencies: []
+    description: Webwright自修复扩展 - 5种错误分类(timeout/block/css/id/class)+selector替代生成+anti-block策略(UA轮换/referrer/mobile)+退避重试(exponential
+      backoff)
+    enabled: true
+    exports:
+    - WebwrightRepairExtension
+    - RepairCandidate
+    - SelfRepairResult
+    input_from: webwright_browser_adapter:output
+    layer: core
+    module_id: common.L4_0_engines.desktop.webwright.repair.extension
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.desktop.webwright.repair.extension

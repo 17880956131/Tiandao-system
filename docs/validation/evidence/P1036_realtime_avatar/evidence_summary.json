@@ -1,0 +1,64 @@
+{
+  "evidence_dir": "C:\\Users\\17880\\Desktop\\Tiandao-system\\docs\\validation\\evidence\\P1036_realtime_avatar",
+  "sapi": {
+    "note": "python 子进程沙箱内 SAPI 语音受限；wav 由直接 shell 调用本机 SAPI 合成落盘",
+    "wav": "C:\\Users\\17880\\Desktop\\Tiandao-system\\docs\\validation\\evidence\\P1036_realtime_avatar\\realtime_avatar_tts.wav",
+    "exists": true,
+    "bytes": 249776,
+    "sample_rate": 22050,
+    "samples": 124865,
+    "duration_s": 5.66
+  },
+  "lip": {
+    "speaking": {
+      "30ms": {
+        "Fcl_MTH_Close": 0.375,
+        "Fcl_MTH_Up": 0.12
+      },
+      "90ms": {
+        "Fcl_MTH_Close": 0.37,
+        "Fcl_MTH_Up": 0.4,
+        "Fcl_MTH_I": 0.05
+      },
+      "160ms": {
+        "Fcl_MTH_Small": 0.878,
+        "Fcl_MTH_Up": 0.4,
+        "Fcl_MTH_I": 0.122
+      },
+      "260ms": {
+        "Fcl_MTH_Neutral": 1.0
+      }
+    },
+    "rest": {
+      "Fcl_MTH_Neutral": 1.0
+    },
+    "speaking_non_neutral": true,
+    "rest_is_neutral": true
+  },
+  "stt": {
+    "engine": "faster_whisper tiny (ctranslate2 int8/cpu, 本地还原缓存)",
+    "model_dir": "C:\\Users\\17880\\Desktop\\Tiandao-system\\tmp\\whisper_tiny_local",
+    "text": "您好 天道系统实时数字人并缓已经就许"
+  },
+  "llm": {
+    "available": true,
+    "preheat_ok": true,
+    "preheat_ms": 75.2,
+    "warm_answer": "我是天道系统（Tiandao System）端侧全脑认知模型的语音助手界面，能够帮助用户进行语音交互和信息查询。",
+    "warm_latency_ms": 492.4
+  },
+  "vrm": {
+    "screenshot": "C:\\Users\\17880\\Desktop\\Tiandao-system\\docs\\validation\\evidence\\P1036_realtime_avatar\\realtime_avatar_offscreen.png",
+    "captured": true,
+    "exists": true,
+    "bytes": 6948,
+    "gl_ready": true
+  },
+  "memory": {
+    "rss_mb": 540.4,
+    "total_physical_gb": 31.43,
+    "available_gb": 9.0,
+    "cap_gb": 20.4,
+    "rss_under_cap": true
+  }
+}

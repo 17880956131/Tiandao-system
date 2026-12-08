@@ -1,0 +1,18 @@
+_meta:
+  shard: '175'
+  key: common.L5_2_services.tiandao
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: tiandao_stc_orchestrator
+  python_path: common.L5_2_services.whole_brain_system.stc.orchestrator
+  class_name: TiandaoSTCOrchestrator
+  module_type: submodule
+  description: TiandaoSTCOrchestrator 模块
+  layer: 5
+  aliases:
+  - TiandaoSTCOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

@@ -1,0 +1,17 @@
+_meta:
+  shard: '015'
+  key: common.L3_0_base.core
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L4_0_engines.research.msa.adapter
+  python_path: common.L4_0_engines.research.msa.adapter
+  module_type: submodule
+  description: MSA适配器 - TTT/GQA/Standard→双Branch管道+benchmark+认知注入
+  parent_id: tiandao.L5_0_core
+  brain_region: attention
+  class_name: msa_adapter
+  layer: 4
+  deprecated: true
+  status: infra_sink

@@ -1,0 +1,123 @@
+_meta:
+  shard: '141'
+  key: common.L5_2_services.api
+  page:
+  total: 6
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: auth_type
+  python_path: common.L5_2_services.api.integration.api_registry
+  class_name: AuthType
+  module_type: submodule
+  description: AuthType 模块
+  layer: 5
+  aliases:
+  - AuthType
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: url_checker
+  python_path: common.L5_2_services.api.integration.api_registry
+  class_name: URLChecker
+  module_type: submodule
+  description: URLChecker 模块
+  layer: 5
+  aliases:
+  - URLChecker
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: api_knowledge_pipeline
+  python_path: common.L5_2_services.api.integration.api_registry
+  class_name: APIKnowledgePipeline
+  module_type: submodule
+  description: APIKnowledgePipeline 模块
+  layer: 5
+  aliases:
+  - APIKnowledgePipeline
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L5_2_services_api_integration_llama_integration
+  python_path: common.L5_2_services.api.integration.llama_integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: llama_integration
+  layer: 5
+- module_id: common_L5_2_services_api_kb_integration
+  python_path: common.L5_2_services.api.kb.integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: integration
+  layer: 5
+- module_id: common_L5_2_services_api_servers_sync
+  python_path: common.L5_2_services.api.servers.sync
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: sync
+  layer: 5
+- module_id: version_calculator
+  python_path: common.L5_2_services.api.update.version_calculator
+  class_name: UpdateLevel
+  module_type: submodule
+  description: UpdateLevel 模块
+  layer: 5
+  aliases:
+  - UpdateLevel
+  brain_region: unknown
+  auto_registered: true
+  status: infra_sink
+- module_id: user_auth
+  python_path: common.L5_2_services.api.user_auth
+  class_name: UserAuth
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=user_auth）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: brain_think_request
+  python_path: common.L5_2_services.api.servers.brain
+  class_name: BrainThinkRequest
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=brain_think_request）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: file_access_service
+  python_path: common.L5_2_services.api.servers.file_access
+  class_name: FileAccessService
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=file_access_service）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: sensor_device
+  python_path: common.L5_2_services.api.servers.sensor
+  class_name: SensorDevice
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=sensor_device）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: device_hub
+  python_path: common.L5_2_services.api.servers.sync
+  class_name: DeviceHub
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=device_hub）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: whole_brain_transfer
+  python_path: common.L5_2_services.api.servers.whole_brain_transfer
+  class_name: WholeBrainTransfer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=whole_brain_transfer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

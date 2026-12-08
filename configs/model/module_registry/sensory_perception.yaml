@@ -1,0 +1,39 @@
+# 感知编码器组件注册（P561 感知层打通：契约齐 → 运行时接线）
+# ============================================
+# 背景：感知神经网络家族（sensory/ 13 文件 10+ 类）此前只登记（quick_reference）
+# 不装配不训练——训练引擎 source='assembler' 从装配器发现组件，装配器读 module_registry，
+# 感知编码器无注册条目 → 死循环（装配 0 → 发现 0 → 训练 0）。
+# 本分片按 curiosity_engine.yaml 手写分片格式注册核心感知编码器（配置驱动，P363）。
+# 注：L4_0_engines/vision/visual/encoder.py 的 VisionEncoderVisual 与 sensory/vision_encoder.py
+# 的 VisionEncoderL425 为历史重复实现，本分片注册 sensory 版（P239 TrainableComponent 契约
+# 已挂 mixin）；重复甄别见 P326 查重流程，后续再收敛。
+
+sensory_vision_encoder:
+  file: "src/common/L4_1_models/sensory/vision_encoder.py"
+  class: "VisionEncoderL425"
+  provides: ["vision_latent"]
+  requires: []
+  brain_region: vision
+  status: active
+  description: "感知视觉编码器（CNN+VAE，P239 TrainableComponent 契约，挂 VisionTrainableComponentMixin；[P573] PixelUMM pixel_interface 为 encode_flat 数据流主路径，vision.yaml 配置默认开启，enabled=false 可回退）"
+  created: "2026-10-08"
+
+sensory_auditory_gate:
+  file: "src/common/L4_1_models/sensory/auditory_attention_gate.py"
+  class: "AuditoryAttentionGate"
+  provides: ["audio_latent"]
+  requires: []
+  brain_region: auditory
+  status: active
+  description: "感知听觉注意力门（混合语音生成，P563 听觉训练消费）"
+  created: "2026-10-08"
+
+sensory_wifi_csi:
+  file: "src/common/L4_1_models/sensory/wifi_csi.py"
+  class: "WiFiCsiComponent"
+  provides: ["electromagnetic_latent"]
+  requires: []
+  brain_region: sensory
+  status: active
+  description: "[P512] WiFi CSI 电磁感知编码器（VAE 多假设 latent，显式不确定性）"
+  created: "2026-10-08"

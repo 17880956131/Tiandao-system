@@ -1,0 +1,12 @@
+# 学习树组件注册
+# ============================================
+
+learning_tree:
+  file: "src/common/L4_0_engines/training/learning_tree/component.py"
+  class: "LearningTree"
+  provides: ["learning_tree"]
+  requires: []
+  brain_region: learning
+  status: active
+  description: "学习树 - 统筹所有学习方法（感知/预测/决策/巩固/创造）"
+  created: "2026-09-28"

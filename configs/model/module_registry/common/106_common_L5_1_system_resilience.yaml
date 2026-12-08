@@ -1,0 +1,40 @@
+_meta:
+  shard: '106'
+  key: common.L5_1_system.resilience
+  page:
+  total: 3
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: integrity_guard
+  python_path: common.L5_1_system.resilience.components
+  class_name: IntegrityGuard
+  module_type: submodule
+  description: IntegrityGuard 模块
+  layer: 5
+  aliases:
+  - IntegrityGuard
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: snapshooter
+  python_path: common.L5_1_system.resilience.components
+  class_name: Snapshooter
+  module_type: submodule
+  description: Snapshooter 模块
+  layer: 5
+  aliases:
+  - Snapshooter
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: degradation_controller
+  python_path: common.L5_1_system.resilience.components
+  class_name: DegradationController
+  module_type: submodule
+  description: DegradationController 模块
+  layer: 5
+  aliases:
+  - DegradationController
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly

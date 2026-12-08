@@ -1,0 +1,51 @@
+_meta:
+  shard: 079
+  key: common.L3_0_base.cognitive
+  page:
+  total: 4
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: base_cognitive_attention
+  python_path: common.L3_0_base.cognitive.attention.base_attention
+  class_name: BaseCognitiveAttention
+  module_type: submodule
+  description: BaseCognitiveAttention 模块
+  layer: 4
+  aliases:
+  - BaseCognitiveAttention
+  brain_region: attention
+  auto_registered: true
+  status: infra_sink
+- module_id: base_consciousness
+  python_path: common.L3_0_base.cognitive.consciousness.base_consciousness
+  class_name: BaseConsciousness
+  module_type: submodule
+  description: BaseConsciousness 模块
+  layer: 4
+  aliases:
+  - BaseConsciousness
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: base_cognitive_core
+  python_path: common.L3_0_base.cognitive.core
+  class_name: BaseCognitiveCore
+  module_type: submodule
+  description: BaseCognitiveCore 模块
+  layer: 3
+  aliases:
+  - BaseCognitiveCore
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: l3_cognitive_perception_base
+  python_path: common.L3_0_base.cognitive.perception.base_perception
+  class_name: L3CognitivePerceptionBase
+  module_type: submodule
+  description: L3CognitivePerceptionBase 模块
+  layer: 3
+  aliases:
+  - L3CognitivePerceptionBase
+  brain_region: sensorimotor
+  auto_registered: true
+  status: infra_sink

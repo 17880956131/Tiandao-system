@@ -1,0 +1,16 @@
+{
+  "mic": {
+    "default_input_index": 1,
+    "default_input_name": "麦克风 (UGREEN Camera 1080P Audio)",
+    "samples": 20800,
+    "rms": 0.0,
+    "vad_threshold": 0.01,
+    "looks_like_speech": false
+  },
+  "stt": {
+    "import_ok": true,
+    "model_loaded": "C:\\Users\\17880\\Desktop\\Tiandao-system\\tmp\\whisper_tiny_local",
+    "text": "",
+    "language": "zh"
+  }
+}

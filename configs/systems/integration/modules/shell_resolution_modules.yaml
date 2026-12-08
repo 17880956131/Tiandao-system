@@ -1,0 +1,149 @@
+priority: 90
+modules:
+  align_fc:
+    description: 对齐全连接层
+    python_path: common.L4_1_models.core.align_fc
+    class_name: AlignFC
+    factory_function: get_align_fc
+    init_method: init_align_fc
+    enabled: true
+    tier: core
+    category: model
+  fusion_weight:
+    description: 融合权重模块
+    python_path: common.L4_1_models.core.fusion_weight
+    class_name: FusionWeight
+    factory_function: get_fusion_weight
+    init_method: init_fusion_weight
+    enabled: true
+    tier: core
+    category: model
+  brainstorm_engine:
+    description: 头脑风暴引擎
+    python_path: common.L4_0_engines.cognitive.imagination.engine
+    class_name: BrainstormEngine
+    factory_function: get_brainstorm_engine
+    init_method: init_brainstorm_engine
+    enabled: true
+    tier: core
+    category: cognitive
+  visual_cognitive_bridge:
+    description: 视觉认知桥接
+    python_path: common.L4_0_engines.cognitive.integrations.variants.visual
+    class_name: VisualToCognitiveBridge
+    factory_function: get_visual_cognitive_bridge
+    init_method: init_visual_cognitive_bridge
+    enabled: true
+    tier: core
+    category: vision
+  jepa_world_model:
+    description: JEPA世界模型
+    python_path: common.L4_1_models.cognitive.jepa.world_model.hierarchical.world.model
+    class_name: HierarchicalJEPAWorldModel
+    factory_function: get_jepa_world_model
+    init_method: init_jepa_world_model
+    enabled: true
+    tier: core
+    category: model
+  iit_integration:
+    description: IIT集成模块
+    python_path: common.L4_1_models.iit_integration
+    class_name: CognitiveMatrixIIT
+    factory_function: get_iit_integration
+    init_method: init_iit_integration
+    enabled: true
+    tier: tools
+    category: cognitive
+  transformer_algorithms:
+    description: Transformer算法模块
+    python_path: common.L4_1_models.transformer.four.head.compat
+    class_name: FourHeadAttention
+    factory_function: get_transformer_algorithms
+    init_method: init_transformer_algorithms
+    enabled: true
+    tier: core
+    category: model
+  snn_algorithms:
+    description: SNN算法模块
+    python_path: common.L4_1_models.snn.processor
+    class_name: SNNProcessor
+    factory_function: get_snn_algorithms
+    init_method: init_snn_algorithms
+    enabled: true
+    tier: core
+    category: model
+  brain_fluid_orchestrator:
+    description: 脑流体编排器
+    python_path: common.L4_1_models.snn.brain.fluid.orchestrator
+    class_name: BrainFluidOrchestrator
+    factory_function: get_brain_fluid_orchestrator
+    init_method: init_brain_fluid_orchestrator
+    enabled: true
+    tier: tools
+    category: model
+  multimodal_fusion:
+    description: 多模态融合模块 — 融合算法层，具体实现注意力/拼接/加权融合，被multimodal_integration调用
+    python_path: common.L4_1_models.multimodal
+    class_name: MultimodalFusionMultimodalL4
+    factory_function: get_multimodal_fusion
+    init_method: init_multimodal_fusion
+    enabled: true
+    tier: core
+    category: multimodal
+    role: fusion_algorithm
+    note: P146分工：融合算法层，被multimodal_integration调用，不重复实现集成逻辑
+  audio_codec:
+    description: 音频编解码器
+    python_path: common.L4_1_models.sensory.variants.audio_models
+    class_name: AudioEncoder
+    factory_function: get_audio_codec
+    init_method: init_audio_codec
+    enabled: true
+    tier: tools
+    category: audio
+  transformer_extended:
+    description: 扩展Transformer模块
+    python_path: common.L4_1_models.transformer.variants.hermes
+    class_name: GroupedQueryAttention
+    factory_function: get_transformer_extended
+    init_method: init_transformer_extended
+    enabled: true
+    tier: core
+    category: model
+  neural_extensions:
+    description: 神经扩展模块
+    python_path: common.L4_1_models.neural.neuron_manager
+    class_name: NeuronManager
+    factory_function: get_neural_extensions
+    init_method: init_neural_extensions
+    enabled: true
+    tier: tools
+    category: model
+  neural_circuit_attention:
+    description: 神经回路注意力
+    python_path: common.L4_1_models.cognitive.multi.source.attention
+    class_name: MultiSourceGate
+    factory_function: get_neural_circuit_attention
+    init_method: init_neural_circuit_attention
+    enabled: true
+    tier: core
+    category: cognitive
+  unified_storage_hub:
+    description: 统一存储中心
+    python_path: common.L4_0_engines.infra.storage.unified.storage.manager
+    class_name: UnifiedStorageHub
+    factory_function: get_unified_storage_hub
+    init_method: get_unified_storage_hub
+    enabled: true
+    tier: core
+    category: storage
+  module_id:
+    description: 模块ID注册表（路径已修正，类名MID）
+    python_path: common.L4_0_engines.infra.module_id
+    class_name: MID
+    factory_function: null
+    init_method: null
+    enabled: true
+    tier: core
+    category: config
+    note: P146修正：原_UNAVAILABLE标记错误，文件实际存在

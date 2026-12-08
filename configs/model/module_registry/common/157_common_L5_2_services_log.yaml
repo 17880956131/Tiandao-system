@@ -1,0 +1,73 @@
+_meta:
+  shard: '157'
+  key: common.L5_2_services.log
+  page:
+  total: 6
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: log_parser
+  python_path: common.L5_2_services.log.refinery.parser
+  class_name: LogParser
+  module_type: submodule
+  description: LogParser 模块
+  layer: 5
+  aliases:
+  - LogParser
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: log_stats
+  python_path: common.L5_2_services.log.refinery.parser
+  class_name: LogStats
+  module_type: submodule
+  description: LogStats 模块
+  layer: 5
+  aliases:
+  - LogStats
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: log_file_scanner
+  python_path: common.L5_2_services.log.refinery.parser
+  class_name: LogFileScanner
+  module_type: submodule
+  description: LogFileScanner 模块
+  layer: 5
+  aliases:
+  - LogFileScanner
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: log_compressor
+  python_path: common.L5_2_services.log.refinery.parser
+  class_name: LogCompressor
+  module_type: submodule
+  description: LogCompressor 模块
+  layer: 5
+  aliases:
+  - LogCompressor
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: summary_saver
+  python_path: common.L5_2_services.log.refinery.parser
+  class_name: SummarySaver
+  module_type: submodule
+  description: SummarySaver 模块
+  layer: 5
+  aliases:
+  - SummarySaver
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: health_analyzer
+  python_path: common.L5_2_services.log.refinery.parser
+  class_name: HealthAnalyzer
+  module_type: submodule
+  description: HealthAnalyzer 模块
+  layer: 5
+  aliases:
+  - HealthAnalyzer
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

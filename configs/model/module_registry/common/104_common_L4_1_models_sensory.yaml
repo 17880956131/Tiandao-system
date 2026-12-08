@@ -1,0 +1,263 @@
+_meta:
+  shard: '104'
+  key: common.L4_1_models.sensory
+  page:
+  total: 17
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: visual_spike_train
+  python_path: common.L4_1_models.sensory.spike_encoding
+  class_name: VisualSpikeTrain
+  module_type: submodule
+  description: VisualSpikeTrain 模块
+  layer: 4
+  aliases:
+  - VisualSpikeTrain
+  brain_region: sensorimotor
+  auto_registered: true
+  status: active
+- module_id: vision_encoder
+  python_path: common.L4_1_models.sensory.vision_encoder
+  class_name: VisionEncoderL425
+  module_type: submodule
+  description: VisionEncoder 模块
+  layer: 4
+  aliases:
+  - VisionEncoder
+  brain_region: vision
+  auto_registered: true
+  status: active
+  # [ss_fix2 阻塞3] 装配期构造 kwargs + 真实权重路径；与 vision_production.yaml 对齐。
+  # weight_path/auto_load_weights 不进构造签名（create_instance 按 __init__ 过滤），
+  # 仅供 assembler 装配后走 P902 权重加载；其余键按签名透传构造。
+  default_config:
+    auto_load_weights: true
+    weight_path: data/checkpoints/whole_brain_joint/step_20/component_01_vision_region.pt
+    model_type: lightweight
+    image_size: 64
+    enable_decoder: true
+    enable_cache: false
+    device: cpu
+    spatial_encoder_enabled: false
+    disable_pixel_interface: true
+- module_id: voice_embedding_manager
+  python_path: common.L4_1_models.sensory.variants.audio_models
+  class_name: VoiceEmbeddingManager
+  module_type: submodule
+  description: VoiceEmbeddingManager 模块
+  layer: 4
+  aliases:
+  - VoiceEmbeddingManager
+  brain_region: audio
+  auto_registered: true
+  status: infra_sink
+- module_id: camera_capture
+  python_path: common.L4_1_models.sensory.variants.camera_capture
+  class_name: CameraCapture
+  module_type: submodule
+  description: CameraCapture 模块
+  layer: 4
+  aliases:
+  - CameraCapture
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: microphone_sensor
+  python_path: common.L4_1_models.sensory.variants.multimodal_sensors
+  class_name: MicrophoneSensor
+  module_type: submodule
+  description: MicrophoneSensor 模块
+  layer: 4
+  aliases:
+  - MicrophoneSensor
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: ovd_detection_result
+  python_path: common.L4_1_models.sensory.variants.ovd_detector
+  class_name: OVDDetectionResult
+  module_type: submodule
+  description: OVDDetectionResult 模块
+  layer: 4
+  aliases:
+  - OVDDetectionResult
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: detection_bridge
+  python_path: common.L4_0_engines.infra.detect.bridge
+  class_name: DetectionBridge
+  module_type: submodule
+  description: DetectionBridge 模块
+  layer: 4
+  aliases:
+  - DetectionBridge
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: auditory_spike_train
+  python_path: common.L4_1_models.sensory.spike_encoding
+  class_name: AuditorySpikeTrain
+  module_type: submodule
+  description: AuditorySpikeTrain 模块
+  layer: 4
+  aliases:
+  - AuditorySpikeTrain
+  brain_region: audio
+  auto_registered: true
+  status: active
+- module_id: touch_spike_train
+  python_path: common.L4_1_models.sensory.spike_encoding
+  class_name: TouchSpikeTrain
+  module_type: submodule
+  description: TouchSpikeTrain 模块
+  layer: 4
+  aliases:
+  - TouchSpikeTrain
+  brain_region: sensorimotor
+  auto_registered: true
+  status: active
+- module_id: streaming_audio_generator
+  python_path: common.L4_1_models.sensory.variants.audio_models
+  class_name: StreamingAudioGenerator
+  module_type: submodule
+  description: StreamingAudioGenerator 模块
+  layer: 4
+  aliases:
+  - StreamingAudioGenerator
+  brain_region: audio
+  auto_registered: true
+  status: pending_owner
+- module_id: touchpad_sensor
+  python_path: common.L4_1_models.sensory.variants.multimodal_sensors
+  class_name: TouchpadSensor
+  module_type: submodule
+  description: TouchpadSensor 模块
+  layer: 4
+  aliases:
+  - TouchpadSensor
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: speaker_output
+  python_path: common.L4_1_models.sensory.variants.multimodal_sensors
+  class_name: SpeakerOutput
+  module_type: submodule
+  description: SpeakerOutput 模块
+  layer: 4
+  aliases:
+  - SpeakerOutput
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: multimodal_sensor_hub
+  python_path: common.L4_1_models.sensory.variants.multimodal_sensors
+  class_name: MultimodalSensorHub
+  module_type: submodule
+  description: MultimodalSensorHub 模块
+  layer: 4
+  aliases:
+  - MultimodalSensorHub
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: ovd_detector
+  python_path: common.L4_1_models.sensory.variants.ovd_detector
+  class_name: OVDDetector
+  module_type: submodule
+  description: OVDDetector 模块
+  layer: 4
+  aliases:
+  - OVDDetector
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: __base_spike_train
+  python_path: common.L4_1_models.sensory.spike_encoding
+  class_name: _BaseSpikeTrain
+  module_type: submodule
+  description: _BaseSpikeTrain 模块
+  layer: 4
+  aliases:
+  - _BaseSpikeTrain
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: audio_weight_adapter
+  python_path: common.L4_1_models.audio.audio_weight_adapter
+  class_name: AudioWeightAdapter
+  module_type: submodule
+  description: AudioWeightAdapter 模块
+  layer: 4
+  aliases:
+  - AudioWeightAdapter
+  brain_region: unknown
+  auto_registered: true
+  status: infra_sink
+- module_id: wi_fi_csi_component
+  python_path: common.L4_1_models.sensory.wifi_csi
+  class_name: WiFiCsiComponent
+  module_type: submodule
+  description: WiFiCsiComponent 模块
+  layer: 4
+  aliases:
+  - WiFiCsiComponent
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: auditory_attention_gate
+  python_path: common.L4_1_models.sensory.auditory_attention_gate
+  class_name: AuditoryAttentionGate
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=auditory_attention_gate）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: safe_backbone_adapter
+  python_path: common.L4_1_models.sensory.backbone_adapter
+  class_name: SafeBackboneAdapter
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=safe_backbone_adapter）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: encoder_alignment_layer
+  python_path: common.L4_1_models.sensory.encoder_alignment
+  class_name: EncoderAlignmentLayer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=encoder_alignment_layer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: prosody_feature_extractor
+  python_path: common.L4_1_models.sensory.prosody_intent
+  class_name: ProsodyFeatureExtractor
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=prosody_feature_extractor）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: prosody_intent_trainable
+  python_path: common.L4_1_models.sensory.prosody_intent_trainable
+  class_name: ProsodyIntentTrainableComponent
+  module_type: submodule
+  description: P145 标准 TrainableComponent 适配器（替代 ProsodyIntentHead 独立训练循环，零第三方权重；provides=prosody_intent_trainable）
+  status: active
+  layer: 4
+  auto_registered: false
+- module_id: speaker_embedding_extractor
+  python_path: common.L4_1_models.sensory.speaker_embedding
+  class_name: SpeakerEmbeddingExtractor
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=speaker_embedding_extractor）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: vision_encoder_l425
+  python_path: common.L4_1_models.sensory.vision_encoder
+  class_name: VisionEncoderL425
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=vision_encoder_l425）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

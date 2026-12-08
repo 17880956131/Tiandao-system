@@ -1,0 +1,89 @@
+version: '1.3'
+description: 接线组配置总纲 — 索引驱动多文件加载
+pyramid_alignment: true
+operator_map:
+  transform:
+    operator: common.L2_0_tools.connectors.encode_instances
+    covers:
+    - encode
+    - decode
+    - project
+    - calibrate
+    intent: 遍历组件实例做编码/投影变换，输出标准化张量
+  fuse:
+    operator: common.L2_0_tools.connectors.fuse_mean
+    covers:
+    - fusion
+    - align
+    - gate
+    intent: 多输入向量融合（均值/加权/门控）
+    variants:
+      weighted: common.L2_0_tools.connectors.fuse_weighted
+  invoke:
+    operator: common.L2_0_tools.connectors.invoke_component
+    covers:
+    - manager
+    - orchestrator
+    - coordinator
+    - dispatcher
+    - router
+    - bridge
+    - adapter
+    - connector
+    - integration
+    - gate
+    intent: 按名查找组件并调用指定方法，异常回退
+  invoke_chain:
+    operator: common.L2_0_tools.connectors.invoke_chain
+    covers:
+    - pipeline
+    - bootstrap
+    intent: 按链式顺序调用多个组件方法（流水线）
+  registry:
+    operator: common.L2_0_tools.connectors.invoke_component
+    covers:
+    - registry
+    - loader
+    - exporter
+    - compat
+    intent: 注册表查找/加载/导出，统一走 invoke 指定方法
+groups_index:
+- path: wiring_l1_definitions.yaml
+  pyramid_layer: 1
+  description: L1 定义层接线 — 类型/常量/枚举
+- path: wiring_l2_tools.yaml
+  pyramid_layer: 2
+  description: L2 工具层接线 — 连接器/加载器/转换器
+- path: wiring_l3_classes.yaml
+  pyramid_layer: 3
+  description: L3 基类层接线 — 基类/混入/接口
+- path: wiring_l4_functional.yaml
+  pyramid_layer: 4
+  description: L4 模块层接线 — 算法/组件/业务流水线
+- path: wiring_l5_service.yaml
+  pyramid_layer: 5
+  description: L5 应用层接线 — 功能组/服务组/组合组
+- path: wiring_l6_system.yaml
+  pyramid_layer: 6
+  description: L6 业务层接线 — 系统组
+- path: wiring_rules.yaml
+  pyramid_layer: 0
+  description: 接线规则 — WHO→WHO 用哪个算子
+- path: wiring_integrations.yaml
+  pyramid_layer: 0
+  description: 工具集成接线 — 外部工具对接
+- path: wiring_module_groups.yaml
+  pyramid_layer: 0
+  description: 模块组 — 编码器/融合器/调用器/流水线/注册器
+- path: wiring_migration.yaml
+  pyramid_layer: 0
+  description: 迁移映射 — 原硬编码文件到配置规则的映射
+- path: wiring_sinking.yaml
+  pyramid_layer: 0
+  description: 下沉声明 — 通用部件下沉提取记录
+loading_rules:
+  max_lines_per_file: 500
+  merge_strategy: deep_merge
+  validation_enabled: true
+generated_at: '2026-07-15T09:40:07.361768'
+source_md5: 527012a4e0f247ddc0627dc76e4def2e

@@ -1,0 +1,39 @@
+_meta:
+  shard: '212'
+  key: common.L5_2_services.round_table
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L5_2_services_round_table_seat
+  python_path: common.L5_2_services.round_table.seat
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: seat
+  layer: 5
+- module_id: network_round_table_adapter
+  python_path: common.L5_2_services.round_table.network_adapter
+  class_name: NetworkRoundTableAdapter
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=network_round_table_adapter）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: seat
+  python_path: common.L5_2_services.round_table.seat
+  class_name: Seat
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=seat）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: round_table_space
+  python_path: common.L5_2_services.round_table.space
+  class_name: RoundTableSpace
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=round_table_space）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

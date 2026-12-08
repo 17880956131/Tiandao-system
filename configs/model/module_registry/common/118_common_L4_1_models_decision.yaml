@@ -1,0 +1,18 @@
+_meta:
+  shard: '118'
+  key: common.L4_1_models.decision
+  page: null
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: decision_execution_loop
+  python_path: common.L4_1_models.decision.execution.loop
+  class_name: DecisionExecutionLoop
+  module_type: submodule
+  description: DecisionExecutionLoop 模块
+  layer: 4
+  aliases:
+  - DecisionExecutionLoop
+  brain_region: decision
+  auto_registered: true
+  status: missing

@@ -1,0 +1,1924 @@
+version: '1.3'
+description: 工具集成接线 — 外部工具对接
+pyramid_layer: 0
+generated_at: '2026-07-15T09:40:07.257579'
+tool_integrations:
+  # ═══════════════════════════════════════════════════════════
+  # 新增：优化层集成 (2026-07-15)
+  # ═══════════════════════════════════════════════════════════
+  turboquant:
+    category: optimization
+    description: TurboQuant内存优化器 (量化优化/联合加速)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_1_models.cognitive.optimization.turboquant_optimizer:TurboQuantMemoryOptimizer
+    tools:
+    - name: optimize_memory
+      description: TurboQuant内存优化 (量化策略选择/混合精度)
+      permission: WORKSPACE
+      parameters:
+        target_memory:
+          type: int
+        strategy:
+          type: string
+      requires_params: true
+    intent:
+      name: turboquant
+      keywords:
+      - 内存优化
+      - 量化
+      - 混合精度
+      - 联合加速
+      routes:
+        turboquant: optimize_memory
+
+  model_fusion:
+    category: optimization
+    description: ModelFusion模型融合 (多模型融合/策略选择)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_1_models.cognitive.optimization.model_fusion:ModelFusion
+    tools:
+    - name: fuse_models
+      description: 模型融合 (多模型→统一模型)
+      permission: WORKSPACE
+      parameters:
+        models:
+          type: list
+        strategy:
+          type: string
+      requires_params: true
+    intent:
+      name: model_fusion
+      keywords:
+      - 模型融合
+      - 多模型
+      - 策略选择
+      routes:
+        model_fusion: fuse_models
+
+  external_teacher:
+    category: optimization
+    description: ExternalTeacher外部教师 (教导验证/反馈指导)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_1_models.cognitive.optimization.external_teacher:ExternalTeacher
+    tools:
+    - name: guided_verification
+      description: 教师指导验证 (Ollama教师→验证反馈)
+      permission: WORKSPACE
+      parameters:
+        prompt:
+          type: string
+      requires_params: true
+    intent:
+      name: external_teacher
+      keywords:
+      - 教师指导
+      - 验证
+      - 蒸馏
+      - 反馈
+      routes:
+        external_teacher: guided_verification
+
+  # ═══════════════════════════════════════════════════════════
+  # 新增：协议层集成 (2026-07-15)
+  # ═══════════════════════════════════════════════════════════
+  mcp_protocol:
+    category: protocol
+    description: MCP协议集成 (外部工具调用/协议转换)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_1_models.cognitive.protocol.mcp_protocol:MCPPProtocol
+    tools:
+    - name: invoke_mcp_tool
+      description: MCP工具调用 (协议转换/权限检查)
+      permission: WORKSPACE
+      parameters:
+        tool_name:
+          type: string
+        arguments:
+          type: object
+      requires_params: true
+    intent:
+      name: mcp_protocol
+      keywords:
+      - MCP
+      - 协议调用
+      - 外部工具
+      routes:
+        mcp_protocol: invoke_mcp_tool
+
+  cognitive_integrator:
+    category: protocol
+    description: CognitiveIntegrator认知集成器 (多系统状态统一)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_1_models.cognitive.protocol.integrator:CognitiveIntegrator
+    tools:
+    - name: integrate_states
+      description: 认知状态集成 (多系统→统一表征)
+      permission: WORKSPACE
+    intent:
+      name: cognitive_integrator
+      keywords:
+      - 状态集成
+      - 多系统
+      - 统一表征
+      routes:
+        cognitive_integrator: integrate_states
+
+  permission_system:
+    category: protocol
+    description: PermissionSystem权限系统 (安全门控/沙箱规则)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_1_models.cognitive.protocol.permission_system:PermissionSystem
+    tools:
+    - name: check_permission
+      description: 权限检查 (安全门控/沙箱验证)
+      permission: READ_ONLY
+      parameters:
+        action:
+          type: string
+      requires_params: true
+    intent:
+      name: permission_system
+      keywords:
+      - 权限
+      - 安全
+      - 沙箱
+      - 门控
+      routes:
+        permission_system: check_permission
+
+  # ═══════════════════════════════════════════════════════════
+  # 新增：检索层集成 (2026-07-15)
+  # ═══════════════════════════════════════════════════════════
+  hybrid_retriever:
+    category: retrieval
+    description: HybridRetriever混合检索 (知识查询/语义检索)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_1_models.cognitive.retrieval.hybrid_retriever:HybridRetriever
+    tools:
+    - name: retrieve_knowledge
+      description: 混合检索 (多源知识查询)
+      permission: READ_ONLY
+      parameters:
+        query:
+          type: string
+        sources:
+          type: list
+      requires_params: true
+    intent:
+      name: hybrid_retriever
+      keywords:
+      - 知识检索
+      - 查询
+      - 混合检索
+      routes:
+        hybrid_retriever: retrieve_knowledge
+
+  semantic_bridge:
+    category: retrieval
+    description: SemanticBridge语义桥接 (认知→语义嵌入)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_1_models.cognitive.retrieval.semantic_bridge:SemanticBridge
+    tools:
+    - name: encode_to_semantic
+      description: 语义桥接编码 (认知状态→语义向量)
+      permission: READ_ONLY
+    intent:
+      name: semantic_bridge
+      keywords:
+      - 语义嵌入
+      - 向量转换
+      - 桥接
+      routes:
+        semantic_bridge: encode_to_semantic
+
+  # ═══════════════════════════════════════════════════════════
+  # 新增：视觉配准集成 (2026-07-15)
+  # ═══════════════════════════════════════════════════════════
+  subpixel_registration:
+    category: vision
+    description: SubPixelRegistration亚像元配准 (图像对齐/噪声免疫)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.vision.registration.subpixel_registration:SubPixelRegistration
+    tools:
+    - name: register_images
+      description: 亚像元图像配准 (CSM+ANCPS)
+      permission: WORKSPACE
+      parameters:
+        source_image:
+          type: object
+        target_image:
+          type: object
+      requires_params: true
+    intent:
+      name: subpixel_registration
+      keywords:
+      - 图像配准
+      - 亚像元
+      - ANCPS
+      - CSM
+      routes:
+        subpixel_registration: register_images
+
+  # ═══════════════════════════════════════════════════════════
+  # 原有集成
+  # ═══════════════════════════════════════════════════════════
+  micro:
+    category: micro
+    description: microGPT 训练工具集 (LR调度/权重分组/混合精度)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L2_0_tools.micro_utils:get_micro_trainer
+    factory_returns:
+    - mt
+    tools:
+    - name: param_group_info
+      description: microGPT 权重衰减分组信息
+      permission: READ_ONLY
+      target: mt.param_group.stats
+    - name: mixed_precision_info
+      description: microGPT 混合精度训练状态
+      permission: READ_ONLY
+      target: mt.mixed_prec.stats
+    - name: micro_trainer_stats
+      description: microGPT 训练工具集全局统计
+      permission: READ_ONLY
+      target: mt.stats
+    - name: lr_schedule_query
+      description: microGPT CosineWarmup LR调度器查询
+      permission: READ_ONLY
+      parameters:
+        step:
+          type: int
+          default: 0
+      requires_params: true
+    intent:
+      name: micro
+      keywords:
+      - 训练调度
+      - 学习率
+      - 混合精度
+      - 权重衰减
+      - cosine warmup
+      - gradient accumulation
+      routes:
+        micro: micro_trainer_stats
+  meme:
+    category: meme
+    description: 模因引擎 (模因传播网络 Seed→Scan→Select→Propagate→Verify→Solidify)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.research.memetics.engine:get_meme_engine
+    factory_returns:
+    - engine
+    tools:
+    - name: meme_stats
+      description: 查看模因种群统计 (多样性/生态位/年龄/传播/抑制/调度)
+      permission: READ_ONLY
+      target: engine.stats
+    - name: meme_cycle
+      description: 执行一次模因传播循环
+      permission: WORKSPACE
+      requires_params: true
+    - name: meme_solidify
+      description: 固化高分模因 (best_score>=0.78 + streak>=3)
+      permission: WORKSPACE
+      requires_params: true
+    - name: meme_inject
+      description: 从外部注入新模因到种群
+      permission: WORKSPACE
+      parameters:
+        name:
+          type: string
+        niche:
+          type: string
+        strategy_steps:
+          type: array
+        signals:
+          type: array
+      requires_params: true
+    intent:
+      name: meme
+      keywords:
+      - 模因引擎
+      - 模因传播
+      - 模因种群
+      - meme
+      - 传播策略
+      - 生态位
+      - 遗传变异
+      routes:
+        meme: meme_stats
+  llama:
+    category: graph
+    description: llama.cpp 计算图引擎 (内存规划/精度适配/采样链)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.knowledge.graph.executor:get_llama_engine
+    factory_returns:
+    - eng
+    tools:
+    - name: memory_stats
+      description: ggml 图内存管理器统计 (引用计数+原地重用+碎片)
+      permission: READ_ONLY
+      target: eng.memory.stats
+    - name: graph_stats
+      description: llama.cpp 引擎全局统计
+      permission: READ_ONLY
+      target: eng.stats
+    - name: sampler_decide
+      description: llama.cpp 采样器链决策
+      permission: WORKSPACE
+      parameters:
+        temperature:
+          type: float
+          default: 1.0
+        top_k:
+          type: int
+          default: 50
+        top_p:
+          type: float
+          default: 0.9
+      requires_params: true
+    - name: precision_profile
+      description: llama.cpp 精度适配查询/切换
+      permission: WORKSPACE
+      parameters:
+        profile:
+          type: string
+          default: standard
+      requires_params: true
+    intent:
+      name: graph
+      keywords:
+      - 计算图
+      - 内存规划
+      - 精度适配
+      - 采样链
+      - graph engine
+      - precision
+      routes:
+        graph: graph_stats
+  mano:
+    category: mano
+    description: Mano-P 模式 (Think-Act-Verify循环/双向验证/闭环反馈/注意力剪枝)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.desktop.mano.engine:get_mano_engine
+    factory_returns:
+    - me
+    tools:
+    - name: pruner_stats
+      description: GSPruning注意力剪枝统计
+      permission: READ_ONLY
+      target: me.pruner.stats
+    - name: mano_stats
+      description: Mano-P引擎全局统计
+      permission: READ_ONLY
+      target: me.stats
+    - name: think_act_verify
+      description: Mano-P Think-Act-Verify循环
+      permission: WORKSPACE
+      parameters:
+        goal:
+          type: string
+        energy:
+          type: float
+          default: 0.5
+      requires_params: true
+    - name: bidirectional_check
+      description: Mano-Action双向一致性检查
+      permission: WORKSPACE
+      parameters:
+        intent:
+          type: string
+        action:
+          type: string
+      requires_params: true
+    - name: feedback_distill
+      description: Mano-P 闭环反馈蒸馏
+      permission: READ_ONLY
+      requires_params: true
+    intent:
+      name: mano
+      keywords:
+      - 双向验证
+      - think act verify
+      - 闭环反馈
+      - 自强化
+      - Mano
+      - 一致性检查
+      routes:
+        mano: mano_stats
+  simulation:
+    category: simulation
+    description: MiroFish 多Agent模拟引擎 (本体→图谱→配置→模拟→报告 5阶段管道)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.world.simulation.engine_core:get_sim_pipeline
+    factory_returns:
+    - mp
+    extra_sources:
+    - bind: logger
+      factory: common.L4_0_engines.world.simulation.engine_core:get_event_logger
+    tools:
+    - name: sim_progress
+      description: 管道进度查询 (5阶段加权进度)
+      permission: READ_ONLY
+      target: mp.tracker.stats
+    - name: sim_logs
+      description: 事件日志统计
+      permission: READ_ONLY
+      target: logger.stats
+    - name: sim_fallback_stats
+      description: 降级策略统计 (主线成功率/降级率)
+      permission: READ_ONLY
+      target: mp.fallback.stats
+    - name: sim_run_pipeline
+      description: MiroFish 5阶段多Agent模拟管道
+      permission: WORKSPACE
+      parameters:
+        domain:
+          type: string
+        content:
+          type: string
+          default: ''
+      requires_params: true
+    - name: sim_generate_ontology
+      description: LLM/规则 本体生成 (强制6+实体类型, 含兜底)
+      permission: WORKSPACE
+      parameters:
+        domain:
+          type: string
+      requires_params: true
+    intent:
+      name: simulation
+      keywords:
+      - 多Agent
+      - 模拟管道
+      - 本体生成
+      - 知识图谱构建
+      - ReACT
+      - progress callback
+      - fallback
+      routes:
+        simulation: sim_progress
+  streaming:
+    category: frontend
+    description: 流式交互服务 (SSE/WebSocket 实时流/会话管理)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.cognitive.streaming.stream.server.core:get_stream_status_source
+    factory_returns:
+    - ss
+    tools:
+    - name: stream_status
+      description: 流式服务状态查询 (活跃流/总请求/会话数)
+      permission: READ_ONLY
+      target: ss.stats
+    intent:
+      name: frontend
+      keywords:
+      - 流式交互
+      - SSE
+      - WebSocket
+      - 实时交互
+      - stream
+      - realtime
+      - streaming
+      routes:
+        frontend: stream_status
+  api_kb:
+    category: api_kb
+    description: public-apis API知识库集成 (~1500个真实API搜索/浏览/统计)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L5_2_services.api.integration.api_registry:get_api_kb
+    factory_returns:
+    - kb
+    tools:
+    - name: api_categories
+      description: 列出所有API分类 (Animals, Books, Weather, News等)
+      permission: READ_ONLY
+      target: kb.get_categories()
+    - name: api_status
+      description: API知识库统计 (总数/可用率/分类分布/Auth分布)
+      permission: READ_ONLY
+      target: kb.stats
+    - name: api_search
+      description: 搜索公开API知识库 (~1500个真实API, 按关键词+分类+描述匹配)
+      permission: READ_ONLY
+      parameters:
+        query:
+          type: string
+          description: 搜索关键词, 如 'weather forecast'
+        top_k:
+          type: int
+          default: 10
+        alive_only:
+          type: bool
+          default: true
+        https_only:
+          type: bool
+          default: true
+      requires_params: true
+    - name: api_browse
+      description: 按分类浏览API (如 category='Weather')
+      permission: READ_ONLY
+      parameters:
+        category:
+          type: string
+      requires_params: true
+    intent:
+      name: api_kb
+      keywords:
+      - API搜索
+      - 公开API
+      - 外部数据
+      - 知识库查询
+      - api registry
+      - knowledge base
+      - data source
+      routes:
+        api_kb: api_status
+  evolution:
+    category: evolution
+    description: 进化引擎集成 (Collect→Signals→Select→Mutate→Dispatch 六阶段管道)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.evolution.engine:get_default_engine
+    factory_returns:
+    - engine
+    tools:
+    - name: evolve_step
+      description: 执行一步进化迭代 (Collect→Signals→Select→Mutate→Dispatch)
+      permission: WORKSPACE
+      parameters:
+        gap:
+          type: float
+          default: 0.5
+        energy:
+          type: float
+          default: 0.5
+        entropy:
+          type: float
+          default: 0.3
+        attention:
+          type: float
+          default: 0.5
+        iterations:
+          type: int
+          default: 1
+      requires_params: true
+    - name: show_genes
+      description: 查看所有进化基因及表观遗传状态
+      permission: READ_ONLY
+      requires_params: true
+    - name: evolve_strategy
+      description: 查询/切换进化策略 (balanced|innovate|harden|repair_only|explore)
+      permission: WORKSPACE
+      parameters:
+        strategy:
+          type: string
+          description: balanced|innovate|harden|repair_only|explore
+      requires_params: true
+    - name: evolve_signals
+      description: 提取当前进化信号
+      permission: READ_ONLY
+      requires_params: true
+    intent:
+      name: evolution
+      keywords:
+      - 进化引擎
+      - 基因库
+      - 表观遗传
+      - 进化策略
+      - evolve
+      - 突变
+      - 适应度
+      - 种群
+      routes:
+        evolution: evolve_step
+  self_improvement:
+    category: self_improvement
+    description: 自完善系统集成 (四层记忆+Plan-Execute-Verify+自主维护触发)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.evolution.self_improve.self.improvement:get_self_improvement
+    factory_returns:
+    - si
+    tools:
+    - name: memory_remember
+      description: '从成功操作中记忆 (行动验证: No Execution, No Memory)'
+      permission: WORKSPACE
+      parameters:
+        action:
+          type: string
+        success:
+          type: bool
+        result:
+          type: string
+        category:
+          type: string
+          default: strategies
+        key:
+          type: string
+          default: ''
+      requires_params: true
+    - name: memory_recall
+      description: 跨层检索记忆 (L1→L2→L3→L4)
+      permission: READ_ONLY
+      parameters:
+        query:
+          type: string
+      requires_params: true
+    - name: plan_create
+      description: 创建 Plan-Execute-Verify 计划 (GenericAgent Plan Mode)
+      permission: WORKSPACE
+      parameters:
+        plan_id:
+          type: string
+        goal:
+          type: string
+        steps:
+          type: array
+      requires_params: true
+    - name: plan_progress
+      description: 查看计划进度
+      permission: READ_ONLY
+      parameters:
+        plan_id:
+          type: string
+      requires_params: true
+    - name: autonomous_check
+      description: 检查是否应触发自主维护任务
+      permission: READ_ONLY
+      target: si.autonomous.should_trigger_autonomous()
+    - name: memory_maintain
+      description: 触发记忆系统定期维护
+      permission: WORKSPACE
+      requires_params: true
+    intent:
+      name: self_improvement
+      keywords:
+      - 记忆系统
+      - 自完善
+      - 自主维护
+      - self_improvement
+      - 四层记忆
+      - Plan Execute Verify
+      - memory recall
+      routes:
+        self_improvement: memory_maintain
+  introspect:
+    category: introspect
+    description: CodeGraph 代码自省集成 (SCIP+tree-sitter 符号图/自优化闭环)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.pipelines.meta.introspector:get_self_indexer
+    factory_returns:
+    - indexer
+    tools:
+    - name: index_code
+      description: 索引项目源码构建符号图 (全量/增量)
+      permission: FULL_ACCESS
+      parameters:
+        incremental:
+          type: bool
+          default: true
+        root_dir:
+          type: string
+          description: 索引根目录
+      requires_params: true
+    - name: optimize_code
+      description: 分析代码符号图生成优化建议
+      permission: FULL_ACCESS
+      requires_params: true
+    - name: resolve_symbols
+      description: 解析未解析的代码引用
+      permission: WORKSPACE
+      requires_params: true
+    - name: graph_metrics
+      description: 获取代码符号图度量
+      permission: READ_ONLY
+      requires_params: true
+    intent:
+      name: introspect
+      keywords:
+      - 索引代码
+      - 分析代码
+      - 自省
+      - 符号图
+      - 代码图
+      - 索引源码
+      - 构建符号
+      - 代码结构
+      routes:
+        introspect: index_code
+  claw:
+    category: claw
+    description: Claw-Code 模式集成 (ToolRegistry/AgentOrchestrator/PermissionPipeline/PromptBuilder/SandboxRunner)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.research.claw.tool.system:get_default_agent
+    factory_returns:
+    - agent
+    tools:
+    - name: agent_status
+      description: AgentOrchestrator 状态查询
+      permission: READ_ONLY
+      target: agent.stats
+    - name: permission_check
+      description: 四级权限检查 (Forbidden/ReadOnly/Workspace/FullAccess)
+      permission: READ_ONLY
+      parameters:
+        tool_name:
+          type: string
+      requires_params: true
+    - name: build_prompt
+      description: PromptBuilder 构建系统提示词
+      permission: READ_ONLY
+      parameters:
+        agent_name:
+          type: string
+          default: 天道认知矩阵
+      requires_params: true
+    - name: route_with_agent
+      description: NL路由 → AgentOrchestrator 执行
+      permission: WORKSPACE
+      parameters:
+        text:
+          type: string
+      requires_params: true
+    intent:
+      name: claw
+      keywords:
+      - 代理编排
+      - 权限检查
+      - 提示词构建
+      - 路由执行
+      - Agent
+      - permission
+      - prompt builder
+      - sandbox
+      routes:
+        claw: agent_status
+  shannon:
+    category: shannon
+    description: Shannon DAG编排引擎集成 (五阶段管道/11Agent/错误分类/Checkpoint)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.research.shannon.pipeline:get_shannon_engine
+    factory_returns:
+    - registry
+    - orchestrator
+    tools:
+    - name: pipeline_progress
+      description: Shannon DAG管道进度 (11Agent/5阶段/并发执行)
+      permission: READ_ONLY
+      target: orchestrator.get_progress()
+    - name: pipeline_agents
+      description: 列出所有注册的认知Agent及其DAG依赖
+      permission: READ_ONLY
+      target: registry.stats
+    - name: checkpoint_status
+      description: Shannon Checkpoint状态 (崩溃安全状态管理)
+      permission: READ_ONLY
+      requires_params: true
+    - name: error_classify
+      description: Shannon双层错误分类 (20种ErrorCode+13组正则模式)
+      permission: READ_ONLY
+      parameters:
+        message:
+          type: string
+      requires_params: true
+    - name: execute_pipeline
+      description: 执行完整认知管道 (Pre-Recon→Recon→Vuln→Exploit→Report)
+      permission: WORKSPACE
+      parameters:
+        skip_completed:
+          type: bool
+          default: true
+      requires_params: true
+    intent:
+      name: shannon
+      keywords:
+      - DAG管道
+      - Agent编排
+      - 错误分类
+      - Checkpoint
+      - 认知管道
+      - pipeline orchestrator
+      - error code
+      - agent registry
+      routes:
+        shannon: pipeline_progress
+  codegraph:
+    category: codegraph
+    description: CodeGraph 代码图集成 (代码分析/依赖关系/语义桥接)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_1_models.cognitive.codegraph.integration:get_codegraph_engine
+    factory_returns:
+    - engine
+    tools:
+    - name: analyze_code
+      description: 代码结构分析 (函数/类/依赖)
+      permission: READ_ONLY
+      target: engine.analyze()
+    - name: build_graph
+      description: 构建代码依赖图
+      permission: WORKSPACE
+      requires_params: true
+    - name: semantic_bridge
+      description: 代码符号→概念嵌入桥接
+      permission: READ_ONLY
+      target: engine.semantic_bridge.stats
+    - name: query_graph
+      description: 查询代码图 (BFS/最短路径/影响分析)
+      permission: READ_ONLY
+      parameters:
+        query:
+          type: string
+      requires_params: true
+    intent:
+      name: codegraph
+      keywords:
+      - 代码分析
+      - 依赖图
+      - 代码关系
+      - 语义桥接
+      - code graph
+      - dependency analysis
+      - semantic bridge
+      routes:
+        codegraph: analyze_code
+  opencli:
+    category: opencli
+    description: OpenCLI 模式集成 (多格式输出/生命周期钩子/清单缓存/模块管理)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L5_2_services.opencli.integration:get_opencli_engine
+    factory_returns:
+    - eng
+    tools:
+    - name: hooks_status
+      description: OpenCLI生命周期钩子总线状态
+      permission: READ_ONLY
+      target: eng.hooks.stats
+    - name: manifest_status
+      description: OpenCLI清单缓存状态 (预编译模块)
+      permission: READ_ONLY
+      target: eng.manifest.stats
+    - name: module_list
+      description: 列出所有注册模块 (按分类)
+      permission: READ_ONLY
+      target: eng.adapter.list_by_category()
+    - name: format_output
+      description: OpenCLI多格式输出 (table/json/yaml/md/csv/plain)
+      permission: READ_ONLY
+      parameters:
+        data:
+          type: string
+        format:
+          type: string
+          default: table
+      requires_params: true
+    intent:
+      name: opencli
+      keywords:
+      - 输出格式
+      - 清单缓存
+      - 钩子系统
+      - 模块管理
+      - manifest
+      - lifecycle hook
+      - output format
+      routes:
+        opencli: hooks_status
+  health:
+    category: health
+    description: 基础设施健康检查集成 (启动健康/配置加载/引擎状态)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.infra.health.boot_health:get_health_monitor
+    factory_returns:
+    - monitor
+    tools:
+    - name: boot_status
+      description: 启动健康状态检查
+      permission: READ_ONLY
+      target: monitor.boot_status()
+    - name: config_health
+      description: 配置加载健康检查
+      permission: READ_ONLY
+      target: monitor.config_health()
+    - name: engine_status
+      description: 引擎状态汇总
+      permission: READ_ONLY
+      target: monitor.engine_status()
+    - name: full_health_check
+      description: 完整健康检查 (启动+配置+引擎)
+      permission: READ_ONLY
+      target: monitor.full_check()
+    intent:
+      name: health
+      keywords:
+      - 健康检查
+      - 启动状态
+      - 配置健康
+      - 引擎状态
+      - health check
+      - boot status
+      - system health
+      routes:
+        health: full_health_check
+  integrated_modules:
+    category: integrated_modules
+    description: 集成模块桥接 (EventBus + HallucinationSuppressor + OutputValidator + MetaCognition + BrainFluid + ExecutionGuard)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.research.integrated.module_collection.bridge:IntegratedModulesBridge
+    factory_returns:
+    - bridge
+    tools:
+    - name: bridge_status
+      description: 集成桥状态 (各组件初始化情况)
+      permission: READ_ONLY
+      target: bridge._init_log
+    - name: validate_output
+      description: 输出验证 (事实/物理/认知三线检查)
+      permission: WORKSPACE
+      parameters:
+        text:
+          type: string
+        concept:
+          type: string
+          default: ''
+        energy:
+          type: float
+          default: 0.5
+        entropy:
+          type: float
+          default: 0.5
+      requires_params: true
+    - name: emit_event
+      description: 发送事件到EventBus
+      permission: WORKSPACE
+      parameters:
+        event_type:
+          type: string
+        data:
+          type: object
+        source:
+          type: string
+          default: training
+      requires_params: true
+    - name: step_bridge
+      description: 执行一步集成桥 (coherence/entropy/purity/loss)
+      permission: WORKSPACE
+      parameters:
+        coherence:
+          type: float
+        entropy:
+          type: float
+        purity:
+          type: float
+        loss:
+          type: float
+        epoch:
+          type: int
+          default: 0
+      requires_params: true
+    intent:
+      name: integrated_modules
+      keywords:
+      - 集成模块
+      - 事件总线
+      - 幻觉抑制
+      - 输出验证
+      - 元认知
+      - 脑液编排
+      - 执行守卫
+      - EventBus
+      - hallucination suppressor
+      routes:
+        integrated_modules: bridge_status
+  unified_trainer:
+    category: unified_trainer
+    description: 统一训练器聚合 (Config/DataPipeline/ForwardMixin/LoopMixin/CoreTrainer)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L2_0_tools.training.trainer_core:UnifiedSingularTrainer
+    factory_returns:
+    - trainer
+    tools:
+    - name: trainer_status
+      description: 训练器状态查询
+      permission: READ_ONLY
+      target: trainer.stats
+    - name: train_step
+      description: 执行一步训练
+      permission: WORKSPACE
+      parameters:
+        batch:
+          type: object
+        optimizer:
+          type: object
+      requires_params: true
+    - name: evaluate_model
+      description: 模型评估
+      permission: READ_ONLY
+      parameters:
+        eval_data:
+          type: object
+      requires_params: true
+    intent:
+      name: unified_trainer
+      keywords:
+      - 统一训练器
+      - 训练管道
+      - 数据加载
+      - 训练循环
+      - trainer
+      - training pipeline
+      - data pipeline
+      routes:
+        unified_trainer: trainer_status
+  retrieval:
+    category: retrieval
+    description: 检索层聚合 (知识查询/混合检索/语义桥接)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_1_models.cognitive.retrieval.hybrid_retriever:HybridRetriever
+    factory_returns:
+    - retriever
+    tools:
+    - name: knowledge_query
+      description: 知识查询 (加权聚合)
+      permission: READ_ONLY
+      parameters:
+        query:
+          type: string
+      requires_params: true
+    - name: hybrid_search
+      description: 混合检索 (语义+关键词)
+      permission: READ_ONLY
+      parameters:
+        query:
+          type: string
+        top_k:
+          type: int
+          default: 10
+      requires_params: true
+    - name: semantic_bridge
+      description: 语义桥接 (经验→概念映射)
+      permission: READ_ONLY
+      target: retriever.semantic_bridge.stats
+    intent:
+      name: retrieval
+      keywords:
+      - 知识查询
+      - 混合检索
+      - 语义桥接
+      - 经验映射
+      - knowledge query
+      - hybrid search
+      - semantic bridge
+      routes:
+        retrieval: hybrid_search
+  optimization:
+    category: optimization
+    description: 优化层聚合 (量化优化/联合加速/模型融合/外部教导)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_1_models.cognitive.optimization.turboquant_optimizer:TurboQuantMemoryOptimizer
+    factory_returns:
+    - optimizer
+    tools:
+    - name: quant_optimize
+      description: TurboQuant量化优化
+      permission: WORKSPACE
+      parameters:
+        model:
+          type: object
+      requires_params: true
+    - name: model_fusion
+      description: 模型融合 (FusionStrategy)
+      permission: WORKSPACE
+      parameters:
+        models:
+          type: list
+        strategy:
+          type: string
+          default: attention
+      requires_params: true
+    - name: teacher_guide
+      description: 外部教导验证 (TeacherGuidedVerification)
+      permission: READ_ONLY
+      parameters:
+        guidance:
+          type: object
+      requires_params: true
+    intent:
+      name: optimization
+      keywords:
+      - 量化优化
+      - 模型融合
+      - 外部教导
+      - 联合加速
+      - quantize
+      - model fusion
+      - teacher guidance
+      - optimization
+      routes:
+        optimization: quant_optimize
+  core_models:
+    category: core_models
+    description: 核心模型层 (SelfAssemblingModel/AlignFC/FusionWeight)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.modeling:SelfAssemblingModel
+    factory_returns:
+    - model
+    tools:
+    - name: model_status
+      description: 核心模型状态查询
+      permission: READ_ONLY
+      target: model.stats
+    - name: align_features
+      description: 特征对齐 (AlignFC维度标准化)
+      permission: WORKSPACE
+      parameters:
+        features:
+          type: object
+      requires_params: true
+    - name: fusion_weights
+      description: 动态融合权重计算
+      permission: READ_ONLY
+      target: model.fusion_weight.get_weights()
+    intent:
+      name: core_models
+      keywords:
+      - 核心模型
+      - 特征对齐
+      - 融合权重
+      - 动态装配
+      - core model
+      - feature alignment
+      - fusion weight
+      - self-assembling
+      routes:
+        core_models: model_status
+  protocol:
+    category: protocol
+    description: 协议层聚合 (MCP协议/认知集成器/权限系统)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_1_models.cognitive.protocol.mcp_protocol:MCPPProtocol
+    factory_returns:
+    - protocol
+    tools:
+    - name: mcp_request
+      description: MCP请求处理
+      permission: READ_ONLY
+      target: protocol.handle_request()
+    - name: cognitive_integrate
+      description: 认知集成器调用
+      permission: WORKSPACE
+      requires_params: true
+    - name: permission_check
+      description: 安全沙箱权限检查
+      permission: READ_ONLY
+      parameters:
+        operation:
+          type: string
+      requires_params: true
+    intent:
+      name: protocol
+      keywords:
+      - MCP协议
+      - 认知集成
+      - 权限系统
+      - 安全沙箱
+      - MCP protocol
+      - permission system
+      - security sandbox
+      routes:
+        protocol: permission_check
+  vision_subpixel:
+    category: vision_subpixel
+    description: 亚像元视觉配准层 (循环移位矩阵/ANCPS引擎/非匹配抑制)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.vision.registration.subpixel_registration:SubPixelRegistration
+    factory_returns:
+    - registration
+    tools:
+    - name: register_image
+      description: 亚像元级图像配准
+      permission: WORKSPACE
+      parameters:
+        reference:
+          type: object
+        target:
+          type: object
+      requires_params: true
+    - name: compute_csm
+      description: 循环移位矩阵计算
+      permission: READ_ONLY
+      parameters:
+        shift_x:
+          type: float
+        shift_y:
+          type: float
+      requires_params: true
+    - name: ancps_analysis
+      description: 自相关归一化互功率谱分析
+      permission: READ_ONLY
+      target: registration.ancps_stats()
+    intent:
+      name: vision_subpixel
+      keywords:
+      - 亚像元配准
+      - 循环移位矩阵
+      - ANCPS
+      - 图像对齐
+      - subpixel registration
+      - cyclic shift matrix
+      - image alignment
+      routes:
+        vision_subpixel: register_image
+  kg_builder:
+    category: kg_builder
+    description: 知识图谱自构建引擎 (类型定义/SQLite存储/知识融合/自构建器)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.knowledge.graph.kg.self.builder_builder:KGSelfBuilder
+    factory_returns:
+    - builder
+    tools:
+    - name: build_kg
+      description: 执行知识图谱自构建
+      permission: WORKSPACE
+      parameters:
+        text:
+          type: string
+      requires_params: true
+    - name: query_entity
+      description: 查询知识图谱实体
+      permission: READ_ONLY
+      parameters:
+        entity:
+          type: string
+      requires_params: true
+    - name: storage_stats
+      description: SQLite存储层统计
+      permission: READ_ONLY
+      target: builder.storage.stats()
+    intent:
+      name: kg_builder
+      keywords:
+      - 知识图谱
+      - 自构建
+      - 实体抽取
+      - 关系抽取
+      - 知识融合
+      - knowledge graph
+      - entity extraction
+      - relation extraction
+      routes:
+        kg_builder: build_kg
+  wave_monitor:
+    category: wave_monitor
+    description: 波值差异监控 (预设vs实际波值/安全接线/可视化)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.cognitive.wave_monitor.analyzer:create_wired_monitor
+    factory_returns:
+    - monitor
+    tools:
+    - name: monitor_status
+      description: 波值差异监控状态
+      permission: READ_ONLY
+      target: monitor.stats()
+    - name: analyze_diff
+      description: 预设vs实际波值差异分析
+      permission: READ_ONLY
+      parameters:
+        concept:
+          type: string
+      requires_params: true
+    - name: visualize
+      description: 波值差异可视化
+      permission: READ_ONLY
+      target: monitor.visualizer.render()
+    intent:
+      name: wave_monitor
+      keywords:
+      - 波值监控
+      - 差异分析
+      - 安全接线
+      - 可视化
+      - wave monitor
+      - diff analysis
+      - safety wiring
+      routes:
+        wave_monitor: monitor_status
+  worldview_constructor:
+    category: worldview_constructor
+    description: 世界观构建编排器 (课程阶段/好奇心采样/里程碑/构建器)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.knowledge.worldview_constructor:WorldviewConstructionOrchestrator
+    factory_returns:
+    - orchestrator
+    tools:
+    - name: worldview_status
+      description: 世界观构建状态
+      permission: READ_ONLY
+      target: orchestrator.stats()
+    - name: next_stage
+      description: 推进到下一个课程阶段
+      permission: WORKSPACE
+      requires_params: false
+    - name: sample_curiosity
+      description: 好奇心驱动的知识采样
+      permission: READ_ONLY
+      target: orchestrator.curiosity.sample()
+    intent:
+      name: worldview_constructor
+      keywords:
+      - 世界观构建
+      - 课程阶段
+      - 好奇心采样
+      - 里程碑
+      - worldview construction
+      - curriculum
+      - curiosity sampling
+      routes:
+        worldview_constructor: worldview_status
+  chinese_multimodal:
+    category: chinese_multimodal
+    description: 中文多模态语义编码 (音/形/意/对齐/融合)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.language.chinese.semantic.fusion:ChineseSemanticFusion
+    factory_returns:
+    - fusion
+    tools:
+    - name: encode_audio
+      description: 中文音频语义编码
+      permission: READ_ONLY
+      parameters:
+        audio:
+          type: object
+      requires_params: true
+    - name: encode_glyph
+      description: 中文象形字素编码
+      permission: READ_ONLY
+      parameters:
+        text:
+          type: string
+      requires_params: true
+    - name: encode_semantic
+      description: 中文语义概念编码
+      permission: READ_ONLY
+      parameters:
+        text:
+          type: string
+      requires_params: true
+    - name: align_modalities
+      description: 多模态对齐 (音/形/意→统一向量)
+      permission: WORKSPACE
+      parameters:
+        inputs:
+          type: list
+      requires_params: true
+    - name: fuse_semantics
+      description: 语义融合 (多模态→概念结果)
+      permission: WORKSPACE
+      parameters:
+        modalities:
+          type: list
+      requires_params: true
+    intent:
+      name: chinese_multimodal
+      keywords:
+      - 中文编码
+      - 多模态
+      - 语义融合
+      - 音形意
+      - 对齐
+      - Chinese multimodal
+      - semantic fusion
+      - glyph encoder
+      routes:
+        chinese_multimodal: fuse_semantics
+  omni_pipeline:
+    category: omni_pipeline
+    description: 全模态集成管道 (传感器→标准化→编码→融合→认知表征)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L3_0_base.omni.pipeline:OmniModalPipeline
+    factory_returns:
+    - pipeline
+    tools:
+    - name: pipeline_status
+      description: 全模态管道状态 (处理包数/平均延迟/激活模态)
+      permission: READ_ONLY
+      target: pipeline.stats
+    - name: process_packets
+      description: "处理传感器数据包 (端到端: 编码→融合)"
+      permission: WORKSPACE
+      parameters:
+        packets:
+          type: list
+      requires_params: true
+    - name: process_single
+      description: 处理单个传感器数据包
+      permission: WORKSPACE
+      parameters:
+        packet:
+          type: object
+      requires_params: true
+    - name: avg_latency
+      description: 平均处理延迟 (ms)
+      permission: READ_ONLY
+      target: pipeline.avg_latency
+    intent:
+      name: omni_pipeline
+      keywords:
+      - 全模态管道
+      - 传感器处理
+      - 模态融合
+      - 认知表征
+      - omni modal
+      - sensor pipeline
+      - modality fusion
+      - cognitive representation
+      routes:
+        omni_pipeline: pipeline_status
+  auto_register:
+    category: auto_register
+    description: 模块自动注册服务 (扫描→注册→热更新)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.infra.registry.auto.register.service:get_auto_register_service
+    factory_returns:
+    - service
+    tools:
+    - name: register_status
+      description: 自动注册服务状态
+      permission: READ_ONLY
+      target: service.get_status()
+    - name: scan_and_register
+      description: 扫描并注册新模块
+      permission: WORKSPACE
+      parameters:
+        dry_run:
+          type: bool
+          default: false
+      requires_params: true
+    - name: run_on_startup
+      description: 启动时执行自动注册
+      permission: WORKSPACE
+      requires_params: false
+    - name: trigger_hot_reload
+      description: 触发热更新 (注册后自动调用)
+      permission: WORKSPACE
+      requires_params: false
+    intent:
+      name: auto_register
+      keywords:
+      - 自动注册
+      - 模块扫描
+      - 热更新
+      - 服务发现
+      - auto register
+      - module scan
+      - hot reload
+      - service discovery
+      routes:
+        auto_register: register_status
+  weight_export:
+    category: weight_export
+    description: 权重导出桥接 (GGUF/HF/ONNX格式导出/量化/混合推理/同步调度)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L2_0_tools.weights.export_bridge:WeightExportBridge
+    factory_returns:
+    - bridge
+    tools:
+    - name: export_status
+      description: 权重导出桥状态
+      permission: READ_ONLY
+      target: bridge.stats
+    - name: export_weights
+      description: 导出模型权重 (GGUF/HF/ONNX)
+      permission: WORKSPACE
+      parameters:
+        model:
+          type: object
+        format:
+          type: string
+          default: gguf
+        quant_level:
+          type: string
+          default: q4_k_m
+      requires_params: true
+    - name: hybrid_inference
+      description: 混合推理编排 (CPU+GPU调度)
+      permission: WORKSPACE
+      requires_params: true
+    - name: sync_schedule
+      description: 权重同步调度状态
+      permission: READ_ONLY
+      target: bridge.sync_scheduler.stats
+    intent:
+      name: weight_export
+      keywords:
+      - 权重导出
+      - GGUF
+      - 量化
+      - 混合推理
+      - weight export
+      - quantization
+      - hybrid inference
+      - ONNX
+      routes:
+        weight_export: export_status
+  kg_verify:
+    category: kg_verify
+    description: 知识图谱验证集成 (OwnThink→事实一致性/矛盾检测/训练信号注入)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.knowledge.graph.kg.verify.bridge:integrate_kg_to_verify
+    factory_returns:
+    - integrator
+    tools:
+    - name: verify_status
+      description: KG验证集成状态 (实体数/矛盾规则/训练信号数)
+      permission: READ_ONLY
+      requires_params: false
+    - name: integrate_kg
+      description: 执行KG→三线验证集成
+      permission: WORKSPACE
+      parameters:
+        orch:
+          type: object
+      requires_params: true
+    - name: query_facts
+      description: 查询KG实体属性
+      permission: READ_ONLY
+      parameters:
+        entity:
+          type: string
+      requires_params: true
+    - name: query_triples
+      description: 查询KG三元组
+      permission: READ_ONLY
+      parameters:
+        entity:
+          type: string
+        limit:
+          type: int
+          default: 20
+      requires_params: true
+    - name: get_training_signals
+      description: 获取KG训练信号向量
+      permission: READ_ONLY
+      parameters:
+        limit:
+          type: int
+          default: 100
+      requires_params: true
+    intent:
+      name: kg_verify
+      keywords:
+      - 知识图谱验证
+      - 事实一致性
+      - 矛盾检测
+      - 训练信号
+      - KG verify
+      - fact consistency
+      - contradiction detection
+      - training signals
+      routes:
+        kg_verify: verify_status
+  tiangong:
+    category: tiangong
+    description: 天工执行建造系统 (任务监视/Ponytail精简/Manus执行器)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: systems.tiangong:TiangongSystem
+    factory_returns:
+    - system
+    tools:
+    - name: tiangong_status
+      description: 天工系统状态 (组件初始化/任务计数)
+      permission: READ_ONLY
+      target: system.stats
+    - name: execute_task
+      description: 一站式任务执行 (监视→分配→启动)
+      permission: WORKSPACE
+      parameters:
+        task_name:
+          type: string
+        steps:
+          type: array
+        priority:
+          type: string
+          default: normal
+      requires_params: true
+    - name: simplify_code
+      description: 代码精简 (PonytailFilter)
+      permission: WORKSPACE
+      parameters:
+        code:
+          type: string
+        intensity:
+          type: string
+      requires_params: true
+    - name: work_monitor_status
+      description: 工作监视器状态
+      permission: READ_ONLY
+      target: system.work_monitor.stats
+    intent:
+      name: tiangong
+      keywords:
+      - 天工系统
+      - 任务执行
+      - 代码精简
+      - 工作监视
+      - tiangong
+      - task execution
+      - code simplification
+      - work monitor
+      routes:
+        tiangong: tiangong_status
+  pretrained_seed:
+    category: pretrained_seed
+    description: 预训练种子注入 (GGUF/HF/SafeTensors权重提取→映射→注入)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L2_0_tools.seeds.pretrained_inject:inject_pretrained_weights
+    factory_returns:
+    - injector
+    tools:
+    - name: inject_weights
+      description: 预训练权重注入 (自动检测格式→提取→映射→load_state_dict)
+      permission: WORKSPACE
+      parameters:
+        model:
+          type: object
+        model_path:
+          type: string
+        format_hint:
+          type: string
+          default: auto
+      requires_params: true
+    - name: scan_models
+      description: 扫描可用预训练模型
+      permission: READ_ONLY
+      parameters:
+        search_paths:
+          type: list
+      requires_params: true
+    - name: detect_format
+      description: 检测GGUF量化格式
+      permission: READ_ONLY
+      parameters:
+        model_path:
+          type: string
+      requires_params: true
+    intent:
+      name: pretrained_seed
+      keywords:
+      - 预训练
+      - GGUF
+      - 权重注入
+      - 种子模型
+      - 量化格式
+      - pretrained
+      - weight injection
+      - seed model
+      routes:
+        pretrained_seed: inject_weights
+  self_evolving:
+    category: self_evolving
+    description: 自演化编排器 (硬件探测→自组装→日志重放→权重叠加→自组织)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L5_2_services.orchestrators.self.evolving.orchestrator:SelfEvolvingOrchestrator
+    factory_returns:
+    - orchestrator
+    tools:
+    - name: evolving_status
+      description: 自演化编排器状态 (模型/系统/权重)
+      permission: READ_ONLY
+      target: orchestrator.stats
+    - name: bootstrap_model
+      description: 模型自组装引导 (硬件探测→SelfAssemblingModel→权重加载)
+      permission: WORKSPACE
+      parameters:
+        from_seed:
+          type: string
+      requires_params: false
+    - name: train_step
+      description: 单步训练 (前向+反向+权重叠加+日志记录)
+      permission: WORKSPACE
+      parameters:
+        text:
+          type: string
+        optimizer:
+          type: object
+      requires_params: true
+    - name: verify_all
+      description: 全量自检 (日志完整性+权重Stack+系统状态)
+      permission: READ_ONLY
+      requires_params: false
+    intent:
+      name: self_evolving
+      keywords:
+      - 自演化
+      - 模型自组装
+      - 权重叠加
+      - 自组织
+      - self evolving
+      - self assembling
+      - weight stacking
+      - self organizing
+      routes:
+        self_evolving: evolving_status
+  knowledge_stream:
+    category: knowledge_stream
+    description: 知识流服务 (KG/Ollama/蒸馏/触觉/认知免疫等端点)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_0_engines.knowledge.stream.server.routes.misc:get_stream_routes
+    factory_returns:
+    - routes
+    tools:
+    - name: stream_status
+      description: 知识流服务状态
+      permission: READ_ONLY
+      requires_params: false
+    - name: query_kg
+      description: 查询知识图谱
+      permission: READ_ONLY
+      parameters:
+        query:
+          type: string
+      requires_params: true
+    - name: call_ollama
+      description: 调用Ollama模型
+      permission: WORKSPACE
+      parameters:
+        prompt:
+          type: string
+        model:
+          type: string
+          default: llama3
+      requires_params: true
+    - name: run_distillation
+      description: 执行模型蒸馏
+      permission: WORKSPACE
+      parameters:
+        config:
+          type: dict
+      requires_params: true
+    - name: get_touch_data
+      description: 获取触觉传感器数据
+      permission: READ_ONLY
+      requires_params: false
+    - name: check_immune
+      description: 检查认知免疫状态
+      permission: READ_ONLY
+      requires_params: false
+    intent:
+      name: knowledge_stream
+      keywords:
+      - 知识流
+      - KG查询
+      - Ollama
+      - 蒸馏
+      - 触觉
+      - knowledge stream
+      - KG query
+      - distillation
+      - touch sensor
+      routes:
+        knowledge_stream: stream_status
+  optimization_core:
+    category: optimization_core
+    description: 优化核心模块 (TurboQuant/JointAccelerator/ModelFusion)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_1_models.cognitive.optimization:get_optimization_modules
+    factory_returns:
+    - modules
+    tools:
+    - name: optimize_model
+      description: 模型优化 (量化/加速/融合)
+      permission: WORKSPACE
+      parameters:
+        model:
+          type: object
+        method:
+          type: string
+          default: auto
+      requires_params: true
+    - name: get_optimization_status
+      description: 获取优化状态
+      permission: READ_ONLY
+      requires_params: false
+    - name: turboquant_stats
+      description: TurboQuant量化统计
+      permission: READ_ONLY
+      requires_params: false
+    - name: joint_acceleration
+      description: 联合加速配置
+      permission: WORKSPACE
+      requires_params: false
+    intent:
+      name: optimization_core
+      keywords:
+      - 模型优化
+      - 量化
+      - 加速
+      - 融合
+      - model optimization
+      - quantization
+      - acceleration
+      - model fusion
+      routes:
+        optimization_core: get_optimization_status
+  cognitive_retrieval:
+    category: cognitive_retrieval
+    description: 认知检索层 (知识查询/混合检索/语义桥接)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_1_models.cognitive.retrieval:get_retrieval_components
+    factory_returns:
+    - components
+    tools:
+    - name: query_knowledge
+      description: 知识查询 (加权聚合)
+      permission: READ_ONLY
+      parameters:
+        query:
+          type: string
+        sources:
+          type: list
+      requires_params: true
+    - name: hybrid_search
+      description: 混合检索 (关键词+语义+向量)
+      permission: READ_ONLY
+      parameters:
+        query:
+          type: string
+        top_k:
+          type: int
+          default: 10
+      requires_params: true
+    - name: semantic_bridge
+      description: 语义桥接 (经验条目→概念映射)
+      permission: READ_ONLY
+      parameters:
+        experience:
+          type: object
+      requires_params: true
+    - name: get_retrieval_status
+      description: 获取检索状态
+      permission: READ_ONLY
+      requires_params: false
+    intent:
+      name: cognitive_retrieval
+      keywords:
+      - 知识检索
+      - 混合检索
+      - 语义桥接
+      - 经验查询
+      - knowledge retrieval
+      - hybrid search
+      - semantic bridge
+      - experience query
+      routes:
+        cognitive_retrieval: get_retrieval_status
+  cognitive_protocol:
+    category: cognitive_protocol
+    description: 认知协议层 (MCP协议/认知集成器/权限系统)
+    registry_factory: common.L4_0_engines.research.claw.tool.system:get_default_registry
+    source_factory: common.L4_1_models.cognitive.protocol:get_protocol_components
+    factory_returns:
+    - components
+    tools:
+    - name: mcp_request
+      description: 创建MCP请求
+      permission: WORKSPACE
+      parameters:
+        method:
+          type: string
+        params:
+          type: dict
+      requires_params: true
+    - name: mcp_response
+      description: 处理MCP响应
+      permission: READ_ONLY
+      parameters:
+        response:
+          type: dict
+      requires_params: true
+    - name: integrate_cognitive
+      description: 认知集成 (协议层→认知矩阵)
+      permission: WORKSPACE
+      parameters:
+        data:
+          type: dict
+      requires_params: true
+    - name: check_permission
+      description: 权限检查
+      permission: READ_ONLY
+      parameters:
+        tool_name:
+          type: string
+        level:
+          type: string
+      requires_params: true
+    intent:
+      name: cognitive_protocol
+      keywords:
+      - MCP协议
+      - 认知集成
+      - 权限系统
+      - 沙箱规则
+      - MCP protocol
+      - cognitive integration
+      - permission system
+      - sandbox
+      routes:
+        cognitive_protocol: check_permission

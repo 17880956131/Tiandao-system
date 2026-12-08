@@ -1,0 +1,53 @@
+{
+  "vision_model": "qwen2.5vl:3b",
+  "vision_num_ctx": 4096,
+  "model_listed": true,
+  "mem_baseline": {
+    "machine_pct": 59.0,
+    "free_gb": 12.9
+  },
+  "cases": [
+    {
+      "name": "face",
+      "image_abs": "C:\\Users\\17880\\Desktop\\Tiandao-system\\services\\avatar\\models\\face.png",
+      "prompt": "这张图片里的人物有哪些外貌特征？请描述性别观感、发型、衣着和背景，尽量具体。",
+      "answer": "这张图片中的人物有以下外貌特征：\n\n- 性别观感：女性\n- 发型：长发，头发上有装饰物\n- 衣着：穿着传统服饰，颜色为浅色，可能是白色或浅蓝色\n- 背景：背景模糊，但可以看到绿色的植物和一些模糊的建筑轮廓\n- 其他细节：人物脸上有红色的妆容，耳朵上戴着耳环，脖子上可能有项链或装饰品\n\n整体来看，这个人物给人一种古典优雅的感觉。",
+      "nonempty": true,
+      "latency_ms": 16795.0,
+      "downscaled_tmp": "C:\\Users\\17880\\Desktop\\Tiandao-system\\b2_face.jpg",
+      "downscaled_bytes": 45759,
+      "loaded_during": []
+    },
+    {
+      "name": "intr",
+      "image_abs": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\datasets\\benchmarks\\images\\intr.png",
+      "prompt": "描述这张图片里的主要物体、场景和颜色；画面中有没有文字或界面元素？",
+      "answer": "这张图片里有两只狗，左边的狗肌肉发达，右边的狗看起来很瘦弱。图片上方写着“II-Bench”，左边的狗下面写着“HUMAN”，右边的狗下面写着“MLLM”。",
+      "nonempty": true,
+      "latency_ms": 14388.2,
+      "downscaled_tmp": "C:\\Users\\17880\\Desktop\\Tiandao-system\\b2_intr.jpg",
+      "downscaled_bytes": 36673,
+      "loaded_during": []
+    },
+    {
+      "name": "bench_sample",
+      "image_abs": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\datasets\\benchmarks\\images\\II-bench-sample.jpg",
+      "prompt": "描述这张图片中能看到的物体、人物、颜色和整体布局，尽量具体。",
+      "answer": "这张图片展示了一张多格漫画，内容如下：\n\n- 第一格：一个男人在河边钓鱼。\n- 第二格：男人在河边钓鱼，旁边有一个心形图案。\n- 第三格：男人在河边钓鱼，旁边有一个心形图案，心形图案中有一个小人。\n- 第四格：男人在河边钓鱼，旁边有一个心形图案，心形图案中有一个小人，小人手里拿着一根鱼竿。\n- 第五格：男人在河边钓鱼，旁边有一个心形图案，心形图案中有一个小人，小人手里拿着一根鱼竿，小",
+      "nonempty": true,
+      "latency_ms": 17697.0,
+      "downscaled_tmp": "C:\\Users\\17880\\Desktop\\Tiandao-system\\b2_bench_sample.jpg",
+      "downscaled_bytes": 217971,
+      "loaded_during": []
+    }
+  ],
+  "mem_peak": {
+    "machine_pct": 80.8,
+    "min_free_gb": 6.04
+  },
+  "mem_after": {
+    "machine_pct": 59.0,
+    "free_gb": 12.89
+  },
+  "loaded_after": []
+}

@@ -1,0 +1,67 @@
+# 传感器采集器注册表（P45-P0 系统侧兼容/抽象配置）
+#
+# 机器狗二开教训："加个传感器就要大改整套代码" = 采集执行层硬编码。
+# 本项目审计：设备/驱动/订阅/传输层已配置驱动，采集执行层（UnifiedHardwarePool
+# 手写 _capture_* 方法）仍硬编码。本注册表把采集执行层配置驱动化：
+#
+#   - builtin 传感器：由原采集循环驱动（登记/审计用，零回归，不额外起线程）
+#   - virtual 传感器：内置 mock 采集器（RandomSensorDriver，metadata._simulated=True 标注 L10）
+#   - module  传感器：动态导入第三方采集器（对象实现 read() -> 数据）→ 独立采集线程
+#
+# **加传感器 = 新增一行配置 + 提供 read() 采集器模块，核心零改动。**
+# L8：注册表禁用/加载失败/采集器缺失 → 不启动，原采集循环不受影响。
+sensor_acquisition:
+  enabled: true
+
+  sensors:
+    # ── 内置传感器（builtin: true = 原采集循环驱动，登记/审计视图）──
+    camera0:
+      topic: camera/rgb
+      sensor_type: CAMERA_RGB
+      builtin: true
+      rate_hz: 15
+      data_type: image
+    audio0:
+      topic: audio/raw
+      sensor_type: AUDIO_RAW
+      builtin: true
+      rate_hz: 15.6
+      data_type: audio
+      shape: [1024]
+    imu0:
+      topic: imu/accel
+      sensor_type: IMU_ACCEL
+      builtin: true
+      rate_hz: 4
+      data_type: imu
+      shape: [3]
+    touch0:
+      topic: touch/coord
+      sensor_type: TOUCH_COORD
+      builtin: true
+      rate_hz: 15
+      data_type: touch
+      shape: [3]
+    screen0:
+      topic: screen/capture
+      sensor_type: SCREEN_CAPTURE
+      builtin: true
+      rate_hz: 4
+      data_type: image
+      shape: [16, 16, 3]
+
+    # ── 新增传感器注册示例 ──
+    # depth0（虚拟演示条目已停用——[禁假] 数据真实性闸门：拒绝 RandomSensorDriver
+    # 随机帧冒充深度相机数据。接入真实深度相机 → 改 mode: module + 填 module/factory，
+    # 采集器对象实现 read()。无真实硬件则不产假帧。）──
+    # depth0:
+    #   topic: camera/depth
+    #   sensor_type: CAMERA_DEPTH
+    #   rate_hz: 10
+    #   data_type: image
+    #   shape: [64, 64]
+    #   acquisition:
+    #     mode: virtual
+    #     module: ""
+    #     factory: ""
+    #   fallback: null   # 采集失败 → 无降级条目：该 topic 静默缺帧（L8）

@@ -1,0 +1,987 @@
+_meta:
+  shard: 221_p1
+  key: common.L4_0_engines.training
+  page: 1
+  total: 25
+  source: module_registry 增量写回（sharding.append_modules）
+modules:
+- module_id: data_quality_gate
+  python_path: common.L4_0_engines.training.whole_brain.quality_gate
+  class_name: DataQualityGate
+  module_type: service
+  description: 感知数据质量管理门禁（[P437B-优化点6]：置信度+3σ异常+缺失插值，配置驱动 data_quality.yaml）[P585 S0 下沉 L3_0_base.base.monitor.data_quality_gate；本条目 L4 路径为 forward 转发壳]
+  layer: 4
+  aliases:
+  - DataQualityGate
+  brain_region: learning
+  auto_registered: false
+  provides:
+  - data_quality
+  requires: []
+  status: active
+- module_id: quantization_loop_strategy
+  python_path: common.L4_0_engines.training.quantization_loop_mixin
+  class_name: QuantizationLoopMixin
+  module_type: submodule
+  description: 动态量化+稀疏化+剪裁+热切换 [P585 S0 下沉 L3_0_base.mixins.trainer.strategy_quantization_loop；本条目 L4 路径为 forward 转发壳]
+  layer: 4
+  aliases:
+  - QuantizationLoopMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - quantization_loop
+  requires: []
+  status: active
+- module_id: train_infer_loop_strategy
+  python_path: common.L4_0_engines.training.strategies.train_infer_loop_strategy
+  class_name: TrainInferLoopStrategyMixin
+  module_type: submodule
+  description: 摄像头采集→自监督训练→更新权重
+  layer: 4
+  aliases:
+  - TrainInferLoopStrategyMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - train_infer_loop
+  requires:
+  - replay_buffer
+  status: active
+- module_id: language_region_strategy
+  python_path: common.L4_0_engines.training.strategies.language_region_strategy
+  class_name: LanguageRegionStrategyMixin
+  module_type: submodule
+  description: 语言区域真实语料训练步
+  layer: 4
+  aliases:
+  - LanguageRegionStrategyMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - language_region_training
+  requires:
+  - realtime_training_data
+  - standard_language_tokenizer
+  status: active
+- module_id: joint_training_strategy
+  python_path: common.L4_0_engines.training.strategies.joint_training_strategy
+  class_name: JointTrainingStrategyMixin
+  module_type: submodule
+  description: 所有组件统一forward+统一backward
+  layer: 4
+  aliases:
+  - JointTrainingStrategyMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - joint_training
+  requires:
+  - trainable_components
+  - shared_latent_space
+  status: active
+- module_id: whole_brain_loss_strategy
+  python_path: common.L4_0_engines.training.strategies.whole_brain_loss_strategy
+  class_name: WholeBrainLossStrategyMixin
+  module_type: submodule
+  description: 全脑前向损失计算
+  layer: 4
+  aliases:
+  - WholeBrainLossStrategyMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - whole_brain_loss
+  requires:
+  - orchestrator
+  - realtime_training_data
+  status: active
+- module_id: unified_language_loss_strategy
+  python_path: common.L4_0_engines.training.strategies.unified_language_loss_strategy
+  class_name: UnifiedLanguageLossStrategyMixin
+  module_type: submodule
+  description: 统一e2e语言损失计算
+  layer: 4
+  aliases:
+  - UnifiedLanguageLossStrategyMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - unified_language_loss
+  requires:
+  - e2e_language_bridge
+  - realtime_training_data
+  status: active
+- module_id: unified_step_strategy
+  python_path: common.L4_0_engines.training.strategies.unified_step_strategy
+  class_name: UnifiedStepStrategyMixin
+  module_type: submodule
+  description: 统一e2e单步（骨架）
+  layer: 4
+  aliases:
+  - UnifiedStepStrategyMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - unified_step
+  requires:
+  - unified_optimizer
+  - whole_brain_loss_strategy
+  status: active
+- module_id: basic_loss_strategy
+  python_path: common.L4_0_engines.training.strategies.basic_loss_strategy
+  class_name: BasicLossStrategyMixin
+  module_type: submodule
+  description: 基础损失计算（回退路径）
+  layer: 4
+  aliases:
+  - BasicLossStrategyMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - basic_loss
+  requires:
+  - orchestrator
+  status: active
+- module_id: generational_training_strategy
+  python_path: common.L4_0_engines.training.strategies.generational_training_strategy
+  class_name: GenerationalTrainingStrategyMixin
+  module_type: submodule
+  description: 世代叠加训练+提交新世代
+  layer: 4
+  aliases:
+  - GenerationalTrainingStrategyMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - generational_training
+  requires:
+  - generational_stack
+  - generational_loss
+  status: active
+- module_id: mtp_loss_strategy
+  python_path: common.L4_0_engines.training.strategies.mtp_loss_strategy
+  class_name: MTPLossStrategyMixin
+  module_type: submodule
+  description: MTP多Token预测损失
+  layer: 4
+  aliases:
+  - MTPLossStrategyMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - mtp_loss
+  requires:
+  - mtp_head
+  status: active
+- module_id: replay_training_strategy
+  python_path: common.L4_0_engines.training.strategies.replay_training_strategy
+  class_name: ReplayTrainingStrategyMixin
+  module_type: submodule
+  description: 回放缓冲多模态自监督训练
+  layer: 4
+  aliases:
+  - ReplayTrainingStrategyMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - replay_training
+  requires:
+  - replay_buffer
+  - visual_encoder
+  status: active
+- module_id: whole_brain_training_step_strategy
+  python_path: common.L4_0_engines.training.strategies.whole_brain_training_step_strategy
+  class_name: WholeBrainTrainingStepStrategyMixin
+  module_type: submodule
+  description: 全脑训练步（zero_grad→forward→backward→step）
+  layer: 4
+  aliases:
+  - WholeBrainTrainingStepStrategyMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - whole_brain_training_step
+  requires:
+  - unified_language_loss_strategy
+  - mtp_loss_strategy
+  - optimizer
+  status: active
+- module_id: mixed_precision_strategy
+  python_path: common.L4_0_engines.training.strategies.mixed_precision_strategy
+  class_name: MixedPrecisionStrategyMixin
+  module_type: submodule
+  description: P120 混合精度AMP+梯度累积辅助（autocast/GradScaler/accum_steps）
+  layer: 4
+  aliases:
+  - MixedPrecisionStrategyMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - mixed_precision
+  - gradient_accumulation
+  requires:
+  - optimizer
+  status: active
+- module_id: health_report_mixin
+  python_path: common.L4_0_engines.training.strategies.health_report_mixin
+  class_name: HealthReportMixin
+  module_type: submodule
+  status: forward  # P585 实现在 common.L3_0_base.mixins.trainer.health_report_mixin；本路径转发，勿改指 L3_0_base（动态加载器按 L4 前缀过滤）
+  description: P168 运行时健康总览报告（P585 下沉 L3_0_base/mixins/trainer/，原路径转发）
+  layer: 4
+  aliases:
+  - HealthReportMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - health_report
+  requires: []
+- module_id: adaptive_interval_mixin
+  python_path: common.L4_0_engines.training.strategies.adaptive_interval_mixin
+  class_name: AdaptiveIntervalMixin
+  module_type: submodule
+  status: forward  # P585 实现在 common.L3_0_base.mixins.trainer.adaptive_interval_mixin；本路径转发
+  description: P168 双速间隔调度（硬件负载自适应）（P585 下沉 L3_0_base/mixins/trainer/，原路径转发）
+  layer: 4
+  aliases:
+  - AdaptiveIntervalMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - adaptive_interval
+  requires: []
+- module_id: merged_optimizer_mixin
+  python_path: common.L4_0_engines.training.strategies.merged_optimizer_mixin
+  class_name: MergedOptimizerMixin
+  module_type: submodule
+  status: forward  # P585 实现在 common.L3_0_base.mixins.trainer.merged_optimizer_mixin；本路径转发
+  description: P168 三优化器并图+全脑训练链调度（P585 下沉 L3_0_base/mixins/trainer/，原路径转发）
+  layer: 4
+  aliases:
+  - MergedOptimizerMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - merged_optimizer
+  - whole_brain_chain_schedule
+  requires: []
+- module_id: gradient_diag_mixin
+  python_path: common.L4_0_engines.training.strategies.gradient_diag_mixin
+  class_name: GradientDiagMixin
+  module_type: submodule
+  status: forward  # P585 实现在 common.L3_0_base.mixins.trainer.gradient_diag_mixin；本路径转发
+  description: P168 梯度白算诊断+自愈机制（P585 下沉 L3_0_base/mixins/trainer/，原路径转发）
+  layer: 4
+  aliases:
+  - GradientDiagMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - gradient_diagnosis
+  requires: []
+- module_id: unified_optimizer_mixin
+  python_path: common.L4_0_engines.training.strategies.unified_optimizer_mixin
+  class_name: UnifiedOptimizerMixin
+  module_type: submodule
+  status: forward  # P585 实现在 common.L3_0_base.mixins.trainer.unified_optimizer_mixin；本路径转发（注意：whole_brain/unified_optimizer_mixin 为另一同名类，不在本组）
+  description: P168 统一e2e专用优化器+懒加载组件参数同步（P585 下沉 L3_0_base/mixins/trainer/，原路径转发）
+  layer: 4
+  aliases:
+  - UnifiedOptimizerMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - unified_optimizer
+  requires: []
+- module_id: param_discovery_mixin
+  python_path: common.L4_0_engines.training.strategies.param_discovery_mixin
+  class_name: ParamDiscoveryMixin
+  module_type: submodule
+  status: forward  # P585 实现在 common.L3_0_base.mixins.trainer.param_discovery_mixin；本路径转发
+  description: P168 e2e损失图候选参数自动发现（P585 下沉 L3_0_base/mixins/trainer/，原路径转发）
+  layer: 4
+  aliases:
+  - ParamDiscoveryMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - param_discovery
+  requires: []
+- module_id: config_cache_mixin
+  python_path: common.L4_0_engines.training.strategies.config_cache_mixin
+  class_name: ConfigCacheMixin
+  module_type: submodule
+  status: forward  # P585 实现在 common.L3_0_base.mixins.trainer.config_cache_mixin；本路径转发
+  description: P168 通用yaml段缓存加载（消除重复）（P585 下沉 L3_0_base/mixins/trainer/，原路径转发）
+  layer: 4
+  aliases:
+  - ConfigCacheMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - config_cache
+  requires: []
+- module_id: optimizer_utils_mixin
+  python_path: common.L4_0_engines.training.strategies.optimizer_utils_mixin
+  class_name: OptimizerUtilsMixin
+  module_type: submodule
+  status: forward  # P585 实现在 common.L3_0_base.mixins.trainer.optimizer_utils_mixin；本路径转发
+  description: P168 全脑优化器构建+组件冻结（P585 下沉 L3_0_base/mixins/trainer/，原路径转发）
+  layer: 4
+  aliases:
+  - OptimizerUtilsMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - whole_brain_optimizer
+  - component_freeze
+  requires: []
+- module_id: param_group_mixin
+  python_path: common.L4_0_engines.training.strategies.param_group_mixin
+  class_name: ParamGroupMixin
+  module_type: submodule
+  status: forward  # P585 实现在 common.L3_0_base.mixins.trainer.param_group_mixin；本路径转发
+  description: P168 参数组收集+反思辅助损失（P585 下沉 L3_0_base/mixins/trainer/，原路径转发）
+  layer: 4
+  aliases:
+  - ParamGroupMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - param_group_collection
+  - reflection_aux
+  requires: []
+- module_id: build_optimizer_mixin
+  python_path: common.L4_0_engines.training.strategies.build_optimizer_mixin
+  class_name: BuildOptimizerMixin
+  module_type: submodule
+  status: forward  # P585 实现在 common.L3_0_base.mixins.trainer.build_optimizer_mixin；本路径转发
+  description: P168 优化器构建主入口+课程学习管理（P585 下沉 L3_0_base/mixins/trainer/，原路径转发）
+  layer: 4
+  aliases:
+  - BuildOptimizerMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - build_optimizer
+  - curriculum_learning
+  requires: []
+- module_id: checkpoint_mixin
+  python_path: common.L4_0_engines.training.strategies.checkpoint_mixin
+  class_name: CheckpointMixin
+  module_type: submodule
+  status: forward  # P585 实现在 common.L3_0_base.mixins.trainer.checkpoint_mixin；本路径转发
+  description: P168 训练持久化（checkpoint保存/加载+产物落盘）（P585 下沉 L3_0_base/mixins/trainer/，原路径转发）
+  layer: 4
+  aliases:
+  - CheckpointMixin
+  brain_region: learning
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - checkpoint_save
+  - checkpoint_load
+  requires: []
+- module_id: language_generation_mixin
+  python_path: common.L4_0_engines.training.whole_brain.language_generation_mixin
+  class_name: LanguageGenerationMixin
+  module_type: submodule
+  status: forward  # P585 实现在 common.L3_0_base.mixins.trainer.language_generation_mixin；本路径转发
+  description: 语言生成相关 Mixin（分词、生成、协作生成）（P585 下沉 L3_0_base/mixins/trainer/，原路径转发）
+  layer: 4
+  aliases:
+  - LanguageGenerationMixin
+  brain_region: language
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - language_tokenizer
+  - standard_language_generate
+  - collaborative_generate
+  requires: []
+- module_id: train_inference_loop_engine
+  python_path: common.L4_0_engines.training.loop.train_inference_loop_engine
+  class_name: TrainInferenceLoopEngine
+  module_type: submodule
+  description: TrainInferenceLoopEngine 模块
+  layer: 4
+  aliases:
+  - TrainInferenceLoopEngine
+  brain_region: unknown
+  auto_registered: true
+  status: pending_owner
+- module_id: continuous_batch_scheduler
+  python_path: common.L4_0_engines.training.loop.continuous_batch_scheduler
+  class_name: ContinuousBatchScheduler
+  module_type: submodule
+  description: 连续批处理推理调度器（vLLM 思路简化版，P356 #8 推理引擎优化）
+  layer: 4
+  aliases:
+  - ContinuousBatchScheduler
+  brain_region: learning
+  auto_registered: true
+  status: infra_sink
+- module_id: loop_iteration_strategy
+  python_path: common.L4_0_engines.training.strategies.loop_iteration_strategy
+  class_name: LoopIterationStrategyMixin
+  module_type: submodule
+  description: P347 自适应迭代策略（Loop Transformer）
+  layer: 4
+  aliases:
+  - LoopIterationStrategyMixin
+  brain_region: learning
+  auto_registered: false
+  p347_registered: true
+  provides:
+  - loop_iteration
+  requires: []
+  status: active
+- module_id: convergence_detector
+  python_path: common.L4_0_engines.cognitive.convergence.detector
+  class_name: ConvergenceDetector
+  module_type: submodule
+  description: P347 收敛检测器
+  layer: 4
+  aliases:
+  - ConvergenceDetector
+  brain_region: cognitive
+  auto_registered: false
+  p347_registered: true
+  provides:
+  - convergence_detection
+  requires: []
+  status: active
+- module_id: error_attractor_detector
+  python_path: common.L4_0_engines.cognitive.convergence.error_attractor
+  class_name: ErrorAttractorDetector
+  module_type: submodule
+  description: P347 错误吸引子检测器
+  layer: 4
+  aliases:
+  - ErrorAttractorDetector
+  brain_region: cognitive
+  auto_registered: false
+  p347_registered: true
+  provides:
+  - error_attractor_detection
+  requires: []
+  status: active
+- module_id: training_workflow_context
+  python_path: common.L4_0_engines.training.workflow.context
+  status: forward
+  forward_to: common.L3_0_base.train.context
+  class_name: TrainingContext
+  module_type: submodule
+  description: P348 训练上下文（步骤间共享状态）
+  layer: 4
+  aliases:
+  - TrainingContext
+  brain_region: learning
+  auto_registered: false
+  p348_registered: true
+  provides:
+  - training_context
+  requires: []
+- module_id: training_workflow_base
+  python_path: common.L4_0_engines.training.workflow.base
+  class_name: TrainingStep
+  module_type: submodule
+  description: P348 训练步骤基类 + 步骤注册表
+  layer: 4
+  aliases:
+  - TrainingStep
+  brain_region: learning
+  auto_registered: false
+  p348_registered: true
+  provides:
+  - training_step_base
+  requires: []
+  status: pending_owner
+  trainable: false  # [2026-10-21] 工作流基类：非可训练组件（构造需 step_id/config——不进 auto_trainable 候选）
+- module_id: training_workflow_engine
+  python_path: common.L4_0_engines.training.workflow.engine
+  status: forward
+  forward_to: common.L3_0_base.train.workflow_engine
+  class_name: TrainingWorkflowEngine
+  module_type: submodule
+  description: P348 训练工作流引擎（配置驱动）
+  layer: 4
+  aliases:
+  - TrainingWorkflowEngine
+  brain_region: learning
+  auto_registered: false
+  p348_registered: true
+  provides:
+  - training_workflow_engine
+  requires:
+  - training_context
+  - training_step_base
+- module_id: workflow_step_init_check
+  python_path: common.L4_0_engines.training.workflow.steps.init_check
+  class_name: InitCheckStep
+  module_type: submodule
+  description: P348 初始化检查步骤
+  layer: 4
+  aliases: [InitCheckStep]
+  brain_region: learning
+  auto_registered: false
+  p348_registered: true
+  provides: [workflow_init_check]
+  requires: []
+  status: pending_owner
+  trainable: false  # [2026-10-31] TrainingStep 子类步骤，构造需 step_id/config，非可训练（不进 auto_trainable 候选）
+- module_id: workflow_step_phase_selector
+  python_path: common.L4_0_engines.training.workflow.steps.phase_selector
+  class_name: PhaseSelectorStep
+  module_type: submodule
+  description: P348 阶段选择步骤
+  layer: 4
+  aliases: [PhaseSelectorStep]
+  brain_region: learning
+  auto_registered: false
+  p348_registered: true
+  provides: [workflow_phase_selector]
+  requires: []
+  status: pending_owner
+  trainable: false  # [2026-10-31] TrainingStep 子类步骤，构造需 step_id/config，非可训练（不进 auto_trainable 候选）
+- module_id: workflow_step_frequency_controller
+  python_path: common.L4_0_engines.training.workflow.steps.frequency_controller
+  class_name: FrequencyControllerStep
+  module_type: submodule
+  description: P348 频率控制步骤
+  layer: 4
+  aliases: [FrequencyControllerStep]
+  brain_region: learning
+  auto_registered: false
+  p348_registered: true
+  provides: [workflow_frequency_controller]
+  requires: []
+  status: pending_owner
+  trainable: false  # [2026-10-31] TrainingStep 子类步骤，构造需 step_id/config，非可训练（不进 auto_trainable 候选）
+- module_id: workflow_step_text_preprocessor
+  python_path: common.L4_0_engines.training.workflow.steps.text_preprocessor
+  class_name: TextPreprocessorStep
+  module_type: submodule
+  description: P348 文本预处理步骤
+  layer: 4
+  aliases: [TextPreprocessorStep]
+  brain_region: learning
+  auto_registered: false
+  p348_registered: true
+  provides: [workflow_text_preprocessor]
+  requires: []
+  status: pending_owner
+  trainable: false  # [2026-10-31] TrainingStep 子类步骤，构造需 step_id/config，非可训练（不进 auto_trainable 候选）
+- module_id: workflow_step_multimodal_acquirer
+  python_path: common.L4_0_engines.training.workflow.steps.multimodal_acquirer
+  class_name: MultimodalAcquirerStep
+  module_type: submodule
+  description: P348 多模态采集步骤
+  layer: 4
+  aliases: [MultimodalAcquirerStep]
+  brain_region: learning
+  auto_registered: false
+  p348_registered: true
+  provides: [workflow_multimodal_acquirer]
+  requires: []
+  status: pending_owner
+  trainable: false  # [2026-10-31] TrainingStep 子类步骤，构造需 step_id/config，非可训练（不进 auto_trainable 候选）
+- module_id: workflow_step_core_forward
+  python_path: common.L4_0_engines.training.workflow.steps.core_forward
+  class_name: CoreForwardStep
+  module_type: submodule
+  description: P348 核心前向步骤
+  layer: 4
+  aliases: [CoreForwardStep]
+  brain_region: learning
+  auto_registered: false
+  p348_registered: true
+  provides: [workflow_core_forward]
+  requires: []
+  status: pending_owner
+  trainable: false  # [2026-10-31] TrainingStep 子类步骤，构造需 step_id/config，非可训练（不进 auto_trainable 候选）
+- module_id: workflow_step_deep_transformer_forward
+  python_path: common.L4_0_engines.training.workflow.steps.deep_transformer_forward
+  class_name: DeepTransformerForwardStep
+  module_type: submodule
+  description: P348 深度Transformer前向步骤
+  layer: 4
+  aliases: [DeepTransformerForwardStep]
+  brain_region: learning
+  auto_registered: false
+  p348_registered: true
+  provides: [workflow_deep_transformer_forward]
+  requires: []
+  status: pending_owner
+  trainable: false  # [2026-10-31] TrainingStep 子类步骤，构造需 step_id/config，非可训练（不进 auto_trainable 候选）
+- module_id: workflow_step_loss_computer
+  python_path: common.L4_0_engines.training.workflow.steps.loss_computer
+  class_name: LossComputerStep
+  module_type: submodule
+  description: P348 损失计算步骤
+  layer: 4
+  aliases: [LossComputerStep]
+  brain_region: learning
+  auto_registered: false
+  p348_registered: true
+  provides: [workflow_loss_computer]
+  requires: []
+  status: pending_owner
+  trainable: false  # [2026-10-31] TrainingStep 子类步骤，构造需 step_id/config，非可训练（不进 auto_trainable 候选）
+- module_id: workflow_step_backward_executor
+  python_path: common.L4_0_engines.training.workflow.steps.backward_executor
+  class_name: BackwardExecutorStep
+  module_type: submodule
+  description: P348 反向传播步骤
+  layer: 4
+  aliases: [BackwardExecutorStep]
+  brain_region: learning
+  auto_registered: false
+  p348_registered: true
+  provides: [workflow_backward_executor]
+  requires: []
+  status: pending_owner
+  trainable: false  # [2026-10-31] TrainingStep 子类步骤，构造需 step_id/config，非可训练（不进 auto_trainable 候选）
+- module_id: workflow_step_post_processor
+  python_path: common.L4_0_engines.training.workflow.steps.post_processor
+  class_name: PostProcessorStep
+  module_type: submodule
+  description: P348 后处理步骤
+  layer: 4
+  aliases: [PostProcessorStep]
+  brain_region: learning
+  auto_registered: false
+  p348_registered: true
+  provides: [workflow_post_processor]
+  requires: []
+  status: pending_owner
+  trainable: false  # [2026-10-31] TrainingStep 子类步骤，构造需 step_id/config，非可训练（不进 auto_trainable 候选）
+- module_id: system_data_collector
+  python_path: common.L4_0_engines.system.data.collector
+  status: forward
+  forward_to: common.L3_0_base.runtime.system_data_collector
+  class_name: SystemDataCollector
+  module_type: submodule
+  description: P349 系统全链路数据采集器
+  layer: 4
+  aliases: [SystemDataCollector]
+  brain_region: monitoring
+  auto_registered: false
+  p349_registered: true
+  provides: [system_data_collection]
+  requires: []
+- module_id: system_data_cleaner
+  python_path: common.L4_0_engines.system.data.cleaner
+  status: forward
+  forward_to: common.L3_0_base.runtime.system_data_cleaner
+  class_name: DataCleaner
+  module_type: submodule
+  description: P349 数据清洗器
+  layer: 4
+  aliases: [DataCleaner]
+  brain_region: monitoring
+  auto_registered: false
+  p349_registered: true
+  provides: [system_data_cleaning]
+  requires: [system_data_collection]
+- module_id: workflow_step_system_data_collector
+  python_path: common.L4_0_engines.training.workflow.steps.system_data_collector
+  class_name: SystemDataCollectorStep
+  module_type: submodule
+  description: P349 系统数据采集步骤
+  layer: 4
+  aliases: [SystemDataCollectorStep]
+  brain_region: monitoring
+  auto_registered: false
+  p349_registered: true
+  provides: [workflow_system_data_collector]
+  requires: [system_data_collection]
+  status: pending_owner
+  trainable: false  # [2026-10-31] TrainingStep 子类步骤，构造需 step_id/config，非可训练（不进 auto_trainable 候选）
+- module_id: adaptive_dimension_training_integration
+  python_path: common.L4_0_engines.training.adaptive_dimension_integration
+  class_name: AdaptiveDimensionTrainingIntegration
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=adaptive_dimension_training_integration）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: cross_brain_knowledge_diffusion
+  python_path: common.L4_0_engines.training.knowledge_diffusion_engine
+  class_name: CrossBrainKnowledgeDiffusion
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=cross_brain_knowledge_diffusion）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: multimodal_joint_loss
+  python_path: common.L4_0_engines.training.multimodal_joint_loss
+  class_name: MultimodalJointLoss
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=multimodal_joint_loss）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: parameter_diffusion_engine
+  python_path: common.L4_0_engines.training.parameter_diffusion_engine
+  class_name: ParameterDiffusionEngine
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=parameter_diffusion_engine）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: real_training_adapter
+  python_path: common.L4_0_engines.training.real_training_adapter
+  class_name: RealTrainingAdapter
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=real_training_adapter）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: whole_brain_compression_hook
+  python_path: common.L4_0_engines.training.whole_brain.compression_hook
+  class_name: WholeBrainCompressionHook
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=whole_brain_compression_hook）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: dream_scheduler
+  python_path: common.L4_0_engines.training.whole_brain.dream_scheduler
+  class_name: DreamScheduler
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=dream_scheduler）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: pixel_world_model_component
+  python_path: common.L4_0_engines.training.whole_brain.pixel_world_model
+  class_name: PixelWorldModelComponent
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=pixel_world_model_component）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: whole_brain_self_supervised_component
+  python_path: common.L4_0_engines.training.whole_brain.self_supervised_component
+  class_name: WholeBrainSelfSupervisedComponent
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=whole_brain_self_supervised_component）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: whole_brain_training_engine
+  python_path: common.L4_0_engines.training.whole_brain.training_engine
+  class_name: WholeBrainTrainingEngine
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=whole_brain_training_engine）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: training_trigger_scheduler
+  python_path: common.L4_0_engines.training.whole_brain.training_trigger_scheduler
+  class_name: TrainingTriggerScheduler
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=training_trigger_scheduler）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: global_scheduler
+  python_path: common.L4_0_engines.training.whole_brain.global_scheduler
+  class_name: GlobalScheduler
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=global_scheduler）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: phase_loss_dispatcher
+  python_path: common.L4_0_engines.training.whole_brain.unified_phase_patch
+  class_name: PhaseLossDispatcher
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=phase_loss_dispatcher）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: vocab_growth_hook
+  python_path: common.L4_0_engines.training.whole_brain.vocab_growth_hook
+  class_name: VocabGrowthHook
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=vocab_growth_hook）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: weight_governance_hook
+  python_path: common.L4_0_engines.training.whole_brain.weight_governance_hook
+  class_name: WeightGovernanceHook
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=weight_governance_hook）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: loss_components_base
+  python_path: common.L4_0_engines.training.strategies.loss_components.base
+  class_name: LossComponentRegistry
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=loss_components_base）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: vision_recon_loss
+  python_path: common.L4_0_engines.training.strategies.loss_components.vision_recon
+  class_name: VisionReconLoss
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=vision_recon_loss）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: audio_recon_loss
+  python_path: common.L4_0_engines.training.strategies.loss_components.audio_recon
+  class_name: AudioReconLoss
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=audio_recon_loss）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: sensory_recon_loss
+  python_path: common.L4_0_engines.training.strategies.loss_components.sensory_recon
+  class_name: SensoryReconLoss
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=sensory_recon_loss）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: snn_gradient_bridge_loss
+  python_path: common.L4_0_engines.training.strategies.loss_components.snn_gradient_bridge
+  class_name: SNNGradientBridgeLoss
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=snn_gradient_bridge_loss）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: touch_recon_loss
+  python_path: common.L4_0_engines.training.strategies.loss_components.touch_recon
+  class_name: TouchReconLoss
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=touch_recon_loss）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: memory_plasticity_loss
+  python_path: common.L4_0_engines.training.strategies.loss_components.memory_plasticity
+  class_name: MemoryPlasticityLoss
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=memory_plasticity_loss）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: memory_sequence_distill_loss
+  python_path: common.L4_0_engines.training.strategies.loss_components.memory_sequence_distill
+  class_name: MemorySequenceDistillLoss
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=memory_sequence_distill_loss）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: consciousness_gating_loss
+  python_path: common.L4_0_engines.training.strategies.loss_components.consciousness_gating
+  class_name: ConsciousnessGatingLoss
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=consciousness_gating_loss）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: neurotransmitter_reg_loss
+  python_path: common.L4_0_engines.training.strategies.loss_components.neurotransmitter_reg
+  class_name: NeurotransmitterRegLoss
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=neurotransmitter_reg_loss）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: attention_distill_loss
+  python_path: common.L4_0_engines.training.strategies.loss_components.attention_distill
+  class_name: AttentionDistillLoss
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=attention_distill_loss）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: knowledge_graph_evolution_loss
+  python_path: common.L4_0_engines.training.strategies.loss_components.knowledge_graph_evolution
+  class_name: KnowledgeGraphEvolutionLoss
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=knowledge_graph_evolution_loss）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: multimodal_joint_loss_component
+  python_path: common.L4_0_engines.training.strategies.loss_components.multimodal_joint_loss
+  class_name: MultimodalJointLossComponent
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=multimodal_joint_loss）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: whole_brain_self_supervised
+  python_path: common.L4_0_engines.training.whole_brain.self_supervised_component
+  class_name: WholeBrainSelfSupervisedComponent
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=self_supervised_learning）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: whole_brain_data_buffer
+  python_path: common.L4_0_engines.training.whole_brain.whole_brain_data_buffer
+  class_name: WholeBrainDataBuffer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=data_buffer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: shared_latent_space
+  python_path: common.L3_0_base.base.trainer.brain_region_base
+  class_name: SharedLatentSpace
+  module_type: data_bus
+  description: >-
+    [P1057 主干·active·设施] 跨脑区中间张量数据总线（类级 Dict[str, Tensor] 缓存，0 个
+    nn.Parameter，非可训练共享权重）。角色=张量读写总线，不是权重共享组件；P1055 §4.6 已核实
+    其 set/get/clear/keys 类方法与 0 参数事实。被 joint_training_strategy 以 requires 引用。
+  layer: 3
+  aliases:
+  - SharedLatentSpace
+  brain_region: association
+  auto_registered: false
+  concept: latent_data_bus
+  route: route_two_active
+  role: infra_data_bus
+  status: active
+  provides:
+  - shared_latent_read_write
+  consumers:
+  - joint_training_strategy
+  evidence:
+  - P1055 §4.6 类级 Dict 数据总线/0 nn.Parameter 取证

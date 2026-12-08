@@ -1,0 +1,64 @@
+# ═══════════════════════════════════════════════════════════
+#  天道系统 — 故障恢复剧本 (recovery/recovery_plan)
+#
+#  与现有 backup_manager (UnifiedBackupOrchestrator) 挂载点配对,
+#  声明系统崩溃后的分级恢复步骤与快照策略。
+#
+#  恢复级别:
+#    L1 soft    : 重启失败模块 (不影响其他)
+#    L2 partial : 回滚到最近权重快照 + 重启子系统
+#    L3 full    : 全系统回滚到完整快照 + 按 _system_mount 顺序重启
+#
+#  加载: tiandao.L2_0_tools.recovery_loader (待实现) / 由 backup_manager 消费
+# ═══════════════════════════════════════════════════════════
+
+_meta:
+  layer: "governance/recovery"
+  description: "分级故障恢复剧本 — 配对 backup_manager"
+  version: "1.0"
+
+# ── 快照策略 ──
+snapshot:
+  weight_interval_s: 300        # 权重快照周期
+  full_interval_s: 3600         # 完整系统快照周期
+  retention_count: 5            # 保留最近 N 个快照
+  storage_path: "data/snapshots"
+
+# ── 分级恢复计划 ──
+recovery_levels:
+
+  - level: "L1_soft"
+    trigger: "single_module_failure"
+    steps:
+      - "detect_failed_module"
+      - "isolate_module"
+      - "restart_module"
+      - "verify_health"
+    max_attempts: 3
+    escalate_to: "L2_partial"
+
+  - level: "L2_partial"
+    trigger: "subsystem_failure"
+    steps:
+      - "pause_affected_subsystem"
+      - "restore_latest_weight_snapshot"
+      - "restart_subsystem_by_mount_order"
+      - "verify_c4_systems"
+    max_attempts: 2
+    escalate_to: "L3_full"
+
+  - level: "L3_full"
+    trigger: "system_crash"
+    steps:
+      - "load_last_full_snapshot"
+      - "verify_snapshot_integrity"
+      - "restart_all_by_system_mount"
+      - "run_verify_integration"
+    max_attempts: 1
+    escalate_to: "manual_intervention"
+
+# ── 恢复后校验 ──
+post_recovery_checks:
+  - "config_validation"
+  - "c4_systems_import"
+  - "import_side_effects"

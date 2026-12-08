@@ -1,0 +1,119 @@
+training_components_register:
+  jepa_encoder:
+    module_path: common.L4_1_models.cognitive.jepa.world_model.jepa_encoder
+    class_name: JEPAEncoder
+    init_kwargs:
+      visual_dim: 512
+      embedding_dim: 256
+    is_nn_module: true
+  spiking_cnn:
+    module_path: common.L4_1_models.snn.architectures.spiking_cnn
+    class_name: SpikingCNN
+    init_kwargs:
+      num_classes: 10
+      adaptive: false
+    is_nn_module: true
+  spiking_rnn:
+    module_path: common.L4_1_models.snn.architectures.spiking_rnn
+    class_name: SpikingRNN
+    init_kwargs:
+      input_size: 16
+      hidden_size: 32
+      output_size: 8
+      adaptive: false
+    is_nn_module: true
+  hierarchical_jepa:
+    module_path: common.L4_1_models.cognitive.jepa.world_model.hierarchical.world.model
+    class_name: HierarchicalJEPAWorldModel
+    # [维度对齐] 上游训练批次 visual_obs 到达宽度为 256（生产日志 mat1=Bx256），
+    # 编码器首层 in_features 须对齐 256；原无参构造走 JEPAConfig 默认 visual_dim=512，
+    # 导致 mat1(Bx256) 与 Linear(512,*) 错配。此处配置对齐，不改模型结构/训练逻辑。
+    init_kwargs:
+      visual_dim: 256
+    is_nn_module: true
+  ssm:
+    module_path: common.L4_1_models.cognitive.selective.state.space
+    class_name: SelectiveStateSpace
+    init_kwargs:
+      d_model: 128
+      d_state: 16
+      d_conv: 4
+    is_nn_module: true
+  moe:
+    module_path: common.L4_1_models.transformer.mix.of.experts
+    class_name: MixtureOfExperts
+    init_kwargs:
+      input_dim: 128
+      hidden_dim: 256
+      output_dim: 128
+      num_experts: 4
+      top_k: 2
+    is_nn_module: true
+  freq_decoder:
+    module_path: common.L4_1_models.cognitive.wave.frequency_fluctuation
+    class_name: FrequencyFluctuationDecoder
+    init_kwargs:
+      hidden_size: 512
+      num_frequency_bands: 8
+    is_nn_module: true
+  concept_graph:
+    module_path: common.L4_1_models.multimodal.concept.graph.integration
+    class_name: ConceptGraphIntegration
+    init_kwargs:
+      concept_dim: 128
+      hidden_dim: 256
+      num_concepts: 100
+    is_nn_module: true
+  brain_fluid_orchestrator:
+    module_path: common.L4_1_models.snn.brain.fluid.orchestrator
+    class_name: BrainFluidOrchestrator
+    init_kwargs:
+      entity_dim: 64
+      state_dim: 128
+      relation_dim: 32
+    is_nn_module: true
+  meta_modulator:
+    module_path: common.L3_0_base.models_cognitive.meta.learning_modulator
+    class_name: MetaLearningModulator
+    init_kwargs: {}
+    is_nn_module: false
+  reflection_engine:
+    # [P494 修复] 原 module_path=common.L3_0_base.models_cognitive.reflection_engine / class_name=ReflectionEngine
+    # 均为错误（模块存在但无该属性）。实际标准实现 TransformerReflectionEngine 位于
+    # common.L4_1_models.transformer.reflection.closed.loop（central_registry 亦注册 reflection_engine -> TransformerReflectionEngine）。
+    module_path: common.L4_1_models.transformer.reflection.closed.loop
+    class_name: TransformerReflectionEngine
+    init_kwargs: {}
+    is_nn_module: false
+  causal_inference:
+    module_path: common.L4_1_models.reasoning.causal_inference
+    class_name: CausalInference
+    init_kwargs: {}
+    is_nn_module: false
+  delta_updater:
+    module_path: common.L4_0_engines.infra.updates.delta_updater
+    class_name: DeltaUpdater
+    init_kwargs: {}
+    is_nn_module: false
+  iit_system:
+    module_path: common.L3_0_base.models_cognitive.iit_integration
+    class_name: CognitiveMatrixIIT
+    init_kwargs: {}
+    is_nn_module: false
+  bp_learner:
+    module_path: common.L4_1_models.cognitive.online.intent.learner
+    class_name: OnlineIntentLearner
+    init_kwargs: {}
+    is_nn_module: false
+  vc_bridge:
+    module_path: common.L4_1_models.cognitive.visual.cognitive.bridge
+    class_name: _vc_bridge_factory
+    init_kwargs: {}
+    is_nn_module: false
+  # [ss_fix2 阻塞1] verified 标签读取桥接组件（非可训练）；train_step 经
+  # VerifiedLabelBridgeP72Mixin 消费其 train 子集，不另起训练器。
+  verified_label_reader:
+    module_path: common.L5_0_core.annotation.verified_reader
+    class_name: VerifiedLabelReader
+    init_kwargs: {}
+    is_nn_module: false

@@ -1,0 +1,95 @@
+_meta:
+  shard: '139'
+  key: common.L5_1_system.initializer
+  page:
+  total: 8
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: config_loader
+  python_path: common.L5_1_system.initializer.config_loader
+  class_name: L5SystemConfigLoader
+  module_type: submodule
+  description: ConfigLoader 模块
+  layer: 5
+  aliases:
+  - ConfigLoader
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: module_discovery
+  python_path: common.L5_1_system.initializer.discovery.module_discovery
+  class_name: ModuleDiscoveryL552
+  module_type: submodule
+  description: ModuleDiscovery 模块
+  layer: 5
+  aliases:
+  - ModuleDiscovery
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: error_handler
+  python_path: common.L5_1_system.initializer.error_handler
+  class_name: ErrorHandler
+  module_type: submodule
+  description: ErrorHandler 模块
+  layer: 5
+  aliases:
+  - ErrorHandler
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: system_initializers
+  python_path: common.L5_1_system.initializer.initializers
+  class_name: SystemInitializers
+  module_type: submodule
+  description: SystemInitializers 模块
+  layer: 5
+  aliases:
+  - SystemInitializers
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: instance_factory
+  python_path: common.L5_1_system.initializer.instance_factory
+  class_name: InstanceFactory
+  module_type: submodule
+  description: InstanceFactory 模块
+  layer: 5
+  aliases:
+  - InstanceFactory
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: lifecycle_manager
+  python_path: common.L5_1_system.initializer.lifecycle_manager
+  class_name: LifecycleManager
+  module_type: submodule
+  description: LifecycleManager 模块
+  layer: 5
+  aliases:
+  - LifecycleManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: dependency_resolver
+  python_path: common.L5_1_system.initializer.resolver.dependency_resolver
+  class_name: DependencyResolver
+  module_type: submodule
+  description: DependencyResolver 模块
+  layer: 5
+  aliases:
+  - DependencyResolver
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: module_discovery_l517
+  python_path: common.L5_1_system.initializer.discovery.discovery
+  class_name: ModuleDiscoveryL517
+  module_type: submodule
+  description: ModuleDiscoveryL517 模块
+  layer: 5
+  aliases:
+  - ModuleDiscoveryL517
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly

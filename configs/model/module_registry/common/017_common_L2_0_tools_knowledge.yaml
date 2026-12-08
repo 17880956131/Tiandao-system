@@ -1,0 +1,16 @@
+_meta:
+  shard: '017'
+  key: common.L2_0_tools.knowledge
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L5_0_core.core.kg_loader
+  python_path: common.L2_0_tools.knowledge.graph.kg_loader
+  module_type: submodule
+  description: KG批量加载器—3源KG文件扫描+加载+批量实体/关系注入(878三元组/828实体)到知识图谱实例
+  parent_id: tiandao.L5_0_core
+  brain_region: association
+  class_name: kg_loader
+  layer: 2
+  status: infra_sink

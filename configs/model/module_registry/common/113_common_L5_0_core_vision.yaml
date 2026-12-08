@@ -1,0 +1,47 @@
+_meta:
+  shard: '113'
+  key: common.L5_0_core.vision
+  page:
+  total: 4
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: tri_source_aligner
+  python_path: common.L5_0_core.vision.cognitive.closed.loop.perception
+  class_name: TriSourceAligner
+  module_type: submodule
+  description: TriSourceAligner 模块
+  layer: 5
+  aliases:
+  - TriSourceAligner
+  brain_region: vision
+  auto_registered: true
+  status: infra_sink
+- module_id: vision_base
+  python_path: common.L5_0_core.vision.base
+  class_name: VisionBase
+  module_type: submodule
+  description: VisionBase 模块
+  layer: 5
+  aliases:
+  - VisionBase
+  brain_region: vision
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L5_0_core_vision_cognitive_bridge_pipeline
+  python_path: _UNAVAILABLE_bridge_pipeline
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: unavailable
+  deprecated: true
+  brain_region: vision
+  class_name: bridge_pipeline
+  layer: 5
+- module_id: common_L5_0_core_vision_yolo_chain_pipeline
+  python_path: _UNAVAILABLE_chain_pipeline
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: unavailable
+  deprecated: true
+  brain_region: vision
+  class_name: chain_pipeline
+  layer: 5

@@ -1,0 +1,45 @@
+# L5 实时数字人服务 — 端到端实时闭环装配配置（断点 c）
+# 定位：把本地 LLM think 回调、实时口型服务、既有语音闭环(STT/TTS)、VRM 渲染窗
+#       串成一条实时状态流；取代 avatar_window 的 demo 模式。
+# 硬约束：配置驱动 L8（缺段/缺键 → 代码内置缺省，软失败绝不崩）；
+#         模型名/音色/口型规则分别复用既有 realtime_llm / realtime_lip_sync /
+#         avatar_shell 配置，本文件不重复声明模型名。
+
+version: '1.0'
+description: 实时数字人装配：听→想→说(口型随语音)→VRM 渲染，键盘打断
+
+realtime_avatar:
+  enabled: true
+
+  # ── 启停开关 ──
+  startup:
+    preheat_llm: true        # 启动时预热本地 LLM 常驻（规避冷启动卡顿）
+    start_voice_loop: true   # 启动 STT/TTS 语音闭环
+    show_window: true         # 显示 VRM 渲染窗
+
+  # ── 复用既有组件配置（组合引用，不重复其内部规则）──
+  references:
+    llm_config: "realtime_llm"          # 本地 Ollama think 回调（模型名在此）
+    lip_sync_config: "realtime_lip_sync"  # 中文口型 → VRM 嘴部 morph
+    avatar_shell_config: "avatar_shell"   # VRM 资产/窗口几何/配色/眨眼/基础 morph
+
+  # ── 语音闭环 ──
+  voice_loop:
+    tts_rate: 150             # TTS 语速（基础值，可被音色参数覆盖）
+    echo_gate_delay: 0.5      # 说完后延迟(秒)再打开回声门恢复监听
+    enable_ser: false         # 本期轻量闭环不加载 SER 情感编码器（省内存）
+
+  # ── 窗口 / 轮询（覆盖 avatar_shell 同名项；缺省继承）──
+  window:
+    poll_interval_ms: 150      # morph 轮询周期(毫秒)
+
+  # ── 打断（本期仅键盘打断；无 AEC，不提供声学抢话）──
+  interrupt:
+    enabled: true
+    esc_key: "Escape"         # 停止本轮 TTS + 复位口型 + 回声门回 listening
+    alt_keys: ["Space"]       # 可选附加打断键；置空列表则不绑定
+
+  # ── 证据采集 ──
+  evidence:
+    dir: "docs/validation/evidence/P1036_realtime_avatar"
+    screenshot: "realtime_avatar_offscreen.png"

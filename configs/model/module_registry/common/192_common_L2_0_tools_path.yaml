@@ -1,0 +1,23 @@
+_meta:
+  shard: '192'
+  key: common.L2_0_tools.path
+  page: null
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L2_0_tools_path_manager
+  python_path: common.L2_0_tools.path.manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: manager
+  layer: 2
+- module_id: common_L2_0_tools_path_registry
+  python_path: common.L2_0_tools.path.registry
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: registry
+  layer: 2

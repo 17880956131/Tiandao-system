@@ -1,0 +1,47 @@
+# 统一世界模型配置
+
+model_type: "unified"
+name: "UnifiedWorldModel"
+version: "1.0.0"
+latent_dim: 256
+hidden_dim: 512
+max_history_size: 1000
+
+algorithms:
+  optical_flow: "farneback"
+  physics: "fluid"
+  diffusion: "simple_noise"
+  recurrent: "lstm"
+
+# 组件配置
+components:
+  optical_flow:
+    algorithm: "farneback"
+    params:
+      pyr_scale: 0.5
+      levels: 3
+      winsize: 15
+      iterations: 3
+      poly_n: 5
+      poly_sigma: 1.2
+  
+  physics_engine:
+    solver_type: "fluid"
+    grid_size: [64, 64]
+    dt: 0.01
+    parameters:
+      viscosity: 0.01
+      density: 1.0
+  
+  diffusion_predictor:
+    latent_dim: 256
+    hidden_dim: 512
+    diffusion_steps: 10
+    device: "cpu"
+  
+  recurrent_memory:
+    input_dim: 256
+    hidden_dim: 512
+    num_layers: 1
+    memory_size: 100
+    device: "cpu"

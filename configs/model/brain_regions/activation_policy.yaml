@@ -1,0 +1,73 @@
+# -*- coding: utf-8 -*-
+# [P418 Phase 3] 动态脑区激活策略（2026-09-30）
+# 配置名（自动扫描注册）: model_brain_regions_activation_policy
+# 三件事：
+#   1. 任务类型识别（关键词打分 → 任务类型）
+#   2. 按需激活脑区（task_type → active_regions，决定输入模态门控）
+#   3. 脑区懒加载登记（region_defaults.load_on_demand，供 T4 装配层权重懒加载参考）
+_meta:
+  name: activation_policy
+  description: 动态脑区激活策略（P418 Phase 3：任务类型识别 + 按需激活 + 懒加载登记）
+  date: 2026-09-30
+
+# 总开关（默认关 = 零回归；开启后推理按任务类型门控输入模态）
+enabled: false
+
+# 未匹配任何任务类型时的默认行为
+default_task: general
+default_active_regions: [language]
+
+task_types:
+  - id: vision_query
+    keywords: [这是什么, 图片, 图像, 照片, 识别, 看到, 视频, 画面]
+    active_regions: [language, vision]
+  - id: audio_query
+    keywords: [听到, 声音, 音频, 音乐, 听, 播报, 说话]
+    active_regions: [language, auditory]
+  - id: memory_recall
+    keywords: [上次, 以前, 之前, 记得, 回忆, 历史, 刚才, 当初]
+    active_regions: [language, memory]
+  - id: planning
+    keywords: [规划, 计划, 方案, 安排, 决策, 步骤, 怎么做, 流程, 路线]
+    active_regions: [language, reasoning, memory]
+  - id: knowledge_qa
+    keywords: [什么是, 为什么, 怎么, 谁, 哪里, 多少, 原理, 原因, 区别, 比较]
+    active_regions: [language, knowledge]
+  - id: casual_chat
+    keywords: [你好, 谢谢, 再见, 天气, 吃饭, 早安, 晚安, 哈哈]
+    active_regions: [language]
+
+# 脑区资源登记（load_on_demand=True = 非激活时权重不参与/可卸载）
+region_defaults:
+  language:  {load_on_demand: false, note: 常驻（推理主脑区）}
+  vision:    {load_on_demand: true}
+  auditory:  {load_on_demand: true}
+  memory:    {load_on_demand: true}
+  knowledge: {load_on_demand: true}
+  reasoning: {load_on_demand: true}
+
+# [P430 A4] 推理预算分配（门塔特）：任务类型 → 计算预算档
+# 纯声明式（enabled:false 零回归）；未来消费方按 task_type 读取档位做难度分级路由：
+#   low=最小激活+零精修；medium=标准激活+单轮精修；high=全量激活+多轮精修
+difficulty_tiers:
+  - id: low
+    description: 简单任务（闲聊/问候）——最小激活 + 单轮输出
+    task_types: [casual_chat]
+    active_regions: [language]
+    max_refine_rounds: 0
+  - id: medium
+    description: 常规任务——标准激活集 + 单轮精修
+    task_types: [knowledge_qa, memory_recall, audio_query, vision_query]
+    active_regions: [language, knowledge, memory, auditory, vision]
+    max_refine_rounds: 1
+  - id: high
+    description: 复杂任务（规划/决策）——全量激活 + 多轮精修
+    task_types: [planning]
+    active_regions: [language, reasoning, memory, knowledge, vision]
+    max_refine_rounds: 2
+
+# 输入模态门控：上下文参数 → 需要激活的脑区
+# 激活脑区不包含对应脑区时，该模态上下文不注入模型（省编码器前向）
+modal_gate:
+  sensory_context: [vision]
+  audio_context: [auditory]

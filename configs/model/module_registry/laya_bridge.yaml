@@ -1,0 +1,12 @@
+# Laya 决策桥接组件注册（P414 方案 A）
+# ============================================
+
+laya_decision_bridge:
+  file: "src/common/L4_0_engines/training/learning_tree/laya_bridge.py"
+  class: "LayaDecisionBridge"
+  provides: ["laya_decision_bridge", "laya_frozen_encoder"]
+  requires: ["cross_architecture_projection", "decision_engine"]
+  brain_region: learning
+  status: active
+  description: "Laya frozen ModernBERT encoder + 投影 + DecisionEngine 桥接（外部特征提取路线）"
+  created: "2026-09-28"

@@ -1,0 +1,20 @@
+_meta:
+  shard: '005'
+  key: tiandao.constants
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L1_0_definitions.constants
+  python_path: common.L1_0_definitions.constants
+  module_type: core
+  description: 常量库 — Layer 1 纯数据, 43常量+5枚举+SNN默认参数+训练超参+系统常量, 所有层可安全引用
+  aliases:
+  - 常量库
+  - Constants
+  - tiandao.constants
+  brain_region: association
+  class_name: constants
+  layer: 4
+  deprecated: true
+  status: infra_sink

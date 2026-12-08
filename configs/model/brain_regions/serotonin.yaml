@@ -1,0 +1,20 @@
+component:
+  module_id: serotonin_stabilizer
+  python_path: common.L4_1_models.neural.neurotransmitter_systems
+  class_name: SerotoninStabilizer
+  description: 5-羟色胺稳定器 - 情绪基线调节
+  brain_region: serotonin
+  trainable: true
+  trainable_component: true
+params:
+  emotion_dim: 8
+  baseline: 0.4
+  reuptake_rate: 0.08
+wiring:
+  input_sources:
+  - emotion_state
+  - cognitive_state
+  output_targets:
+  - serotonin_signal
+training:
+  learning_rate: 0.0001

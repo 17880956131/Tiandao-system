@@ -1,0 +1,376 @@
+# 天道系统全局配置
+# 覆盖顺序: 环境变量 > 本文件 > 代码默认值
+
+# Phase2 并行初始化超时（秒，顶层键）— [2026-11-07 N5] 实测 Phase C _run_post_init()
+# 总耗时 9m38s（17:00:16→17:09:54，含 ConfigIntegrator 扫 1434 类、module_registry
+# 234 片/2764 模块、PhysicalDataTrainer 扫 207294 文件、RealtimeTrainingData 累计
+# 1,069,647 行语料、model_registry 注册 13 模型）。360s 必假超时，后台 daemon 线程
+# 不死继续跑完，主线程回退串行重跑 post_init → 两套 post_init 并发 4 分钟。
+# 抬至 900s 覆盖 578s Phase C + 322s 余量；join 在线程结束时提前返回，不阻塞满 900s。
+phase2_timeout: 900
+
+# ═══════════════════════════════════════════════
+# 服务器/网络
+# ═══════════════════════════════════════════════
+server:
+  host: "0.0.0.0"
+  port: 7860
+  cors_origins: ["*"]
+
+client_api:
+  base_url: "http://localhost:5000"
+
+# ═══════════════════════════════════════════════
+# 模型维度 (配置驱动 — 禁止代码硬编码 d_model/hidden_dim/num_heads)
+# ═══════════════════════════════════════════════
+model_dimensions:
+  default_d_model: 512
+  default_hidden_dim: 256
+  default_num_heads: 8
+  fusion_dim: 256
+  entity_dim: 64
+  state_dim: 128
+  relation_dim: 32
+
+# ═══════════════════════════════════════════════
+# SNN 脉冲神经网络
+# ═══════════════════════════════════════════════
+snn:
+  lif_tau: 20.0
+  lif_v_thresh: 1.0
+  lif_refractory: 5.0
+
+# ═══════════════════════════════════════════════
+# 认知循环阈值
+# ═══════════════════════════════════════════════
+cognitive:
+  loop:
+    max_iterations: 50
+    drift_abort_threshold: 0.7
+    pixel_threshold: 0.15
+    hash_diff_threshold: 0.5
+    seq_dist_threshold: 8
+  concept_hardening:
+    stabilizing_threshold: 25
+    decay_critical_threshold: 0.10
+    max_concepts: 5000
+  liquid_bridge:
+    lif_threshold: 0.5
+    max_weight: 1.0
+    min_weight: -1.0
+
+# ═══════════════════════════════════════════════
+# 超时配置
+# ═══════════════════════════════════════════════
+timeouts:
+  network_default: 30
+  web_fetch: 10
+  task_execution: 15
+  graceful_shutdown: 5.0
+  plugin_default: 30
+
+# ═══════════════════════════════════════════════
+# Agent/消息
+# ═══════════════════════════════════════════════
+agent:
+  repeat_threshold: 3
+  max_message_length: 50000
+  compact_threshold: 0.90
+
+# ═══════════════════════════════════════════════
+# 自我改进
+# ═══════════════════════════════════════════════
+self_improvement:
+  idle_seconds: 1800
+
+# ═══════════════════════════════════════════════
+# 编排器时间参数
+# ═══════════════════════════════════════════════
+orchestrator_timing:
+  warmup_delay_s: 10
+  memory_preload_delay_s: 15
+  weight_watcher_interval_s: 1
+
+# ═══════════════════════════════════════════════
+# 摄像头
+# ═══════════════════════════════════════════════
+camera:
+  default_width: 320
+  default_height: 240
+  default_fps: 15
+  max_index: 5
+  # [2026-11-10] 黑帧阈值：此前 pool.py:837 / xpu_inference_worker.py:146 一直吃代码默认值 6.0，
+  # 从未在配置文件显式声明。此处补成真配置，值保持 6.0 不变（禁止下调）。
+  black_frame_std: 6.0
+  # [P502-v10i] 多摄像头统筹：显式指定打开路数（空=动态扫描全部可用 idx）
+  camera_ids: []
+  # [路由修复] 把首个成功出帧的物理相机镜像到遗留 camera/rgb 通道（同一真实帧，不合成）。
+  # 回退: 置 false 即恢复“非 0 路只进 camera/rgb/{idx}”原行为。
+  legacy_primary_mirror: true
+  # 多路聚合配置（MultiCameraFusion——窗口对齐各路最新帧 → 统一帧包推送 merged）
+  multi_fusion:
+    enabled: true
+    sync_window_ms: 50
+    output_topic: camera/rgb/merged
+    min_quality: 0.6
+    min_sources: 2
+  # 模型第一视角分屏渲染（MultiCameraView——每路识别/理解分屏显示到虚拟屏画布）
+  multi_camera_view:
+    enabled: true
+    interval_s: 2.0
+    enable_detection: true
+  # ──────────────────────────────────────────────
+  # [2026-11-10] 昼夜分时摄像头切换（UnifiedHardwarePool 侧）
+  #   白天用 DSHOW 普通摄像头，夜间用 RTSP 监控器。
+  #   切换发生在 pool._capture_loop 巡检中，先关后开，单路活跃。
+  #   worker 读同一配置键判断时段，夜间不得继续持有 dshow 句柄。
+  # ──────────────────────────────────────────────
+  schedule:
+    enabled: false             # [2026-11-10] 暂缓启用：夜间源 192.168.123.100:554 整段网段不可达
+                               #   本机实测仅 192.168.1.108 / 192.168.0.100，192.168.123.1 网关 554 亦 Timeout。
+                               #   留 true 会使每晚 19:00-07:00 进 degraded、无任何视觉帧（训练断流 8 小时）。
+                               #   机制已实现并实测通过（commit ce4b9f5e），网络恢复后仅需改回 true 即生效。
+    day_window:
+      start: "07:00"           # 白天开始（本地时间 24h 制）
+      end: "19:00"             # 白天结束
+    night_window:
+      start: "19:00"           # 夜间开始
+      end: "07:00"             # 夜间结束（跨午夜）
+    day_source:
+      kind: dshow               # dshow / rtsp
+      index: 0                  # dshow 索引
+    night_source:
+      kind: rtsp
+      url: "rtsp://admin:15907845a@192.168.8.103:554/stream2"  # 与 device_manager.yaml:143 同源，改一处须改两处；[2026-11-11] DHCP 换 IP：192.168.123.100 → 192.168.8.103
+    patrol_interval_s: 60        # pool 多久检查一次时间窗是否变化
+    fail_policy: degraded        # 夜间源不可达时：degraded（停止出帧+告警），禁止静默回落 dshow
+    verify:
+      max_attempts: 3            # 新句柄校验失败后回退上一可用源
+
+# ═══════════════════════════════════════════════
+# 联网网关 (详细配置见 configs/services/web_gateway.yaml)
+# ═══════════════════════════════════════════════
+web_gateway:
+  default_profile: default    # default|learning|low_traffic|offline
+  reasoning_first: true       # 推理优先: 遇到未知先推理, 不够再联网
+
+perception:
+  # [P907§十二 P563节流] 摄像头主循环 2.0→4.0s、音频 3.0→5.0s：降低感知前向频率压瞬峰，
+  # 不伤真实数据采集（仍采真实摄像头帧/触摸板，仅降频）。回滚条件：训练数据新鲜度告警。
+  camera_eye_interval_s: 4.0
+  audio_perception_interval_s: 5.0
+  hardware_pool_fps: 15
+  # [P563] 无物理摄像头（虚拟模式）时的真实视觉训练源：
+  # 优先 P761 后台桌面截图预编码槽（capture_screen 真实截屏，非合成）；
+  # local_image_dir 为可选兜底（空目录=关闭，仅真实图片文件）。
+  # 禁假不变：randn/噪声/合成帧仍由 pool.py / camera_eye 拒绝逻辑拦截，此处不放行。
+  # precook_max_age_s=30.0：CameraEye 感知间隔受 P515 任务降帧/意识反馈动态放大
+  # （实测最大空档 ~21s），5s 新鲜度致槽频繁过期→视觉训练间歇性跳过；30s 容忍慢刷新
+  # （帧仍为真实截屏内容，仅内容新鲜度放宽，非合成帧）。tick 每拍重读本配置，改后即生效。
+  p563_vision_real_source:
+    # [方案A 2026-11-16] 总开关置 false：无真实摄像头机器禁用一切屏幕/桌面捕获
+    # （P761槽/capture_screen/dxcam/mss 全路径返回空帧），消除主进程原生 GDI/COM
+    # access violation。视觉训练降级为跳过（该输入本就为无效虚拟源）。有真实
+    # 摄像头/RTSP 时改回 true 即恢复。
+    enabled: false
+    # [R8-B 2026-10-27] 优先真实摄像头缓冲：RTSP 帧持续推入 CAMERA_EYE._frame_buffer
+    # （camera/rgb 订阅，禁假闸门豁免，R8 调研实证帧恒可用）。开启后 P563 视觉步与
+    # P879-14 图文对齐吃真实摄像头帧（非桌面截图）——摄像头数据进训练的最短闭环。
+    prefer_camera_buffer: true
+    precook_max_age_s: 30.0
+    # [P761] 独立 p761-precook 线程固定刷新间隔（秒），不乘 P515 perceive 降帧 scale；
+    # 4s 固定 → 8s 神经 tick 读取时槽龄 ≤12s，远小于 max_age 30s，槽恒新鲜。
+    # [P907§十二] P761 预取间隔 4s→8s：降低截图编码频率压瞬峰（帧仍为真实截屏，仅降频）
+    precook_interval_s: 8.0
+    local_image_dir: ""
+    local_image_ext: ["png", "jpg", "jpeg", "bmp"]
+
+# [P907§十二] 全脑装配开关：false=跳过 Phase BrainSoul.awaken()（2733组件不实例化）。
+# bootstrap_core P895-c 已跳过第一次；此处跳过第二入口避免 brain_fluid 530M 重复实例化。
+# 降级代价：全脑认知缺席（P895-c 既有路径），感知/推理链仍可用。回滚=true 恢复全脑装配。
+whole_brain:
+  awaken_in_phases: false
+  # [P907§十三] P895-c 装配前判据 delta 配置化（P363）——原 bootstrap_core 硬编码 0.16
+  # 系"双入口皆觉醒、无 offload"历史值；现第二入口已关 + offload，按 awaken 开关选 delta：
+  #   awaken_full_delta_pct：awaken_in_phases=true 时用（双入口可物化2733组件，保留历史防护）
+  #   assembly_delta_pct：awaken_in_phases=false 时用（实测/反推增量，禁拍脑袋）。
+  # assembly_delta_pct=0.10 依据（m 轮实测校准，非初估）：pre-awaken used=57.0%（协调器 15:17:24
+  # 准入行）→ post-awaken used=67.0%（装配后护栏 15:17:36 实测）→ 真实增量=10%。此时预检据
+  # 57%+10%=67%>65% 准确预测击穿，与装配后护栏独立实测 67%>65% 互证——判据参数与实现已对齐。
+  # 红线语义不变：仍判"预估装配后 >65% 则拒"。（初估 5% 系凭对象数量推断，实测修正为 10%。）
+  awaken_full_delta_pct: 0.16
+  assembly_delta_pct: 0.10
+  # [P907§十二] brain_fluid_orchestrator 530M≈2.1GB 参数 offload：装配完成后释放参数内存，
+  # runtime_orchestrator tick 首次调用 crash 被异常处理捕获并标记 inactive（后续跳过）。
+  offload_brain_fluid: true
+
+training:
+  physical_trainer_interval_s: 3.0
+  learn_orchestrator_interval_s: 5.0
+  perception_bridge_interval_s: 5.0
+  task_engine_interval_s: 5.0
+  unified_interval_s: 5.0
+
+models:
+  default_vision_model: "yolov8n"
+  yolo_weights_dir: "data/models/yolo/weights"
+  config_file_list:
+    - "configs/systems/integration/module_integration.yaml"
+    - "configs/common/plugins/plugins.yaml"
+
+# ═══════════════════════════════════════════════
+# 全链编排阶段 (SystemOrchestrator)
+# ═══════════════════════════════════════════════
+orchestrator:
+  phases:
+    - name: path_health_check
+      enabled: true
+    - name: memory_preload
+      enabled: true
+    - name: weight_scan
+      enabled: true
+    - name: core_init
+      enabled: true
+    - name: weight_inject
+      enabled: true
+    - name: training_start
+      enabled: true
+    - name: stream_server
+      enabled: true
+    - name: weight_watcher
+      enabled: true
+    - name: consciousness
+      enabled: true
+    # [P494 三十六轮] trunk 管道进入装配白名单（原不在 phases → 永不装配 → 视频感知注入✗）。
+    # 依赖排序：trunk_init 在 video_perception 前装配。
+    - name: trunk_init
+      enabled: true
+    - name: video_perception
+      enabled: true
+      settings:
+        source_type: desktop
+        use_camera: false
+  # [P457] 异步并行初始化 — 复用 ParallelInitSorter 把无依赖阶段并行执行
+  # enabled=false 时退回串行（与原行为完全一致）；独立阶段必须写入 parallel_groups，
+  # 每个 group 内的阶段必须相互独立（无数据依赖、写不同属性），否则禁止并行。
+  parallel_init:
+    enabled: false  # 2026-10-08 临时关闭：并发加载太多组件导致 XPU 崩溃
+    max_workers: 1  # 串行加载，减少并发
+    parallel_groups:
+      - - memory_preload
+        - weight_scan
+  # [P861] 心跳遥测落盘 — 防"死因不可考"：tiandao.log 被新实例整体覆盖时，
+  # 心跳文件（data/states/heartbeat.jsonl）独立保留，崩溃后死因可溯。
+  heartbeat:
+    enabled: true          # 关闭则完全不写心跳文件
+    interval_sec: 10       # 时间驱动：每 N 秒写一行心跳（不依赖 tick 频率——循环体含 think 前向）
+  # [P1023-P3-fix] 认知前向异步化 — think 是 531M 参数 CPU 前向（实测单次可 >400s），
+  # 同步执行会把调度循环卡死（tick 停摆 → tick_age>180s → orchestrator_ready=false）。
+  # 异步化后 run_forever 只调度不等待（单 worker + in-flight 防重入 + 单槽结果队列），
+  # 结果由主循环 drain 后交既有 _vl_voice_drive/_vl_sediment 消费（不丢）。
+  # enabled=false 回滚同步旧行为（仅调试/对比；同步时 think 长跑会阻塞 tick）。
+  cognitive_async:
+    enabled: true
+    # [P1035 §24] 周期派发闸门：每 N tick 派发一次全脑信息流前向；0 = 停止周期派发，
+    # 只保留配置驱动的 periodic_stages 管道（cognitive_matrix_assembly.yaml）。
+    # 依据 py-spy 实测：该 worker 占 26.9% CPU（531M 参数 CPU 前向，单次 >400s），
+    # 与 T1 六层（1.2%）抢同一批核，是「三代并存」的 CPU 代价。需要周期前向时改回 3。
+    dispatch_every: 0
+
+# ═══════════════════════════════════════════════
+# 统一训练组件注册
+# ═══════════════════════════════════════════════
+unified_training:
+  components:
+    - attr: cognitive_system
+      alias: model
+      lr: 0.0005
+      priority: 60
+    - attr: knowledge_graph
+      alias: knowledge_graph
+      lr: 0.0003
+      priority: 50
+    - attr: hierarchical_jepa
+      alias: world_model
+      lr: 0.0005
+      priority: 70
+    - attr: jepa_encoder
+      alias: jepa_encoder
+      lr: 0.0005
+      priority: 50
+    - attr: meta_modulator
+      alias: meta_modulator
+      lr: 0.0001
+      priority: 40
+    - attr: ssm
+      alias: ssm
+      lr: 0.0003
+      priority: 50
+    - attr: moe
+      alias: moe
+      lr: 0.0003
+      priority: 50
+    - attr: spiking_cnn
+      alias: spiking_cnn
+      lr: 0.0001
+      priority: 30
+    - attr: spiking_rnn
+      alias: spiking_rnn
+      lr: 0.0001
+      priority: 30
+    - attr: reflection_engine
+      alias: reflection
+      lr: 0.0001
+      priority: 30
+    - attr: freq_decoder
+      alias: freq_decoder
+      lr: 0.0003
+      priority: 40
+    - attr: causal_inference
+      alias: causal_inference
+      lr: 0.0003
+      priority: 50
+    - attr: delta_updater
+      alias: delta_updater
+      lr: 0.0001
+      priority: 30
+    - attr: concept_graph
+      alias: concept_graph
+      lr: 0.0003
+      priority: 40
+    - attr: brain_fluid_orchestrator
+      alias: brain_fluid
+      lr: 0.0001
+      priority: 30
+    - attr: iit_system
+      alias: iit_system
+      lr: 0.0003
+      priority: 40
+    - attr: bp_learner
+      alias: bp_learner
+      lr: 0.0005
+      priority: 60
+    - attr: vc_bridge
+      alias: vc_bridge
+      lr: 0.0003
+      priority: 40
+    - attr: complete_trainer
+      alias: complete_trainer
+      lr: 0.0005
+      priority: 70
+
+paths:
+  config_dir: "configs"
+  data_dir: "data"
+  weights_dir: "data/weights"
+  logs_dir: "logs"
+  client_web_dir: "client/web"
+  system_mount: "configs/model/layers/layer6_runtime/_system_mount.yaml"
+  task_pipeline: "configs/services/pipelines/task_pipeline.yaml"
+  device_manager: "configs/common/hardware/device_manager.yaml"
+  web_gateway: "configs/services/web_gateway.yaml"
+  training_core: "configs/training_core.json"
+  model_registry: "configs/common/registries/model_registry.yaml"
+  memory_distiller: "configs/model/memory/memory_distiller.yaml"
+
+tesseract_path: '${PROGRAM_FILES}\Tesseract-OCR\tesseract.exe'  # 避免硬编码Windows路径

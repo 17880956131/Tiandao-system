@@ -1,0 +1,47 @@
+_meta:
+  shard: '052'
+  key: tiandao.L2_0_tools.communication
+  page:
+  total: 4
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L4_0_engines.infra.distributed.compute.orchestrator
+  python_path: common.L4_0_engines.infra.distributed.compute.orchestrator
+  module_type: submodule
+  description: distributed compute 模块
+  parent_id: tiandao.L2_0_tools.communication
+  brain_region: association
+  class_name: distributed_compute
+  layer: 4
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.distributed.global_compute
+  python_path: common.L4_0_engines.infra.distributed.global_compute
+  module_type: submodule
+  description: global compute network 模块
+  parent_id: tiandao.L2_0_tools.communication
+  brain_region: association
+  class_name: global_compute_network
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: _UNAVAILABLE_federated_bridge
+  python_path: _UNAVAILABLE_federated_bridge
+  module_type: submodule
+  description: federated bridge 模块
+  parent_id: tiandao.L2_0_tools.communication
+  brain_region: association
+  class_name: federated_bridge
+  layer: 4
+  deprecated: true
+  status: unavailable
+- module_id: common.L2_0_tools.communication.messaging.unified.service.bus
+  python_path: common.L2_0_tools.communication.messaging.unified.service.bus
+  module_type: submodule
+  description: unified service bus 模块
+  parent_id: tiandao.L2_0_tools.communication
+  brain_region: association
+  class_name: unified_service_bus
+  layer: 2
+  deprecated: true
+  status: infra_sink

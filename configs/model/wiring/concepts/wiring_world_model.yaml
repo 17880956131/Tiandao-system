@@ -1,0 +1,918 @@
+concept: 世界模型
+total_files: 44
+total_classes: 65
+duplicate_pairs:
+- class: WorldModelState
+  similarity: 1.0
+  file_a: common/L1_0_definitions/types/cognitive/unified/world/model_pkg/types.py
+  file_b: common/L1_0_definitions/types/world/model/types.py
+  layer_a: L1
+  layer_b: L1
+- class: MultiModalWorldModel
+  similarity: 1.0
+  file_a: systems/tiandao/L4_0_engines/language/multimodal/transformer.py
+  file_b: systems/tiandao/L5_2_services/multimodal_transformer/core.py
+  layer_a: L4
+  layer_b: L5
+- class: _WorldModelBridge
+  similarity: 1.0
+  file_a: systems/tiandao/L4_0_engines/pipelines/infra/scheduler.py
+  file_b: systems/tiandao/L5_2_services/pipeline/scheduler/bridges.py
+  layer_a: L4
+  layer_b: L5
+files:
+- file: common/L1_0_definitions/types/cognitive/unified/world/model_pkg/types.py
+  module: common.L1_0_definitions.types.cognitive.unified.world.model_pkg.types
+  layer: L1
+  classes:
+  - name: WorldModelState
+    bases:
+    - Enum
+    method_count: 0
+    methods: []
+  imports: []
+- file: common/L1_0_definitions/types/world/model/types.py
+  module: common.L1_0_definitions.types.world.model.types
+  layer: L1
+  classes:
+  - name: WorldModelState
+    bases:
+    - Enum
+    method_count: 0
+    methods: []
+  imports: []
+- file: common/L1_0_definitions/types/world/model/variant.py
+  module: common.L1_0_definitions.types.world.model.variant
+  layer: L1
+  classes:
+  - name: WorldModelVariant
+    bases:
+    - Enum
+    method_count: 0
+    methods: []
+  imports: []
+- file: common/L2_0_tools/communication/networking/oss_connector.py
+  module: common.L2_0_tools.communication.networking.oss_connector
+  layer: L2
+  classes:
+  - name: OSSWorldModel
+    bases:
+    - ToolBase
+    method_count: 13
+    methods:
+    - __init__
+    - get_current_state
+    - simulate
+    - verify_prediction
+    - update
+    - predict
+    - forward
+    - rollout
+  imports:
+  - common.L2_0_tools.tools_core.tool_base
+  - common.L1_0_definitions.constants.path_constants
+- file: common/L2_0_tools/plugins/plugin/nvidia/world/model.py
+  module: common.L2_0_tools.plugins.plugin.nvidia.world.model
+  layer: L2
+  classes:
+  - name: NvidiaWorldModelCore
+    bases:
+    - BaseModule
+    method_count: 6
+    methods:
+    - __init__
+    - is_loaded
+    - load_from_checkpoint
+    - encode_to_latent
+    - decode_from_latent
+    - autoregressive_rollout
+  - name: NvidiaWorldModelPlugin
+    bases:
+    - AlgorithmPlugin
+    - IWorldModel
+    method_count: 20
+    methods:
+    - __init__
+    - initialize
+    - execute
+    - health_check
+    - on_learn
+    - predict
+    - update
+    - step
+  imports:
+  - common.L3_0_base
+  - common.L3_0_base.base.plugin
+  - common.L2_0_tools.event_bus
+  - common.L1_0_definitions.types.core_types
+  - systems.tiandao.L4_1_models.world_model.core.interface
+- file: common/L2_0_tools/training/optimization/engine.py
+  module: common.L2_0_tools.training.optimization.engine
+  layer: L2
+  classes:
+  - name: WorldModelAccelerator
+    bases:
+    - ToolBase
+    method_count: 8
+    methods:
+    - __init__
+    - precompute_operators
+    - compute_adaptive_mask
+    - apply_diffusion
+    - adapt_timestep
+    - downsample_optical_flow
+    - upsample_field
+    - get_stats
+  imports:
+  - common.L2_0_tools.tools_core.tool_base
+- file: common/L3_0_base/base/model/interface.py
+  module: common.L3_0_base.base.model.interface
+  layer: L3
+  classes:
+  - name: IWorldModel
+    bases:
+    - IModel
+    method_count: 3
+    methods:
+    - predict
+    - simulate
+    - get_prediction_horizon
+  imports: []
+- file: common/L3_0_base/base/world/model.py
+  module: common.L3_0_base.base.world.model
+  layer: L3
+  classes:
+  - name: WorldModelConfig
+    bases: []
+    method_count: 2
+    methods:
+    - to_dict
+    - from_dict
+  - name: WorldModelState
+    bases: []
+    method_count: 2
+    methods:
+    - to_numpy
+    - copy
+  - name: WorldModelObservation
+    bases: []
+    method_count: 1
+    methods:
+    - shape
+  - name: WorldModelPrediction
+    bases: []
+    method_count: 1
+    methods:
+    - has_trajectory
+  - name: WorldModelTrainingResult
+    bases: []
+    method_count: 0
+    methods: []
+  - name: AbstractWorldModel
+    bases:
+    - ABC
+    method_count: 5
+    methods:
+    - predict
+    - learn
+    - get_state
+    - set_state
+    - get_status
+  - name: BaseWorldModel
+    bases:
+    - Module
+    method_count: 10
+    methods:
+    - __init__
+    - _build_encoder
+    - encode
+    - predict_dynamics
+    - step
+    - train_step
+    - _compute_train_loss
+    - initialize
+  imports: []
+- file: common/L3_0_base/models_cognitive/functional/interface.py
+  module: common.L3_0_base.models_cognitive.functional.interface
+  layer: L3
+  classes:
+  - name: WorldModelInterface
+    bases:
+    - CoreFunctionalModule
+    method_count: 1
+    methods:
+    - __init__
+  imports:
+  - common.L3_0_base
+  - common.L3_0_base.base.world.model
+- file: common/L3_0_base/models_cognitive/jepa/base_encoder.py
+  module: common.L3_0_base.models_cognitive.jepa.base_encoder
+  layer: L3
+  classes:
+  - name: BaseJEPAEncoder
+    bases:
+    - BaseModule
+    method_count: 6
+    methods:
+    - __init__
+    - encode
+    - predict
+    - get_latent_dim
+    - forward
+    - latent_dim
+  imports:
+  - common.L3_0_base
+- file: common/L3_0_base/models_cognitive/world_model/simplified.py
+  module: common.L3_0_base.models_cognitive.world_model.simplified
+  layer: L3
+  classes:
+  - name: SimplifiedWorldModel
+    bases:
+    - BaseWorldModel
+    method_count: 7
+    methods:
+    - __init__
+    - decode
+    - step
+    - _compute_train_loss
+    - predict_sequence
+    - save_model
+    - load_model
+  - name: FastWorldModel
+    bases:
+    - BaseWorldModel
+    method_count: 4
+    methods:
+    - __init__
+    - encode
+    - step
+    - set_inference_mode
+  imports:
+  - common.L3_0_base
+- file: common/L3_0_base/models_cognitive/world_model/unified.py
+  module: common.L3_0_base.models_cognitive.world_model.unified
+  layer: L3
+  classes:
+  - name: UnifiedWorldModelEnhanced
+    bases:
+    - WorldModelMixin
+    - BaseModule
+    method_count: 5
+    methods:
+    - __init__
+    - simulate
+    - get_prediction_horizon
+    - reset
+    - shutdown
+  imports:
+  - common.L3_0_base
+  - systems.tiandao.L4_1_models.cognitive.unified.world.model_pkg
+  - systems.tiandao.L4_1_models.cognitive.unified.world.model_pkg.world_core
+  - systems.tiandao.L4_1_models.cognitive.unified.world.model_pkg
+  - systems.tiandao.L4_1_models.cognitive.unified.world.model_pkg.world_core
+- file: systems/tiandao/L4_0_engines/cognitive/loop.py
+  module: systems.tiandao.L4_0_engines.cognitive.loop
+  layer: L4
+  classes:
+  - name: WorldModelSimulator
+    bases:
+    - BaseModule
+    method_count: 8
+    methods:
+    - __init__
+    - imagine
+    - _encode_canvas
+    - _predict_action_effect
+    - _decode_to_canvas
+    - _action_to_vector
+    - _hash_array
+    - stats
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L4_0_engines/language/multimodal/transformer.py
+  module: systems.tiandao.L4_0_engines.language.multimodal.transformer
+  layer: L4
+  classes:
+  - name: MultiModalWorldModel
+    bases:
+    - Module
+    method_count: 2
+    methods:
+    - __init__
+    - forward
+  imports:
+  - common.L4_1_models.hilbert.consciousness_space
+  - systems.tiandao.L4_0_engines.language.tokenizer.tokenizer
+  - systems.tiandao.L4_0_engines.modeling.model.main_model_singleton
+- file: systems/tiandao/L4_0_engines/pipelines/infra/adapters.py
+  module: systems.tiandao.L4_0_engines.pipelines.infra.adapters
+  layer: L4
+  classes:
+  - name: WorldModelDictWrapper
+    bases:
+    - BaseModule
+    method_count: 11
+    methods:
+    - __init__
+    - simulate
+    - predict
+    - forward
+    - rollout
+    - run
+    - verify_prediction
+    - verify
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L4_0_engines/pipelines/infra/scheduler.py
+  module: systems.tiandao.L4_0_engines.pipelines.infra.scheduler
+  layer: L4
+  classes:
+  - name: _WorldModelBridge
+    bases: []
+    method_count: 4
+    methods:
+    - get_current_state
+    - simulate
+    - verify_prediction
+    - update
+  imports:
+  - common.L3_0_base
+  - common.L1_0_definitions.constants.path_constants
+  - systems.tiandao.L4_1_models.cognitive.knowledge_graph
+  - systems.tiandao.L4_0_engines.pipelines.infra.preprocessor
+- file: systems/tiandao/L4_0_engines/research/sana/world/opt/optimizer.py
+  module: systems.tiandao.L4_0_engines.research.sana.world.opt.optimizer
+  layer: L4
+  classes:
+  - name: SanaWorldModelOptimizer
+    bases:
+    - BaseModule
+    method_count: 6
+    methods:
+    - __init__
+    - optimized_predict
+    - _estimate_uncertainty
+    - get_last_weights
+    - reset
+    - stats
+  imports:
+  - common.L3_0_base
+  - systems.tiandao.L4_0_engines.research.sana.world.opt.world
+  - systems.tiandao.L4_0_engines.research.sana.world.opt.world
+- file: systems/tiandao/L4_0_engines/vision/factory.py
+  module: systems.tiandao.L4_0_engines.vision.factory
+  layer: L4
+  classes:
+  - name: VisionFactory
+    bases:
+    - BaseModule
+    method_count: 12
+    methods:
+    - __init__
+    - create
+    - register_variant
+    - list_variants
+    - _register_builtins
+    - _lazy_import
+    - _make_base
+    - _make_simplified
+  - name: StubWorldModelWorld
+    bases:
+    - BaseModule
+    method_count: 10
+    methods:
+    - __init__
+    - predict
+    - learn
+    - get_state
+    - set_state
+    - get_status
+    - encode
+    - step
+  imports:
+  - common.L3_0_base
+  - common.L1_0_definitions.types.world.model.variant
+  - common.L3_0_base.base.world.model
+  - common.L3_0_base.models_cognitive.world_model.simplified
+  - common.L3_0_base.models_cognitive.world_model.unified
+- file: systems/tiandao/L4_0_engines/vision/calibration/bridge.py
+  module: systems.tiandao.L4_0_engines.vision.calibration.bridge
+  layer: L4
+  classes:
+  - name: WorldModelCalibrationBridge
+    bases:
+    - BaseModule
+    method_count: 8
+    methods:
+    - __init__
+    - calibrate
+    - apply_to_world_model
+    - verify_digital_twin_consistency
+    - _compute_alignment_matrix
+    - _compute_calibration_consistency
+    - _detect_trajectory_drift
+    - get_statistics
+  imports:
+  - common.L3_0_base
+  - systems.tiandao.L4_0_engines.world.physics.constrained.learner
+- file: systems/tiandao/L4_1_models/base/model_interface.py
+  module: systems.tiandao.L4_1_models.base.model_interface
+  layer: L4
+  classes:
+  - name: IWorldModel
+    bases:
+    - IModel
+    method_count: 0
+    methods: []
+  imports: []
+- file: systems/tiandao/L4_1_models/base/registry/model_registry.py
+  module: systems.tiandao.L4_1_models.base.registry.model_registry
+  layer: L4
+  classes:
+  - name: StubWorldModel
+    bases:
+    - IWorldModel
+    method_count: 7
+    methods:
+    - initialize
+    - predict
+    - simulate
+    - get_prediction_horizon
+    - process
+    - get_status
+    - shutdown
+  imports: []
+- file: systems/tiandao/L4_1_models/cognitive/engine/pde.py
+  module: systems.tiandao.L4_1_models.cognitive.engine.pde
+  layer: L4
+  classes:
+  - name: PDEWorldModel
+    bases:
+    - BaseModule
+    method_count: 5
+    methods:
+    - __init__
+    - set_solver
+    - step
+    - add_obstacle
+    - visualize
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L4_1_models/cognitive/jepa/world_model/jepa_encoder.py
+  module: systems.tiandao.L4_1_models.cognitive.jepa.world_model.jepa_encoder
+  layer: L4
+  classes:
+  - name: JEPAEncoder
+    bases:
+    - Module
+    method_count: 5
+    methods:
+    - __init__
+    - _initialize_weights
+    - forward
+    - encode_batch
+    - get_embedding_norm
+  - name: LightweightJEPAEncoder
+    bases:
+    - Module
+    method_count: 3
+    methods:
+    - __init__
+    - _initialize_weights
+    - forward
+  - name: MultiModalJEPAEncoder
+    bases:
+    - Module
+    method_count: 2
+    methods:
+    - __init__
+    - forward
+  imports: []
+- file: systems/tiandao/L4_1_models/cognitive/jepa/world_model/jepa_predictor.py
+  module: systems.tiandao.L4_1_models.cognitive.jepa.world_model.jepa_predictor
+  layer: L4
+  classes:
+  - name: JEPAPredictor
+    bases:
+    - Module
+    method_count: 4
+    methods:
+    - __init__
+    - _initialize_weights
+    - forward
+    - predict_sequence
+  - name: HierarchicalJEPAPredictor
+    bases:
+    - Module
+    method_count: 3
+    methods:
+    - __init__
+    - forward
+    - predict_hierarchical_sequence
+  imports: []
+- file: systems/tiandao/L4_1_models/cognitive/jepa/world_model/hierarchical/world/model.py
+  module: systems.tiandao.L4_1_models.cognitive.jepa.world_model.hierarchical.world.model
+  layer: L4
+  classes:
+  - name: HierarchicalJEPAWorldModel
+    bases:
+    - Module
+    method_count: 9
+    methods:
+    - __init__
+    - forward
+    - _integrate_cognitive
+    - predict_sequence
+    - compute_jepa_loss
+    - get_embedding_dim
+    - get_action_dim
+    - get_visual_dim
+  imports: []
+- file: systems/tiandao/L4_1_models/cognitive/unified/world/model_pkg/world_core.py
+  module: systems.tiandao.L4_1_models.cognitive.unified.world.model_pkg.world_core
+  layer: L4
+  classes:
+  - name: WorldModelMixin
+    bases:
+    - BaseModule
+    method_count: 7
+    methods:
+    - init_world
+    - initialize
+    - observe
+    - predict
+    - act
+    - get_status
+    - shutdown
+  imports:
+  - common.L1_0_definitions.types.cognitive.unified.world.model_pkg.types
+  - common.L3_0_base
+- file: systems/tiandao/L4_1_models/cognitive/video/stream/processor.py
+  module: systems.tiandao.L4_1_models.cognitive.video.stream.processor
+  layer: L4
+  classes:
+  - name: WorldModelSequenceInjector
+    bases:
+    - BaseModule
+    method_count: 7
+    methods:
+    - __init__
+    - _normalize_projection
+    - inject_sequence
+    - _resize_latent
+    - _update_attention_weights
+    - predict_next_state
+    - get_sequence_summary
+  imports:
+  - common.L3_0_base
+  - common.L2_0_tools.training.learn_orchestrator
+- file: systems/tiandao/L4_1_models/transformer/cognitive/system/with/transformer.py
+  module: systems.tiandao.L4_1_models.transformer.cognitive.system.with.transformer
+  layer: L4
+  classes:
+  - name: MockWorldModel
+    bases:
+    - BaseModule
+    method_count: 4
+    methods:
+    - __init__
+    - set_language_parameters
+    - step
+    - get_state_vector
+  imports:
+  - common.L3_0_base
+  - common.L1_0_definitions.constants.path.constants.v2
+  - systems.tiandao.L4_1_models.transformer.variants.language_hub
+  - systems.tiandao.L4_0_engines.modeling.weights.registry
+- file: systems/tiandao/L4_1_models/world_model/component_set/cognitive/causal/reasoning.py
+  module: systems.tiandao.L4_1_models.world_model.component_set.cognitive.causal.reasoning
+  layer: L4
+  classes:
+  - name: CausalWorldModel
+    bases:
+    - BaseCognitiveComponent
+    method_count: 6
+    methods:
+    - __init__
+    - _initialize_weights
+    - predict
+    - counterfactual_predict
+    - _vector_to_dict
+    - _dict_to_vector
+  imports: []
+- file: systems/tiandao/L4_1_models/world_model/component_set/cognitive/self/supervised/trainer.py
+  module: systems.tiandao.L4_1_models.world_model.component_set.cognitive.self.supervised.trainer
+  layer: L4
+  classes:
+  - name: JEPATrainer
+    bases:
+    - BaseCognitiveComponent
+    method_count: 4
+    methods:
+    - __init__
+    - compute_loss
+    - train_step
+    - get_training_stats
+  - name: WorldModelPreTrainer
+    bases:
+    - BaseModule
+    method_count: 5
+    methods:
+    - __init__
+    - train_epoch
+    - get_trainer
+    - save_checkpoint
+    - load_checkpoint
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L4_1_models/world_model/component_set/integration/ensemble/integrator.py
+  module: systems.tiandao.L4_1_models.world_model.component_set.integration.ensemble.integrator
+  layer: L4
+  classes:
+  - name: WorldModelIntegrator
+    bases:
+    - BaseModule
+    method_count: 7
+    methods:
+    - __init__
+    - setup_output_ensemble
+    - setup_energy_ensemble
+    - average_parameters
+    - initialize_new_model
+    - predict
+    - get_recommendation
+  imports:
+  - common.L3_0_base
+  - common.L3_0_base
+  - common.L3_0_base.base.model.ensemble
+- file: systems/tiandao/L4_1_models/world_model/component_set/perception/jepa/encoder.py
+  module: systems.tiandao.L4_1_models.world_model.component_set.perception.jepa.encoder
+  layer: L4
+  classes:
+  - name: PerceptionJEPAEncoder
+    bases:
+    - BasePerceptionComponent
+    method_count: 9
+    methods:
+    - __init__
+    - _initialize_weights
+    - process
+    - encode
+    - _encode_to_distribution
+    - _sample
+    - _conv_block
+    - _batch_norm
+  - name: PerceptionJEPAPredictor
+    bases:
+    - BasePerceptionComponent
+    method_count: 5
+    methods:
+    - __init__
+    - _initialize_weights
+    - predict
+    - _forward_layer
+    - _relu
+  - name: PerceptionJEPAEncoderPredictor
+    bases:
+    - BasePerceptionComponent
+    method_count: 4
+    methods:
+    - __init__
+    - process
+    - encode
+    - predict
+  imports: []
+- file: systems/tiandao/L4_1_models/world_model/core/factory.py
+  module: systems.tiandao.L4_1_models.world_model.core.factory
+  layer: L4
+  classes:
+  - name: WorldModelFactory
+    bases:
+    - BaseModule
+    method_count: 5
+    methods:
+    - register
+    - unregister
+    - list_available_models
+    - create
+    - create_from_config
+  - name: WorldModelBuilder
+    bases:
+    - BaseModule
+    method_count: 10
+    methods:
+    - __init__
+    - with_type
+    - with_dimensions
+    - with_prediction_horizon
+    - with_device
+    - with_physics_engine
+    - with_component
+    - with_config
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L4_1_models/world_model/models/simplified.py
+  module: systems.tiandao.L4_1_models.world_model.models.simplified
+  layer: L4
+  classes:
+  - name: SimplifiedWorldModel
+    bases:
+    - Module
+    - IWorldModel
+    method_count: 16
+    methods:
+    - __init__
+    - _build_network
+    - encode
+    - decode
+    - predict_dynamics
+    - predict
+    - update
+    - step
+  - name: FastWorldModel
+    bases:
+    - SimplifiedWorldModel
+    method_count: 3
+    methods:
+    - __init__
+    - predict
+    - set_inference_mode
+  imports: []
+- file: systems/tiandao/L4_1_models/world_model/models/specialized.py
+  module: systems.tiandao.L4_1_models.world_model.models.specialized
+  layer: L4
+  classes:
+  - name: VisionWorldModel
+    bases:
+    - BaseWorldModel
+    method_count: 5
+    methods:
+    - __init__
+    - _init_components
+    - predict
+    - update
+    - _resize_state
+  - name: AlignedWorldModel
+    bases:
+    - BaseWorldModel
+    method_count: 6
+    methods:
+    - __init__
+    - _init_components
+    - add_model
+    - remove_model
+    - predict
+    - update
+  - name: PDEWorldModel
+    bases:
+    - BaseWorldModel
+    method_count: 4
+    methods:
+    - __init__
+    - _init_components
+    - predict
+    - update
+  imports: []
+- file: systems/tiandao/L4_1_models/world_model/models/unified.py
+  module: systems.tiandao.L4_1_models.world_model.models.unified
+  layer: L4
+  classes:
+  - name: UnifiedWorldModel
+    bases:
+    - BaseWorldModel
+    method_count: 7
+    methods:
+    - __init__
+    - _init_components
+    - predict
+    - _fused_prediction
+    - _resize_to_latent
+    - update
+    - _resize_state
+  imports: []
+- file: systems/tiandao/L4_1_models/world_model/models/closed/loop/world/model.py
+  module: systems.tiandao.L4_1_models.world_model.models.closed.loop.world.model
+  layer: L4
+  classes:
+  - name: WorldModelMessage
+    bases: []
+    method_count: 0
+    methods: []
+  - name: ClosedLoopWorldModel
+    bases:
+    - BaseWorldModel
+    method_count: 17
+    methods:
+    - __init__
+    - _init_all_components
+    - _connect_components
+    - predict
+    - _closed_loop_step
+    - _update_jepa_from_physics
+    - _send_message
+    - plan_with_energy
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L4_1_models/world_model/models/lecun/world/model.py
+  module: systems.tiandao.L4_1_models.world_model.models.lecun.world.model
+  layer: L4
+  classes:
+  - name: LecunWorldModel
+    bases:
+    - BaseWorldModel
+    method_count: 12
+    methods:
+    - __init__
+    - _init_components
+    - predict
+    - _jepa_prediction
+    - plan
+    - compute_intrinsic_reward
+    - train_step
+    - _resize_to_latent
+  - name: JEPAWorldModel
+    bases:
+    - BaseWorldModel
+    method_count: 4
+    methods:
+    - __init__
+    - _init_components
+    - predict
+    - _resize_state
+  imports: []
+- file: systems/tiandao/L4_1_models/world_model/models/repr/world/model.py
+  module: systems.tiandao.L4_1_models.world_model.models.repr.world.model
+  layer: L4
+  classes:
+  - name: RepresentationWorldModelCore
+    bases:
+    - BaseModule
+    method_count: 12
+    methods:
+    - __init__
+    - predict
+    - rollout
+    - _normalize_latent
+    - _compute_dynamic_weights
+    - _estimate_uncertainty
+    - learn_from_error
+    - get_params
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L4_1_models/world_model/pe/field/world/model.py
+  module: systems.tiandao.L4_1_models.world_model.pe.field.world.model
+  layer: L4
+  classes:
+  - name: PEFieldWorldModel
+    bases:
+    - BaseModule
+    method_count: 8
+    methods:
+    - __init__
+    - predict
+    - predict_field_at_time
+    - pde_residual
+    - optimize_initial_condition
+    - fit
+    - _wave_residual
+    - get_statistics
+  imports:
+  - common.L3_0_base
+  - systems.tiandao.L4_1_models.transformer.pe.field.mlp
+- file: systems/tiandao/L5_2_services/multimodal_transformer/core.py
+  module: systems.tiandao.L5_2_services.multimodal_transformer.core
+  layer: L5
+  classes:
+  - name: MultiModalWorldModel
+    bases:
+    - Module
+    method_count: 2
+    methods:
+    - __init__
+    - forward
+  imports: []
+- file: systems/tiandao/L5_2_services/multimodal_transformer/types.py
+  module: systems.tiandao.L5_2_services.multimodal_transformer.types
+  layer: L5
+  classes:
+  - name: WorldModelOutput
+    bases: []
+    method_count: 0
+    methods: []
+  imports: []
+- file: systems/tiandao/L5_2_services/pipeline/scheduler/bridges.py
+  module: systems.tiandao.L5_2_services.pipeline.scheduler.bridges
+  layer: L5
+  classes:
+  - name: _WorldModelBridge
+    bases: []
+    method_count: 4
+    methods:
+    - get_current_state
+    - simulate
+    - verify_prediction
+    - update
+  imports:
+  - common.L1_0_definitions.constants.path_constants
+  - systems.tiandao.L4_1_models.cognitive.knowledge_graph
+  - systems.tiandao.L5_0_core.pipeline_preprocessor

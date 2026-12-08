@@ -1,0 +1,31 @@
+_meta:
+  shard: '208'
+  key: common.L5_2_services.multimodal
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L5_2_services_multimodal_fusion_gate
+  python_path: common.L5_2_services.multimodal.fusion.gate
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: multimodal
+  class_name: gate
+  layer: 5
+- module_id: text_decoder
+  python_path: common.L5_2_services.multimodal.decoder
+  class_name: TextDecoder
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=text_decoder）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: decoder_factory
+  python_path: common.L5_2_services.multimodal.decoder_factory
+  class_name: DecoderFactory
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=decoder_factory）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

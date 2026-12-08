@@ -1,0 +1,456 @@
+# ═══════════════════════════════════════════════════════════
+# 天道系统 — 组件层配置注册表
+# ═══════════════════════════════════════════════════════════
+#
+# 本文件是所有已改造 nn.Module 组件的可训练层配置注册表。
+# 每个组件的 layer_config 从此文件读取，替代源代码中的硬编码默认配置。
+# 与 cognitive_matrix_assembly.yaml 联动：assembly 定义"有哪些组件"，此文件定义"怎么训练"。
+#
+# 原则：
+# - 禁止硬编码层结构 → 全部由此配置驱动
+# - 训练配置与组件注册分离 → 修改训练不影响组件定义
+# - 四分离兼容 → 可训练参数配置属于"参数分离"层
+# ═══════════════════════════════════════════════════════════
+
+version: "1.0"
+
+# ── 感觉编码器 ──────────────────────────────────────────
+vision_encoder:
+  trainable_layers:
+    - name: feature_projection
+      type: Linear
+      args:
+        in_features: ${feature_dim}
+        out_features: ${feature_dim}
+    - name: feature_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${feature_dim}
+
+real_time_vision_encoder:
+  trainable_layers:
+    - name: feature_projection
+      type: Linear
+      args:
+        in_features: ${feature_dim}
+        out_features: ${feature_dim}
+    - name: feature_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${feature_dim}
+    - name: feature_gate
+      type: Linear
+      args:
+        in_features: ${feature_dim}
+        out_features: ${feature_dim}
+
+# ── 核心认知矩阵 ────────────────────────────────────────
+cognitive_matrix_core:
+  trainable_layers:
+    - name: state_projection
+      type: Linear
+      args:
+        in_features: ${state_dim}
+        out_features: ${state_dim}
+    - name: state_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${state_dim}
+
+multimodal_cognitive_matrix:
+  trainable_layers:
+    - name: state_projection
+      type: Linear
+      args:
+        in_features: ${total_dim}
+        out_features: ${state_dim}
+    - name: attention_query
+      type: Linear
+      args:
+        in_features: ${state_dim}
+        out_features: ${state_dim}
+    - name: state_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${state_dim}
+
+multimodal_fusion:
+  strategy_configs:
+    attention:
+      - name: query_proj
+        type: Linear
+        args:
+          in_features: ${hidden_dim}
+          out_features: ${hidden_dim}
+      - name: key_proj
+        type: Linear
+        args:
+          in_features: ${hidden_dim}
+          out_features: ${hidden_dim}
+      - name: value_proj
+        type: Linear
+        args:
+          in_features: ${hidden_dim}
+          out_features: ${hidden_dim}
+      - name: output_proj
+        type: Linear
+        args:
+          in_features: ${hidden_dim}
+          out_features: ${output_dim}
+    gate:
+      - name: gate
+        type: Linear
+        args:
+          in_features: ${hidden_dim}
+          out_features: 1
+      - name: output_proj
+        type: Linear
+        args:
+          in_features: ${hidden_dim}
+          out_features: ${output_dim}
+    concatenate:
+      - name: projection
+        type: Linear
+        args:
+          in_features: ${concat_dim}
+          out_features: ${output_dim}
+    mlp:
+      - name: fusion_net_fc1
+        type: Linear
+        args:
+          in_features: ${mlp_input_dim}
+          out_features: ${hidden_dim}
+      - name: fusion_net_relu
+        type: ReLU
+        args: {}
+      - name: fusion_net_fc2
+        type: Linear
+        args:
+          in_features: ${hidden_dim}
+          out_features: ${output_dim}
+
+# ── 反馈学习 ────────────────────────────────────────────
+feedback_learning_system:
+  trainable_layers:
+    - name: policy_head
+      type: Linear
+      args:
+        in_features: ${cognitive_dim}
+        out_features: ${action_dim}
+    - name: value_head
+      type: Linear
+      args:
+        in_features: ${cognitive_dim}
+        out_features: 1
+
+# ── 希尔伯特意识空间 ────────────────────────────────────
+hilbert_consciousness_space:
+  # 核心算法参数（哈密顿量）已在 __init__ 中直接注册为 Parameter
+  # 可选的额外层，通过 layer_config 注入
+  trainable_layers: []
+
+# ── 液态神经元 ──────────────────────────────────────────
+horizontal_liquid_neurons:
+  trainable_layers:
+    - name: cross_modal_projection
+      type: Linear
+      args:
+        in_features: ${input_dim}
+        out_features: ${hidden_dim}
+    - name: integration_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${hidden_dim}
+
+vertical_liquid_neurons:
+  trainable_layers:
+    - name: vertical_projection
+      type: Linear
+      args:
+        in_features: ${input_dim}
+        out_features: ${hidden_dim}
+    - name: depth_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${hidden_dim}
+    - name: prediction_head
+      type: Linear
+      args:
+        in_features: ${hidden_dim}
+        out_features: ${hidden_dim}
+
+liquid_cognitive_bridge:
+  trainable_layers:
+    - name: bridge_projection
+      type: Linear
+      args:
+        in_features: ${input_dim}
+        out_features: ${hidden_dim}
+    - name: bridge_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${hidden_dim}
+
+liquid_coordination_engine:
+  trainable_layers:
+    - name: coordination_projection
+      type: Linear
+      args:
+        in_features: ${input_dim}
+        out_features: ${hidden_dim}
+    - name: coordination_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${hidden_dim}
+
+# ── 强化学习 ────────────────────────────────────────────
+ppo_agent:
+  trainable_layers:
+    - name: shared_encoder
+      type: Linear
+      args:
+        in_features: ${state_dim}
+        out_features: ${hidden_dim}
+    - name: actor_head
+      type: Linear
+      args:
+        in_features: ${hidden_dim}
+        out_features: ${action_dim}
+    - name: critic_head
+      type: Linear
+      args:
+        in_features: ${hidden_dim}
+        out_features: 1
+    - name: policy_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${hidden_dim}
+
+unified_rl_system:
+  trainable_layers:
+    - name: state_encoder
+      type: Linear
+      args:
+        in_features: ${state_dim}
+        out_features: ${hidden_dim}
+    - name: action_head
+      type: Linear
+      args:
+        in_features: ${hidden_dim}
+        out_features: ${action_dim}
+    - name: value_head
+      type: Linear
+      args:
+        in_features: ${hidden_dim}
+        out_features: 1
+
+intrinsic_reward_system:
+  trainable_layers:
+    - name: forward_dynamics
+      type: Linear
+      args:
+        in_features: ${state_dim}
+        out_features: ${hidden_dim}
+    - name: inverse_dynamics
+      type: Linear
+      args:
+        in_features: ${hidden_dim}
+        out_features: ${action_dim}
+    - name: reward_head
+      type: Linear
+      args:
+        in_features: ${hidden_dim}
+        out_features: 1
+
+# ── 情感/小脑/意识 ──────────────────────────────────────
+amygdala_emotion_module:
+  trainable_layers:
+    - name: emotion_projection
+      type: Linear
+      args:
+        in_features: ${input_dim}
+        out_features: ${emotion_dim}
+    - name: emotion_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${emotion_dim}
+    - name: vad_head
+      type: Linear
+      args:
+        in_features: ${emotion_dim}
+        out_features: 3
+
+cerebellum_cmac_controller:
+  trainable_layers:
+    - name: cmac_projection
+      type: Linear
+      args:
+        in_features: ${input_dim}
+        out_features: ${hidden_dim}
+    - name: cmac_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${hidden_dim}
+    - name: correction_head
+      type: Linear
+      args:
+        in_features: ${hidden_dim}
+        out_features: ${output_dim}
+
+recursive_consciousness_core:
+  trainable_layers:
+    - name: consciousness_projection
+      type: Linear
+      args:
+        in_features: ${input_dim}
+        out_features: ${hidden_dim}
+    - name: consciousness_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${hidden_dim}
+    - name: awareness_head
+      type: Linear
+      args:
+        in_features: ${hidden_dim}
+        out_features: ${output_dim}
+
+# ── 图引擎 ──────────────────────────────────────────────
+graph_engine:
+  trainable_layers:
+    - name: _edge_weight_proj
+      type: Linear
+      args:
+        in_features: ${embedding_dim}
+        out_features: 1
+    - name: _node_embedding_proj
+      type: Linear
+      args:
+        in_features: ${embedding_dim}
+        out_features: ${embedding_dim}
+
+# ── 语言生成 ────────────────────────────────────────────
+cognitive_language_generator:
+  trainable_layers:
+    - name: _context_projection
+      type: Linear
+      args:
+        in_features: 512
+        out_features: 256
+    - name: _confidence_head
+      type: Linear
+      args:
+        in_features: 256
+        out_features: 3
+
+# ── SNN 相关 ────────────────────────────────────────────
+pulse_encoder:
+  trainable_layers:
+    - name: encoding_projection
+      type: Linear
+      args:
+        in_features: ${input_dim}
+        out_features: ${hidden_dim}
+    - name: encoding_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${hidden_dim}
+
+stdp:
+  trainable_layers:
+    - name: weight_projection
+      type: Linear
+      args:
+        in_features: ${input_dim}
+        out_features: ${output_dim}
+    - name: weight_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${output_dim}
+
+# ── 睡眠巩固 ────────────────────────────────────────────
+sleep_consolidation_system:
+  trainable_layers:
+    - name: consolidation_projection
+      type: Linear
+      args:
+        in_features: ${input_dim}
+        out_features: ${hidden_dim}
+    - name: consolidation_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${hidden_dim}
+
+# ── 脑液编排器 ──────────────────────────────────────────
+brain_fluid_orchestrator:
+  trainable_layers:
+    - name: orchestrator_projection
+      type: Linear
+      args:
+        in_features: ${input_dim}
+        out_features: ${hidden_dim}
+    - name: orchestrator_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${hidden_dim}
+
+# ── 动作执行 ────────────────────────────────────────────
+action_executor:
+  trainable_layers:
+    - name: action_projection
+      type: Linear
+      args:
+        in_features: ${input_dim}
+        out_features: ${hidden_dim}
+    - name: action_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${hidden_dim}
+
+# ── 知识迁移 ────────────────────────────────────────────
+knowledge_transfer_engine:
+  trainable_layers:
+    - name: transfer_projection
+      type: Linear
+      args:
+        in_features: ${input_dim}
+        out_features: ${hidden_dim}
+    - name: transfer_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${hidden_dim}
+
+# ── 子目标发现 ──────────────────────────────────────────
+subgoal_discovery:
+  trainable_layers:
+    - name: subgoal_projection
+      type: Linear
+      args:
+        in_features: ${state_dim}
+        out_features: ${hidden_dim}
+    - name: subgoal_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${hidden_dim}
+    - name: subgoal_head
+      type: Linear
+      args:
+        in_features: ${hidden_dim}
+        out_features: ${action_dim}
+
+# ── VLA 系统 ────────────────────────────────────────────
+hybrid_vla_system:
+  trainable_layers:
+    - name: visual_projection
+      type: Linear
+      args:
+        in_features: ${input_dim}
+        out_features: ${hidden_dim}
+    - name: action_head
+      type: Linear
+      args:
+        in_features: ${hidden_dim}
+        out_features: ${output_dim}
+    - name: vla_norm
+      type: LayerNorm
+      args:
+        normalized_shape: ${hidden_dim}

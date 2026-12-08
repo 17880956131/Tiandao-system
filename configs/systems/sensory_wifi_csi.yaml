@@ -1,0 +1,18 @@
+# WiFi CSI 感知数据源 — 通用化配置（P512④ sim-to-real）
+#
+# 配置驱动（规则 P363/P372：系统级配置，禁止硬编码）。WiFiCsiSensorAdapter
+# 实例化时从此配置读取默认值；构造参数显式传入时优先。
+#
+# 数据源切换 source：
+#   sim    — 仿真占位（无真实硬件时的默认降级）
+#   file   — 真实 CSI 采集文件（npy/csv，见 source_path；Intel5300 .dat 由采集侧解析）
+#   live   — 实时网卡 CSI 流（接口预留：需 Linux + Intel5300/Atheros/Nexmon 驱动）
+#   system — 系统 WiFi 真实信号级数据（Windows netsh：当前连接 RSSI/信号/信道/频段/速率
+#             + 周边 BSSID 信号指纹；当前 Windows 环境能拿到的真实 WiFi 数据，非物理层 CSI）
+wifi_csi_sensor:
+  source: file              # 当前默认：真实 CSI 数据集（Widar3.0）；可切 sim/system/live
+  source_path: "data/csi_datasets/widar3_sample/widar3_csi_features.npy"  # 1000 条真实 Intel5300 CSI（30子载波×3天线→64维）
+  feature_dim: 64           # 输出特征维度（对齐 WiFiCsiComponent input_dim）
+  sample_rate: 20.0         # 采样率（Hz，SensorPacket 元数据）
+  scan_interval_s: 5.0      # system 数据源扫描缓存间隔（netsh 调用开销大，间隔内复用缓存）
+  bandwidth_mhz: 80.0       # 标称带宽（80MHz → 距离分辨率 1.9m，诚实标注模糊性）

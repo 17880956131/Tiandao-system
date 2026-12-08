@@ -1,0 +1,34 @@
+_meta:
+  shard: '171'
+  key: common.L5_2_services.self_optimizing
+  page:
+  total: 3
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: self_optimizing_base
+  python_path: common.L5_2_services.self_optimizing.base
+  class_name: SelfOptimizingBase
+  module_type: submodule
+  description: SelfOptimizingBase 模块
+  layer: 5
+  aliases:
+  - SelfOptimizingBase
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L5_2_services_self_optimizing_hal_core
+  python_path: common.L5_2_services.self_optimizing.hal_core
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: hal_core
+  layer: 5
+- module_id: common_L5_2_services_self_optimizing_hal_optimizer
+  python_path: common.L5_2_services.self_optimizing.hal_optimizer
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: hal_optimizer
+  layer: 5

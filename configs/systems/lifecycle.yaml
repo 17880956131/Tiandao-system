@@ -1,0 +1,49 @@
+# 统一组件生命周期管理器配置（P990/P777 收敛）
+# 加载入口：config_router.load_yaml_config("lifecycle")
+# 规则 V：不删除任何现有机制；enabled=false 时管理器旁路，回到旧路径。
+# 规则 W：工作集 > 65% 时退避/拒绝，禁止强加载。
+
+lifecycle:
+  # 统一开关：false 时 acquire 直接走 registry.create_instance（旧路径），tick 旁路
+  enabled: true
+
+  # 内存闸门（规则 W）
+  memory_gate:
+    threshold_pct: 65.0      # 系统工作集百分比阈值
+    backoff_sec: 0.5         # 超阈值后退避等待秒数
+    max_backoff_retries: 3    # 最大退避次数
+    safety_line_mb: 500      # 可用内存低于此值拒绝加载（防关机）
+
+  # offloader 段：引用现有 offload_scheduler 配置名，不重复定义阈值/pinned
+  # 生产中 offloader = system_orchestrator 懒构造的 OffloadScheduler 实例（黑盒注入）
+  offloader:
+    config_name: offload_scheduler   # 引用，不复制阈值
+    description: "P777 OffloadScheduler 黑盒注入；swap_out/swap_in/tick 方法体不变"
+
+  # 组件 lifecycle 元数据（policy/pinned/depends_on）
+  # 注意：class_path/构造参数不在此声明——走 CognitiveComponentRegistry/module_registry
+  # 此处仅声明生命周期策略，不重复实例化信息
+  components:
+    # TTS/ASR 轻量组件：destroy 策略（归零即释放）
+    real_tts:
+      policy: destroy
+      pinned: false
+      depends_on: []
+    real_asr:
+      policy: destroy
+      pinned: false
+      depends_on: []
+
+    # 大组件：offload 策略（归零走磁盘换出，不直接销毁）
+    unified_multimodal_encoder:
+      policy: offload
+      pinned: false
+      depends_on: []
+
+    # 训练组件：pinned（归零也不释放，训练状态不可丢）
+    # 注：训练组件名单实际由 offload_scheduler.yaml 的 trainable_components_config 自动并入
+    # 此处显式声明的 pinned 与 offload_scheduler 的 pinned 合并
+    spiking_cnn:
+      policy: destroy
+      pinned: false
+      depends_on: []

@@ -1,0 +1,18 @@
+_meta:
+  shard: 218_p1
+  key: common.L5_1_system.whole_brain_system
+  page: 1
+  total: 1
+  source: module_registry 增量写回（sharding.append_modules）
+modules:
+- module_id: whole_brain_system
+  python_path: common.L5_1_system.whole_brain_system
+  class_name: WholeBrainSystem
+  module_type: submodule
+  description: WholeBrainSystem 模块
+  layer: 5
+  aliases:
+  - WholeBrainSystem
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly

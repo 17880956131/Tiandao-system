@@ -1,0 +1,94 @@
+# [P344] 训练策略编排配置
+
+# 通过配置文件来编排这些训练策略，组合起来用。
+# 不同的场景可以启用不同的策略组合。
+
+# ── 基础训练组合（默认） ──
+basic_training_combo:
+  description: 基础训练组合，用于日常训练
+  enabled_strategies:
+    - whole_brain_training_step_strategy
+    - unified_language_loss_strategy
+    - basic_loss_strategy
+    - whole_brain_loss_strategy
+  parameters:
+    learning_rate: 0.001
+    batch_size: 32
+    max_grad_norm: 1.0
+
+# ── 完整训练组合（全功能） ──
+full_training_combo:
+  description: 完整训练组合，启用所有策略
+  enabled_strategies:
+    - whole_brain_training_step_strategy
+    - unified_language_loss_strategy
+    - basic_loss_strategy
+    - whole_brain_loss_strategy
+    - joint_training_strategy
+    - generational_training_strategy
+    - mtp_loss_strategy
+    - replay_training_strategy
+    - language_region_strategy
+    - train_infer_loop_strategy
+    - quantization_loop_strategy
+  parameters:
+    learning_rate: 0.0005
+    batch_size: 64
+    max_grad_norm: 1.0
+    mtp_loss_weight: 0.1
+    generational_weight: 0.05
+
+# ── 快速验证组合（轻量级） ──
+fast_validation_combo:
+  description: 快速验证组合，只启用核心策略，用于快速测试
+  enabled_strategies:
+    - whole_brain_training_step_strategy
+    - basic_loss_strategy
+  parameters:
+    learning_rate: 0.01
+    batch_size: 16
+    max_grad_norm: 0.5
+
+# ── 语言区域专项训练组合 ──
+language_focus_combo:
+  description: 语言区域专项训练组合
+  enabled_strategies:
+    - whole_brain_training_step_strategy
+    - unified_language_loss_strategy
+    - language_region_strategy
+    - mtp_loss_strategy
+  parameters:
+    learning_rate: 0.001
+    batch_size: 32
+    language_loss_weight: 1.0
+    mtp_loss_weight: 0.2
+
+# ── 多模态联合训练组合 ──
+multimodal_combo:
+  description: 多模态联合训练组合
+  enabled_strategies:
+    - whole_brain_training_step_strategy
+    - whole_brain_loss_strategy
+    - joint_training_strategy
+    - replay_training_strategy
+  parameters:
+    learning_rate: 0.0008
+    batch_size: 32
+    visual_loss_weight: 0.3
+    audio_loss_weight: 0.3
+    tactile_loss_weight: 0.2
+    language_loss_weight: 0.2
+
+# ── 世代进化训练组合 ──
+generational_evolution_combo:
+  description: 世代进化训练组合，用于模型进化
+  enabled_strategies:
+    - whole_brain_training_step_strategy
+    - generational_training_strategy
+    - quantization_loop_strategy
+  parameters:
+    learning_rate: 0.0003
+    batch_size: 128
+    ewc_weight: 0.1
+    consistency_weight: 0.05
+    diversity_weight: 0.02

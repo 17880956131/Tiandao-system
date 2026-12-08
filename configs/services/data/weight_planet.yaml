@@ -1,0 +1,15 @@
+# [P1052-同构验证批] 智命"权重星球 planet()"天道同构配置（描述性聚合，非训练、非 RL）。
+# 复用 predict_act_verify 的真实人声流与真实台账；数据目录被 .gitignore 忽略，运行时经
+# path_canon.canonicalize 规范化，禁止源码写绝对路径；无第三方、无 randn/合成/缓存回放。
+wp:
+  logical_name: weight_planet
+  source_config: predict_act_verify        # 复用同一真实数据/台账/seed
+  n_classes: 6
+  # 地层：以确定性流的 step 为时间轴（真实台账按处理顺序切片，非伪造墙钟）
+  stratum_size: 30                          # 300 步 → 10 个地层
+  # 衰减（同智命 weight_at 形态：base + span*exp(-age/tau)，age 单位=地层）
+  weight_base: 0.1
+  weight_span: 0.4
+  tau_strata: 3
+  # 冲突：相邻地层间 L2 归一化 embedding 的 cosine 相似度阈值（不调参制造冲突）
+  conflict_similarity_threshold: 0.9

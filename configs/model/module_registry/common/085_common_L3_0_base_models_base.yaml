@@ -1,0 +1,59 @@
+_meta:
+  shard: 085
+  key: common.L3_0_base.models_base
+  page:
+  total: 5
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: dimension_manager
+  python_path: common.L3_0_base.models_base.dimension_manager
+  class_name: DimensionManager
+  module_type: submodule
+  description: DimensionManager 模块
+  layer: 3
+  aliases:
+  - DimensionManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: model_config_manager
+  python_path: common.L3_0_base.models_base.model.config_manager
+  class_name: ModelConfigManager
+  module_type: submodule
+  description: ModelConfigManager 模块
+  layer: 3
+  aliases:
+  - ModelConfigManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: model_manager
+  python_path: common.L3_0_base.models_base.model_factory
+  class_name: ModelManager
+  module_type: submodule
+  description: ModelManager 模块
+  layer: 3
+  aliases:
+  - ModelManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: advanced_parameter_manager
+  python_path: common.L3_0_base.models_base.parameter_manager
+  class_name: AdvancedParameterManager
+  module_type: submodule
+  description: AdvancedParameterManager 模块
+  layer: 3
+  aliases:
+  - AdvancedParameterManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L3_0_base_models_base_model_interface
+  python_path: common.L3_0_base.models_base.model_interface
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: model_interface
+  layer: 3

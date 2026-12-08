@@ -1,0 +1,28 @@
+_meta:
+  shard: '212'
+  key: common.L5_2_services.health
+  total: 2
+  source: module_registry.yaml 切片（[P437B-优化点4] 系统级健康监测，2026-10-01）
+modules:
+- module_id: system_health_monitor
+  python_path: common.L5_2_services.health.monitor
+  class_name: SystemHealthMonitor
+  module_type: service
+  description: 系统级健康监测与自动诊断（资源水位/接口统计/组件错误采样 + health_rules.yaml 规则触发处置）
+  layer: 5
+  aliases:
+  - SystemHealthMonitor
+  brain_region: system
+  auto_registered: true
+  status: infra_sink
+- module_id: get_health_monitor
+  python_path: common.L5_2_services.health.monitor
+  class_name: get_health_monitor
+  module_type: factory
+  description: 健康监测单例获取入口
+  layer: 5
+  aliases:
+  - get_health_monitor
+  brain_region: system
+  auto_registered: true
+  status: infra_sink

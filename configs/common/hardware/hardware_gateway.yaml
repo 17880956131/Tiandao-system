@@ -1,0 +1,100 @@
+# 硬件网关适配层配置（hardware_gateway）— 服务端控制核心 ↔ 外接硬件双向通道
+# 2026-08-20 手机硬件网关专项 §四 机制实现（虚拟硬件验证级 + ADB 真实通道 + GUI 理解）
+#
+# enabled: 默认关零回归；模拟测试脚本直接构造 HardwareGateway 实例不受此门控
+# cloud_api: 厂商云 API（未配置 → scan 如实不可用）
+#   [2026-08-22 公网蜂窝专项] 方案①厂商云通道：enabled=true + base_url 填厂商云
+#   基址（如 DJI 司空2 等）→ 注册 drone_cloud 设备（蜂窝远程控制）
+# relay: [2026-08-22 公网蜂窝专项] 方案②自建中继通道：
+#   enabled=true → 起 RelayClient 连自建 broker（broker 部署于 VPS，三方蜂窝中转）
+# virtual_devices: 虚拟设备注册开关（模拟测试载体，明示合成 P102 纪律）
+# adb: [2026-08-20] 真实手机通道（通道① open_protocol 真实化）
+#   enabled: true 且手机 ADB 在线 → 注册 phone 设备
+#   app_whitelist: 可打开 APP 的包名白名单（门控）
+#   screen_w/h: 屏幕尺寸（坐标门控上限；实际机型可改）
+# gui_understanding: [2026-08-20] GUI 理解模块（AutoGLM XML Kernel 路线）
+#   adb_path: 复用 adb 通道（不配置则用 adb.adb_path）
+hardware_gateway:
+  enabled: false
+  cloud_api:
+    enabled: false
+    base_url: ""
+    api_key: ""
+    timeout_s: 5.0
+  relay:
+    enabled: false
+    broker_url: "ws://127.0.0.1:5053"
+    role: "core"
+    topic: "drone/command"
+  virtual_devices:
+    bluetooth_headset: true
+    camera: true
+    drone: true
+  adb:
+    enabled: true
+    adb_path: "C:\\Users\\17880\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe"
+    screen_w: 1080
+    screen_h: 2510
+    app_whitelist:
+      - com.miui.calculator        # 计算器（演示）
+      - com.github.android         # GitHub（演示/第三方）
+      - com.miui.notes             # 记事本
+      - com.android.deskclock      # 时钟
+      - com.miui.weather2          # 天气
+      - com.tiandao.tiandao_mobile_client  # 天道手机客户端
+  gui_understanding:
+    adb_path: "C:\\Users\\17880\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe"
+  # [主动安全预规避 2026-08-21] 世界模型预判（执行前预测动作后果 → 越界/耗尽能量预阻断）
+  # L8：世界模型不可用/非目标动作 → 跳过预判原门控零回归；真实飞行用 DroneBackend 校准
+  world_model_precheck:
+    enabled: true
+    energy_min: 0.10      # 预测能量 < 此值 → 阻断"该动作将耗尽能量"
+    z_max: 0.90           # 预测高度归一化上限 → 阻断"将越界（高度）"
+    z_min: -0.05          # 预测高度归一化下限（低于地面）→ 阻断
+    xy_max: 0.95          # 预测水平位置归一化上限 → 阻断"将越界（水平）"
+  # [2026-09-11 呼吸控制通路专项] 呼吸风扇「写」通路（双通路：主动写 + 下意识自动调节）
+  #   enabled: 主开关（默认 false → 不注册 fan 设备 → 写路径不通，零回归）
+  #   backend: 执行后端（仅 virtual 支持；真实硬件待接入）
+  #   max_pwm: 数值硬上限（实例层，叠加于白名单绝对外层上限 0..100 之上再收紧）
+  #   autonomic: 下意识自动调节层（依赖主开关；enabled=true 且主开关开才生效）
+  #     interval_s: 调节节流间隔（秒）；target_max_pwm: stress=1 时的目标 PWM 上限
+  # 安全护栏：默认关 / 数值硬上限 / 痛觉反射优先阻断 / 全程审计留痕（详见专项文档 §六附.5）
+  fan_control:
+    enabled: false
+    backend: "virtual"
+    max_pwm: 60.0
+    autonomic:
+      enabled: false
+      interval_s: 5.0
+      target_max_pwm: 40.0
+  # [2026-09-12 M2 行动落地硬件] 运动命令 → HardwareGateway.control 薄桥接
+  #   将 ActionExecutor(MotorCommand) 的"动作"映射为真实设备写指令，复用 gateway 全套门控
+  #   （能量域禁令 → 痛觉反射 → 动作白名单 → 设备存在 → 参数硬上限 → 世界模型 → 审计）。
+  #   enabled: 主开关（默认 false → forward() 恒 None，生产零回归）
+  #   map:     action_trigger → {device, action, params}
+  #            params 值可为字面量，或 {from: <命令字段>, scale: <系数>}（由命令字段驱动）
+  #   例（风扇）：rest → {device: fan, action: set_speed, params: {pwm: {from: confidence, scale: 100.0}}}
+  #   注意：写目标仍须通过 gateway 全部门控；能量域目标即便被映射也恒被门控 0 拒绝。
+  #   [2026-10-27] 物理云台（camera_ptz）模型触发映射：motor 命令 trigger 以
+  #   camera_look_* 前缀约定（camera_look_left/right/up/down → ptz_move，
+  #   方向由 trigger 尾缀解析；camera_look_stop → ptz_stop；camera_look_home → ptz_home）。
+  #   方向映射经 bridge resolve 无法动态改名 → 用独立 trigger 静态映射，步长走命令字段
+  #   confidence（scale=0.6 → 默认 0.6s；模型置信度高时自动延长转动时间）。
+  action_bridge:
+    enabled: true
+    map:
+      camera_look_left:  {device: camera_ptz, action: ptz_move, params: {direction: left,  step: {from: confidence, scale: 0.6}}}
+      camera_look_right: {device: camera_ptz, action: ptz_move, params: {direction: right, step: {from: confidence, scale: 0.6}}}
+      camera_look_up:    {device: camera_ptz, action: ptz_move, params: {direction: up,    step: {from: confidence, scale: 0.6}}}
+      camera_look_down:  {device: camera_ptz, action: ptz_move, params: {direction: down,  step: {from: confidence, scale: 0.6}}}
+      camera_look_stop:  {device: camera_ptz, action: ptz_stop, params: {}}
+      camera_look_home:  {device: camera_ptz, action: ptz_home, params: {}}
+  # [2026-09-12 能量域禁令] 宿主电源/电池/供电/充电/关机/重启 = 只读内感受（安全硬边界）
+  #   本禁令在代码层恒定生效（门控 0，先于痛觉反射），**配置无法关闭/放宽**。
+  #   read_only: true   信息位（恒为真）
+  #   extra_deny:       追加"收紧"词（只加严不放松），如本机特有供电动作名
+  #   唯一例外：受控非宿主外设（如手机电源键 keyevent code="power"，属参数值不受影响）。
+  #   语义：能量供给不可逆（写错电池/供电→不可恢复）→ 只能读不能写。详见专项文档 §15.4。
+  energy_domain:
+    read_only: true
+    extra_deny: []

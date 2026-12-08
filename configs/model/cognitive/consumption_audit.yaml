@@ -1,0 +1,10 @@
+# 消费审计配置 — Phase 10-规则修复 P0-B（"存在≠在岗"可度量）
+# [P0-B 规则修复登记] 注册组件必须可证明"被生产消费"（hit 计数 > 0 = 在岗）；
+#   count=0 的组件进入 idle（游离）告警面——激活报告含在岗/游离分类。
+consumption_audit:
+  enabled: true
+  components:
+    - id: cognitive_loop_backend
+      note: "认知闭环真实后端（P0-B5）— imagine/align_step/check 三接口在岗证据"
+    - id: memory_recall
+      note: "记忆检索回填（P0-B14）— recall/action_affinity 在岗证据"

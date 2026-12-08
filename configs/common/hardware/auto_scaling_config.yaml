@@ -1,0 +1,67 @@
+meta:
+  config_version: auto-20260829-222903
+  created_at: 1788013743.074613
+  hardware_grade: B
+  approved: true
+  approval_reason: 全部检查通过，自动批准。显存占用14%在安全范围; 单步时间3.0s在可接受范围; 1000步50分钟在可接受范围; 参数23.9M在合理范围;
+    各区域参数合理
+  total_params_m: 23.887871999999998
+  total_memory_gb: 2.269637451171875
+  estimated_step_time_s: 2.9859839999999997
+  estimated_1000step_min: 49.7664
+training:
+  mixed_precision: fp16
+  batch_size: 2
+  gradient_accumulation_steps: 2
+regions:
+  language:
+    name: 语言/概念区域 (concept_decoder)
+    params:
+      num_layers: 12
+      d_model: 256
+      num_heads: 10
+      embed_dim: 192
+      state_dim: 384
+    loop_adaptive:
+      enabled: true
+      max_loops: 3          # 最大循环次数
+      warmup_loops: 1       # 训练前期循环 1 次
+      mid_loops: 2          # 训练中期循环 2 次
+      late_loops: 3         # 训练后期循环 3 次
+    estimated_params_m: 12.468224
+    budget_allocation_pct: 50.0
+  global_state:
+    name: 全局状态区域 (_state_param)
+    params:
+      state_count: 4096
+      state_dim: 1024
+    estimated_params_m: 4.194304
+    budget_allocation_pct: 15.0
+  wave_evolver:
+    name: 波演化器 (_wave_evolver)
+    params:
+      num_conv_layers: 8
+      channels: 128
+    estimated_params_m: 3.151872
+    budget_allocation_pct: 10.0
+  consciousness:
+    name: 意识计算区域 (consciousness_decoder)
+    params:
+      num_layers: 8
+      hidden_dim: 512
+    estimated_params_m: 3.448832
+    budget_allocation_pct: 10.0
+  hidden_processing:
+    name: 隐藏层处理区域 (hidden/projections)
+    params:
+      num_hidden_layers: 4
+      hidden_dim: 256
+    estimated_params_m: 0.4608
+    budget_allocation_pct: 8.0
+  gating:
+    name: 门控融合区域 (fusion_gate)
+    params:
+      num_gate_layers: 3
+      gate_dim: 128
+    estimated_params_m: 0.16384
+    budget_allocation_pct: 7.000000000000001

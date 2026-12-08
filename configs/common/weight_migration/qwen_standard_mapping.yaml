@@ -1,0 +1,145 @@
+# Qwen/Llama标准模型 → 天道标准层参数名映射
+# 用于加载第三方预训练权重到FourHeadLanguageModel的标准Transformer层
+# 日期: 2026-09-15
+
+meta:
+  name: qwen_standard_mapping
+  version: "1.0"
+  description: "Qwen2.5/3/3.5及Llama系列标准模型到天道标准层的参数名映射"
+  compatible_models:
+    - qwen2.5
+    - qwen3
+    - qwen3.5
+    - llama3
+    - llama3.1
+    - mistral
+    - gemma
+  target_architecture: "FourHeadLanguageModel.StandardTransformerBlock"
+
+# 参数名映射规则
+# 格式: "源模型参数名模式": "目标模型参数名模式"
+# {i} 表示层索引，会自动替换为实际层号
+parameter_mapping:
+  # === Attention部分 ===
+  # QKV投影（命名不同，结构一致）
+  "model.layers.{i}.self_attn.q_proj.weight": "layers.{i}.W_Q.weight"
+  "model.layers.{i}.self_attn.q_proj.bias": "layers.{i}.W_Q.bias"
+  "model.layers.{i}.self_attn.k_proj.weight": "layers.{i}.W_K.weight"
+  "model.layers.{i}.self_attn.k_proj.bias": "layers.{i}.W_K.bias"
+  "model.layers.{i}.self_attn.v_proj.weight": "layers.{i}.W_V.weight"
+  "model.layers.{i}.self_attn.v_proj.bias": "layers.{i}.W_V.bias"
+  # 输出投影
+  "model.layers.{i}.self_attn.o_proj.weight": "layers.{i}.out_proj.weight"
+  "model.layers.{i}.self_attn.o_proj.bias": "layers.{i}.out_proj.bias"
+
+  # === MLP部分（完全一致，只需要去掉model.layers.{i}.mlp前缀）===
+  "model.layers.{i}.mlp.gate_proj.weight": "layers.{i}.gate_proj.weight"
+  "model.layers.{i}.mlp.gate_proj.bias": "layers.{i}.gate_proj.bias"
+  "model.layers.{i}.mlp.up_proj.weight": "layers.{i}.up_proj.weight"
+  "model.layers.{i}.mlp.up_proj.bias": "layers.{i}.up_proj.bias"
+  "model.layers.{i}.mlp.down_proj.weight": "layers.{i}.down_proj.weight"
+  "model.layers.{i}.mlp.down_proj.bias": "layers.{i}.down_proj.bias"
+
+  # === LayerNorm部分 ===
+  "model.layers.{i}.input_layernorm.weight": "layers.{i}.norm1.weight"
+  "model.layers.{i}.input_layernorm.bias": "layers.{i}.norm1.bias"
+  "model.layers.{i}.post_attention_layernorm.weight": "layers.{i}.norm2.weight"
+  "model.layers.{i}.post_attention_layernorm.bias": "layers.{i}.norm2.bias"
+
+  # === Embedding和输出层 ===
+  "model.embed_tokens.weight": "embedding.weight"
+  "model.norm.weight": "output_norm.weight"
+  "model.norm.bias": "output_norm.bias"
+  "lm_head.weight": "lm_head.weight"
+  "lm_head.bias": "lm_head.bias"
+
+  # === RoPE频率（如果存在）===
+  "model.rotary_emb.inv_freq": "freq_cis"  # 特殊处理，需要转换
+
+  # === GGUF格式专用映射（llama.cpp导出的GGUF模型）===
+  "token_embd.weight": "embedding.weight"
+
+  # === 天道GGUF格式映射（[P415] pretrained_inject.gguf_to_state_dict 输出格式）===
+  # 实测格式：layers.core_encoder.{i}.fha._inner.W_Q.weight
+  "layers.embedding.weight": "embedding.weight"
+  "layers.output_norm.weight": "output_norm.weight"
+  "layers.core_encoder.{i}.norm1.weight": "layers.{i}.norm1.weight"
+  "layers.core_encoder.{i}.norm2.weight": "layers.{i}.norm2.weight"
+  "layers.core_encoder.{i}.fha._inner.W_Q.weight": "layers.{i}.W_Q.weight"
+  "layers.core_encoder.{i}.fha._inner.W_Q.bias": "layers.{i}.W_Q.bias"
+  "layers.core_encoder.{i}.fha._inner.W_K.weight": "layers.{i}.W_K.weight"
+  "layers.core_encoder.{i}.fha._inner.W_K.bias": "layers.{i}.W_K.bias"
+  "layers.core_encoder.{i}.fha._inner.W_V.weight": "layers.{i}.W_V.weight"
+  "layers.core_encoder.{i}.fha._inner.W_V.bias": "layers.{i}.W_V.bias"
+  "layers.core_encoder.{i}.fha._inner.out_proj.weight": "layers.{i}.out_proj.weight"
+  # [P415] SwiGLU 方向（pretrained_inject 语义）：ffn_gate→gate_proj, ffn_up→ff1, ffn_down→ff2
+  "layers.core_encoder.{i}.gate_proj.weight": "layers.{i}.gate_proj.weight"
+  "layers.core_encoder.{i}.ff1.weight": "layers.{i}.up_proj.weight"
+  "layers.core_encoder.{i}.ff2.weight": "layers.{i}.down_proj.weight"
+  "blk.{i}.attn_norm.weight": "layers.{i}.norm1.weight"
+  "blk.{i}.attn_norm.bias": "layers.{i}.norm1.bias"
+  "blk.{i}.ffn_norm.weight": "layers.{i}.norm2.weight"
+  "blk.{i}.ffn_norm.bias": "layers.{i}.norm2.bias"
+  "blk.{i}.attn_q.weight": "layers.{i}.W_Q.weight"
+  "blk.{i}.attn_q.bias": "layers.{i}.W_Q.bias"
+  "blk.{i}.attn_k.weight": "layers.{i}.W_K.weight"
+  "blk.{i}.attn_k.bias": "layers.{i}.W_K.bias"
+  "blk.{i}.attn_v.weight": "layers.{i}.W_V.weight"
+  "blk.{i}.attn_v.bias": "layers.{i}.W_V.bias"
+  "blk.{i}.attn_output.weight": "layers.{i}.out_proj.weight"
+  "blk.{i}.attn_output.bias": "layers.{i}.out_proj.bias"
+  "blk.{i}.ffn_gate.weight": "layers.{i}.gate_proj.weight"
+  "blk.{i}.ffn_gate.bias": "layers.{i}.gate_proj.bias"
+  "blk.{i}.ffn_up.weight": "layers.{i}.up_proj.weight"
+  "blk.{i}.ffn_up.bias": "layers.{i}.up_proj.bias"
+  "blk.{i}.ffn_down.weight": "layers.{i}.down_proj.weight"
+  "blk.{i}.ffn_down.bias": "layers.{i}.down_proj.bias"
+  "output_norm.weight": "output_norm.weight"
+  "output_norm.bias": "output_norm.bias"
+  "output.weight": "lm_head.weight"
+
+# 维度投影配置
+dimension_projection:
+  enabled: true
+  use_cross_arch_proj: true
+  # 当source_dim != target_dim时，用CrossArchitectureProjection投影
+  # 投影层参数注册为可训练，参与后续统一训练
+  projection_init:
+    same_dim: "eye_"  # 维度一致时用近似恒等映射
+    diff_dim: "kaiming_uniform"  # 维度不一致时用Kaiming均匀初始化
+
+# 层数映射
+layer_mapping:
+  # 源模型层数 → 目标模型层数
+  # 如果源模型层数 > 目标层数，取前N层
+  # 如果源模型层数 < 目标层数，剩余层随机初始化
+  strategy: "min_layers"  # min_layers: 取较少的层数; max_layers: 取较多的层数（不足的随机初始化）
+  max_target_layers: 24
+
+# [P415] 层折叠（24层源 → N层目标，全脑循环模型用）
+# sample: 均匀采样（保首尾）| merge: 均分块平均 | interpolate: 组内线性插值
+# 实测结论（2026-09-29）：24层全量直接灌入 loss 9.26 最优；
+# 折叠到12层时 sample 优于 merge（merge 会稀释层间差异性）
+layer_folding:
+  enabled: true
+  strategy: "sample"
+
+# 词表映射
+vocab_mapping:
+  enabled: true
+  strategy: "intersection"  # intersection: 只加载共同词表; resize: 调整词表大小
+  # 如果词表大小不同，embedding和lm_head需要特殊处理
+
+# 加载策略
+loading_strategy:
+  strict: false  # 非严格模式，允许部分参数不匹配
+  skip_unknown: true  # 跳过未知参数名
+  log_missing: true  # 记录缺失的参数
+  partial_load_allowed: true  # 允许部分加载
+
+# 验证
+validation:
+  check_shapes: true  # 检查参数形状
+  check_dtypes: true  # 检查数据类型
+  report_missing: true  # 报告缺失参数
+  report_unexpected: true  # 报告意外参数

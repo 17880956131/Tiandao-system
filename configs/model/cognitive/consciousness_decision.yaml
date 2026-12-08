@@ -1,0 +1,119 @@
+# 意识态驱动自主决策网关配置（Phase 10-意识态决策）
+# 范式照 cognitive_matrix_assembly.yaml：配置驱动 + 动态激活 + L8 降级
+version: '1.0'
+description: 决策触发源 = 全局意识态量（coherence/entropy/stability），无用户意图时自发感知
+consciousness_decision:
+  enabled: true                # 关闭时网关停用（L8，原链路不变）
+  class_path: common.L4_0_engines.cognitive.consciousness_decision
+  class_name: ConsciousnessDecisionGateway
+  # 触发判定（意识态"清醒且稳定"）：
+  coherence_min: 0.1           # 全局相干性下限（高=清醒整合）
+  entropy_min: 0.0             # 全局熵下限（0=纯态=完全确定，物理正确放行；实测纯态熵=0）
+  entropy_max: 2.0             # 全局熵上限（纯态0 ~ 最大混态 ln(dim)=5.55，2.0 挡近混沌）
+  stability_max: 1.0           # 态矢漂移速率上限（小=稳定，不乱动）
+  # [脑干预引] RAS 唤醒增益调制决策门：脑干 RAS 增益 < ras_gain_min → 抑制自发决策
+  # （深度低唤醒=睡眠/低能量时不自主行动；L8 脑干不可用 → 跳过调制走原判定）
+  brainstem_gate: true
+  ras_gain_min: 0.3
+  min_interval_s: 60           # 自发决策最小间隔（节流）
+  # 自发候选白名单（全部无害；learn 联网受 network_hint 节流 + gateway 全局限流 L12）
+  actions: [probe, look, learn]  # probe=环境探针回读 / look=自发"看"（抓帧） / learn=自发学习（缺口→查资料→配对沉淀，Phase 10-自主数据 P0-3）
+  # [Phase 10-闭环] 自发目标生成 + 经验学习（魂侧逻辑，禁止硬编码）
+  goal_explore_entropy_min: 0.05    # 熵超此值且稳定 → 探索新奇（explore）
+  goal_explore_stability_max: 1.0   # 探索前提：态矢漂移 ≤ 此值
+  goals: {explore: 1.0, self_monitor: 0.5}   # 目标→基础权重（策略学习起点）
+  policy_clip: [0.1, 2.0]           # 目标权重上下限（bandit-lite 强化范围）
+  # [P345] System One / System Two 区分（参考 JEV 模型设计）
+  system_type: two                   # 默认慢速推理决策 (System 2)
+                                     # one = 快速直觉决策 (System 1)
+                                     # two = 慢速推理决策 (System 2)
+  # System One 快速决策配置
+  system_one:
+    enabled: true                   # 是否启用快速决策
+    max_latency_ms: 500             # 最大延迟（毫秒）
+    use_low_power_mode: true        # 是否使用低功耗模式
+  # System Two 慢速决策配置
+  system_two:
+    enabled: true                   # 是否启用慢速决策
+    use_high_power_mode: true       # 是否使用高功耗模式
+    max_latency_ms: 5000            # 最大延迟（毫秒）
+  # [P986 6.2] 意识态危机通道（nociception pain → 意识态调制 → 存续决策）
+  # 独立于 coherence/entropy/stability 物理量，不污染真实意识态；是意识态的一个附加危机维度。
+  # enabled=false 时 get_crisis_modulation() 恒返回 0.0，EmotionSurvivalEngine 读到 0，零回归。
+  crisis_bridge:
+    enabled: false          # 默认关零回归；开 → 意识态接收 nociception 危机信号
+    decay_tau_s: 5.0        # 危机指数衰减时间常数（s）：modulation = level * exp(-dt/tau)
+    gain: 1.0               # pain → 意识态危机的累加增益（level = min(1, level + pain*gain)）
+  # [P986 6.2] 意识态→自我模型改写（最小载体/原型级，非全脑训练组件；默认关零回归）
+  # 与 crisis_bridge 同源口径 _metrics()（coherence/stability）。
+  # 公式：obs_clarity   = clip((coherence-coh_lo)/(coh_hi-coh_lo), 0, 1)
+  #       obs_stability = clip(1 - stability/stab_ref, 0, 1)
+  #       s_axis = (1-alpha)*s_axis + alpha*obs_axis   （EMA 低通）
+  # enabled=false 时 update_self_model() 不改状态、get_self_model() 返回固定基线，零回归。
+  self_model:
+    enabled: false          # 默认关零回归；开 → 意识态量 EMA 改写自表征
+    alpha: 0.3              # EMA 学习率（s_t=(1-alpha)*s_{t-1}+alpha*obs_t）
+    init_clarity: 0.5       # 自我清晰度初值
+    init_stability: 0.5    # 自我稳定度初值
+    coh_lo: 0.1             # clarity 观测归一化下界（coh≤此=完全不清醒）
+    coh_hi: 0.6             # clarity 观测归一化上界（coh≥此=完全清醒）
+    stab_ref: 1.0           # stability 观测归一化参考（漂移≥此=完全不稳定）
+# [Phase 10-闭环] 持续自主决策循环（魄侧：systems/tiandao 服务层，L8 魂不可用→停用）
+autonomous_loop:
+  enabled: true               # [P48-R9] 生产启用（前置实测 R7.1 decide→learn→联网 + R9 装配/tick 3/3 全过）
+  interval_s: 30              # 后台循环间隔（节流）
+  defer_after_interaction_s: 30  # 用户最近交互后让位时长（不主动决策）
+  # [补丁-DSH②/源码精读-优化③] 循环事件溯源：自主循环日志持久化+启动恢复（DSH 会话事件溯源参考）
+  # [2026-08-14 用户拍板] 默认开启；可 enabled: false 显式关闭回到纯内存滑动窗口
+  loop_log:
+    enabled: true             # 开 → _loop_log 事件持久化 jsonl（seq 契约）+ 重启加载恢复 + 撕裂尾截断
+    path: "data/states/autonomous_loop_log.jsonl"  # 事件溯源落盘路径
+    max_entries: 200          # 内存/历史窗口上限（滑动保留最近 N 条）
+  # [补丁-DSH③] Agent Loop 策略可组合配置（默认 true=现行为；显式开关）
+  policy:
+    defer_on_interaction: true   # 用户交互让位（false → 不因交互让位）
+    reflect_on_failure: true     # 失败反思回写（false → 跳过反思）
+    snapshot_on_decide: true     # 决策后意识上传自动快照（false → 跳过）
+  # [P73] 动作级配额门控（loopx 配额+门控+证据三要素轻量落地；默认关零回归）
+  # 网络配额默认 0 不限——外部流量由 P74 ResourceMeter 资源级管（5GB 防断网护栏）
+  quota:
+    enabled: false            # 默认关零回归；开 → 决策受动作级预算约束
+    daily_action_cap: 0       # 每日最大主动决策数（0=不限）
+    goal_max_actions: 0       # 单目标最大动作数（0=不限）
+    goal_max_failures: 0      # 单目标最大连续失败次数（0=不限；超限 → no_progress 门控）
+    network_req_cap: 0        # 每日网络请求配额（0=不限，P74 管流量）
+    network_bytes_cap: 0      # 每日网络字节配额（0=不限，P74 管流量）
+    reset_at: "00:00"         # 每日配额重置时间
+    ledger_path: "data/cache/loop_quota_ledger.jsonl"
+    # [P986 L1] 意识态→资源分配调制（因果方向：意识态量→配额系数→有效配额上限）。
+    # 默认关零回归：enabled=false 时 k≡1.0，有效配额=配置配额，行为与改动前逐位一致。
+    # 公式：clarity=w_coh*clip((coh-coh_lo)/(coh_hi-coh_lo),0,1)+w_stab*(1-clip(stab/stab_ref,0,1))
+    #       k=k_min+(k_max-k_min)*clarity；有效配额=配置配额×k。
+    # 单调性：coherence↑/stability↓（清醒稳定）→k↑→每日/单目标/网络预算放宽；混乱→收紧。
+    consciousness_mod:
+      enabled: false          # 默认关零回归；开 → 意识态量调制动作级预算
+      k_min: 0.5              # 最低清晰度时配额系数下限（最少放 50% 配置预算）
+      k_max: 1.5              # 最高清晰度时配额系数上限（最多放 150% 配置预算）
+      coh_lo: 0.1             # coherence 归一化下界（≤此=完全不清醒）
+      coh_hi: 0.6             # coherence 归一化上界（≥此=完全清醒）
+      stab_ref: 1.0           # stability 漂移归一化参考（漂移≥此=完全不稳定）
+      weight_coherence: 0.5   # 清晰度中相干权重
+      weight_stability: 0.5   # 清晰度中稳定权重
+  # [P453] 魄侧受控执行审计门控（闭环第④步：能量域安全边界 + 审计留痕）
+  # 生产启用（P453 动作⑫，用户拍板自动开启）：魄侧审计门控接管安全边界。
+  # 参考：docs/design/P453_聊天分析执行闭环对接全脑主循环专项方案.md
+  anomaly_response:
+    executor:
+      enabled: true            # 生产启用：魄侧受控执行审计门控接管安全边界
+      module: common.L5_2_services.claw_tool.executor_gate_patch
+      class: GatedActionExecutor
+      audit: true
+  # [P500] 目标前沿 + 自主重规划（loopx goal_frontier 思想轻量落地）
+  # [P488 本能-基础结构强制] 引擎层本能功能持续打开：目标前沿是支撑自主决策的目标管理
+  # 本能基础逻辑，默认开（纯内存内决策上下文辅助，不改变三态决策语义）。
+  goal_frontier:
+    enabled: true            # 默认关零回归；开 → 自主循环决策时装配目标前沿/重规划辅助
+    stall_ticks: 5            # 连续无进展 tick 数达此值 → 判停滞（重规划）
+    progress_threshold: 0.05  # 单次推进增量小于此值 → 计 no_progress
+    accomplish_threshold: 0.99  # 进度达此值 → 判达成（建议切换目标）
+    goals_max: 20             # 目标前沿容量上限

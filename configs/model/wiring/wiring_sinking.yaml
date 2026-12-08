@@ -1,0 +1,2392 @@
+version: '1.3'
+description: 下沉声明 — 通用部件下沉提取记录
+pyramid_layer: 0
+generated_at: '2026-07-15T09:40:07.283395'
+sinking_declarations:
+- module: common.L4_0_engines.evolution.engine
+  source_file: src/common/L4_0_engines/evolution/engine.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - MutationCategory
+    - StrategyMode
+    - EvolutionPhase
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.evolution_types
+    status: done
+    migrated_at: 2026-07-09
+  - type: dataclass
+    names:
+    - EvolutionGene
+    - EvolutionCapsule
+    - EvolutionEvent
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.evolution_types
+    status: done
+    migrated_at: 2026-07-09
+- module: common.L4_1_models.cognitive.stc.task_types
+  source_file: src/common/L4_1_models/cognitive/stc/task_types.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - ErrorCode
+    - ModelRouterTaskType
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.research.shannon.error_types
+    status: done
+    migrated_at: 2026-07-09
+  - type: dataclass
+    names:
+    - STCTask
+    - STCResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.stc_component
+    status: done
+    migrated_at: 2026-07-09
+- module: common.L4_1_models.cognitive.mode
+  source_file: src/common/L4_1_models/cognitive/mode/cognitive_mode.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - CognitiveMode
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.mode_types
+    status: done
+    migrated_at: 2026-07-08
+- module: common.L1_0_definitions.permissions.permission_levels
+  source_file: src/common/L1_0_definitions/permissions/permission_levels.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - PermissionLevel
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.permissions.level_types
+    status: done
+    migrated_at: 2026-07-08
+- module: common.L4_1_models.cognitive.multi.agent.coordinator
+  source_file: src/common/L4_1_models/cognitive/multi/agent/coordinator.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - AgentTask
+    - CoordinationResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.multi_agent_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: 2个纯数据类下沉；Agent 因含 __post_init__ 保留原位
+- module: common.L4_1_models.cognitive.bidirectional.loop.components
+  source_file: src/common/L4_1_models/cognitive/bidirectional/loop/components.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - MultimodalInput
+    - MultimodalOutput
+    - LoopMetrics
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.loop_components
+    status: done
+    migrated_at: 2026-07-11
+  - type: enum
+    names:
+    - LoopState
+    - InputMode
+    - OutputMode
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.loop_components
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.cognitive.attention.sparse_attention
+  source_file: src/common/L4_0_engines/cognitive/attention/sparse_attention.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - SparseAttentionConfig
+    - QuantConfig
+    - DeployConfig
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.sparse_attention_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: enum
+    names:
+    - QuantMethod
+    - DeployTier
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.sparse_attention_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.knowledge.graph.executor
+  source_file: src/common/L4_0_engines/knowledge/graph/executor.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - MemoryBlock
+    - FreeBlock
+    - ComputeNode
+    - PrecisionProfile
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.knowledge_graph.executor_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: enum
+    names:
+    - PrecisionLevel
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.knowledge_graph.executor_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.evolution.velocity.limiter
+  source_file: src/common/L4_0_engines/evolution/velocity/limiter.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - VelocitySample
+    - VelocitySnapshot
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.evolution.velocity_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: enum
+    names:
+    - VelocityVerdict
+    - EvolutionDimension
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.evolution.velocity_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.infra.code.execution.sandbox
+  source_file: src/common/L4_0_engines/infra/code/execution/sandbox.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - SyscallRule
+    - SideEffect
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.infra.sandbox_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: enum
+    names:
+    - IsolationLevel
+    - SandboxVerdict
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.infra.sandbox_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.vision.visual.pipeline
+  source_file: src/common/L4_0_engines/vision/visual/pipeline.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - SemanticFeature
+    - WaveValue
+    - SpikeSequence
+    - VisualCognitiveState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.vision.visual_pipeline_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.transformer.real.task.validation
+  source_file: src/common/L4_1_models/transformer/real/task/validation.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ExperimentConfig
+    - ValidationSample
+    - ExperimentResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.transformer.validation_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: enum
+    names:
+    - ExperimentType
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.transformer.validation_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.desktop.services.social.channel.adapter
+  source_file: src/common/L4_0_engines/desktop/services/social/channel/adapter.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - ChannelStatus
+    - AuthMethod
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.desktop.channel_adapter_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - ChannelConfig
+    - ChannelDoctorReport
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.desktop.channel_adapter_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: SocialSearchResult 因含 to_markdown 方法保留原位
+- module: common.L4_0_engines.hardware.aware.encoder
+  source_file: src/common/L4_0_engines/hardware/aware/encoder.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - GPUArchitecture
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.hardware.aware_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - MemoryTier
+    - WarpSpec
+    - TensorCoreSpec
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.hardware.aware_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: L1 文件已存在，源文件补加导入替换本地定义
+- module: common.L4_1_models.transformer.reflection.closed.loop
+  source_file: src/common/L4_1_models/transformer/reflection/closed/loop.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - ReflectionState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.transformer.reflection_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - ExecutionTrace
+    - ReflectionResult
+    - AttentionBias
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.transformer.reflection_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: torch.Tensor 字段在 L1 用 Any 替代以避免硬依赖
+- module: common.L4_0_engines.cognitive.imagination.core
+  source_file: src/common/L4_0_engines/cognitive/imagination/core.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - SimulationResult
+    - ImaginationIteration
+    - ImaginationResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.imagination_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.hardware.compute.dynamic.compute.engine_core
+  source_file: src/common/L4_0_engines/hardware/compute/dynamic/compute/engine_core.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - ComputeBackend
+    - ComputeTaskPriority
+    - OpType
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.hardware.compute_engine_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: IRNode / ComputeTask 因含 __post_init__ 保留原位
+- module: common.L4_0_engines.knowledge.graph.kg.open.generator
+  source_file: src/common/L4_0_engines/knowledge/graph/kg/open/generator.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - CanonicalRelation
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.kg.open.types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - ExtractedFragment
+    - CanonicalizedTriple
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.kg.open.types
+    status: done
+    migrated_at: 2026-07-11
+    reason: GenerateSession 因含 to_dict 方法保留原位；L1 文件已存在复用
+- module: common.L4_0_engines.world.physics.joint.physical.inference
+  source_file: src/common/L4_0_engines/world/physics/joint/physical/inference.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - ParamType
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.physics.inference_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - ParamSpec
+    - InferredPhysicalParams
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.physics.inference_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: np.ndarray 字段在 L1 用 Any 替代以避免硬依赖
+- module: common.L4_1_models.cognitive.anti.filter.bubble
+  source_file: src/common/L4_1_models/cognitive/anti/filter/bubble.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - ExploreMode
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.anti_filter_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - ExplorationPlan
+    - StressTestReport
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.anti_filter_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.cognitive.learner.experience
+  source_file: src/common/L4_1_models/cognitive/learner/experience.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - ExperienceMode
+    - CausalLinkType
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.experience_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - CausalEdge
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.experience_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: ExperienceTrace / HabituationCurve 因含业务方法保留原位
+- module: common.L4_1_models.cognitive.optimization.model_fusion
+  source_file: src/common/L4_1_models/cognitive/optimization/model_fusion.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - FusionResult
+    - ModelInfo
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.model_fusion_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: enum
+    names:
+    - FusionStrategy
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.model_fusion_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: torch.Tensor 字段在 L1 用 Any 替代以避免硬依赖
+- module: common.L4_1_models.world_model.models.closed.loop.world.model
+  source_file: src/common/L4_1_models/world_model/models/closed/loop/world/model.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - MessageType
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.world_model.closed_loop_message_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - WorldModelMessage
+    - PredictionPath
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.world_model.closed_loop_message_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: np.ndarray 字段在 L1 用 Any 替代以避免硬依赖
+- module: common.L4_0_engines.cognitive.concepts.concept_projector
+  source_file: src/common/L4_0_engines/cognitive/concepts/concept_projector.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ConceptAttribute
+    - TemporalState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.concept_projector_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: ProjectedConcept 因含 is_mature/describe 方法保留原位
+- module: common.L4_0_engines.cognitive.imagination.pipeline
+  source_file: src/common/L4_0_engines/cognitive/imagination/pipeline.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ScoredBrainstorm
+    - PipelineResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.imagination_pipeline_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.cognitive.perception.loops.cognition
+  source_file: src/common/L4_0_engines/cognitive/perception/loops/cognition.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - LoopPhase
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.perception_cognition_loop_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - LoopStep
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.perception_cognition_loop_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.infra.command.frontback.command.bus
+  source_file: src/common/L4_0_engines/infra/command/frontback/command/bus.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ChannelCommand
+    - CommandResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.infra.command_bus_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.desktop.manus.cloud.vm.agent
+  source_file: src/common/L4_0_engines/desktop/manus/cloud/vm/agent.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - VMToolType
+    - VMState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.desktop.vm_agent_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.infra.monitoring
+  source_file: src/common/L4_0_engines/infra/monitoring/__init__.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - MetricSnapshot
+    - ComponentHealth
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.infra.monitoring_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.infra.neural.self.growing.neural.core
+  source_file: src/common/L4_0_engines/infra/neural/self/growing/neural/core.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - FreshnessCategory
+    - ProtectionLevel
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.neural_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: 复用已有的 L1 neural_types.py，枚举值完全一致
+- module: common.L4_0_engines.infra.refine.pipeline
+  source_file: src/common/L4_0_engines/infra/refine/pipeline.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - RefineConfig
+    - RefineReport
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.infra.refine_pipeline_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.infra.validation.output_validator
+  source_file: src/common/L4_0_engines/infra/validation/output_validator.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - OutputCheckResult
+    - NeuralCircuitCheck
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.infra.output_validator_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.multimodal
+  source_file: src/common/L4_1_models/multimodal/__init__.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - ModalityType
+    - FusionStrategy
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.multimodal.fusion_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - ModalityData
+    - FusionResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.multimodal.fusion_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: np.ndarray 字段在 L1 用 Any 替代以避免硬依赖；枚举值与 L1 已有 multimodal_types 不兼容，独立建文件
+- module: common.L4_0_engines.infra.sandbox.sandbox
+  source_file: src/common/L4_0_engines/infra/sandbox/sandbox.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - SandboxQuota
+    - SandboxResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.infra.sandbox_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: 追加到已有的 sandbox_types.py 中
+- module: common.L4_0_engines.knowledge.graph.kg.active.explorer
+  source_file: src/common/L4_0_engines/knowledge/graph/kg/active/explorer.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - SearchAction
+    - SearchResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.knowledge_graph.explorer_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: ExplorationTrace 因含 to_dict 方法保留原位
+- module: common.L4_0_engines.research.liquid.bridge
+  source_file: src/common/L4_0_engines/research/liquid/bridge.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - BridgeChannel
+    - BridgeTick
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.research.liquid.bridge_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: np.ndarray/LiquidTimeConstantNeuron/TopologyStats 在 L1 用 Any 替代
+- module: common.L4_0_engines.research.liquid.topology
+  source_file: src/common/L4_0_engines/research/liquid/topology.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - Synapse
+    - TopologyStats
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.research.liquid.topology_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.research.rsi.time.budgeted.rsi
+  source_file: src/common/L4_0_engines/research/rsi/time/budgeted/rsi.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - TimeBudgetConfig
+    - TimeBudgetResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.research.rsi_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.world.environment.sensor
+  source_file: src/common/L4_0_engines/world/environment/sensor.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - VisualFeature
+    - AudioFeature
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.world_model.sensor_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: np.ndarray 字段在 L1 用 Any 替代以避免硬依赖
+- module: common.L4_1_models.base.dimension_manager
+  source_file: src/common/L4_1_models/base/dimension_manager.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - DimensionConfig
+    - HardwareProfile
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.dimension_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.cognitive.deep.learning.engine
+  source_file: src/common/L4_1_models/cognitive/deep/learning/engine.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - InferenceCache
+    - TrainRecord
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.deep_learning_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: np.ndarray 字段在 L1 用 Any 替代以避免硬依赖
+- module: common.L4_0_engines.research.shannon.agent_registry
+  source_file: src/common/L4_0_engines/research/shannon/agent_registry.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - AgentPhase
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.research.shannon.shannon_agent_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: AgentDefinition 继承 BaseModule，保留原位；文件名避免与 Phase1 守护冲突
+- module: common.L4_0_engines.research.waves.wave.priority.scheduler
+  source_file: src/common/L4_0_engines/research/waves/wave/priority/scheduler.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - WavePriorityLevel
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.research.waves.priority_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - PriorityTask
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.research.waves.priority_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: 含 __lt__ 排序方法，仍视为可下沉纯类型
+- module: common.L4_1_models.cognitive.dual.agent.workspace
+  source_file: src/common/L4_1_models/cognitive/dual/agent/workspace.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - ProposalStatus
+    - Actor
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.dual_agent_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: WorkSpaceMessage 含 to_dict 方法，保留原位
+- module: common.L4_1_models.cognitive.info.geometry
+  source_file: src/common/L4_1_models/cognitive/info/geometry.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - GeodesicPath
+    - CognitiveTransition
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.info_geometry_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: np.ndarray 字段在 L1 用 Any 替代以避免硬依赖
+- module: common.L4_1_models.cognitive.processing.global_preprocessor
+  source_file: src/common/L4_1_models/cognitive/processing/global_preprocessor.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - LanguagePreprocessResult
+    - VisualPreprocessResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.preprocessor_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: np.ndarray 字段在 L1 用 Any 替代以避免硬依赖
+- module: common.L4_0_engines.safety.guard.recovery
+  source_file: src/common/L4_0_engines/safety/guard/recovery.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - HealthStatus
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.safety.health_recovery_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - ComponentHealth
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.safety.health_recovery_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.safety.permissions.zero.level.users
+  source_file: src/common/L4_0_engines/safety/permissions/zero/level/users.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - UserTier
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.safety.zero_level_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - ZeroLevelUser
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.safety.zero_level_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.safety.real.time.security
+  source_file: src/common/L4_0_engines/safety/real/time/security.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - EntityType
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.safety.security_entity_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - SecurityEntity
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.safety.security_entity_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.safety.recursive.safety.guard
+  source_file: src/common/L4_0_engines/safety/recursive/safety/guard.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - GuardState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.safety.recursive_guard_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - GuardCheckResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.safety.recursive_guard_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.world.model.oscillator.flow.engine
+  source_file: src/common/L4_0_engines/world/model/oscillator/flow/engine.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - EngineMode
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.world_model.oscillator_flow_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - OscillatorFlowConfig
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.world_model.oscillator_flow_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.cognitive.meta_cognition.layer
+  source_file: src/common/L4_1_models/cognitive/meta_cognition/layer.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - MetaCognitionState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.meta_cognition_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - MetaCognitionSnapshot
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.meta_cognition_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.cognitive.recursive.cognition.states
+  source_file: src/common/L4_1_models/cognitive/recursive/cognition/states.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - CognitiveProcessState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.recursive_cognition_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - RecursiveCognitiveState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.recursive_cognition_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.cognitive.self_model
+  source_file: src/common/L4_1_models/cognitive/self_model.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - GoalType
+    - ValueType
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.self_model_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: Goal dataclass 含 update_progress 等方法，保留原位
+- module: common.L4_1_models.cognitive.state.optimizer
+  source_file: src/common/L4_1_models/cognitive/state/optimizer.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - OptimizationStep
+    - OptimizeResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.state_optimizer_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: ClarityReport 含 to_dict 方法，保留原位；optimization_report 字段在 L1 用 Any 替代
+- module: common.L4_1_models.cognitive.vla.core
+  source_file: src/common/L4_1_models/cognitive/vla/core.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ReasoningResult
+    - VLAFeatures
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.vla_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: torch.Tensor 字段在 L1 用 Any 替代以避免硬依赖
+- module: common.L4_0_engines.world.robotics.grip.force.controller
+  source_file: src/common/L4_0_engines/world/robotics/grip/force/controller.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - GripPhase
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.robotics.grip_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - GripState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.robotics.grip_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: tactile 字段引用 TactileReading，在 L1 用 Any 替代
+- module: common.L4_1_models.liquid.variants.cognitive_bridge
+  source_file: src/common/L4_1_models/liquid/variants/cognitive_bridge.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - SpikeEvent
+    - EntityState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.liquid.cognitive_bridge_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: np.ndarray 字段在 L1 用 Any 替代
+- module: common.L4_1_models.reinforcement_learning.hierarchical_rl
+  source_file: src/common/L4_1_models/reinforcement_learning/hierarchical_rl.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - Option
+    - Subgoal
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.reinforcement.hierarchical_rl_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: Subgoal.state np.ndarray 字段在 L1 用 Any 替代
+- module: common.L4_1_models.transformer.archive.optimized.four.head.attention
+  source_file: src/common/L4_1_models/transformer/archive/optimized/four/head/attention.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - IntentLossType
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.transformer.intent_attention_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - IntentTrainingConfig
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.transformer.intent_attention_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.transformer.cognitive.world.transformer
+  source_file: src/common/L4_1_models/transformer/cognitive/world/transformer.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - TransformerMode
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.transformer.cognitive_world_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - TransformerOutput
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.transformer.cognitive_world_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: torch.Tensor 字段在 L1 用 Any 替代
+- module: common.L4_1_models.transformer.variants.language_hub
+  source_file: src/common/L4_1_models/transformer/variants/language_hub.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - HubMode
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.transformer.language_hub_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - HubOutput
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.transformer.language_hub_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: 全部 5 个 torch.Tensor 字段在 L1 用 Any 替代
+- module: common.L4_1_models.world_model.component_set.cognitive.causal.reasoning
+  source_file: src/common/L4_1_models/world_model/component_set/cognitive/causal/reasoning.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - CausalGraph
+    - CausalRelation
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.world_model.causal_reasoning_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.world_model.component_set.integration.ensemble.integrator
+  source_file: src/common/L4_1_models/world_model/component_set/integration/ensemble/integrator.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - ModelType
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.world_model.ensemble_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - EnsembleResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.world_model.ensemble_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: np.ndarray 字段在 L1 用 Any 替代
+- module: common.L5_0_core.memory.hall.layer
+  source_file: src/common/L5_0_core/memory/hall/layer.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - HallType
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.memory.hall_types
+    status: done
+    migrated_at: 2026-07-11
+  - type: dataclass
+    names:
+    - FourLayerMemoryConfig
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.memory.hall_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: Hall/Closet 含 to_dict 等方法，保留原位
+- module: common.L5_2_services.c4.security.chain
+  source_file: src/common/L5_2_services/c4/security/chain.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - SecurityEvent
+    - ChainDecision
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.security.c4_chain_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L5_2_services.experiment.progress.tracker
+  source_file: src/common/L5_2_services/experiment/progress/tracker.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ExperimentRecord
+    - KeepOrDiscardDecision
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.experiment.tracker_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L5_2_services.performance.constrained.decoder
+  source_file: src/common/L5_2_services/performance/constrained/decoder.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ConstraintViolation
+    - KernelConstraintReport
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.performance.constrained_decoder_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.agents.strategy.core_engine
+  source_file: src/common/L4_0_engines/agents/strategy/core/strategy/engine.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - PipelineStep
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.strategy.pipeline_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: adapter 字段引用 IFeatureAdapter，在 L1 用 Any 替代避免反向依赖
+- module: common.L4_0_engines.cognitive.consciousness.variants.convergence
+  source_file: src/common/L4_0_engines/cognitive/consciousness/variants/convergence.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ConvergenceResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.consciousness_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.cognitive.consciousness.variants.daemon
+  source_file: src/common/L4_0_engines/cognitive/consciousness/variants/daemon.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ConsciousnessMetrics
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.consciousness_daemon_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.cognitive.consciousness.variants.ensemble
+  source_file: src/common/L4_0_engines/cognitive/consciousness/variants/ensemble.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - LayerState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.consciousness_ensemble_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: nn.Module 和 torch.optim.Optimizer 字段在 L1 用 Any 替代
+- module: common.L4_0_engines.cognitive.curiosity.engine
+  source_file: src/common/L4_0_engines/cognitive/curiosity/engine.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - CuriosityState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.curiosity_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.cognitive.dream.time.model
+  source_file: src/common/L4_0_engines/cognitive/dream/time/model.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - DreamState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.dream_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.cognitive.enhancements.cognitive_enhancements
+  source_file: src/common/L4_0_engines/cognitive/enhancements/cognitive_enhancements.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - MemorySlot
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.enhancement_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.cognitive.integrations.bridges.creativity.consciousness
+  source_file: src/common/L4_0_engines/cognitive/integrations/bridges/creativity/consciousness.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - CreativeInjection
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.creativity_injection_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: vector np.ndarray 字段在 L1 用 Any 替代
+- module: common.L4_0_engines.cognitive.language.consciousness.language.consciousness.encoder
+  source_file: src/common/L4_0_engines/cognitive/language/consciousness/language/consciousness/encoder.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - AlignmentSample
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.alignment_encoder_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.cognitive.memory.preloader
+  source_file: src/common/L4_0_engines/cognitive/memory/preloader.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - MemoryReport
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.memory_preloader_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.cognitive.os.layer
+  source_file: src/common/L4_0_engines/cognitive/os/layer.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - SystemReport
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.os_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: VERSION/CODENAME 从 L1 version 模块导入，同层无反向依赖
+- module: common.L4_0_engines.cognitive.perception.adapters.visual
+  source_file: src/common/L4_0_engines/cognitive/perception/adapters/visual.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - VisualPerceptionResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.visual_perception_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: objects 字段引用 DetectedObject，在 L1 用 Any 替代
+- module: common.L4_0_engines.cognitive.pipeline.frequency.adapter
+  source_file: src/common/L4_0_engines/cognitive/pipeline/frequency/adapter.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - PipelineSlot
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.pipeline_slot_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.cognitive.isolation_layer.isolation.chamber
+  source_file: src/common/L4_0_engines/cognitive/tianlao/isolation/chamber.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ChamberInmate
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.tianlao_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.desktop.services.duix.api.client
+  source_file: src/common/L4_0_engines/desktop/services/duix/api/client.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - DuixTaskStatus
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.desktop.duix_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.desktop.system_hud
+  source_file: src/common/L4_0_engines/desktop/tiandao_hud.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - HudLine
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.desktop.hud_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.desktop.task_builder.ponytail.filter
+  source_file: src/common/L4_0_engines/desktop/tiangong/ponytail/filter.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - PonytailIntensity
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.desktop.ponytail_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.desktop.webwright.browser.adapter
+  source_file: src/common/L4_0_engines/desktop/webwright/browser/adapter.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - BrowserState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.desktop.browser_state_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.desktop.webwright.repair.extension
+  source_file: src/common/L4_0_engines/desktop/webwright/repair/extension.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - SelfRepairResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.desktop.self_repair_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: candidates 字段引用 RepairCandidate，在 L1 用 Any 替代
+- module: common.L4_0_engines.evolution.ai.safety.constraint.orchestrator
+  source_file: src/common/L4_0_engines/evolution/ai/safety/constraint/orchestrator.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - SafetyAlertLevel
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.evolution.safety_constraint_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.evolution.continuous.learner
+  source_file: src/common/L4_0_engines/evolution/continuous/learner.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - LearningTrace
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.evolution.continuous_learning_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.evolution.genetic.isolation.evaluator
+  source_file: src/common/L4_0_engines/evolution/genetic/isolation/evaluator.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - OffspringDescriptor
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.evolution.genetic_isolation_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.evolution.recursive.evolution.governor
+  source_file: src/common/L4_0_engines/evolution/recursive/evolution/governor.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - EvolutionPhase
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.evolution.recursive_governor_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.evolution.variants.signals
+  source_file: src/common/L4_0_engines/evolution/variants/signals.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - EvolutionSignal
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.evolution.evolution_signal_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.hardware.compute.backend
+  source_file: src/common/L4_0_engines/hardware/compute/backend.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ComputeDeviceInfo
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.hardware.compute_backend_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.infra.indexing.palace_indexer
+  source_file: src/common/L4_0_engines/infra/indexing/palace_indexer.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ScopedSearchResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.infra.palace_indexer_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: drawer 字段引用 Drawer（同文件），在 L1 用 Any 替代
+- module: common.L4_0_engines.infra.math.foundation
+  source_file: src/common/L4_0_engines/infra/math/foundation.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - AwakeningReport
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.infra.math_foundation_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.infra.refine.shard
+  source_file: src/common/L4_0_engines/infra/refine/shard.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ChunkMeta
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.infra.refine_shard_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.infra.sandbox.registry
+  source_file: src/common/L4_0_engines/infra/sandbox/registry.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - RegistrationRecord
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.infra.sandbox_registry_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.infra.sandbox.verifier
+  source_file: src/common/L4_0_engines/infra/sandbox/verifier.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - SingleRunResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.infra.sandbox_verifier_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.infra.storage.layer
+  source_file: src/common/L4_0_engines/infra/storage/layer.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - WeightMeta
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.infra.storage_layer_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.infra.topology.dynamic.topology.nodes
+  source_file: src/common/L4_0_engines/infra/topology/dynamic/topology/nodes.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - AdaptiveDecision
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.infra.dynamic_topology_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: 仅含类常量的 dataclass，无实例字段
+- module: common.L4_0_engines.infra.updates.delta_updater
+  source_file: src/common/L4_0_engines/infra/updates/delta_updater.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - DeltaItem
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.infra.delta_updater_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.knowledge.api.endpoint.registry
+  source_file: src/common/L4_0_engines/knowledge/api/endpoint/registry.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - EndpointEntry
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.knowledge.endpoint_registry_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.knowledge.temporal.knowledge.enhancer
+  source_file: src/common/L4_0_engines/knowledge/temporal/knowledge/enhancer.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ValidityReport
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.knowledge.temporal_enhancer_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: valid_window 字段引用 TemporalWindow（同文件），在 L1 用 Any 替代
+- module: common.L4_0_engines.language.chinese.multimodal.aligner
+  source_file: src/common/L4_0_engines/language/chinese/multimodal/aligner.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ModalityVector
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.language.chinese_multimodal_aligner_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: wave 引用 CognitiveWaveState，vector 引用 np.ndarray，均用 Any 替代
+- module: common.L4_0_engines.language.multimodal.fusion.gate
+  source_file: src/common/L4_0_engines/language/multimodal/fusion/gate.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ChannelQuality
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.language.fusion_gate_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.memory.optimizer
+  source_file: src/common/L4_0_engines/memory/optimizer.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - MemoryFileInfo
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.memory.optimizer_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.modeling.corpus_callosum.hemisphere
+  source_file: src/common/L4_0_engines/modeling/corpus_callosum/hemisphere.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - HemisphereStatus
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.corpus_callosum_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.modeling.parameters.overlay.engine
+  source_file: src/common/L4_0_engines/modeling/parameters/overlay/engine.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - OverlayScale
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.parameters_overlay_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.pipelines.infra.version
+  source_file: src/common/L4_0_engines/pipelines/infra/version.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - AlignmentResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.pipelines.version_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.pipelines.neuroflow.verify
+  source_file: src/common/L4_0_engines/pipelines/neuroflow/verify.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - NeuroVerificationReport
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.pipelines.neuroflow_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.pipelines.spatial.generation
+  source_file: src/common/L4_0_engines/pipelines/spatial/generation.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - GenerationResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.pipelines.spatial_generation_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: generated_embedding 和 world_trajectory 引用 np.ndarray，在 L1 用 Any 替代
+- module: common.L4_0_engines.pipelines.spatial.perception
+  source_file: src/common/L4_0_engines/pipelines/spatial/perception.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - PerceptionResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.pipelines.spatial_perception_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: map_state 引用 SpatialMapState（同文件），在 L1 用 Any 替代
+- module: common.L4_0_engines.pipelines.spatial.reasoning
+  source_file: src/common/L4_0_engines/pipelines/spatial/reasoning.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ReasoningResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.pipelines.spatial_reasoning_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: embedding_result 和 predicted_next 引用 np.ndarray，在 L1 用 Any 替代
+- module: common.L4_0_engines.research.liquid.coupling
+  source_file: src/common/L4_0_engines/research/liquid/coupling.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - CouplingSnapshot
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.research.liquid_coupling_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.research.liquid.neuron
+  source_file: src/common/L4_0_engines/research/liquid/neuron.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - NeuronState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.research.liquid_neuron_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: h/tau/r/membrane/spike 引用 np.ndarray，在 L1 用 Any 替代
+- module: common.L4_0_engines.research.manas.growth.policy
+  source_file: src/common/L4_0_engines/research/manas/growth/policy.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - GrowthPolicyConfig
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.research.manas_growth_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.research.moss.streaming
+  source_file: src/common/L4_0_engines/research/moss/streaming.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - StreamChunk
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.research.moss_streaming_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: data 引用 np.ndarray，在 L1 用 Any 替代
+- module: common.L4_0_engines.research.shannon.orchestrator
+  source_file: src/common/L4_0_engines/research/shannon/orchestrator.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - AgentRunResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.research.shannon_orchestrator_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.research.shannon.output.validator
+  source_file: src/common/L4_0_engines/research/shannon/output/validator.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ValidationResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.research.shannon_validator_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.research.spatialclaw.kernel
+  source_file: src/common/L4_0_engines/research/spatialclaw/kernel.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - KernelState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.research.spatialclaw_kernel_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: results 引用同文件 PerceptionResult（含 to_dict），在 L1 用 List[Any] 替代
+- module: common.L4_0_engines.safety.guard.checkpoint
+  source_file: src/common/L4_0_engines/safety/guard/checkpoint.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - CheckpointSnapshot
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.safety.guard_checkpoint_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: weights 引用 Dict[str, np.ndarray]，在 L1 用 Dict[str, Any] 替代
+- module: common.L4_0_engines.safety.guard.monitor
+  source_file: src/common/L4_0_engines/safety/guard/monitor.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - AnomalyReport
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.safety.guard_monitor_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.safety.permissions.organization
+  source_file: src/common/L4_0_engines/safety/permissions/organization.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - OrganizationPosition
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.safety.organization_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: permission_level 引用 PermissionLevel（同级模块），在 L1 用 Any 替代
+- module: common.L4_0_engines.safety.permissions.physical_key
+  source_file: src/common/L4_0_engines/safety/permissions/physical_key.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - PhysicalKey
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.safety.physical_key_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: key_level 引用 PermissionLevel（同级模块），在 L1 用 Any 替代
+- module: common.L4_0_engines.stc.tasks.factory
+  source_file: src/common/L4_0_engines/stc/tasks/factory.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - TaskTemplate
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.stc.task_factory_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: task_type 引用 StcTaskType，default_priority 引用 TaskPriority，均在 L1 用 Any
+      替代
+- module: common.L4_0_engines.vision.polygon.zone.gate
+  source_file: src/common/L4_0_engines/vision/polygon/zone/gate.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ZoneState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.vision.polygon_zone_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: polygon 引用 np.ndarray，在 L1 用 Any 替代；ZoneEvent 含 to_dict 未下沉
+- module: common.L4_0_engines.vision.tracking.bytetrack_wrapper
+  source_file: src/common/L4_0_engines/vision/tracking/bytetrack_wrapper.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ByteTrackTracklet
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.vision.bytetrack_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: bbox 引用 np.ndarray，在 L1 用 Any 替代
+- module: common.L4_1_models.base.model.config.manager
+  source_file: src/common/L4_1_models/base/model/config/manager.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ModelConfig
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.model_config_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.cognitive.avatar.morph
+  source_file: src/common/L4_1_models/cognitive/avatar/morph.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - MorphLevel
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.avatar_morph_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.cognitive.concept.hardening
+  source_file: src/common/L4_1_models/cognitive/concept/hardening.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - HardeningLevel
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.concept_hardening_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.cognitive.engine.pde
+  source_file: src/common/L4_1_models/cognitive/engine/pde.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - PDEConfig
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.pde_engine_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: pde_type 引用同文件动态创建的 PDEType 枚举，在 L1 用 Any 替代
+- module: common.L4_1_models.cognitive.intent.trace
+  source_file: src/common/L4_1_models/cognitive/intent/trace.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - IntentTraceSnapshot
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.intent_trace_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.cognitive.language.generator
+  source_file: src/common/L4_1_models/cognitive/language/generator.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - GenerationContext
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.language_generator_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: query_embedding 引用 np.ndarray，在 L1 用 Any 替代
+- module: common.L4_1_models.cognitive.optimization.joint_accelerator
+  source_file: src/common/L4_1_models/cognitive/optimization/joint_accelerator.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - BranchHint
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.joint_accelerator_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.cognitive.painting.convergence.monitor
+  source_file: src/common/L4_1_models/cognitive/painting/convergence/monitor.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - ConvergenceState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.painting_convergence_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.cognitive.protocol.permission_system
+  source_file: src/common/L4_1_models/cognitive/protocol/permission_system.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - SandboxRule
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.permission_system_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: Permission 含 __post_init__ 未下沉，仅下沉 SandboxRule
+- module: common.L4_0_engines.cognitive.integrations.bridges.concept.wave
+  source_file: src/common/L4_0_engines/cognitive/integrations/bridges/concept/wave.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - WavePipelineOutput
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.concept_wave_bridge_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: wave 引用同文件 WaveValue dataclass，在 L1 用 Any 替代
+- module: common.L4_1_models.cognitive.recursive.self.improver
+  source_file: src/common/L4_1_models/cognitive/recursive/self/improver.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - RSIResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.rsi_result_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: hilbert_projection 引用 np.ndarray，在 L1 用 Any 替代
+- module: common.L4_1_models.cognitive.retrieval.semantic_bridge
+  source_file: src/common/L4_1_models/cognitive/retrieval/semantic_bridge.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - BridgeResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.semantic_bridge_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: semantic_vector/intent_signal 引用 np.ndarray，在 L1 用 Any 替代
+- module: common.L4_1_models.cognitive.strip.conv.layer
+  source_file: src/common/L4_1_models/cognitive/strip/conv/layer.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - StripSize
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.strip_conv_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.cognitive.types.markov
+  source_file: src/common/L4_1_models/cognitive/types/markov.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - SpeculativeCheckpoint
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.markov_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: state_vector/matrix_snapshot 引用 np.ndarray，在 L1 用 Any 替代；StateSignature
+      含 to_dict 未下沉
+- module: common.L4_1_models.cognitive.wave.cortical.traveling.belt
+  source_file: src/common/L4_1_models/cognitive/wave/cortical/traveling/belt.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - TravelingWaveState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.traveling_wave_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: forward_theta/backward_beta 引用同文件 WavefrontSnapshot，在 L1 用 Any 替代
+- module: common.L4_1_models.cognitive.workflow.self.optimization
+  source_file: src/common/L4_1_models/cognitive/workflow/self/optimization.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - OptimizedParameters
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.workflow_optimization_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.multimodal.mind.map.enhanced.fusion
+  source_file: src/common/L4_1_models/multimodal/mind/map/enhanced/fusion.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - MindNode
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.multimodal.mind_map_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.neuro.cross.modal.flow
+  source_file: src/common/L4_1_models/neuro/cross/modal/flow.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - XFMConfig
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.neuro.xfm_config_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.neuro.vae
+  source_file: src/common/L4_1_models/neuro/vae.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - NeuroVAEConfig
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.neuro.neuro_vae_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.reasoning.clarification_strategy
+  source_file: src/common/L4_1_models/reasoning/clarification_strategy.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - ClarificationType
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.reasoning.clarification_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.reasoning.introspection
+  source_file: src/common/L4_1_models/reasoning/introspection.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - IntrospectionPhase
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.reasoning.introspection_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.reinforcement_learning.algorithms.policy_optimization
+  source_file: src/common/L4_1_models/reinforcement_learning/algorithms/policy_optimization.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - PPOConfig
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.reinforcement.ppo_config_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.reinforcement_learning.buffer
+  source_file: src/common/L4_1_models/reinforcement_learning/buffer.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - Experience
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.reinforcement.experience_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: state/next_state 引用 np.ndarray，在 L1 用 Any 替代
+- module: common.L4_1_models.reinforcement_learning.motivation.intrinsic_reward
+  source_file: src/common/L4_1_models/reinforcement_learning/motivation/intrinsic_reward.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - IntrinsicRewardConfig
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.reinforcement.intrinsic_reward_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.reinforcement_learning.unified_rl
+  source_file: src/common/L4_1_models/reinforcement_learning/unified_rl.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - UnifiedRLConfig
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.reinforcement.unified_rl_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: ppo_config/intrinsic_config 引用外部类，在 L1 用 Any 替代
+- module: common.L4_1_models.sensory.variants.multimodal_sensors
+  source_file: src/common/L4_1_models/sensory/variants/multimodal_sensors.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - SensoryData
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.sensory.multimodal_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: visual/audio 引用 np.ndarray，在 L1 用 Any 替代
+- module: common.L4_1_models.transformer.archive.four.head.attention
+  source_file: src/common/L4_1_models/transformer/archive/four/head/attention.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - AttentionOutput
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.transformer.four_head_attention_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: output/attention_weights/intent_scores 引用 torch.Tensor，在 L1 用 Any 替代
+- module: common.L4_1_models.transformer.cognitive.system.with.transformer
+  source_file: src/common/L4_1_models/transformer/cognitive/system/with/transformer.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ConsciousnessSnapshot
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.transformer.consciousness_snapshot_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_1_models.transformer.pe.field.view.synthesizer
+  source_file: src/common/L4_1_models/transformer/pe/field/view/synthesizer.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ViewSynthesisResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.transformer.view_synthesis_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: novel_view/depth_map/source_image/view_matrix 引用 np.ndarray，在 L1 用 Any
+      替代
+- module: common.L4_1_models.transformer.variants.consciousness_gate
+  source_file: src/common/L4_1_models/transformer/variants/consciousness_gate.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ConsciousnessState
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.transformer.consciousness_gate_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: frequency_spectrum 引用 torch.Tensor，在 L1 用 Any 替代
+- module: common.L4_1_models.transformer.variants.intent
+  source_file: src/common/L4_1_models/transformer/variants/intent.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - IntentResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.transformer.intent_variant_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: distribution/embedding 引用 np.ndarray，在 L1 用 Any 替代
+- module: common.L4_1_models.tts.emotion_modulator
+  source_file: src/common/L4_1_models/tts/emotion_modulator.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - Emotion
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.tts_emotion_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: EmotionProfile 含 to_dict 未下沉，仅下沉 Emotion
+- module: common.L4_1_models.world_model.models.repr.world.model
+  source_file: src/common/L4_1_models/world_model/models/repr/world/model.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ReprPrediction
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.world_model.repr_prediction_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: next_latent/per_head_predictions 引用 np.ndarray，在 L1 用 Any 替代
+- module: common.L4_1_models.world_model.pe.field.world.model
+  source_file: src/common/L4_1_models/world_model/pe/field/world/model.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ContinuousFieldConfig
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.world_model.continuous_field_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L5_0_core.demand_engine
+  source_file: src/common/L5_0_core/demand_engine.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - DemandGoal
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.system.demand_engine_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L5_2_services.api.servers.sync
+  source_file: src/common/L5_2_services/api/servers/sync.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - Device
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.system.api_sync_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L5_2_services.dynamic_topology.feedback
+  source_file: src/common/L5_2_services/dynamic_topology/feedback.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - StepSnapshot
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.system.dynamic_topology_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L5_2_services.round_table.seat
+  source_file: src/common/L5_2_services/round_table/seat.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - SeatStatus
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.system.round_table_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: Seat 含 __repr__ 未下沉，仅下沉 SeatStatus
+- module: common.L5_2_services.search.intent.router
+  source_file: src/common/L5_2_services/search/intent/router.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - SearchDomain
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.system.search_domain_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: IntentRouteResult 含 to_dict 未下沉，仅下沉 SearchDomain
+- module: common.L5_2_services.opencli.runtime.adapter
+  source_file: src/common/L5_2_services/opencli/runtime/adapter.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ModuleDef
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.opencli.adapter_types
+    status: done
+    migrated_at: 2026-07-11
+    reason: mode 默认值 ModuleMode.PYTHON 改为纯字符串 python，ModuleMode 类保留在源文件
+- module: common.L5_2_services.self_optimizing.hal_core
+  source_file: src/common/L5_2_services/self_optimizing/hal_core.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - ParamType
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.self_optimizing.hal_core_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L5_2_services.self_optimizing.hal_optimizer
+  source_file: src/common/L5_2_services/self_optimizing/hal_optimizer.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - GAGeneration
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.self_optimizing.hal_optimizer_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L5_2_services.execution_agency.vm.orchestrator
+  source_file: src/common/L5_2_services/tianbing/vm/orchestrator.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - TianbingTaskResult
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.system.tianbing_orchestrator_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L5_2_services.whole_brain_system.stc.orchestrator
+  source_file: src/common/L5_2_services/tiandao/stc/orchestrator.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: enum
+    names:
+    - BuildStage
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.system.stc_orchestrator_types
+    status: done
+    migrated_at: 2026-07-11
+- module: common.L4_0_engines.research.liquid.anysearch_adapter
+  source_file: src/common/L4_0_engines/research/liquid/anysearch_adapter.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - SearchQuery
+    - SearchResult
+    - IndexConfig
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.liquid_types
+    status: skip
+    reason: dataclass 含 __post_init__ 和业务方法，与适配器逻辑深度耦合
+- module: common.L4_0_engines.desktop.snapshot.snapshot_manager
+  source_file: src/common/L4_0_engines/desktop/snapshot/snapshot_manager.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - SnapshotInfo
+    - SnapshotConfig
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.snapshot_types
+    status: skip
+    reason: 与管理器状态深度耦合，下沉会破坏封装
+- module: common.L4_0_engines.cognitive.convergence.prototype_convergence
+  source_file: src/common/L4_0_engines/cognitive/convergence/prototype_convergence.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ModifierCandidate
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.cognitive.modifier_selector_types
+    status: skip
+    reason: dataclass 含 __repr__ 方法，不是纯数据结构
+- module: common.L4_0_engines.stc.engine.task_scheduler
+  source_file: src/common/L4_0_engines/stc/engine/task_scheduler.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ScheduledTask
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.stc.task_scheduler_types
+    status: skip
+    reason: dataclass 继承 BaseModule 基类，不是纯数据结构
+- module: common.L4_1_models.cognitive.moss_tts.types
+  source_file: src/common/L4_1_models/cognitive/moss_tts/types.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - MossTTSOutputWithPast
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.modeling.moss_tts_types
+    status: skip
+    reason: dataclass 继承 transformers.ModelOutput，与第三方库深度绑定
+- module: common.L4_1_models.snn.component_set.variants.learning_systems
+  source_file: src/common/L4_1_models/snn/component_set/variants/learning_systems.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - Experience
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.reinforcement.snn_experience_types
+    status: skip
+    reason: dataclass 继承 BaseExperience (L3 base)，不是纯数据结构
+- module: common.L5_1_system.initializer.config_loader
+  source_file: src/common/L5_1_system/initializer/config_loader.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ConfigError
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.system.initializer_errors
+    status: skip
+    reason: dataclass 继承 Exception 且含 __str__ 方法，属于异常类而非纯数据
+- module: common.L5_1_system.initializer.discovery.module_discovery
+  source_file: src/common/L5_1_system/initializer/discovery/module_discovery.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - ModuleImportError
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.system.initializer_errors
+    status: skip
+    reason: dataclass 继承 Exception 且含 __str__ 方法，属于异常类而非纯数据
+- module: common.L5_1_system.initializer.instance_factory
+  source_file: src/common/L5_1_system/initializer/instance_factory.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - InstanceCreationError
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.system.initializer_errors
+    status: skip
+    reason: dataclass 继承 Exception 且含 __str__ 方法，属于异常类而非纯数据
+- module: common.L5_1_system.initializer.resolver.dependency_resolver
+  source_file: src/common/L5_1_system/initializer/resolver/dependency_resolver.py
+  last_scanned: 2026-07-11
+  candidates:
+  - type: dataclass
+    names:
+    - DependencyResolutionError
+    target_layer: L1
+    target_path: common.L1_0_definitions.types.system.initializer_errors
+    status: skip
+    reason: dataclass 继承 Exception 且含 __str__ 方法，属于异常类而非纯数据
+- module: common.L4_0_engines.cognitive.brainstem
+  source_file: src/common/L4_0_engines/cognitive/brainstem.py
+  last_scanned: 2026-08-05
+  candidates:
+  - type: class
+    names:
+    - KANLayer
+    target_layer: L2
+    target_path: common.L2_0_tools.modeling.kan_layer
+    status: done
+    migrated_at: 2026-08-05
+    reason: 最小 B-spline 样条层（纯 numpy 零依赖数学核心），被落点1/落点2/落点4 三个 L4 业务模块复用；按金字塔"通用原语共享下沉"下沉 L2，消除 L4→L4 同层依赖（改为 L4→L2 合法向下依赖）；brainstem.py re-export 保留 `from brainstem import KANLayer` 兼容（L37 别名惯例）

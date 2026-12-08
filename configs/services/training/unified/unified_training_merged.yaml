@@ -1,0 +1,204 @@
+﻿# 统一训练配置（合并版）
+# 本文件是所有训练配置的合并版！
+# 之前分散在 11 个配置文件里，现在合并到这一个文件里！
+# 重复的字段都提取到 common_config 段了！
+
+version: '3.0'
+description: 统一训练编排器 — 禁止训练孤岛，所有训练器经由单一入口调度
+
+# ============================================================
+# 【P410】好奇心引擎配置
+# ============================================================
+curiosity:
+  enabled: true
+  history_size: 20
+  novelty_threshold: 0.15
+  entropy_change_threshold: 0.3
+  exploration_weight: 1.0
+  # [P410] 感知→概念字典构建器（配置驱动，禁止硬编码阈值）
+  # 感知批次 vision/audio/touch numpy 数组 → 概念字典 {亮/暗/颜色/运动/响/静/变化/触碰}
+  concept_builder:
+    enabled: true
+    bright_threshold: 150.0   # 0-255 亮度 ≥ 此值 → '亮'
+    dark_threshold: 80.0      # 0-255 亮度 ≤ 此值 → '暗'
+    loud_threshold: 0.15      # 音频 RMS ≥ 此值 → '响'
+    quiet_threshold: 0.03     # 音频 RMS ≤ 此值 → '静'
+    motion_gate: 0.05         # 归一化帧间差分 ≥ 此值 → '运动'/'变化'
+# ============================================================
+# 【P406】共同配置段 — 所有重复的字段都在这里！
+# 其他段可以引用这些字段，不要重复定义！
+# ============================================================
+common_config:
+  # 训练超参数
+  batch_size: 16
+  learning_rate: 0.001
+  learning_rate_scale: 0.5
+  loss_weight: 1.0
+  max_steps: 0
+  gradient_clipping: true
+  max_grad_norm: 1.0
+  
+  # 数据相关
+  replay_buffer_size: 512
+  train_interval_steps: 8
+  
+  # 检查点
+  checkpoint_interval: 1000
+  max_checkpoints: 5
+  save_best_only: false
+  
+  # 设备
+  device: auto
+  dtype: float32
+
+# ============================================================
+# 做梦学习模式配置（P337）
+# ============================================================
+dream_mode:
+  enabled: true
+  description: 无外部输入时，世界模型自主生成想象场景，在想象中训练
+  # 触发条件
+  trigger:
+    idle_steps: 100  # 空闲100步后自动触发做梦训练
+    no_sensor_data: true  # 没有真实传感器数据时触发
+    low_data_load: true  # 数据负载低时触发
+    trigger_probability: 0.3  # 触发概率
+    max_dream_steps: 500  # 最多连续做梦500步
+  # 做梦训练参数
+  training:
+    use_imagined_data: true  # 使用想象数据训练
+    no_real_sensor_data: true  # 不消耗真实感知数据
+    batch_size: 8  # 做梦训练的batch大小
+    learning_rate_scale: 0.5  # 学习率缩放
+    dream_loss_weight: 1.0  # 做梦loss权重
+    reconstruction_loss_weight: 0.6  # 重建loss权重
+    prediction_loss_weight: 0.4  # 预测loss权重
+  # 记忆巩固参数
+  consolidation:
+    enabled: true  # 启用记忆巩固
+    replay_strength: 0.3  # 回放强度
+    hippocampus_weight: 0.4  # 海马体记忆权重
+    dream_core_weight: 0.6  # 做梦核心权重
+    memory_consolidation_rate: 0.1  # 记忆巩固速率
+    sleep_cycle_length: 1000  # 睡眠周期长度
+  # 想象生成参数
+  imagination:
+    enabled: true  # 启用想象生成
+    world_model_latent_dim: 64  # 世界模型潜变量维度
+    dream_generation_steps: 10  # 做梦生成步数
+    imagination_diversity: 0.2  # 想象多样性
+  # RSI自进化参数（Phase 3）
+  rsi:
+    enabled: true  # 启用RSI自进化
+    description: 递归自我改进 - 模型不只是学权重，还要学"怎么学"
+    # 1. 做梦效果反馈到自适应增长机制
+    feedback_to_adaptive:
+      enabled: true  # 启用反馈
+      metric: loss  # 做梦质量指标
+      good_dream_threshold: 0.5  # loss低于这个值算"好梦"
+      bad_dream_threshold: 2.0  # loss高于这个值算"坏梦"
+      good_dream_growth_bonus: 0.1  # 好梦时增长奖励
+      bad_dream_growth_penalty: -0.1  # 坏梦时增长惩罚
+    # 2. 学习率根据做梦表现自动调整
+    adaptive_learning_rate:
+      enabled: true  # 启用自适应学习率
+      base_lr_scale: 1.0  # 基础学习率缩放
+      good_dream_lr_boost: 1.2  # 好梦时学习率提升
+      bad_dream_lr_reduction: 0.8  # 坏梦时学习率降低
+      lr_min: 0.1  # 学习率最小缩放
+      lr_max: 2.0  # 学习率最大缩放
+    # 3. 做梦内容根据好奇心/损失自适应
+    adaptive_dream_content:
+      enabled: true  # 启用自适应做梦内容
+      curiosity_bonus: 0.3  # 好奇心奖励
+      loss_weight: 0.7  # 损失权重
+      diversity_factor: 0.2  # 多样性因子
+      exploration_rate: 0.1  # 探索率
+    # 4. 世代叠加机制接入做梦训练
+    generation_stacking:
+      enabled: true  # 启用世代叠加
+      dream_generation_layer: true  # 做梦生成层
+      consolidation_generation_layer: true  # 巩固世代层
+      max_dream_generations: 5  # 最多做梦世代数
+      generation_overlap: 0.2  # 世代重叠比例
+
+# ============================================================
+# 种子模型配置
+# ============================================================
+import_mode: hybrid
+seed_model:
+  lazy: true  # [P897 懒加载] 启动跳过权重注入（零权重装配），训练/推理首次按需加载
+  search_paths:
+  - ./
+  - data/models/gguf/
+  - data/weights/
+  max_tensors: 0
+  model_names:
+  - Qwen2.5-0.5B-Instruct-Q4_K_M.gguf
+  - Qwen3-0.6B-Q4_K_M.gguf
+  - Qwen_Qwen3.5-0.8B-Q3_K_M.gguf
+  model_name: Qwen2.5-0.5B-Instruct-Q4_K_M.gguf
+  blend_method: weighted_sum
+  format_priority:
+  - gguf
+  - safetensors
+  - pytorch
+  max_models: 3
+  description: Qwen2.5-0.5B + Qwen3-0.6B + Qwen3.5-0.8B 三版本迭代叠加 → SelfAssemblingModel
+    冷启动权重（使用循环加载机制，参数不变有效深度×loops）
+teacher_service:
+  enabled: true
+  provider: ollama
+  ollama_url: http://localhost:11434
+  auto_discover: true
+  max_teachers: 2
+  min_size_gb: 0.5
+  ensemble_method: weighted_average
+
+# ============================================================
+# 训练推理循环配置（train_infer_loop.yaml）
+# ============================================================
+loop:
+  # 从 common_config 引用！
+  replay_buffer_size: 512
+  train_interval_steps: 8
+  batch_size: 16
+  learning_rate: 0.001
+  max_steps: 0
+  checkpoint_interval: 1000
+  gradient_clipping: true
+  max_grad_norm: 1.0
+
+sensory_input:
+  vision_encoder:
+    enabled: true
+    task_type: image_reconstruction
+    description: 通过图像重建进行自监督学习，从零开始生长视觉权重
+    decoder:
+      enabled: true
+      image_size: 64
+      feature_dim: 128
+      hidden_dims:
+      - 256
+      - 512
+      activation: relu
+      output_activation: sigmoid
+    training:
+      loss_type: mse
+      loss_weight: 1.0
+      learning_rate: 0.001
+    data_collection:
+      source: camera
+      camera_index: 0
+      frame_interval: 1
+      max_frames_per_cycle: 8
+  audio_encoder:
+    enabled: true
+    task_type: audio_reconstruction
+    description: 通过mel频谱图重建进行自监督学习，从零开始生长听觉权重
+    model:
+      input_dim: 80
+      hidden_dim: 512
+      output_dim: 256
+      sample_rate: 16000
+

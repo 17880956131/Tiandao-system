@@ -1,0 +1,34 @@
+_meta:
+  shard: 220_p1
+  key: common.L5_2_services.whole_brain_system
+  page: 1
+  total: 1
+  source: module_registry 增量写回（sharding.append_modules）
+modules:
+- module_id: whole_brain_stc_orchestrator
+  python_path: common.L5_2_services.whole_brain_system.stc.orchestrator
+  class_name: WholeBrainSTCOrchestrator
+  module_type: submodule
+  description: WholeBrainSTCOrchestrator 模块
+  layer: 5
+  aliases:
+  - WholeBrainSTCOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: __conv_bn_si_lu
+  python_path: common.L5_2_services.whole_brain_system.detector.layers
+  class_name: _ConvBNSiLU
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=__conv_bn_si_lu）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: stc_blueprint
+  python_path: common.L5_2_services.whole_brain_system.stc.orchestrator
+  class_name: STCBlueprint
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=stc_blueprint）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

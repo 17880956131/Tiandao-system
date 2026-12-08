@@ -1,0 +1,766 @@
+_meta:
+  shard: 059
+  key: common.L3_0_base.models_cognitive
+  page:
+  total: 70
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L3_0_base.models_cognitive.response_composer
+  python_path: common.L3_0_base.models_cognitive.response_composer
+  module_type: submodule
+  description: response composer 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: cognitive
+  class_name: response_composer
+  layer: 3
+  aliases:
+  - tiandao.L2_0_tools.infra.response.response_composer
+  status: infra_sink
+- module_id: active_learning_system
+  python_path: common.L3_0_base.models_cognitive.active_learning
+  class_name: ActiveLearningSystem
+  module_type: submodule
+  description: ActiveLearningSystem 模块
+  layer: 3
+  aliases:
+  - ActiveLearningSystem
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: hermes_agent
+  python_path: common.L3_0_base.models_cognitive.agent_core
+  class_name: HermesAgent
+  module_type: submodule
+  description: HermesAgent 模块
+  layer: 3
+  aliases:
+  - HermesAgent
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: camera_integration
+  python_path: common.L3_0_base.models_cognitive.camera_integration
+  class_name: CameraIntegration
+  module_type: submodule
+  description: CameraIntegration 模块
+  layer: 3
+  aliases:
+  - CameraIntegration
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: causal_discovery_engine
+  python_path: common.L3_0_base.models_cognitive.causal_discovery
+  class_name: CausalDiscoveryEngine
+  module_type: submodule
+  description: CausalDiscoveryEngine 模块
+  layer: 3
+  aliases:
+  - CausalDiscoveryEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: cognitive_brainstorm
+  python_path: common.L3_0_base.models_cognitive.cognitive.brainstorm
+  class_name: CognitiveBrainstorm
+  module_type: submodule
+  description: CognitiveBrainstorm 模块
+  layer: 3
+  aliases:
+  - CognitiveBrainstorm
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: cognitive_branch_predictor
+  python_path: common.L3_0_base.models_cognitive.cognitive.branch_predictor
+  class_name: CognitiveBranchPredictor
+  module_type: submodule
+  description: CognitiveBranchPredictor 模块
+  layer: 3
+  aliases:
+  - CognitiveBranchPredictor
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: cognitive_consciousness_matrix
+  python_path: common.L3_0_base.models_cognitive.cognitive.execution_loop
+  class_name: CognitiveConsciousnessMatrix
+  module_type: submodule
+  description: CognitiveConsciousnessMatrix 模块
+  layer: 3
+  aliases:
+  - CognitiveConsciousnessMatrix
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: cognitive_inertia_system
+  python_path: common.L3_0_base.models_cognitive.cognitive.inertia
+  class_name: CognitiveInertiaSystem
+  module_type: submodule
+  description: CognitiveInertiaSystem 模块
+  layer: 3
+  aliases:
+  - CognitiveInertiaSystem
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: cognitive_llm_generator
+  python_path: common.L3_0_base.models_cognitive.cognitive.llm_generator
+  class_name: CognitiveLLMGenerator
+  module_type: submodule
+  description: CognitiveLLMGenerator 模块
+  layer: 3
+  aliases:
+  - CognitiveLLMGenerator
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: cognitive_vulnerability
+  python_path: common.L3_0_base.models_cognitive.cognitive.vulnerability
+  class_name: CognitiveVulnerability
+  module_type: submodule
+  description: CognitiveVulnerability 模块
+  layer: 3
+  aliases:
+  - CognitiveVulnerability
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: dimensional_evolution
+  python_path: common.L3_0_base.models_cognitive.dimensional_evolution
+  class_name: DimensionalEvolution
+  module_type: submodule
+  description: DimensionalEvolution 模块
+  layer: 3
+  aliases:
+  - DimensionalEvolution
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: embodied_execution_system
+  python_path: common.L3_0_base.models_cognitive.embodied.execution
+  class_name: EmbodiedExecutionSystem
+  module_type: submodule
+  description: EmbodiedExecutionSystem 模块
+  layer: 3
+  aliases:
+  - EmbodiedExecutionSystem
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: embodied_instance
+  python_path: common.L3_0_base.models_cognitive.embodied.instance
+  class_name: EmbodiedInstance
+  module_type: submodule
+  description: EmbodiedInstance 模块
+  layer: 3
+  aliases:
+  - EmbodiedInstance
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: emergent_consciousness_matrix
+  python_path: common.L3_0_base.models_cognitive.emergent.system
+  class_name: EmergentConsciousnessMatrix
+  module_type: submodule
+  description: EmergentConsciousnessMatrix 模块
+  layer: 3
+  aliases:
+  - EmergentConsciousnessMatrix
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: autonomous_evaluation_system
+  python_path: common.L3_0_base.models_cognitive.evaluation.autonomous
+  class_name: AutonomousEvaluationSystem
+  module_type: submodule
+  description: AutonomousEvaluationSystem 模块
+  layer: 3
+  aliases:
+  - AutonomousEvaluationSystem
+  brain_region: decision
+  auto_registered: true
+  status: infra_sink
+- module_id: feature_integral_dynamics
+  python_path: common.L3_0_base.models_cognitive.feature.integral_dynamics
+  class_name: FeatureIntegralDynamics
+  module_type: submodule
+  description: FeatureIntegralDynamics 模块
+  layer: 3
+  aliases:
+  - FeatureIntegralDynamics
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: feature_time_gradient
+  python_path: common.L3_0_base.models_cognitive.feature.time_gradient
+  class_name: FeatureTimeGradient
+  module_type: submodule
+  description: FeatureTimeGradient 模块
+  layer: 3
+  aliases:
+  - FeatureTimeGradient
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: module_manager
+  python_path: common.L3_0_base.models_cognitive.functional.interface
+  class_name: ModuleManager
+  module_type: submodule
+  description: ModuleManager 模块
+  layer: 3
+  aliases:
+  - ModuleManager
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: cognitive_matrix_iit
+  python_path: common.L3_0_base.models_cognitive.iit_integration
+  class_name: CognitiveMatrixIIT
+  module_type: submodule
+  description: CognitiveMatrixIIT 模块
+  layer: 3
+  aliases:
+  - CognitiveMatrixIIT
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: model_integration_flow
+  python_path: common.L3_0_base.models_cognitive.integration.flow
+  class_name: ModelIntegrationFlow
+  module_type: submodule
+  description: ModelIntegrationFlow 模块
+  layer: 3
+  aliases:
+  - ModelIntegrationFlow
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: fuzzy_intent_engine
+  python_path: common.L3_0_base.models_cognitive.intent.fuzzy_parser
+  class_name: FuzzyIntentEngine
+  module_type: submodule
+  description: FuzzyIntentEngine 模块
+  layer: 3
+  aliases:
+  - FuzzyIntentEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: intrinsic_motivation_system
+  python_path: common.L3_0_base.models_cognitive.intrinsic_motivation
+  class_name: IntrinsicMotivationSystem
+  module_type: submodule
+  description: IntrinsicMotivationSystem 模块
+  layer: 3
+  aliases:
+  - IntrinsicMotivationSystem
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: base_jepa_encoder
+  python_path: common.L3_0_base.models_cognitive.jepa.base_encoder
+  class_name: BaseJEPAEncoder
+  module_type: submodule
+  description: BaseJEPAEncoder 模块
+  layer: 3
+  aliases:
+  - BaseJEPAEncoder
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: kg_conflict_arbiter
+  python_path: common.L3_0_base.models_cognitive.kg.conflict_arbiter
+  class_name: KGConflictArbiter
+  module_type: submodule
+  description: KGConflictArbiter 模块
+  layer: 3
+  aliases:
+  - KGConflictArbiter
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: knowledge_graph
+  python_path: common.L3_0_base.models_cognitive.kg.graph
+  class_name: KnowledgeGraph
+  module_type: submodule
+  description: KnowledgeGraph 模块
+  layer: 3
+  aliases:
+  - KnowledgeGraph
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: kg_inference_chain
+  python_path: common.L3_0_base.models_cognitive.kg.inference_chain
+  class_name: KGInferenceChain
+  module_type: submodule
+  description: KGInferenceChain 模块
+  layer: 3
+  aliases:
+  - KGInferenceChain
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: kg_slice_overlay_query
+  python_path: common.L3_0_base.models_cognitive.kg.slice.overlay.query
+  class_name: KGSliceOverlayQuery
+  module_type: submodule
+  description: KGSliceOverlayQuery 模块
+  layer: 3
+  aliases:
+  - KGSliceOverlayQuery
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: kg_slice_manager
+  python_path: common.L3_0_base.models_cognitive.kg.slice_manager
+  class_name: KGSliceManager
+  module_type: submodule
+  description: KGSliceManager 模块
+  layer: 3
+  aliases:
+  - KGSliceManager
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: kg_source_layer_registry
+  python_path: common.L3_0_base.models_cognitive.kg.source_layer
+  class_name: KGSourceLayerRegistry
+  module_type: submodule
+  description: KGSourceLayerRegistry 模块
+  layer: 3
+  aliases:
+  - KGSourceLayerRegistry
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: knowledge_tracer
+  python_path: common.L3_0_base.models_cognitive.kg.tracer
+  class_name: KnowledgeTracer
+  module_type: submodule
+  description: KnowledgeTracer 模块
+  layer: 3
+  aliases:
+  - KnowledgeTracer
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: auto_learning_orchestrator
+  python_path: common.L3_0_base.models_cognitive.learning.auto_system
+  class_name: AutoLearningOrchestrator
+  module_type: submodule
+  description: AutoLearningOrchestrator 模块
+  layer: 3
+  aliases:
+  - AutoLearningOrchestrator
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: traditional_vision
+  python_path: common.L3_0_base.models_cognitive.lightweight.cognitive_system
+  class_name: TraditionalVision
+  module_type: submodule
+  description: TraditionalVision 模块
+  layer: 3
+  aliases:
+  - TraditionalVision
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+# [P608 接活] L3 legacy：此为 L3 传统进程内 Llama() 封装，主进程原生加载，已不被消费。
+#   活路径（standard_language_inference）在 L4：common.L4_0_engines.llama_cpp_engine
+#   （主进程 client + 子进程隔离）。保留不删，仅作 legacy 归位标注。
+- module_id: llama_cpp_engine
+  python_path: common.L3_0_base.models_cognitive.llama.engine
+  class_name: LlamaCppEngine
+  module_type: submodule
+  description: "L3 legacy 进程内 Llama() 封装；活路径见 L4 llama_cpp_engine（子进程隔离）"
+  layer: 3
+  aliases:
+  - LlamaCppEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: legacy
+  superseded_by: common.L4_0_engines.llama_cpp_engine
+- module_id: markov_chain_model
+  python_path: common.L3_0_base.models_cognitive.markov_chain
+  class_name: MarkovChainModel
+  module_type: submodule
+  description: MarkovChainModel 模块
+  layer: 3
+  aliases:
+  - MarkovChainModel
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: base_meta_cognition
+  python_path: common.L3_0_base.models_cognitive.meta.base_cognition
+  class_name: BaseMetaCognition
+  module_type: submodule
+  description: BaseMetaCognition 模块
+  layer: 3
+  aliases:
+  - BaseMetaCognition
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: meta_learning_modulator
+  python_path: common.L3_0_base.models_cognitive.meta.learning_modulator
+  class_name: MetaLearningModulator
+  module_type: submodule
+  description: MetaLearningModulator 模块
+  layer: 3
+  aliases:
+  - MetaLearningModulator
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: information_diversity_monitor
+  python_path: common.L3_0_base.models_cognitive.monitoring.diversity
+  class_name: InformationDiversityMonitor
+  module_type: submodule
+  description: InformationDiversityMonitor 模块
+  layer: 3
+  aliases:
+  - InformationDiversityMonitor
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: transformer_painting_closed_loop
+  python_path: common.L3_0_base.models_cognitive.painting.loop_transformer
+  class_name: TransformerPaintingClosedLoop
+  module_type: submodule
+  description: TransformerPaintingClosedLoop 模块
+  layer: 3
+  aliases:
+  - TransformerPaintingClosedLoop
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: physics_prior_system
+  python_path: common.L3_0_base.models_cognitive.physics_prior
+  class_name: PhysicsPriorSystem
+  module_type: submodule
+  description: PhysicsPriorSystem 模块
+  layer: 3
+  aliases:
+  - PhysicsPriorSystem
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: princeton_nature_analyzer
+  python_path: common.L3_0_base.models_cognitive.princeton_analyzer
+  class_name: PrincetonNatureAnalyzer
+  module_type: submodule
+  description: PrincetonNatureAnalyzer 模块
+  layer: 3
+  aliases:
+  - PrincetonNatureAnalyzer
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: self_reflecting_executor
+  python_path: common.L3_0_base.models_cognitive.reflection_engine
+  class_name: SelfReflectingExecutor
+  module_type: submodule
+  description: SelfReflectingExecutor 模块
+  layer: 3
+  aliases:
+  - SelfReflectingExecutor
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: research_integration_engine
+  python_path: common.L3_0_base.models_cognitive.research.integration_engine
+  class_name: ResearchIntegrationEngine
+  module_type: submodule
+  description: ResearchIntegrationEngine 模块
+  layer: 3
+  aliases:
+  - ResearchIntegrationEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: response_composer
+  python_path: common.L3_0_base.models_cognitive.response_composer
+  class_name: ResponseComposer
+  module_type: submodule
+  description: ResponseComposer 模块
+  layer: 4
+  aliases:
+  - ResponseComposer
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: self_programming_module
+  python_path: common.L3_0_base.models_cognitive.self.programming_module
+  class_name: SelfProgrammingModule
+  module_type: submodule
+  description: SelfProgrammingModule 模块
+  layer: 3
+  aliases:
+  - SelfProgrammingModule
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: slice_composer
+  python_path: common.L3_0_base.models_cognitive.slice.composer
+  class_name: SliceComposer
+  module_type: submodule
+  description: SliceComposer 模块
+  layer: 3
+  aliases:
+  - SliceComposer
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: slice_storage
+  python_path: common.L3_0_base.models_cognitive.slice.feature
+  class_name: SliceStorage
+  module_type: submodule
+  description: SliceStorage 模块
+  layer: 3
+  aliases:
+  - SliceStorage
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: slice_manager
+  python_path: common.L3_0_base.models_cognitive.slice.manager
+  class_name: SliceManager
+  module_type: submodule
+  description: SliceManager 模块
+  layer: 3
+  aliases:
+  - SliceManager
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: spatiotemporal_cognitive_axis
+  python_path: common.L3_0_base.models_cognitive.spatial.spatiotemporal_axis
+  class_name: SpatiotemporalCognitiveAxis
+  module_type: submodule
+  description: SpatiotemporalCognitiveAxis 模块
+  layer: 3
+  aliases:
+  - SpatiotemporalCognitiveAxis
+  brain_region: temporal
+  auto_registered: true
+  status: infra_sink
+- module_id: deep_thinking_engine
+  python_path: common.L3_0_base.models_cognitive.thinking.engine
+  class_name: DeepThinkingEngine
+  module_type: submodule
+  description: DeepThinkingEngine 模块
+  layer: 3
+  aliases:
+  - DeepThinkingEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: time_coordinate_engine
+  python_path: common.L3_0_base.models_cognitive.time.coordinate_engine
+  class_name: TimeCoordinateEngine
+  module_type: submodule
+  description: TimeCoordinateEngine 模块
+  layer: 3
+  aliases:
+  - TimeCoordinateEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: time_travel_engine
+  python_path: common.L3_0_base.models_cognitive.time.travel_engine
+  class_name: TimeTravelEngine
+  module_type: submodule
+  description: TimeTravelEngine 模块
+  layer: 3
+  aliases:
+  - TimeTravelEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: tracker_initializer
+  python_path: common.L3_0_base.models_cognitive.tracker.init
+  class_name: TrackerInitializer
+  module_type: submodule
+  description: TrackerInitializer 模块
+  layer: 3
+  aliases:
+  - TrackerInitializer
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: matrix_tracking_core
+  python_path: common.L3_0_base.models_cognitive.tracker.matrix.tracking.core
+  class_name: MatrixTrackingCore
+  module_type: submodule
+  description: MatrixTrackingCore 模块
+  layer: 3
+  aliases:
+  - MatrixTrackingCore
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: real_web_fetcher
+  python_path: common.L3_0_base.models_cognitive.web_fetcher.real
+  class_name: RealWebFetcher
+  module_type: submodule
+  description: RealWebFetcher 模块
+  layer: 3
+  aliases:
+  - RealWebFetcher
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: web_learning_engine
+  python_path: common.L3_0_base.models_cognitive.web_learning.engine
+  class_name: WebLearningEngine
+  module_type: submodule
+  description: WebLearningEngine 模块
+  layer: 3
+  aliases:
+  - WebLearningEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: web_learning_storage
+  python_path: common.L3_0_base.models_cognitive.web_learning.event
+  class_name: WebLearningStorage
+  module_type: submodule
+  description: WebLearningStorage 模块
+  layer: 3
+  aliases:
+  - WebLearningStorage
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: weight_snapshot_manager
+  python_path: common.L3_0_base.models_cognitive.weight.snapshot_manager
+  class_name: WeightSnapshotManager
+  module_type: submodule
+  description: WeightSnapshotManager 模块
+  layer: 3
+  aliases:
+  - WeightSnapshotManager
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: unified_world_model_enhanced
+  python_path: common.L3_0_base.models_cognitive.world_model.unified
+  class_name: UnifiedWorldModelEnhanced
+  module_type: submodule
+  description: UnifiedWorldModelEnhanced 模块
+  layer: 3
+  aliases:
+  - UnifiedWorldModelEnhanced
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: emergent_cognitive_system
+  python_path: common.L3_0_base.models_cognitive.emergent.system
+  class_name: EmergentCognitiveSystem
+  module_type: submodule
+  description: EmergentCognitiveSystem 模块
+  layer: 3
+  aliases:
+  - EmergentCognitiveSystem
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: lightweight_cognitive_system
+  python_path: common.L3_0_base.models_cognitive.lightweight.cognitive_system
+  class_name: LightweightCognitiveSystem
+  module_type: submodule
+  description: LightweightCognitiveSystem 模块
+  layer: 3
+  aliases:
+  - LightweightCognitiveSystem
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: markov_chain_manager
+  python_path: common.L3_0_base.models_cognitive.markov_chain
+  class_name: MarkovChainManager
+  module_type: submodule
+  description: MarkovChainManager 模块
+  layer: 3
+  aliases:
+  - MarkovChainManager
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: markov_chain_integration
+  python_path: common.L3_0_base.models_cognitive.markov_chain
+  class_name: MarkovChainIntegration
+  module_type: submodule
+  description: MarkovChainIntegration 模块
+  layer: 3
+  aliases:
+  - MarkovChainIntegration
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: avidya_modulator
+  python_path: common.L3_0_base.models_cognitive.avidya.modulator
+  class_name: AvidyaModulator
+  module_type: submodule
+  description: AvidyaModulator 模块
+  layer: 3
+  aliases:
+  - AvidyaModulator
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L3_0_base_models_cognitive_self_observation_bridge
+  python_path: common.L3_0_base.models_cognitive.self.observation_bridge
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: observation_bridge
+  layer: 3
+- module_id: common_L3_0_base_models_cognitive_verification_integration
+  python_path: common.L3_0_base.models_cognitive.verification.integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: integration
+  layer: 3
+- module_id: common_L3_0_base_models_cognitive_world_model_simplified
+  python_path: common.L3_0_base.models_cognitive.world_model.simplified
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: simplified
+  layer: 3
+- module_id: common_L4_0_engines_desktop_services_tianwang_mcp_gateway
+  python_path: common.L3_0_base.models_cognitive.web_fetcher.gateway
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: gateway
+  layer: 3
+- module_id: common_L4_0_engines_desktop_snapshot_snapshot_manager
+  python_path: common.L3_0_base.models_cognitive.weight.snapshot_manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: WeightSnapshotManager
+  layer: 3
+- module_id: l3_reflection_engine
+  python_path: common.L3_0_base.models_cognitive.reflection_engine
+  class_name: L3ReflectionEngine
+  module_type: submodule
+  description: L3ReflectionEngine 模块
+  layer: 3
+  aliases:
+  - L3ReflectionEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink

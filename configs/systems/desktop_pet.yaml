@@ -1,0 +1,18 @@
+# ============================================================
+#  desktop_pet — 小豆桌宠前端显示配置（P363 配置驱动，真源仅此一份）
+#  描述: Electron 壳(client/desktop-pet/main.js)启动时读取本文件，
+#        经页面 URL 查询参数注入 client/web/desktop_pet_3d.html；
+#        页面内置默认值仅作 L8 兜底，改参数只改本文件。
+#  接入: /api/self/shape 自建 3D 形体叠加层（C 分期）
+# ============================================================
+
+desktop_pet:
+  self_shape:
+    enabled: true          # 是否显示自建 3D 形体叠加层
+    poll_ms: 30000         # 轮询周期(ms)；后端 CPU 渲染约 0.076s/帧，签名变化才重渲染，勿高频
+    # [P1003 审美] 角落全息投影：小尺寸 + 半透明 + 青色辉光（CSS），模型自生成形体不抢主体
+    opacity: 0.45          # 叠加层不透明度 0~1（半透明，与场景融合）
+    width_pct: 18          # 叠加层宽度占画布百分比（小角标，不遮挡主体）
+    position: bottom_right # center | bottom_right（角落）
+    watermark: true        # 叠加层底部显示后端 annotation 角标
+    fallback_on_error: true  # 请求失败/无图 → 隐藏叠加层回退现有形象(L8)

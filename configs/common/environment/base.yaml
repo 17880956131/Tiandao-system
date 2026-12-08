@@ -1,0 +1,53 @@
+# ═══════════════════════════════════════════════════════════
+#  全脑认知意识人工智能系统模型架构框架 — 环境基线配置 (base)
+#
+#  多环境叠加规则 (复用 ConfigStack 语义):
+#    最终配置 = base.yaml  +  <WB_ENV>.yaml (覆盖)
+#    环境选择: 环境变量 WB_ENV ∈ {development, staging, production}
+#    兼容别名: TIANDAO_ENV (品牌层, 代码会自动回退读取)
+#    默认: development
+#
+#  加载入口: tiandao.L2_0_tools.environment_loader.load_environment()
+#
+#  维护规范:
+#    - base.yaml 存放所有环境的公共默认值
+#    - <env>.yaml 只存放与 base 的差异 (override), 不重复公共值
+# ═══════════════════════════════════════════════════════════
+
+_meta:
+  layer: "governance/environment"
+  description: "环境基线 — 所有环境的公共默认值"
+  active_env_var: "WB_ENV"           # [阶段4] 中性变量优先
+  legacy_env_var: "TIANDAO_ENV"      # [阶段4] 兼容回退变量
+  default_env: "development"
+
+# ── 运行模式 ──
+runtime:
+  debug: false
+  log_level: "INFO"
+  profiling: false
+
+# ── 性能档位 ──
+performance:
+  device: "auto"
+  precision: "fp32"
+  batch_size: 8
+  num_workers: 4
+
+# ── 认知循环频率 (Hz) ──
+loop_frequencies:
+  virtual_screen_to_action: 30
+  triple_verification: 10
+  world_model_simulation: 5
+  snn_learning: 100
+
+# ── 安全策略 ──
+safety:
+  enable_recursive_guard: true
+  enable_attack_defense: true
+  max_recursion_depth: 100
+
+# ── 遥测/监控 ──
+telemetry:
+  enabled: false
+  metrics_interval_s: 60

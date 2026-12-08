@@ -1,0 +1,32 @@
+# 天道系统 - sleep脑区训练/推理配置
+# 本文件 <= 1000行，每行 <= 100字符
+
+component:
+  module_id: sleep_consolidation
+  python_path: common.L4_1_models.sleep.consolidation
+  class_name: SleepConsolidationSystem
+  description: 睡眠记忆巩固系统（EWC弹性权重巩固+记忆回放+突触缩放）
+  brain_region: sleep
+  trainable: true
+  trainable_component: true
+
+params:
+  name: SleepConsolidation
+
+wiring:
+  input_sources:
+    - hippocampus_memory
+    - cognitive_state
+  output_targets:
+    - consolidated_memory
+
+training:
+  loss_type: ewc+replay_consolidation
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.1
+
+inference:
+  device: xpu
+  batch_size: 2
+  real_time_enabled: false

@@ -1,0 +1,17 @@
+_meta:
+  shard: '077'
+  key: tiandao.L2_0_tools.training
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.training.aligned.vocab.trainer
+  python_path: common.L2_0_tools.training.aligned.vocab.trainer
+  module_type: submodule
+  description: aligned vocab trainer 模块
+  parent_id: tiandao.L2_0_tools.training
+  brain_region: learning
+  class_name: aligned_vocab_trainer
+  layer: 2
+  deprecated: true
+  status: infra_sink

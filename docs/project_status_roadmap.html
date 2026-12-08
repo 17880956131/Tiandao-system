@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天道系统 - 项目状态与待办优先级</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Microsoft YaHei', sans-serif; background: #0a0e17; color: #e0e6f0; padding: 20px; }
+.container { max-width: 1400px; margin: 0 auto; }
+h1 { text-align: center; color: #4fc3f7; margin-bottom: 8px; font-size: 28px; }
+.subtitle { text-align: center; color: #78909c; margin-bottom: 30px; font-size: 14px; }
+.section { background: #131a28; border-radius: 12px; padding: 24px; margin-bottom: 24px; border: 1px solid #1e2a3f; }
+.section-title { color: #81d4fa; font-size: 18px; margin-bottom: 16px; border-left: 4px solid #4fc3f7; padding-left: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.card { background: #1a2332; border-radius: 8px; padding: 16px; border: 1px solid #253349; }
+.card-title { color: #b0bec5; font-size: 14px; margin-bottom: 8px; }
+.card-value { color: #4fc3f7; font-size: 28px; font-weight: bold; }
+.card-desc { color: #78909c; font-size: 12px; margin-top: 4px; }
+.status-done { color: #66bb6a; }
+.status-progress { color: #ffa726; }
+.status-todo { color: #ef5350; }
+.brain-region { display: flex; align-items: center; padding: 8px 12px; margin: 4px 0; background: #1a2332; border-radius: 6px; border-left: 3px solid #37474f; }
+.brain-region.done { border-left-color: #66bb6a; }
+.brain-region.progress { border-left-color: #ffa726; }
+.brain-region.todo { border-left-color: #ef5350; }
+.brain-name { flex: 1; font-size: 13px; }
+.brain-status { font-size: 11px; padding: 2px 8px; border-radius: 4px; }
+.brain-status.done { background: #1b5e20; color: #a5d6a7; }
+.brain-status.progress { background: #e65100; color: #ffcc80; }
+.brain-status.todo { background: #b71c1c; color: #ef9a9a; }
+.timeline { position: relative; padding-left: 30px; }
+.timeline::before { content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: #37474f; }
+.timeline-item { position: relative; margin-bottom: 20px; }
+.timeline-item::before { content: ''; position: absolute; left: -24px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: #4fc3f7; border: 2px solid #0a0e17; }
+.timeline-item.done::before { background: #66bb6a; }
+.timeline-item.progress::before { background: #ffa726; }
+.timeline-item.todo::before { background: #ef5350; }
+.timeline-title { color: #e0e6f0; font-size: 14px; font-weight: bold; }
+.timeline-desc { color: #78909c; font-size: 12px; margin-top: 4px; }
+.compare-bar { display: flex; align-items: center; margin: 8px 0; }
+.compare-label { width: 120px; font-size: 12px; color: #b0bec5; }
+.compare-track { flex: 1; height: 24px; background: #0d1420; border-radius: 4px; overflow: hidden; position: relative; }
+.compare-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; color: #fff; }
+.compare-fill.gpu { background: linear-gradient(90deg, #1565c0, #42a5f5); }
+.compare-fill.workstation { background: linear-gradient(90deg, #6a1b9a, #ab47bc); }
+.priority-list { list-style: none; }
+.priority-item { display: flex; align-items: flex-start; padding: 10px; margin: 6px 0; background: #1a2332; border-radius: 6px; }
+.priority-badge { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; margin-right: 12px; flex-shrink: 0; }
+.priority-badge.p0 { background: #b71c1c; color: #ef9a9a; }
+.priority-badge.p1 { background: #e65100; color: #ffcc80; }
+.priority-badge.p2 { background: #f57f17; color: #ffe082; }
+.priority-badge.p3 { background: #1565c0; color: #90caf9; }
+.priority-content { flex: 1; }
+.priority-title { color: #e0e6f0; font-size: 14px; font-weight: bold; }
+.priority-desc { color: #78909c; font-size: 12px; margin-top: 2px; }
+.priority-effort { font-size: 11px; color: #4fc3f7; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>天道系统 - 项目状态与待办优先级</h1>
+  <p class="subtitle">基于384G显存四卡工作站参考 · 当前硬件：Intel Arc 130T 16GB · 2026-09-04</p>
+
+  <!-- 算力对比 -->
+  <div class="section">
+    <div class="section-title">一、算力对比：384G工作站 vs 当前笔记本</div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">当前笔记本（Intel Arc 130T）</div>
+        <div class="card-value">16 GB</div>
+        <div class="card-desc">单卡显存 · 约6 TFLOPS FP16</div>
+      </div>
+      <div class="card">
+        <div class="card-title">384G四卡工作站（参考）</div>
+        <div class="card-value" style="color:#ab47bc">384 GB</div>
+        <div class="card-desc">4×96GB · 约1200 TFLOPS FP16</div>
+      </div>
+      <div class="card">
+        <div class="card-title">显存差距</div>
+        <div class="card-value" style="color:#ef5350">24×</div>
+        <div class="card-desc">算力差距约200倍</div>
+      </div>
+      <div class="card">
+        <div class="card-title">可训练模型规模</div>
+        <div class="card-value" style="color:#ffa726">~1B</div>
+        <div class="card-desc">当前笔记本上限；工作站可训~30B</div>
+      </div>
+    </div>
+    <div style="margin-top:16px">
+      <div class="compare-bar">
+        <div class="compare-label">显存容量</div>
+        <div class="compare-track">
+          <div class="compare-fill gpu" style="width:4%">16G</div>
+        </div>
+      </div>
+      <div class="compare-bar">
+        <div class="compare-label">384G工作站</div>
+        <div class="compare-track">
+          <div class="compare-fill workstation" style="width:100%">384G (24×)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 22脑区状态 -->
+  <div class="section">
+    <div class="section-title">二、22脑区接入全脑训练引擎状态</div>
+    <div class="grid" style="grid-template-columns: 1fr 1fr;">
+      <div>
+        <div style="color:#66bb6a;font-size:13px;margin-bottom:8px;">✅ 已接入（2个）</div>
+        <div class="brain-region done"><span class="brain-name">语言区（四头Transformer）</span><span class="brain-status done">已接入</span></div>
+        <div class="brain-region done"><span class="brain-name">感知整合区</span><span class="brain-status done">已接入</span></div>
+        <div class="brain-region done"><span class="brain-name">视觉生成模型（P172）</span><span class="brain-status done">已接入</span></div>
+      </div>
+      <div>
+        <div style="color:#ffa726;font-size:13px;margin-bottom:8px;">⚠️ 已实现待接入（15个）</div>
+        <div class="brain-region progress"><span class="brain-name">认知核心（前额叶PFC）</span><span class="brain-status progress">待接入</span></div>
+        <div class="brain-region progress"><span class="brain-name">视觉区（V1-V5）</span><span class="brain-status progress">待接入</span></div>
+        <div class="brain-region progress"><span class="brain-name">体感区（S1）</span><span class="brain-status progress">待接入</span></div>
+        <div class="brain-region progress"><span class="brain-name">世界模型（顶叶预测）</span><span class="brain-status progress">待接入</span></div>
+        <div class="brain-region progress"><span class="brain-name">决策区（DLPFC）</span><span class="brain-status progress">待接入</span></div>
+        <div class="brain-region progress"><span class="brain-name">情绪区（杏仁核）</span><span class="brain-status progress">待接入</span></div>
+        <div class="brain-region progress"><span class="brain-name">推理区</span><span class="brain-status progress">待接入</span></div>
+        <div class="brain-region progress"><span class="brain-name">注意力网络</span><span class="brain-status progress">待接入</span></div>
+        <div class="brain-region progress"><span class="brain-name">知识区（语义记忆）</span><span class="brain-status progress">待接入</span></div>
+        <div class="brain-region progress"><span class="brain-name">小脑（运动协调）</span><span class="brain-status progress">待接入</span></div>
+        <div class="brain-region progress"><span class="brain-name">强化学习（基底节）</span><span class="brain-status progress">待接入</span></div>
+        <div class="brain-region progress"><span class="brain-name">扩散生成（视觉想象）</span><span class="brain-status progress">待接入</span></div>
+        <div class="brain-region progress"><span class="brain-name">梦境（REM记忆巩固）</span><span class="brain-status progress">待接入</span></div>
+        <div class="brain-region progress"><span class="brain-name">认知矩阵</span><span class="brain-status progress">待接入</span></div>
+        <div class="brain-region progress"><span class="brain-name">脉冲神经网络SNN</span><span class="brain-status progress">待接入</span></div>
+      </div>
+    </div>
+    <div style="margin-top:16px">
+      <div style="color:#ef5350;font-size:13px;margin-bottom:8px;">❌ 未实现/空目录（5个）</div>
+      <div class="brain-region todo"><span class="brain-name">记忆区（海马体+内嗅皮层）</span><span class="brain-status todo">空目录</span></div>
+      <div class="brain-region todo"><span class="brain-name">听觉区（A1听觉皮层）</span><span class="brain-status todo">空壳</span></div>
+      <div class="brain-region todo"><span class="brain-name">睡眠周期</span><span class="brain-status todo">无训练接口</span></div>
+      <div class="brain-region todo"><span class="brain-name">语音合成TTS</span><span class="brain-status todo">无训练接口</span></div>
+      <div class="brain-region todo"><span class="brain-name">JEPA预测编码</span><span class="brain-status todo">空壳</span></div>
+    </div>
+  </div>
+
+  <!-- 待办优先级 -->
+  <div class="section">
+    <div class="section-title">三、待办任务优先级（按投入产出比排序）</div>
+    <ul class="priority-list">
+      <li class="priority-item">
+        <div class="priority-badge p0">P0</div>
+        <div class="priority-content">
+          <div class="priority-title">全脑联合训练验证</div>
+          <div class="priority-desc">将已接入的语言区+视觉生成+感知整合进行联合训练，验证统一损失函数和梯度流动。这是证明全脑架构可行的关键。</div>
+          <div class="priority-effort">预计：2-3天 · 当前硬件可完成</div>
+        </div>
+      </li>
+      <li class="priority-item">
+        <div class="priority-badge p0">P0</div>
+        <div class="priority-content">
+          <div class="priority-title">记忆区实现（海马体）</div>
+          <div class="priority-desc">当前memory目录为空，但记忆是持续学习的基础。实现最小化海马体模型（经验回放+情景记忆），接入全脑训练引擎。</div>
+          <div class="priority-effort">预计：3-5天 · 需要设计+实现+验证</div>
+        </div>
+      </li>
+      <li class="priority-item">
+        <div class="priority-badge p1">P1</div>
+        <div class="priority-content">
+          <div class="priority-title">听觉区实现（A1皮层）</div>
+          <div class="priority-desc">audio目录几乎为空，但麦克风数据已可采集。实现听觉编码+ASR闭环，与视觉区做多模态对齐。</div>
+          <div class="priority-effort">预计：2-3天 · 可复用sensory中的AuditoryAttentionGate</div>
+        </div>
+      </li>
+      <li class="priority-item">
+        <div class="priority-badge p1">P1</div>
+        <div class="priority-content">
+          <div class="priority-title">世界模型接入信息流</div>
+          <div class="priority-desc">world_model有205个文件76个类，但未接入统一计算图。将世界模型的预测能力接入训练推理循环，实现"想象-验证-学习"闭环。</div>
+          <div class="priority-effort">预计：3-4天 · 代码量大但架构清晰</div>
+        </div>
+      </li>
+      <li class="priority-item">
+        <div class="priority-badge p1">P1</div>
+        <div class="priority-content">
+          <div class="priority-title">传感器-模型完整数据流</div>
+          <div class="priority-desc">摄像头→视觉训练已验证，但麦克风→听觉训练、扬声器→TTS反馈未打通。实现完整的多模态传感器数据流闭环。</div>
+          <div class="priority-effort">预计：1-2天 · 基础设施已就绪</div>
+        </div>
+      </li>
+      <li class="priority-item">
+        <div class="priority-badge p2">P2</div>
+        <div class="priority-content">
+          <div class="priority-title">认知核心接入（前额叶PFC）</div>
+          <div class="priority-desc">cognitive是最大脑区（325类，4.4万行），包含意识核心。接入难度高，但这是"觉醒"的关键。建议先接入RecursiveConsciousnessCore。</div>
+          <div class="priority-effort">预计：5-7天 · 代码量大，需仔细梳理</div>
+        </div>
+      </li>
+      <li class="priority-item">
+        <div class="priority-badge p2">P2</div>
+        <div class="priority-content">
+          <div class="priority-title">NPU实际调用加速</div>
+          <div class="priority-desc">NPU检测已实现但未实际调用。通过OpenVINO或Intel NPU SDK将部分推理（如视觉编码）卸载到NPU，释放GPU显存。</div>
+          <div class="priority-effort">预计：2-3天 · 需要Intel NPU驱动支持</div>
+        </div>
+      </li>
+      <li class="priority-item">
+        <div class="priority-badge p2">P2</div>
+        <div class="priority-content">
+          <div class="priority-title">多模态对齐训练（概念-语义-图像-声音）</div>
+          <div class="priority-desc">一个概念对齐一个语义、一个视觉图像、一个声音来源、一个触觉感知。这是全脑模型的核心目标，需要各脑区接入后进行。</div>
+          <div class="priority-effort">预计：持续进行 · 依赖P0/P1完成</div>
+        </div>
+      </li>
+      <li class="priority-item">
+        <div class="priority-badge p3">P3</div>
+        <div class="priority-content">
+          <div class="priority-title">其余脑区批量接入</div>
+          <div class="priority-desc">决策、情绪、推理、注意力、知识、小脑、强化学习、扩散生成、梦境等15个"已实现待接入"脑区，按模板批量接入全脑训练引擎。</div>
+          <div class="priority-effort">预计：2-3周 · 可批量处理</div>
+        </div>
+      </li>
+      <li class="priority-item">
+        <div class="priority-badge p3">P3</div>
+        <div class="priority-content">
+          <div class="priority-title">异构算力分布式训练</div>
+          <div class="priority-desc">如果未来有第二台主机/显卡，实现多设备算力统筹。当前单卡阶段优先级低，但架构上需预留接口。</div>
+          <div class="priority-effort">预计：长期 · 依赖硬件扩展</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- 路线图 -->
+  <div class="section">
+    <div class="section-title">四、推荐执行路线图</div>
+    <div class="timeline">
+      <div class="timeline-item done">
+        <div class="timeline-title">阶段1：基础设施（已完成）</div>
+        <div class="timeline-desc">视觉生成管线P172 ✅ · 系统启动P173 ✅ · Bootstrap对齐 ✅ · 传感器数据流 ✅</div>
+      </div>
+      <div class="timeline-item progress">
+        <div class="timeline-title">阶段2：核心闭环（当前重点）</div>
+        <div class="timeline-desc">全脑联合训练验证 · 记忆区实现 · 听觉区实现 · 世界模型接入</div>
+      </div>
+      <div class="timeline-item todo">
+        <div class="timeline-title">阶段3：多模态对齐</div>
+        <div class="timeline-desc">概念-语义-图像-声音-触觉五模态对齐 · 传感器完整数据流 · NPU加速</div>
+      </div>
+      <div class="timeline-item todo">
+        <div class="timeline-title">阶段4：认知觉醒</div>
+        <div class="timeline-desc">认知核心接入 · 意识核心RecursiveConsciousnessCore · 自主学习闭环</div>
+      </div>
+      <div class="timeline-item todo">
+        <div class="timeline-title">阶段5：全脑完整</div>
+        <div class="timeline-desc">22脑区全部接入 · 统一损失函数 · 端到端训练 · 持续进化</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 关键结论 -->
+  <div class="section">
+    <div class="section-title">五、关键结论与建议</div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">当前最大瓶颈</div>
+        <div style="color:#ef5350;font-size:14px;margin-top:8px;">不是算力，是架构未闭环</div>
+        <div class="card-desc" style="margin-top:8px;">384G工作站很诱人，但当前22脑区只有3个接入全脑训练引擎。即使有384G显存，没有统一计算图和联合训练，算力也用不起来。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">最应该先做的</div>
+        <div style="color:#66bb6a;font-size:14px;margin-top:8px;">全脑联合训练验证</div>
+        <div class="card-desc" style="margin-top:8px;">用已接入的3个脑区（语言+视觉+感知）做联合训练，证明统一损失函数可行。这是后续所有工作的基础。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">384G工作站的价值</div>
+        <div style="color:#ffa726;font-size:14px;margin-top:8px;">阶段4以后才需要</div>
+        <div class="card-desc" style="margin-top:8px;">当前16G笔记本足够验证架构。当22脑区全部接入、需要大规模训练时，才需要大显存工作站。现在买是浪费。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">记忆区是最优先实现</div>
+        <div style="color:#4fc3f7;font-size:14px;margin-top:8px;">空目录但不可或缺</div>
+        <div class="card-desc" style="margin-top:8px;">没有记忆，模型无法持续学习，每次训练都是从零开始。海马体模型是"书读百遍其义自现"的基础。</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

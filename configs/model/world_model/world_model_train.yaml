@@ -1,0 +1,16 @@
+# 世界模型训练钩子配置（Phase 10-补丁10 P0-2）
+world_model_train:
+  enabled: true
+  # JEPA 预测误差并入统一训练的总权重
+  loss_weight: 0.05
+  # JEPA 维度（与 jepa_config.JEPAConfig 对齐）
+  # [维度对齐] 上游 visual_obs 到达宽度为 256，与组件注册 hierarchical_jepa
+  # 的 init_kwargs.visual_dim=256 保持一致；原 512 会使钩子自建模型/投影层
+  # 与 256 维输入错配。
+  visual_dim: 256
+  embedding_dim: 256
+  action_dim: 64
+  # 模拟下一帧扰动幅度（无真实相邻帧时的 _simulated 目标构造）
+  noise_scale: 0.02
+  # 无真实帧时的模拟帧种子（显式 _simulated 标注纪律）
+  mock_seed: 42

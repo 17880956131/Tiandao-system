@@ -1,0 +1,18 @@
+_meta:
+  shard: '022'
+  key: common.L2_0_tools.config_validator
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.config_validator
+  python_path: common.L2_0_tools.config_validator
+  module_type: submodule
+  description: config validator 模块
+  parent_id: tiandao.L2_0_tools
+  brain_region: association
+  class_name: config_validator
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.config_validator
+  status: infra_sink

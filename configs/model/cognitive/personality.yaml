@@ -1,0 +1,77 @@
+# [P836] 性格五维向量配置 — 性格显式化第一步
+# ============================================================
+# 定位：把"性格"从 Qwen 权重统计偏好 + 静态 system_prompt 中显式化为
+#       可配置的五维向量（curiosity/rigor/warmth/verbosity/risk_taking），
+#       映射到认知偏差三因子（动力偏差/信息偏差/权重偏差）。
+#
+# 链路（P834 设计落地）：
+#   personality(5维) ──→ personality_prompt_assembler.assemble()
+#     ──→ 动态 system_prompt ──→ LlamaCppEngine.standard_language_inference()
+#
+# 硬约束：
+#   - enabled 默认 false（kill switch），false 时生产路径完全走原静态
+#     system_prompt（standard_inference.yaml），零回归。
+#   - 五维值是"配置值"，不是训练出来的——这是性格显式化第一步，
+#     后续可接模因优化进化五维（如实标注，见 P836 文档诚实边界）。
+#   - 数值范围 0.0~1.0；默认值从现有隐式偏好标定（P834 §4.1）：
+#       curiosity ← CuriosityEngine 长期均值≈0.3
+#       rigor     ← MetaCognitionIntrospector depth≈0.4
+#       warmth    ← voice_identity.warmth=0.2297≈0.23
+#       verbosity ← 静态 prompt "用简短中文回答"标定为低≈0.3
+#       risk_taking ← daydream noise_level≈0.15
+# ============================================================
+
+personality:
+  # ── kill switch（总开关）──
+  # false = 完全走原静态 system_prompt（零回归，生产现状）
+  # true  = 用五维向量动态拼装 system_prompt
+  # [P840 2026-10-20] 用户拍板开启生产生效；一行回退=改回 false。
+  # 生效方式实查：load_yaml_config 每次 open() 重读（无缓存）→ 热读，无需重启。
+  # 编号冲突：任务原拟 P839，实查索引 P839 已被 MCPHub 自动发现层他线占用→改用 P840。
+  enabled: true
+
+  # ── 性格五维向量（0.0~1.0）──
+  # 映射到认知偏差三因子：
+  #   动力偏差 → curiosity / risk_taking（探索倾向、熵探索）
+  #   信息偏差 → rigor（验证倾向）
+  #   权重偏差 → warmth（亲疏权重）
+  dimensions:
+    # [P842 2026-10-20] curiosity/rigor/risk_taking 同步提至 0.7（用户拍板：P841 warmth
+    # 单维坐实后推广其余三维——阈值 0.6，对齐 warmth=0.7）。三维同时越阈会各自追加
+    # 调制语句；因并测，单维归因需奇偶判定标注（见 P842 文档诚实边界）。
+    # kill switch 在盘：三维改回 0.3/0.4/0.15 即回退。
+    curiosity: 0.7         # 好奇度：高→主动追问/探索；低→简洁应答
+    rigor: 0.7             # 严谨度：高→给证据/保留；低→直接断言
+    # [P841 2026-10-20] warmth 0.23→0.7（用户拍板方案 A：单维提上去归因——越过
+    # warmth_high 阈值 0.6，真正追加"用温和、共情的语气，像朋友一样交流。"调制语句；
+    # 其余四维保持默认不动，便于归因"warmth 单维是否改变语气"。热读生效无需重启。
+    # kill switch 在盘：改回 0.23 即回退。）
+    warmth: 0.7            # 温度：高→共情/委婉；低→直接/冷酷
+    verbosity: 0.30       # 语速偏好：高→长句展开；低→短句点题
+    risk_taking: 0.7      # 冒险度：高→敢猜/敢试；低→保守/不确定
+
+  # ── 维度→prompt 片段阈值（超过该阈值才追加对应调制语句）──
+  # 避免 0.3/0.4 这种中间值也触发调制，只有偏向极端时才明显改变语气。
+  thresholds:
+    curiosity_high: 0.6
+    rigor_high: 0.6
+    warmth_high: 0.6
+    verbosity_low: 0.4   # 语速低（<阈值）才追加"简短"语句
+    risk_taking_high: 0.6
+
+  # ── 情绪调制开关（第二层：情绪→prompt）──
+  # false = 只拼性格基底，不追加情绪语句
+  # true  = 读取当前 emotion_label（来自 EmotionModulator / amygdala_vad
+  #         映射），按情绪追加语气提示。生产路径默认 false，避免在没有
+  #         情绪源接线时拼出空情绪语句。
+  emotion_modulation: false
+
+  # ── 音色长期漂移偏置（第三层：性格→voice_identity 慢速 EMA）──
+  # 这部分是"性格对音色基色的长期偏置"，不是瞬时调制。
+  # 真实生效需要 self_voice_identity 消费 personality 配置；当前接线
+  # 仅完成配置声明 + assembler 输出，voice_identity.json 不直接被本线
+  # 改写（见 P836 文档诚实边界④：接通与否由探针定）。
+  voice_bias:
+    enabled: false        # 默认 false，不自动漂移 voice_identity.json
+    warmth_to_pitch: 0.05   # warmth 高 → pitch_base 长期偏置增量
+    verbosity_to_rate: 0.10 # verbosity 高 → rate_base 长期偏置增量

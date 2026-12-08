@@ -1,0 +1,89 @@
+# C4 业务系统激活接线规则 (wiring rules)
+# 将 6 个 TianXxxSystem 顶层聚合类实例化并接入主流程
+# 设计依据: docs/design/AI_SECURITY_ARCHITECTURE.md §3 协同工作流程
+# 禁止新建 bridge/adapter 文件 — 纯配置驱动激活
+
+version: "1.0"
+created: "2026-07-31"
+description: "P2 C4 业务系统空壳激活 — 6 系统实例化 + 圆桌席位绑定 + 安全链接入"
+
+# ── 激活规则 ──────────────────────────────────────────
+# 每条规则定义: 哪个系统、在哪一步激活、绑定到哪个圆桌席位
+activation_rules:
+
+  - id: c4-tiandun-001
+    system: tiandun
+    class_name: TiandunSystem
+    python_path: systems.tiandun
+    round_table_seat: tiandun          # seat_id=5
+    trigger_phase: communication       # 在 _init_communication 里激活
+    trigger_event: security.*          # 订阅安全事件
+    description: "天盾: 输入过滤 + 速率限制 → 绑定到请求管道前置"
+    min_function: "protect(data, context) → {filtered, rate_limited}"
+
+  - id: c4-tiangui-001
+    system: tiangui
+    class_name: TianguiSystem
+    python_path: systems.tiangui
+    round_table_seat: tiangui          # seat_id=7
+    trigger_phase: communication
+    trigger_event: rules.*
+    description: "天规: 合规检查 → 绑定到动作执行前"
+    min_function: "check_compliance(action, context) → GuardCheckResult"
+
+  - id: c4-tianlao-001
+    system: tianlao
+    class_name: TianlaoSystem
+    python_path: systems.tianlao
+    round_table_seat: tianlao          # seat_id=4
+    trigger_phase: communication
+    trigger_event: security.*          # 安全告警时关押
+    description: "天牢: 实体关押 → 绑定到违规检测结果"
+    min_function: "detain(entity_id, reason, severity) + release(entity_id)"
+
+  - id: c4-tianjie-001
+    system: tianjie
+    class_name: TianjieSystem
+    python_path: systems.tianjie
+    round_table_seat: tianjie          # seat_id=8
+    trigger_phase: post_checkpoint     # checkpoint 保存后触发
+    trigger_event: audit.*
+    description: "天劫: 权重清洗 → 绑定到 checkpoint 保存后"
+    min_function: "scan_and_clean(dry_run) → TianJieReport"
+
+  - id: c4-tianbing-001
+    system: tianbing
+    class_name: TianbingSystem
+    python_path: systems.tianbing
+    round_table_seat: tianbing         # seat_id=3
+    trigger_phase: communication
+    trigger_event: task.*              # 任务执行意图
+    description: "天兵: 任务执行 → 绑定到语言模型输出为执行意图时"
+    min_function: "deploy_task(task, fn, *args) → agent_id"
+
+  - id: c4-tianmao-001
+    system: tianmao
+    class_name: TianmaoSystem
+    python_path: systems.tianmao
+    round_table_seat: tianmao          # seat_id=6
+    trigger_phase: communication
+    trigger_event: security.*          # 外部输入威胁
+    description: "天矛: 威胁扫描 → 绑定到外部输入"
+    min_function: "scan_for_threats(data, source) → {anomalies, spear, source}"
+
+# ── 安全链接入 ──────────────────────────────────────────
+# C4SecurityChain 已有五环管道实现 (chain.py)
+# 在主流程中实例化并接入
+security_chain:
+  enabled: true
+  class_name: C4SecurityChain
+  python_path: common.L5_2_services.c4.security.chain
+  trigger_phase: communication         # 与 6 系统同阶段初始化
+  pipeline: "天网感知 → 天眼检测 → 天盾限流 → 天牢隔离 → 天劫清洗"
+  description: "五环安全链编排器 — 在请求进入时执行 process(SecurityEvent)"
+
+# ── 错误隔离 ──────────────────────────────────────────
+error_isolation:
+  strategy: "fail_soft"                # 一个系统失败不影响其他系统
+  on_import_error: "log_and_skip"      # import 失败 → 记录日志 + 跳过
+  on_bootstrap_error: "log_and_degrade" # bootstrap 失败 → 记录日志 + 降级运行

@@ -1,0 +1,71 @@
+﻿# ============================================
+# 学习树组件映射表配置（P412）
+# ============================================
+# 组件名 → 导入路径和类名
+# 加新的学习组件只需要在这里加一条记录！
+
+# 感知学习组件
+self_supervised:
+  import_path: "common.L4_0_engines.training.whole_brain.self_supervised_component"
+  class_name: "WholeBrainSelfSupervisedComponent"
+
+curiosity_engine:
+  import_path: ".curiosity_engine"
+  class_name: "CuriosityEngine"
+
+autonomous_learner:
+  import_path: "common.L4_0_engines.cognitive.autonomous_learning"
+  class_name: "AutonomousLearner"
+
+# 预测学习组件
+world_model:
+  import_path: "common.L4_0_engines.training.whole_brain.pixel_world_model"
+  class_name: "PixelWorldModelComponent"
+
+# 决策学习组件
+decision_engine:
+  import_path: ".decision_engine"
+  class_name: "DecisionEngine"
+  # [P363] 超参数配置化：从这里传给 DecisionEngine.__init__
+  # 与 unified_training.yaml: decision_engine 段保持一致
+  params:
+    state_dim: 128
+    action_dim: 6
+    hidden_dim: 256
+
+hierarchical_rl:
+  import_path: "common.L4_1_models.reinforcement_learning.hierarchical_rl"
+  class_name: "OptionController"
+
+# [P414 方案A] Laya frozen encoder + 投影 + DecisionEngine 桥接
+# Laya ModernBERT encoder 冻结，只训练投影层和决策头
+laya_decision_bridge:
+  import_path: ".laya_bridge"
+  class_name: "LayaDecisionBridge"
+  params:
+    # Laya multilingual encoder 路径（HF 本地 snapshot）
+    encoder_path: "data/models/hf/hub/models--convaiinnovations--laya-multilingual/snapshots/e4e9ddf21a7b1903b7acffd8814ad4307bf63a67/encoder"
+    state_dim: 128
+    action_dim: 6
+    hidden_dim: 256
+    max_seq_len: 512
+
+# 巩固学习组件
+dream_weight_refiner:
+  import_path: "common.L4_0_engines.plugins.weight.dream_refiner"
+  class_name: "DreamWeightRefiner"
+
+# 创造学习组件
+reflection_engine:
+  import_path: ".reflection_engine"
+  class_name: "ReflectionEngine"
+
+# 自适应训练组件
+adaptive_training:
+  import_path: "common.L4_0_engines.cognitive.adaptive_training"
+  class_name: "AdaptiveTrainingRegulator"
+
+# 意识进化组件
+consciousness_evolution:
+  import_path: "common.L4_0_engines.cognitive.consciousness_evolution"
+  class_name: "ConsciousnessEvolutionSmoother"

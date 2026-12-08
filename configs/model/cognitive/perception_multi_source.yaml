@@ -1,0 +1,14 @@
+﻿# 视觉感知多源统一配置（P509）
+# 屏幕"电子眼"（虚拟界面）+ 摄像头（真实环境）→ 统一到 PerceptionSystemAdapter 单一感知向量 + 源语义标记
+# 解决：两路视觉各自注入意识矩阵、MULTI 分支 or 取一非融合、无源标记
+perception_multi_source:
+  enabled: true
+  default_mode: multi        # VideoBridge 默认感知模式: screen|multi|full（multi=摄像头+屏幕双源融合）
+  enable_camera: true        # multi 模式纳入摄像头（CameraSourceWrapper）；true 时摄像头走统一引擎
+  fusion: weighted            # 多源融合方式: weighted（加权均值）| concat（拼接，当前实现 weighted）
+  screen_weight: 0.5          # 屏幕源权重（fused = cam*camera_weight + scr*screen_weight，需归一）
+  camera_weight: 0.5
+  source_tag: true            # 是否携带源语义标记（screen/camera/mixed），供模型区分虚拟界面 vs 真实环境
+  use_depth: true            # [P509] 光流+深度统一：启用深度通道（需 ContinuousVideoUnderstanding 路径；VisionEncoder 不含 depth）
+  depth_estimator: "common.L4_1_models.components.perception.depth.estimator.DepthEstimator"   # 标准深度估计器（向量化灰度反比）；空=内置降级兜底
+

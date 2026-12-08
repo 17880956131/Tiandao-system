@@ -1,0 +1,18 @@
+# -*- coding: utf-8 -*-
+# [P483] 补全金字塔层配置 — 引用断裂修复
+# 原 configs/layers/layers.yaml 缺失，ModuleRegistry._load_pyramid_layers 读它降级告警。
+# 层 key 与 module_registry 模块元数据 layer 字段(0-5)对应，order 为金字塔层序。
+layers_config:
+  structure:
+    "0":
+      order: 0
+    "1":
+      order: 1
+    "2":
+      order: 2
+    "3":
+      order: 3
+    "4":
+      order: 4
+    "5":
+      order: 5

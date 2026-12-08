@@ -1,0 +1,568 @@
+_version: 'v8.6: 新增 unified_cognitive_core 作为统一订阅者'
+description: 感知订阅配置 - 统一管理所有感知数据订阅关系（注入目标为各脑区组件与子系统，主模型 = 全脑认知意识模型 WB-CCM）
+global:
+  enabled: true
+  on_error: log_only
+  print_topology: true
+  subscription_timeout: 30
+injection_targets:
+  consciousness_matrix:
+    methods:
+      update: 更新意识矩阵
+    module: common.L4_1_models.matrix.core
+    singleton: CONSCIOUSNESS_MATRIX
+  knowledge_graph:
+    methods:
+      inject_triple: 注入三元组
+      query_entities: 查询实体
+    module: common.L3_0_base.models_cognitive.kg.graph
+    singleton: KG_INTEGRATION
+  learn_orchestrator:
+    methods:
+      run_emerge_demands: 涌现需求
+      run_learn_cycle: 运行学习周期
+      update_consciousness: 更新意识矩阵
+    module: common.L2_0_tools.training.learn.orchestrator.core.UnifiedLearnOrchestrator
+    singleton: LEARN_ORCHESTRATOR
+    state_keys:
+    - _consciousness
+    - _hilbert_bridge
+  tiandao_auto_master:
+    description: 自主学习主系统 — 视频学习 + 日志分析 + 自主考试
+    enabled: true
+    feed_from:
+    - perception_bridge
+    - camera_eye
+    methods:
+      analyze_log: 日志分析与概念演化
+      run_exam: 运行自主考试
+      run_full_pipeline: 运行三阶段全流程
+      run_video_learning: 触发视频学习循环
+    module: _UNAVAILABLE_tiandao.scripts.tiandao_auto_master
+  tiandao_core_model:
+    methods:
+      encode: 编码输入
+      train_sensory_step: 感官训练步骤
+    module: common.L4_0_engines.modeling.self.assembling.model.SelfAssemblingModel
+    singleton: TIANDAO_CORE_MODEL
+    note: "历史别名：TiandaoCoreModel 已淘汰，指向 SelfAssemblingModel（脑区13 language_system 的语言组件，非主模型）。主模型 = WB-CCM，全脑感知订阅应路由到 DynamicBrainAssembler/BrainSoul。"
+  trunk_pipeline:
+    methods:
+      encode_sensory: 编码感知输入
+      inject_audio_features: 注入音频特征
+    module: common.L2_0_tools.training.trunk_pipeline.TiandaoTrunkPipeline
+    singleton: TRUNK_PIPELINE
+monitoring:
+  collect_interval: 15
+  enabled: true
+  log_path: logs/output/subscription_stats.json
+  log_to_file: true
+  metrics:
+  - subscription_count
+  - message_rate
+  - injection_success_rate
+  - latency_p50
+  - latency_p95
+  - buffer_underflow_count
+  - buffer_overflow_count
+recovery:
+  auto_restart: true
+  auto_retry: true
+  degradation:
+    enabled: true
+    fallback_chain:
+      audio/raw:
+      - null
+      camera/rgb:
+      - camera/rgb_bgr
+      - null
+  max_restarts: 5
+  max_retries: 3
+  restart_cooldown: 60
+  retry_interval: 5
+sensors:
+  audio/raw:
+    chunk_size: 1024
+    data_type: audio
+    description: 麦克风原始音频
+    dtype: float32
+    rate_hz: 15.6
+    sample_rate: 16000
+    source: UnifiedHardwarePool
+  camera/rgb:
+    data_type: image
+    description: 摄像头RGB图像流
+    dtype: uint8
+    rate_hz: 15
+    shape:
+    - 240
+    - 320
+    - 3
+    source: UnifiedHardwarePool
+  camera/rgb_bgr:
+    data_type: image
+    description: 摄像头BGR图像流（OpenCV格式）
+    dtype: uint8
+    rate_hz: 15
+    shape:
+    - 240
+    - 320
+    - 3
+    source: UnifiedHardwarePool
+  cognitive/signals:
+    data_type: dict
+    description: 认知信号 (entropy/coherence/self_p/energy) — 从意识态派生
+    keys:
+    - entropy
+    - coherence
+    - self_p
+    - energy
+    - purity
+    rate_hz: 5
+    source: HilbertConsciousnessSpace
+  consciousness/state:
+    data_type: complex_vector
+    description: Hilbert意识态 |ψ⟩ ∈ ℂ^64 — 26个模块共享的运行时认知状态
+    dtype: complex128
+    rate_hz: 10
+    shape:
+    - 64
+    source: HilbertConsciousnessSpace
+  imu/accel:
+    data_type: imu
+    description: 加速度计
+    dtype: float32
+    rate_hz: 4
+    shape:
+    - 3
+    source: UnifiedHardwarePool
+  imu/gyro:
+    data_type: imu
+    description: 陀螺仪
+    dtype: float32
+    rate_hz: 4
+    shape:
+    - 3
+    source: UnifiedHardwarePool
+  screen/capture:
+    data_type: image
+    description: 屏幕捕获
+    dtype: uint8
+    rate_hz: 4
+    shape:
+    - 16
+    - 16
+    - 3
+    source: UnifiedHardwarePool
+  touch/coord:
+    data_type: touch
+    description: 触摸坐标
+    dtype: float32
+    rate_hz: 15
+    shape:
+    - 3
+    source: UnifiedHardwarePool
+  touch/pressure:
+    data_type: pressure
+    description: 触摸压力分布图
+    dtype: float32
+    rate_hz: 15
+    shape:
+    - 256
+    source: UnifiedHardwarePool
+subscribers:
+  acoustic_perception:
+    api_endpoints:
+      status: /api/audio/acoustic
+    component: common.L4_0_engines.cognitive.perception.loops.audio.AcousticPerceptionLoop
+    description: 声学感知循环
+    enabled: true
+    processing:
+      features:
+      - spectrum
+      - mfcc
+      - spectral_flux
+      - sound_type_classification
+      interval_s: 0.5
+    singleton: ACOUSTIC_PERCEPTION
+    subscriptions:
+    - buffer_size: 3
+      callback: _on_pool_acoustic
+      channel: audio/raw
+      layer: raw
+      priority: 10
+  audio_perception:
+    api_endpoints:
+      latest: /api/speech/latest
+      start: /api/audio/perception/start
+      status: /api/audio/perception
+    component: common.L4_0_engines.cognitive.perception.loops.audio.AudioPerceptionLoop
+    description: 语音感知循环
+    enabled: true
+    features:
+    - waveform
+    - spectrum
+    - energy
+    - rms
+    - zcr
+    - spectral_centroid
+    injection:
+      fail_silent: false
+      multimodal: true
+      target: trunk_pipeline
+      target_method: inject_audio_features
+    processing:
+      energy_threshold: 4000
+      interval_s: 0.1
+      language: auto
+      stt_model: whisper
+    singleton: AUDIO_PERCEPTION
+    subscriptions:
+    - buffer_size: 5
+      callback: _on_pool_audio
+      channel: audio/raw
+      layer: raw
+      priority: 15
+  camera_eye:
+    api_endpoints:
+      frame: /api/camera/frame
+      status: /api/camera/status
+      stream: /camera/stream
+    component: common.L4_0_engines.vision.sources.camera_eye.CameraEye
+    description: 摄像头视觉理解组件
+    detection:
+      confidence: 0.25
+      enabled: true
+      model: yolov8n
+      nms_thresh: 0.45
+    enabled: true
+    injection:
+      fail_silent: false
+      stats_tracking: true
+      target: learn_orchestrator
+      target_method: update_consciousness
+    processing:
+      features:
+      - dominant_color
+      - edge_density
+      - motion_level
+      - brightness
+      - complexity
+      interval_s: 1.5
+    singleton: CAMERA_EYE
+    subscriptions:
+    - buffer_size: 2
+      callback: _on_pool_frame
+      channel: camera/rgb
+      layer: raw
+      priority: 10
+  consciousness_meme_bridge:
+    component: common.L5_2_services.consciousness.meme_bridge.ConsciousnessMemeOrchestrator
+    description: 模因↔意识直连编排器 — 策略向量直接作用于 Hilbert 态
+    enabled: true
+    injection:
+      fail_silent: true
+      stats_tracking: true
+      target: consciousness_matrix
+      target_method: update
+    processing:
+      injection_weight: 0.05
+      interval_s: 1.0
+      meme_pool_size: 20
+      target_self_p_range:
+      - 0.3
+      - 0.7
+    singleton: CONSCIOUSNESS_MEME_ORCH
+    subscriptions:
+    - buffer_size: 1
+      callback: cycle
+      channel: consciousness/state
+      layer: cognitive
+      priority: 10
+  embodied_learn:
+    component: common.L4_0_engines.world.embodied.learn.loop.EmbodiedLearnLoop
+    description: 具身认知学习循环
+    enabled: false
+    processing:
+      exploration_mode: curiosity_driven
+      interval_s: 10.0
+      knowledge_graph_injection: true
+    singleton: EMBODIED_LEARN
+    subscriptions:
+    - buffer_size: 1
+      callback: _on_detected_objects
+      channel: camera/rgb
+      layer: cognitive
+      priority: 2
+  environment_sensor:
+    component: common.L4_0_engines.world.environment.sensor.EnvironmentSensor
+    description: 环境感知器 — 物理信号→语义概念映射
+    enabled: true
+    injection:
+      fail_silent: true
+      stats_tracking: true
+      target: consciousness_matrix
+      target_method: update
+    processing:
+      image_size: 64
+      interval_s: 0.5
+    subscriptions:
+    - buffer_size: 3
+      callback: _on_pool_frame
+      channel: camera/rgb
+      layer: raw
+      priority: 5
+    - buffer_size: 3
+      callback: _on_pool_audio
+      channel: audio/raw
+      layer: raw
+      priority: 5
+  meme_engine:
+    component: common.L4_0_engines.research.memetics.engine.MemeEngine
+    description: 模因引擎 — 认知策略演化优化器
+    enabled: true
+    gene_bridge:
+      bridge: systems.tiandao.genetics.gene_meme_bridge.GeneMemeBridge
+      enabled: true
+      sync_interval: 5
+    injection:
+      description: 模因策略向量注入 Hilbert 态 (替代旧 SignalExtractor)
+      fail_silent: true
+      stats_tracking: true
+      target: consciousness_matrix
+      target_method: update
+    processing:
+      evolution_interval: 10
+      interval_s: 2.0
+      meme_pool_size: 20
+      target_self_p_range:
+      - 0.3
+      - 0.7
+    singleton: MEME_ENGINE
+    subscriptions:
+    - buffer_size: 1
+      callback: _on_consciousness_state
+      channel: consciousness/state
+      layer: cognitive
+      priority: 8
+    - buffer_size: 3
+      callback: _on_cognitive_signals
+      channel: cognitive/signals
+      layer: cognitive
+      priority: 8
+  perception_bridge:
+    component: common.L4_0_engines.cognitive.integrations.variants.perception.PerceptionBridge
+    demand_emergence:
+      enabled: true
+      trigger_interval: 3
+    description: 多模态感知数据桥接器
+    drift_monitoring:
+      correction_trigger: true
+      enabled: true
+      threshold: 0.15
+    enabled: true
+    injection:
+      fail_silent: false
+      stats_tracking: true
+      target: learn_orchestrator
+      target_method: update_consciousness
+    processing:
+      aggregation: concat
+      feature_dim: 256
+      interval_s: 5.0
+    singleton: PERCEPTION_BRIDGE
+    subscriptions:
+    - buffer_size: 1
+      callback: _collect_multimodal_from_pool
+      channel: camera/rgb
+      layer: processed
+      priority: 5
+    - buffer_size: 1
+      callback: _collect_multimodal_from_pool
+      channel: audio/raw
+      layer: processed
+      priority: 5
+    - buffer_size: 1
+      callback: _collect_multimodal_from_pool
+      channel: touch/coord
+      layer: processed
+      priority: 5
+    - buffer_size: 1
+      callback: _collect_multimodal_from_pool
+      channel: touch/pressure
+      layer: processed
+      priority: 5
+    - buffer_size: 1
+      callback: _collect_multimodal_from_pool
+      channel: screen/capture
+      layer: processed
+      priority: 5
+  perception_system_adapter:
+    component: common.L4_0_engines.cognitive.perception.adapters.core.PerceptionSystemAdapter
+    description: 感知系统适配器 — camera/rgb→CNN→256D sensory向量
+    enabled: true
+    injection:
+      fail_silent: true
+      stats_tracking: true
+      target: trunk_pipeline
+      target_method: encode_sensory
+    processing:
+      interval_s: 0.1
+      latent_dim: 256
+    singleton: PERCEPTION_ADAPTER
+    subscriptions:
+    - buffer_size: 2
+      callback: _on_pool_frame
+      channel: camera/rgb
+      layer: raw
+      priority: 6
+  physical_data_trainer:
+    component: common.L4_0_engines.infra.training.physical.data_trainer.PhysicalDataTrainer
+    description: 物理数据一致性训练器
+    enabled: true
+    injection:
+      core_model_required: true
+      target: tiandao_core_model
+      target_method: train_sensory_step
+    processing:
+      feature_dim: 256
+      interval_s: 3.0
+      target_dim: 64
+    singleton: PHYSICAL_DATA_TRAINER
+    subscriptions:
+    - buffer_size: 1
+      callback: _on_perception_frame
+      channel: camera/rgb
+      layer: raw
+      priority: 3
+    - buffer_size: 1
+      callback: _on_perception_touch
+      channel: touch/coord
+      layer: raw
+      priority: 3
+    training:
+      consistency_weight: 1.0
+      lr: 0.001
+      optimizer: adamw
+      reconstruction_weight: 0.5
+  touch_perception:
+    api_endpoints:
+      status: /api/touch/perception
+    component: tiandao.L5_0_core.touch_perception_loop.TouchPerceptionLoop  # [P494] 类 TouchPerceptionLoop 在 src 不存在（写了≠接上：配置声明了未实现组件），禁用止损；touch 感知已由 physical_data_trainer 订阅接通
+    description: 触觉感知循环
+    enabled: false
+    processing:
+      gesture_detection: true
+      interval_s: 0.5
+      pressure_mapping: true
+    singleton: TOUCH_PERCEPTION
+    subscriptions:
+    - buffer_size: 5
+      callback: _on_pool_touch
+      channel: touch/coord
+      layer: raw
+      priority: 12
+    - buffer_size: 3
+      callback: _on_pool_pressure
+      channel: touch/pressure
+      layer: raw
+      priority: 12
+  unified_cognitive_core:
+    description: 唯一认知核心 — 所有感知数据通过此订阅进入核心循环
+    enabled: false  # [P494] 无 component 无法实例化（写了≠接上：认知核心订阅入口未实现），禁用止损
+    injection:
+      method: feed_perception
+      target: unified_cognitive_core.perceive
+    subscriptions:
+    - channel: camera/rgb
+      layer: raw
+      rate_hz: 1.0
+    - channel: audio/raw
+      layer: raw
+      rate_hz: 1.0
+  vision_channel:
+    component: tiandao.L5_0_core.unified_perception_space.VisionChannel
+    description: 统一感知空间视觉通道
+    enabled: false
+    processing:
+      interval_s: 2.0
+    singleton: VISION_CHANNEL
+    subscriptions:
+    - buffer_size: 1
+      callback: _on_pool_frame
+      channel: camera/rgb
+      layer: raw
+      priority: 1
+topology:
+  audio_pipeline:
+  - feeds:
+    - trunk_pipeline
+    output: speech_text
+    subscriber: audio_perception
+  - feeds:
+    - tts_feedback
+    output: acoustic_features
+    subscriber: acoustic_perception
+  autonomous_learning_pipeline:
+  - feeds:
+    - tiandao_auto_master
+    note: 多模态特征触发自主学习系统的视频学习循环
+    output: multimodal_features
+    subscriber: perception_bridge
+  - feeds:
+    - tiandao_auto_master
+    note: 视觉理解结果作为视频学习的概念输入源
+    output: visual_understanding
+    subscriber: camera_eye
+  meme_evolution_pipeline:
+  - feeds:
+    - consciousness_matrix
+    note: 模因策略向量直接注入 Hilbert 态, 无需间接信号提取
+    output: meme_strategy_injection
+    subscriber: consciousness_meme_bridge
+  - feeds:
+    - consciousness_matrix
+    - gene_meme_bridge
+    note: 模因种群演化 → 意识态更新 + 基因桥接同步
+    output: meme_population_state
+    subscriber: meme_engine
+  multimodal_pipeline:
+  - aggregation_order:
+    - vision
+    - audio
+    - touch
+    - screen
+    feeds:
+    - learn_orchestrator
+    - consciousness_matrix
+    output: multimodal_features
+    subscriber: perception_bridge
+  physical_pipeline:
+  - backprop_target: sensory_encoder
+    feeds:
+    - tiandao_core_model
+    output: trained_weights
+    subscriber: physical_data_trainer
+  touch_pipeline:
+  - feeds:
+    - cognitive_loop
+    output: gesture_recognition
+    subscriber: touch_perception
+  vision_pipeline:
+  - feeds:
+    - perception_bridge
+    - physical_data_trainer
+    output: visual_understanding
+    subscriber: camera_eye
+  - feeds:
+    - consciousness_matrix
+    note: 环境概念权重注入意识矩阵
+    output: semantic_concepts
+    subscriber: environment_sensor
+  - feeds:
+    - trunk_pipeline
+    - consciousness_matrix
+    note: 256D感知向量注入主干+意识矩阵
+    output: sensory_vector
+    subscriber: perception_system_adapter
+version: 1.0.0

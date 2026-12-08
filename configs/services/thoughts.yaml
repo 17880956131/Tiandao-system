@@ -1,0 +1,72 @@
+# 终端念头与核心意识统一 — 服务端念头协议 + 设备授权配置
+# 阶段1：念头协议（派生/心跳/挂起/存档/复活）+ 设备+用户两级授权
+# 定位：核心侧管理"每个手机终端 = 一个可回收念头"；手机端只持状态包，不触碰全脑权重/记忆。
+# L8：enabled=false 时念头协议端点全部返回 disabled（零回归，原连接方式不受影响）。
+
+version: '1.0'
+description: 终端念头协议 + 设备授权（核心训·手机推 的地基）
+
+thoughts:
+  enabled: true                          # 配置开关；false=端点全部返回 disabled（动态激活）
+  archive_dir: data/thoughts             # 念头存档目录（路径配置化，经 path_canon 解析）
+  devices_file: data/thoughts/devices.json   # 设备注册索引（device_id → token/user_id）
+  archive_max_generations: 10            # 念头存档最大派生代数（容量上限）
+  heartbeat_timeout_seconds: 120         # 心跳超时 → 念头挂起（suspended）
+  device_token_ttl_days: 30              # 设备 token 有效期
+
+# 智能体三件套（2026-08-21 参考 OpenMinis 架构模式，GPL 不复制代码）：
+#   skill_trigger —— 念头调用服务端系统能力（POST /api/thought/skill）
+#   event_push    —— 服务端→念头事件缓冲 + 免轮询状态快照（POST /api/thought/events/pull）
+#   device_tools  —— 传感器/设备暴露为工具（POST /api/thought/tools）
+# 三者都受 thoughts.enabled 总开关约束；event_buffer_size 为事件缓冲环形队列上限。
+agent_tools:
+  skill_trigger: true                    # 技能触发端点开关（false=返回 disabled）
+  event_push: true                       # 事件推送端点开关
+  device_tools: true                     # 设备工具端点开关
+  event_buffer_size: 200                 # 事件缓冲环形队列上限（防内存膨胀）
+
+# 意图路由（理解能力·配置驱动轻量路由，2026-08-23 参考 needle ContrastiveHead 工具检索思想）
+# 手机端输入自然语言 → 服务端按关键词/别名打分 → 返回最匹配的技能/工具候选（含置信度）。
+# 无需推理模型：配置驱动 + 字符匹配，零依赖、可离线、毫秒级。
+# 与 needle 的"每轮 top-5 工具检索"对齐，但用配置替代模型向量；min_confidence 起到置信度门控作用。
+intent_routing:
+  enabled: true                          # 开关；false=端点返回 disabled（L8）
+  min_confidence: 0.35                   # 全局最低置信度：低于此值返回 no_match（不路由）
+  max_results: 3                         # 一次最多返回候选数（top-N，对齐 needle top-5）
+  score_weights:                         # 打分权重（命中该类词的加权求和，落 0-1）
+    keyword: 1.0                         # skills/tools.keywords 命中权重
+    alias: 0.8                           # skills/tools.aliases 命中权重（比关键词弱）
+  skills:                                # 技能路由规则（名称须与 skill_orchestration.yaml 登记一致）
+    system_status:
+      keywords: ["状态", "系统状态", "运行状态", "系统", "status"]
+      aliases: ["看状态", "当前状态", "还活着吗"]
+    model_status:
+      keywords: ["模型", "模型状态", "推理状态", "加载", "model"]
+      aliases: ["推理", "模型加载"]
+    training_status:
+      keywords: ["训练", "训练状态", "训练中", "training"]
+      aliases: ["训练进度", "在训"]
+    memory_retrieve:
+      keywords: ["记忆", "回忆", "检索", "查", "recall", "memory"]
+      aliases: ["找记忆", "查记忆", "想起"]
+  tools:                                 # 设备工具路由规则（名称须与 _TOOL_HANDLERS 一致）
+    bluetooth:
+      keywords: ["蓝牙", "bluetooth", "连接"]
+      aliases: ["蓝牙设备", "搜蓝牙"]
+    camera:
+      keywords: ["摄像头", "相机", "拍照", "camera", "镜头"]
+      aliases: ["摄像头状态", "开摄像头"]
+    microphone:
+      keywords: ["麦克风", "录音", "收音", "microphone", "音频"]
+      aliases: ["麦克风状态", "开麦"]
+
+# 账号体系：手机端注册/登录（/api/user/*），无需配对码。
+# 用户体系数据存 data/users.db（common.L5_2_services.api.user_auth）。
+
+# 服务发现：UDP 广播监听 — 手机端自动发现服务器地址（地址发现层）
+# 手机端向局域网广播 TIANDAO_DISCOVER 魔数，本监听回包 JSON（服务名/端口/局域网IP）。
+# L8：enabled=false 或端口被占 → 仅日志告警，不启动，不影响其他服务。
+discovery:
+  enabled: true                          # 配置开关；false=不启动 UDP 监听
+  udp_port: 7861                         # UDP 广播监听端口（手机端探测端口）
+  magic: "TIANDAO_DISCOVER"              # 广播探测魔数（手机端发送此串触发应答）

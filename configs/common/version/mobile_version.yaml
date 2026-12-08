@@ -1,0 +1,46 @@
+# 移动端分级更新 — 版本号管理
+# 五段式版本号: v{A.B.C.D.E}
+#   A: 全量更新级别（L4）
+#   B: 差量更新级别（L3）
+#   C: 热更新级别（L2）
+#   D: 补丁更新级别（L1）
+#   E: 配置更新级别（L0）
+
+current_version: "1.0.0.0.0"
+version_code: 1
+
+# 版本历史
+version_history:
+  - version: "1.0.0.0.0"
+    date: "2026-09-18"
+    changes: |
+      初始版本
+      - 基础 Flutter app
+      - 添加分布式计算 Worker（客户端模式）
+      - 添加 WiFi 直连功能
+      - 添加 APK 自动更新框架
+    level: "L4"
+    package_size_mb: 57.5
+
+# 更新策略
+update_policy:
+  # 默认更新级别
+  default_level: "L4"
+  # 是否允许自动更新
+  auto_update: true
+  # 自动更新最大级别（超过则需要用户确认）
+  auto_update_max_level: "L2"
+  # 更新包下载后是否自动安装
+  auto_install: false
+
+# 通道
+channels:
+  stable:
+    enabled: true
+    latest_version: "1.0.0.0.0"
+  beta:
+    enabled: false
+    latest_version: "1.0.0.0.1"
+  dev:
+    enabled: false
+    latest_version: "1.0.1.0.0"

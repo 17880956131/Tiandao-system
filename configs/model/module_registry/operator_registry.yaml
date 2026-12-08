@@ -1,0 +1,84 @@
+# 算子注册清单（脑区 → 算子 → 后端实现）
+# ============================================
+# 参考：DeepSeek 开源工具链（TileLang 一次编写多后端 + "先有模型后有算子清单"）
+# 哲学：先有模型/脑区 → 登记实际使用算子 → 后端路由与缺失降级（呼应 P480 多平台）
+# 规则：新增脑区/组件用到新算子时，先查本清单，有就复用，没有再登记
+# ============================================
+
+_meta:
+  version: "1.0"
+  created: "2026-10-03"
+  description: "全脑模型实际使用算子登记与后端支持表"
+
+# 后端支持表（项目硬件：Intel Arc 130T xpu + cpu；npu 缺失 → 路由降级 cpu）
+backends:
+  cpu: "torch CPU（始终可用）"
+  xpu: "torch.xpu / Intel Arc（可用则走 xpu，否则降级 cpu）"
+  npu: null
+
+# ============================================
+# 算子清单（认知域实测统计：rope 123 处 / softmax 16 / conv 8 / cosine_similarity 4）
+# ============================================
+operators:
+  - operator_id: matmul
+    op: "torch.matmul"
+    brain_regions: [注意力, 前馈, 全脑通用, 感知编码]
+    backend_impl: {cpu: "torch.matmul", xpu: "torch.matmul", npu: null}
+    status: active
+    description: "矩阵乘法 GEMM（对应 DeepGEMM）"
+
+  - operator_id: rope
+    op: "rotate_half"
+    brain_regions: [语言, 注意力, 序列编码]
+    backend_impl: {cpu: "rotate_half", xpu: "rotate_half", npu: null}
+    status: active
+    description: "旋转位置编码（认知域高频算子，123 处使用）"
+
+  - operator_id: attention
+    op: "F.scaled_dot_product_attention"
+    brain_regions: [注意力, 认知, 记忆]
+    backend_impl: {cpu: "F.scaled_dot_product_attention", xpu: "F.scaled_dot_product_attention", npu: null}
+    status: active
+    description: "缩放点积注意力（对应 FlashMLA）"
+
+  - operator_id: softmax
+    op: "F.softmax"
+    brain_regions: [注意力, 决策, 分类]
+    backend_impl: {cpu: "F.softmax", xpu: "F.softmax", npu: null}
+    status: active
+    description: "注意力权重/决策归一化"
+
+  - operator_id: conv2d
+    op: "F.conv2d"
+    brain_regions: [视觉皮层]
+    backend_impl: {cpu: "F.conv2d", xpu: "F.conv2d", npu: null}
+    status: active
+    description: "卷积（视觉特征提取）"
+
+  - operator_id: cosine_similarity
+    op: "F.cosine_similarity"
+    brain_regions: [知识图谱, 记忆, 检索]
+    backend_impl: {cpu: "F.cosine_similarity", xpu: "F.cosine_similarity", npu: null}
+    status: active
+    description: "语义相似度（知识关联/记忆检索）"
+
+  - operator_id: normalize
+    op: "F.normalize"
+    brain_regions: [感知, 特征编码]
+    backend_impl: {cpu: "F.normalize", xpu: "F.normalize", npu: null}
+    status: active
+    description: "L2 归一化（特征标准化）"
+
+  - operator_id: kv_quant
+    op: "quantize_tensor"
+    brain_regions: [记忆, 长上下文]
+    backend_impl: {cpu: "kv_cache.quantize_tensor", xpu: "kv_cache.quantize_tensor", npu: null}
+    status: active
+    description: "KV 缓存量化压缩（对应 KV 稀疏/压缩工具链）"
+
+  - operator_id: kv_merge
+    op: "merge_sequence_kv"
+    brain_regions: [记忆, 长上下文]
+    backend_impl: {cpu: "KVCacheManager.merge_sequence_kv", xpu: "KVCacheManager.merge_sequence_kv", npu: null}
+    status: deprecated
+    description: "KV 序列级条目合并（HCA 式）。实测重复硬合并→KV信息坍缩→生成复读，无引擎调度点；不推荐接线，改用学习式合并 LearnableKVMergeComponent（见 kv_cache_strategy.yaml kv_merge_learn）"

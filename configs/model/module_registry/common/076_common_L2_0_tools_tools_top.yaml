@@ -1,0 +1,18 @@
+_meta:
+  shard: '076'
+  key: common.L2_0_tools.tools_top
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.tools_top.novel_downloader
+  python_path: common.L2_0_tools.tools_top.novel_downloader
+  module_type: submodule
+  description: novel downloader 模块
+  parent_id: tiandao.L2_0_tools.tools_top
+  brain_region: association
+  class_name: novel_downloader
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.tools_top.novel_downloader
+  status: infra_sink

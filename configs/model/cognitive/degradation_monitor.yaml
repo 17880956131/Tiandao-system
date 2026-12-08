@@ -1,0 +1,8 @@
+# 降级计数告警配置 — Phase 10-规则修复 P0-A（L8 升级：降级不静默）
+# [P0-A 规则修复登记] L8 优雅降级从"静默跳过"升级为"跳过 + 记录 + 告警"：
+#   所有 L8 降级点必须调用 DegradationMonitor.record(module, reason)，
+#   降级次数成为"断裂仪表盘"（get_report 可读），超阈值告警（不 crash 但必报告）。
+degradation_monitor:
+  enabled: true
+  alert_threshold: 3        # 单模块降级达到该次数 → logger.warning 告警一次
+  alert_log_enabled: true

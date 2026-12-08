@@ -1,0 +1,48 @@
+_meta:
+  shard: '162'
+  key: common.L5_2_services.neuro
+  page:
+  total: 3
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: eeg_processor
+  python_path: common.L5_2_services.neuro.visual.fusion
+  class_name: EEGProcessor
+  module_type: submodule
+  description: EEGProcessor 模块
+  layer: 5
+  aliases:
+  - EEGProcessor
+  brain_region: occipital
+  auto_registered: true
+  status: infra_sink
+- module_id: cross_modal_fuser
+  python_path: common.L5_2_services.neuro.visual.fusion
+  class_name: CrossModalFuser
+  module_type: submodule
+  description: CrossModalFuser 模块
+  layer: 5
+  aliases:
+  - CrossModalFuser
+  brain_region: vision
+  auto_registered: true
+  status: infra_sink
+- module_id: neuro_visual_fusion_engine
+  python_path: common.L5_2_services.neuro.visual.fusion
+  class_name: NeuroVisualFusionEngine
+  module_type: submodule
+  description: NeuroVisualFusionEngine 模块
+  layer: 5
+  aliases:
+  - NeuroVisualFusionEngine
+  brain_region: vision
+  auto_registered: true
+  status: infra_sink
+- module_id: visual_encoder
+  python_path: common.L5_2_services.neuro.visual.fusion
+  class_name: VisualEncoder
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=visual_encoder）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

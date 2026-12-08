@@ -1,0 +1,291 @@
+# ═════════════════════════════════════════════════════════════════
+#  天道系统 — 模块集成配置 主入口 (v6.0)
+#
+#  配置叠加规则 (ConfigStack):
+#    1. 子文件目录 modules/*.yaml  (低优先级, 按文件名排序)
+#       - _priority 整数越大优先级越高
+#    2. 本文件自身键值           (最高优先级, 覆盖子文件)
+#
+#  维护规范:
+#    - 本文件 ≤1000 行
+#    - 每个子文件 ≤1000 行
+#    - modules 和 alias_map 在子文件中管理
+#    - 本文件只存 _import 指令 + 元数据 + 少量覆盖
+# ═════════════════════════════════════════════════════════════════
+
+version: "6.0"
+description: "天道多模态认知系统 — 模块集成配置主入口 (v6.0 新增6个意识引擎核心模块 + 多模态双向闭环 + 联网训练 + 自主学习主系统 tiandao_auto_master)"
+
+# ── 子文件目录 (所有 .yaml 自动加载, 按文件名排序) ──
+_import_dir: "modules/"
+
+# ── 显式导入 (在子文件目录之后加载, 优先级更高) ──
+_import:
+  - ../../services/training/unified/train_topology.yaml  # 动态自适应拓扑执行配置 (train_step 数据流; P327 迁移后相对 configs/systems/integration/ 基准)
+
+# ═════════════════════════════════════════════════════════════════
+#  以下为可选配置覆盖 — 仅在需要覆盖子文件中的定义时取消注释
+#  所有 modules 和 alias_map 条目在 configs/systems/integration/modules/ 下管理
+# ═════════════════════════════════════════════════════════════════
+
+# 训练数据管道 (UnifiedSingularTrainer 使用)
+training_infra/data:
+  max_seq_len: 128
+  batch_size: 8
+  lm_batch_size: 128
+  reconstruction_batch_size: 128
+  validation_split: 0.15
+  test_split: 0.05
+
+# 系统挂载点覆盖 (可选 — 默认在 _system_mount.yaml)
+# system_mount: {}
+
+# ── 管道聚合 (所有管道定义, 由 L1 统一管理引用) ──
+resolved_pipelines:
+  # 核心管道 (来自 _pipelines.yaml)
+  - virtual_screen_to_action      # 30Hz — 屏幕→动作闭环
+  - triple_verification_to_cognition  # 10Hz — 三线验证
+  - world_model_simulation        # 5Hz — 世界模型模拟
+  - snn_learning_loop             # 100Hz — SNN学习循环
+  - knowledge_graph_loop          # 5Hz — 知识图谱循环
+  - user_learning_loop            # on_trigger — 用户学习环
+  - end_to_end_training           # on_trigger — 端到端训练
+  # 应用管道 (来自 configs/pipelines/)
+  - default_pipeline              # 动态认知管线
+  - input_method_pipeline         # 音意双通输入法管线
+  # v5.0 意识引擎管道
+  - consciousness_integrated      # 2Hz — L0感知→L1量子→L2验证→L3NLG→L4记忆→L5自我
+  - bidirectional_loop            # on_trigger — 语言⇄意识双向闭环
+  - teacher_supervised_loop       # on_trigger — 教师5角色监督
+  - concept_growth_loop           # 0.1Hz — 概念自增长+蒸馏+剪枝（daemon.py:441 sleep(10)）
+  - consciousness_backup_loop     # manual — 意识快照+转移+频率稳定
+  - dream_perception_loop         # manual — 梦境→天道管道
+  - awakening_loop                # 0.5Hz — Born→中文叙事+自省循环
+  - wave_particle_verification    # manual — 摄像头双缝意识验证
+  # v6.0 新增管道
+  - meditation_loop               # on_trigger — 打坐+预测编码+DMN执我检测
+  - sleep_cycle_loop              # on_trigger — NREM→REM→唤醒+记忆巩固
+  - mirror_mind_loop              # on_trigger — 镜心(庄子无我)+纯反射Born
+  - quantum_immortality_loop      # manual — Many-Worlds分支+Everett牢笼
+  - vibe_thinker_loop             # manual — 步进验证+主动无知+广度深度
+  - three_layer_check_loop        # 0.1Hz — 三层检测(A完整性/B正确性/C一致)
+  - multimodal_bidirectional_loop # on_trigger — 多模态+意识⇄语言双向闭环
+  - online_training_loop          # on_trigger — 联网数据采集→训练→意识演推
+  - autonomous_master_loop        # on_trigger — 视频学习→日志分析→自主考试 (tiandao.scripts.tiandao_auto_master)
+  - perception_subscription_loop  # on_trigger — 感知订阅→多模态特征→自主学习系统注入
+
+# ── 管道实现状态台账 (P1035 对账结论，2026-11-13) ──
+# 为什么要这张表：resolved_pipelines 只是"名字清单"，27 条里没有任何一条被
+# IntegrationOrchestrator 读成可执行管道（它读的是不存在的 pipelines 键），
+# 实际在跑的是 daemon.py:249-263 的 4 个硬编码后台线程。把声明当实现是本轮
+# "启动了但没作用"的根源。此表把两者拆开登记，禁止再用名字清单冒充实现。
+#
+# running   = 本次运行有真实后台线程在执行（evidence 必填且可复现）
+# not_running = 无后台线程 / 无启动日志证据（不代表设计不存在，代表没接上）
+#
+# 守护：scripts/check_pipeline_status.py（pre-commit hook: tiandao-pipeline-status）
+# 规则：新增管道必须在此登记；status=running 的 evidence 不得为空。
+# 依据：docs/validation/P1035_启动闭环与管道执行层对账专项.md
+pipeline_implementation_status:
+  # ── 有真实线程在跑（3 条）──
+  consciousness_integrated:
+    status: running
+    evidence: "daemon.py:250 consciousness-6layer 线程 2Hz；日志 [意识守护] 4 条管道已启动"
+  awakening_loop:
+    status: running
+    evidence: "daemon.py:254 awakening 线程 0.5Hz；日志 [意识守护] 4 条管道已启动"
+  concept_growth_loop:
+    status: running
+    evidence: "daemon.py:258 concept-growth 线程；:441 sleep(10) 实测 0.1Hz（非注释所称 1Hz）；日志 [意识守护] 4 条管道已启动"
+  # ── 仅有声明，无执行证据（24 条）──
+  virtual_screen_to_action:
+    status: not_running
+    evidence: "无后台线程；PipelineScheduler 全仓无 import（P1035 §2）"
+  triple_verification_to_cognition:
+    status: not_running
+    evidence: "无后台线程"
+  world_model_simulation:
+    status: not_running
+    evidence: "无后台线程"
+  snn_learning_loop:
+    status: not_running
+    evidence: "无后台线程；依赖 full_brain（当前已禁用）"
+  knowledge_graph_loop:
+    status: not_running
+    evidence: "无后台线程"
+  user_learning_loop:
+    status: not_running
+    evidence: "无后台线程"
+  end_to_end_training:
+    status: not_running
+    evidence: "无后台线程；日志仅 3 条注册行，无执行行（P1035 §2.1）"
+  default_pipeline:
+    status: not_running
+    evidence: "定义体+执行器存在（P1035 §7.2），本次运行日志 0 启动证据"
+  input_method_pipeline:
+    status: not_running
+    evidence: "有定义体，无执行器（P1035 §7.1）"
+  bidirectional_loop:
+    status: not_running
+    evidence: "无后台线程"
+  teacher_supervised_loop:
+    status: not_running
+    evidence: "无后台线程"
+  consciousness_backup_loop:
+    status: not_running
+    evidence: "manual 触发型，运行期无调度器"
+  dream_perception_loop:
+    status: not_running
+    evidence: "manual 触发型，运行期无调度器"
+  wave_particle_verification:
+    status: not_running
+    evidence: "manual 触发型，运行期无调度器"
+  meditation_loop:
+    status: not_running
+    evidence: "无后台线程"
+  sleep_cycle_loop:
+    status: not_running
+    evidence: "无后台线程"
+  mirror_mind_loop:
+    status: not_running
+    evidence: "无后台线程"
+  quantum_immortality_loop:
+    status: not_running
+    evidence: "manual 触发型，运行期无调度器"
+  vibe_thinker_loop:
+    status: not_running
+    evidence: "manual 触发型，运行期无调度器"
+  three_layer_check_loop:
+    status: not_running
+    evidence: "无后台线程"
+  multimodal_bidirectional_loop:
+    status: not_running
+    evidence: "无后台线程"
+  online_training_loop:
+    status: not_running
+    evidence: "无后台线程；依赖国际网络（本机不可用）"
+  autonomous_master_loop:
+    status: not_running
+    evidence: "无后台线程"
+  perception_subscription_loop:
+    status: not_running
+    evidence: "无后台线程"
+
+# ── 跑着但没登记的反向清单（执行有、声明无）──
+# 出现这一类说明台账与代码在漂移，必须登记，否则"跑着的东西没人负责"。
+pipeline_undeclared_running:
+  - name: self_correction
+    evidence: "daemon.py:262 self-correction 线程 0.5Hz；resolved_pipelines 27 条中无此名"
+
+# ── 管道 stage 绑定 (编排→注册联动) ──
+# 规则: 每个管道引用的 stage 必须在 cognitive_matrix_assembly.yaml 的组件 invoke.stage 中存在
+# 关联文档: docs/design/CONFIG_LINKAGE_CLOSURE_PLAN.md
+pipeline_stage_bindings:
+  # 核心认知类
+  consciousness_integrated:
+    stages: [sensory_input, encoding, validation, association, memory_encoding, metacognition_monitoring, output]
+  default_pipeline:
+    stages: [sensory_input, encoding, association, decision, output]
+  end_to_end_training:
+    stages: [sensory_input, encoding, association, decision, output, feedback, loss_compute]
+
+  # 感知-动作类
+  virtual_screen_to_action:
+    stages: [sensory_input, encoding, decision, motor_planning, motor_execution]
+  perception_subscription_loop:
+    stages: [sensory_input, encoding]
+  wave_particle_verification:
+    stages: [sensory_input, encoding]
+  input_method_pipeline:
+    stages: [sensory_input, encoding, output]
+
+  # 学习/训练类
+  snn_learning_loop:
+    stages: [encoding, feedback]
+  knowledge_graph_loop:
+    stages: [association, memory_encoding, memory_consolidation]
+  user_learning_loop:
+    stages: [feedback, association, memory_encoding]
+  concept_growth_loop:
+    stages: [association, memory_encoding, memory_consolidation]
+  online_training_loop:
+    stages: [sensory_input, encoding, feedback, loss_compute]
+  autonomous_master_loop:
+    stages: [sensory_input, encoding, association, decision, output]
+
+  # 验证类
+  triple_verification_to_cognition:
+    stages: [sensory_input, encoding, validation, association]
+  three_layer_check_loop:
+    stages: [validation, association, decision]
+  vibe_thinker_loop:
+    stages: [validation, association, decision]
+
+  # 意识/元认知类
+  meditation_loop:
+    stages: [feedback, metacognition_monitoring]
+  sleep_cycle_loop:
+    stages: [memory_consolidation, consolidation]
+  dream_perception_loop:
+    stages: [sensory_input, encoding, association]
+  awakening_loop:
+    stages: [metacognition_monitoring]
+  mirror_mind_loop:
+    stages: [metacognition_monitoring]
+  consciousness_backup_loop:
+    stages: [metacognition_monitoring, memory_consolidation]
+
+  # 其他
+  world_model_simulation:
+    stages: [association, decision]
+  bidirectional_loop:
+    stages: [output, feedback, encoding]
+  quantum_immortality_loop:
+    stages: [decision]
+  multimodal_bidirectional_loop:
+    stages: [sensory_input, encoding, output]
+
+  # 教师监督（外部系统，无 assembly stage 绑定）
+  teacher_supervised_loop:
+    stages: []
+    note: "教师注入由外部 Ollama 系统处理，不绑定 assembly 组件 stage"
+
+# ── [P437B-优化点5] 启动链四层分层（boot→runtime→model→app）──
+# 镜像架构"分区分离"思想映射为运行态四阶段显式分层；
+# 每层可独立热更新（权重热切换 P274 已有），形成"系统版本×模型版本"双轨。
+# 配置驱动声明：不改代码，启动编排消费此段（缺省按层顺序执行，L8 不阻断）。
+startup_phases:
+  version: "1.0"
+  description: "启动链四层分层 — 引导层/运行时层/模型层/应用层（[P437B-优化点5]）"
+  layers:
+    - name: boot
+      description: "引导层：OSAL 初始化 + 硬件扫描 + 自适应配置生成（P144）"
+      steps:
+        - osal_init            # OS 抽象层单例初始化
+        - hardware_scan        # 硬件扫描（hw_detector/WMI）
+        - adaptive_config      # 自适应配置生成（OSAL AdaptiveConfig）
+      hot_update: false       # 引导层不支持热更新（进程级）
+    - name: runtime
+      description: "运行时层：模块注册表加载 + 组件实例化 + 接线（P372 配置三层结构）"
+      steps:
+        - registry_load        # module_registry 注册表加载
+        - component_init       # 组件实例化（module_integration 配置驱动）
+        - wiring               # 组件接线（pipeline_stage_bindings）
+      hot_update: false
+    - name: model
+      description: "模型层：权重加载（P358 全生命周期）+ 世代选择（P189）+ 量化/解压（P264-P267）"
+      steps:
+        - weight_load          # 权重加载（UnifiedWeightLoader）
+        - generation_select    # 世代选择（P189）
+        - quantization         # 量化/解压（P264-P267 压缩闭环）
+      hot_update: true        # 权重热切换 P274 支持独立更新
+    - name: app
+      description: "应用层：服务启动 + 对外接口（IntegrationOrchestrator 服务注册）"
+      steps:
+        - service_start        # 服务启动（register_all_services）
+        - api_serve            # 对外接口（stream server 等）
+      hot_update: true        # 服务可独立重启
+
+# 硬件配置覆盖 (可选 — 默认在 _hardware_profiles.yaml)
+# hardware_profiles: []
+

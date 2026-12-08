@@ -1,0 +1,29 @@
+_meta:
+  shard: '156'
+  key: common.L5_2_services.language
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: i_language_plugin
+  python_path: common.L5_2_services.language.plugin.interface
+  class_name: ILanguagePlugin
+  module_type: submodule
+  description: ILanguagePlugin 模块
+  layer: 5
+  aliases:
+  - ILanguagePlugin
+  brain_region: language
+  auto_registered: true
+  status: infra_sink
+- module_id: sequence_reasoning_engine
+  python_path: common.L5_2_services.language.plugin.interface
+  class_name: SequenceReasoningEngine
+  module_type: submodule
+  description: SequenceReasoningEngine 模块
+  layer: 5
+  aliases:
+  - SequenceReasoningEngine
+  brain_region: language
+  auto_registered: true
+  status: infra_sink

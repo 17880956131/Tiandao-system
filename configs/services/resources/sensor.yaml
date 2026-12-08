@@ -1,0 +1,10 @@
+camera:
+  device_id: 0
+  fps: 30
+  height: 480
+  width: 640
+microphone:
+  chunk_size: 1024
+  sample_rate: 16000
+touchpad:
+  enabled: true

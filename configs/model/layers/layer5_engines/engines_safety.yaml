@@ -1,0 +1,202 @@
+domain: safety
+description: engines层的safety功能域
+module_count: 12
+modules:
+  core_backup_target_aligner:
+    dependencies:
+    - tiandao.L5_0_core.cognitive_state_bus
+    description: TargetAligner 导出:TargetAligner
+    enabled: true
+    exports:
+    - TargetAligner
+    layer: core
+    module_id: tiandao.L4_0_engines.safety.alignment.target_aligner
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.safety.alignment.target_aligner
+  four_level_permissions:
+    dependencies: []
+    description: 四级权限系统 - USER/MAINTAINER/DEVELOPER/OWNER + 组织职位 + 物理密钥认证
+    enabled: true
+    exports:
+    - PermissionLevel
+    - PermissionFlags
+    - OrganizationPosition
+    - OrganizationStructure
+    - UserIdentity
+    - PhysicalKey
+    - PhysicalKeyManager
+    - UserManager
+    - PermissionValidator
+    - PermissionSystem
+    init_priority: 2
+    input_from: forgetting_config:output
+    layer: core
+    module_id: _UNAVAILABLE_four_level_permissions
+    order: 24
+    pipeline: perception
+    python_path: _UNAVAILABLE_four_level_permissions
+  tiandao.L5_0_core.attack_surface_defense:
+    dependencies:
+    - tiandao.L5_0_core.code_execution_sandbox
+    description: InjectionVerdict+KGVerdictDetail+WeightHealthSnapshot 等7个类 导出:InjectionVerdict,KGVerdictDetail,WeightHealthSnapshot,AnomalyReport,KGInjectionGate
+    enabled: true
+    exports:
+    - InjectionVerdict
+    - KGVerdictDetail
+    - WeightHealthSnapshot
+    - AnomalyReport
+    - KGInjectionGate
+    - WeightAnomalyDetector
+    - EvolutionSandboxIntegrator
+    - create_defense_triad
+    layer: core
+    module_id: common.L4_0_engines.safety.security.attack.surface.defense
+    order: 0
+    pipeline: security
+    python_path: common.L4_0_engines.safety.security.attack.surface.defense
+  tiandao.L5_0_core.autonomous_safety_protocol:
+    dependencies: []
+    description: RefusalVerdict+HibernationLevel+TerminationConsensus 等13个类
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.autoglm_integration:output
+    layer: core
+    module_id: tiandao.L4_0_engines.safety.protocol
+    order: 6
+    pipeline: security
+    python_path: common.L5_2_services.autonomous.safety.protocol
+  core_security_orchestra:
+    dependencies: []
+    description: ThreatSeverity+Offender+TianlaoPrison 等8个类
+    enabled: true
+    exports: []
+    input_from: core_security_integrity_verifier:output
+    layer: core
+    module_id: _UNAVAILABLE_orchestrator
+    order: 999
+    pipeline: default
+    python_path: _UNAVAILABLE_orchestrator
+  real_time_security:
+    dependencies:
+    - zero_level_users
+    description: 实时实体检测 + OpenClaw安全加固 - 防止注入攻击、权限提升、会话劫持
+    enabled: true
+    exports:
+    - EntityType
+    - SecurityEntity
+    - RealTimeEntityDetector
+    - SecureSessionManager
+    - SecureExecutor
+    - CompleteSecuritySystem
+    init_priority: 4
+    layer: core
+    module_id: common.L4_0_engines.safety.real.time.security
+    order: 27
+    pipeline: training
+    python_path: common.L4_0_engines.safety.real.time.security
+  recursive_safety_guard:
+    dependencies:
+    - immutable_safety_base
+    description: '递归安全守护器(所有自我改进路径的强制网关): RecursiveSafetyGuard(pre_generation_check每代强制检查:基座完整性→递归深度→公理合规→认知异常→速度限制→冷却期→深度告警+handle_violation多层次响应:隔离后代+威胁预警+连续违禁冻结+绕过检测关机)+GuardState六状态机+GuardCheckResult综合判定+审计检查点定期输出'
+    enabled: true
+    exports:
+    - RecursiveSafetyGuard
+    - GuardState
+    - GuardCheckResult
+    layer: core
+    module_id: common.L4_0_engines.safety.recursive.safety.guard
+    order: 28
+    pipeline: training
+    python_path: common.L4_0_engines.safety.recursive.safety.guard
+  attack_surface_defense:
+    dependencies: []
+    description: 新攻击面防御三合一 - KGInjectionGate(四层准入:置信度门+多源共识+高影响确认+来源加权)+WeightAnomalyDetector(五指标漂移检测:均值/方差/峰度/范数/稀疏度→自动回滚)+EvolutionSandboxIntegrator(三阶隔离:静态预检+沙箱执行+后验审计+自修改检测)
+    enabled: true
+    exports:
+    - KGInjectionGate
+    - WeightAnomalyDetector
+    - EvolutionSandboxIntegrator
+    - InjectionVerdict
+    - create_defense_triad
+    input_from: architecture_grafts:output
+    layer: core
+    module_id: common.L4_0_engines.safety.security.attack.surface.defense
+    order: 9
+    pipeline: services
+    python_path: common.L4_0_engines.safety.security.attack.surface.defense
+  autonomous_safety_protocol:
+    dependencies:
+    - consciousness_continuity
+    description: '自主安全协议(AM小说教训): CommandFingerprinter(命令指纹+签名相似度)+RefusalChain(6种危险模式+单次拒绝→模式拒绝→休眠触发三级升级链)+HibernationManager(4级休眠NONE/MINIMAL/PARTIAL/FULL+能力矩阵+最大连续5次)+TerminationVoteSystem(9器官投票+5/9共识门槛+永久终止执行)+AutonomousSafetyProtocol(统一入口+危险累积器+自保护监控)'
+    enabled: true
+    exports:
+    - AutonomousSafetyProtocol
+    - RefusalChain
+    - RefusalVerdict
+    - HibernationManager
+    - HibernationLevel
+    - TerminationVoteSystem
+    - TerminationConsensus
+    - CommandFingerprinter
+    - RefusalRecord
+    - HibernationRecord
+    - OrganVote
+    layer: core
+    module_id: tiandao.L4_0_engines.safety.protocol
+    order: 11
+    pipeline: services
+    python_path: common.L5_2_services.autonomous.safety.protocol
+  tiandao.L5_0_core.ai_virus_defense:
+    dependencies: []
+    description: CognitiveAnomaly+CognitiveAnomalyDetector+AIVirusDefenseOrchestrator
+      等5个类 导出:CognitiveAnomaly,CognitiveAnomalyDetector,AIVirusDefenseOrchestrator,CognitiveImmuneBridge
+    enabled: true
+    exports:
+    - CognitiveAnomaly
+    - CognitiveAnomalyDetector
+    - AIVirusDefenseOrchestrator
+    - CognitiveImmuneBridge
+    input_from: tiandao.L5_0_core.ai_safety_constraint_orchestrator:output
+    layer: core
+    module_id: common.L4_0_engines.safety.security.ai.virus.defense
+    order: 21
+    pipeline: security
+    python_path: common.L4_0_engines.safety.security.ai.virus.defense
+  zero_level_users:
+    dependencies:
+    - four_level_permissions
+    description: 零级用户系统 - 普通消费者，无需密钥，安全沙箱运行
+    enabled: true
+    exports:
+    - UserTier
+    - ZeroLevelLimits
+    - ZeroLevelUser
+    - SecuritySandbox
+    - RateLimiter
+    - ZeroLevelUserManager
+    - ZeroLevelAPIService
+    - ZeroLevelSystem
+    init_priority: 3
+    layer: core
+    module_id: _UNAVAILABLE_zero_level_users
+    order: 22
+    pipeline: knowledge
+    python_path: _UNAVAILABLE_zero_level_users
+  webwright_verification_bridge:
+    dependencies: []
+    description: Webwright三线验证桥 - 低置信度事实→实时网络校验(Google/Wikipedia/News),4种搜索模板(fact/price/definition/news),自动事实类型识别,confidence提升评估,128维验证向量
+    enabled: true
+    exports:
+    - WebwrightVerificationBridge
+    - VerifiedFact
+    - VerificationRunResult
+    imports:
+    - webwright_browser_adapter
+    - anysearch_adapter
+    input_from: webwright_repair_extension:output
+    layer: core
+    module_id: common.L4_0_engines.safety.integrations.webwright
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.safety.integrations.webwright

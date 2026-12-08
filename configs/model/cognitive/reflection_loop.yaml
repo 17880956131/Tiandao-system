@@ -1,0 +1,16 @@
+# 失败反思闭环配置（Phase 10-补丁 P0-3）
+# 参考 Reflexion（语言强化学习：行动→评估→反思→记忆）：
+#   失败 → 分类 → 经验条目回写 → 动作抑制表，下次同类目标避免重复失败动作。
+# bandit-lite：经验缓冲 + 抑制表，不新建训练框架（L16）。
+version: '1.0'
+description: 持续自主决策闭环的失败反思经验层（可审计落盘）
+reflection_loop:
+  enabled: true
+  max_notes: 200                  # 反思经验缓冲上限（超出截断保留最近）
+  suppress_ttl_s: 600             # 动作抑制有效期（秒）：被抑制的 (目标,动作) 此期间不再选
+  notes_path: data/cache/reflection_notes.jsonl
+  # 失败分类依据：结果 error 文本含模式 → 分类名（无命中 → execution_error）
+  categories:
+    env_unavailable: [动作闭环不可用, 虚拟屏不可用, 节流中]
+    action_failed: [未知工具, 工具已禁用]
+    execution_error: [执行失败]

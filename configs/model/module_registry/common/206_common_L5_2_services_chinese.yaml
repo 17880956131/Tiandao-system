@@ -1,0 +1,15 @@
+_meta:
+  shard: '206'
+  key: common.L5_2_services.chinese
+  page: null
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L5_2_services_chinese_semantic_fusion
+  python_path: common.L5_2_services.chinese.semantic.fusion
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: language
+  class_name: fusion
+  layer: 5

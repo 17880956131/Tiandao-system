@@ -1,0 +1,6 @@
+# 重复实现基线（P326）— 由 architecture_audit.py 自动生成，请勿手工编辑
+# 重新生成：python scripts/architecture_audit.py --update-dup-baseline
+# 语义：基线内=历史存量(WARNING)；基线外=新增重复(ERROR，阻断)
+version: 1
+generated_at: '2026-09-21 13:16:12'
+entries: []

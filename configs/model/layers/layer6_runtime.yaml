@@ -1,0 +1,16 @@
+layer:
+  id: layer6
+  name: runtime
+  order: 6
+  config_type: folder
+  config_path: layers/layer6_runtime/
+  dependencies:
+  - adapters
+  - definitions
+  - toolkit
+  - foundation
+  - engines
+  forbidden_dependencies: []
+sub_files:
+- layer6_runtime.yaml
+modules_count: 15

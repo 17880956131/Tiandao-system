@@ -1,0 +1,27 @@
+# [P1052-源分离收口批] 真实听觉源分离（鸡尾酒会）数据配置。
+# mixture 由两个不同真实演员的 RAVDESS wav 确定性线性叠加而成，干净目标 = 被叠加的
+# 真实目标 wav（同一确定性缩放），非 SAPI 合成、非随机噪声；演员对与混合权重固定可复现。
+# 对应 loader（common.L4_1_models.sensory.auditory_source_separation_dataset）
+# 与可训练组件（common.L4_1_models.sensory.auditory_source_separation_trainable）
+# 不创建独立优化器/训练循环（loader 无参数/优化器），属数据管线 + 标准 TrainableComponent。
+# 数据目录被 .gitignore 忽略，运行时经 path_canon.canonicalize 规范化，禁止源码写绝对路径。
+separation:
+  logical_name: auditory_source_separation
+  num_speakers: 24
+  target_sr: 16000
+  n_mels: 80
+  n_frames: 100
+  waveform_samples: 16000   # 波形固定 1s 后再混合、提 mel
+  n_mixtures: 720           # 每个演员作为目标恰好 30 次（720/24）
+  test_ratio: 0.2
+  seed: 2026
+
+  # 固定混合权重（记录可复现）；loader 再对 mixture 与目标做同一确定性峰值缩放
+  target_gain: 1.0
+  interferer_gain: 0.8
+
+  ravdess:
+    root: data/datasets/ravdess_wav/RAVDESS_audio
+    glob: "**/*.wav"
+    actor_field_index: 6     # 演员段：目标说话人 one-hot 与配对
+    emotion_field_index: 2   # 情绪段：仅诚实分源诊断

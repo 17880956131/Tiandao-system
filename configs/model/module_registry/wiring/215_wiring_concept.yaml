@@ -1,0 +1,159 @@
+_meta:
+  shard: '215'
+  key: wiring.concept
+  page: null
+  total: 19
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: bootstrap_initiator
+  python_path: wiring.concept.bootstrap_initiator
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: association
+  class_name: bootstrap_initiator
+  layer: 4
+- module_id: cognition_core
+  python_path: wiring.concept.cognition_core
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: cognitive
+  class_name: cognition_core
+  layer: 4
+- module_id: execution_service
+  python_path: wiring.concept.execution_service
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: association
+  class_name: execution_service
+  layer: 4
+- module_id: neuron_foundation
+  python_path: wiring.concept.neuron_foundation
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: association
+  class_name: neuron_foundation
+  layer: 4
+- module_id: sensory_input
+  python_path: wiring.concept.sensory_input
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: sensorimotor
+  class_name: sensory_input
+  layer: 4
+- module_id: metacognition_system
+  python_path: wiring.concept.metacognition_system
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: cognitive
+  class_name: metacognition_system
+  layer: 4
+- module_id: security_service
+  python_path: wiring.concept.security_service
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: infra
+  class_name: security_service
+  layer: 4
+- module_id: liquid_state_system
+  python_path: wiring.concept.liquid_state_system
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: research
+  class_name: liquid_state_system
+  layer: 4
+- module_id: vision_system
+  python_path: wiring.concept.vision_system
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: vision
+  class_name: vision_system
+  layer: 4
+- module_id: perception_service
+  python_path: wiring.concept.perception_service
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: sensorimotor
+  class_name: perception_service
+  layer: 4
+- module_id: infra_service
+  python_path: wiring.concept.infra_service
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: infra
+  class_name: infra_service
+  layer: 4
+- module_id: memory_service
+  python_path: wiring.concept.memory_service
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: memory
+  class_name: memory_service
+  layer: 4
+- module_id: learning_service
+  python_path: wiring.concept.learning_service
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: learning
+  class_name: learning_service
+  layer: 4
+- module_id: emotion_service
+  python_path: wiring.concept.emotion_service
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: emotion
+  class_name: emotion_service
+  layer: 4
+- module_id: reasoning_service
+  python_path: wiring.concept.reasoning_service
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: cognitive
+  class_name: reasoning_service
+  layer: 4
+- module_id: planning_service
+  python_path: wiring.concept.planning_service
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: association
+  class_name: planning_service
+  layer: 4
+- module_id: language_service
+  python_path: wiring.concept.language_service
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: language
+  class_name: language_service
+  layer: 4
+- module_id: motor_service
+  python_path: wiring.concept.motor_service
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: motor
+  class_name: motor_service
+  layer: 4
+- module_id: homeostasis_system
+  python_path: wiring.concept.homeostasis_system
+  module_type: concept_node
+  description: '[P369] 旧版wiring残留，已被module_registry替代'
+  status: deprecated
+  brain_region: association
+  class_name: homeostasis_system
+  layer: 4

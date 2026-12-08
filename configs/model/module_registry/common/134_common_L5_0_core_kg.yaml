@@ -1,0 +1,26 @@
+_meta:
+  shard: '134'
+  key: common.L5_0_core.kg
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: kg_base
+  python_path: common.L5_0_core.kg.base
+  class_name: KgBase
+  module_type: submodule
+  description: KgBase 模块
+  layer: 5
+  aliases:
+  - KgBase
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L5_0_core_kg_ops_loader
+  python_path: common.L5_0_core.kg.ops.loader
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: loader
+  layer: 5

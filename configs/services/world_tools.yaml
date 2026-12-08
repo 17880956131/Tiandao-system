@@ -1,0 +1,74 @@
+# [P499 P2] 具身世界工具路由配置
+# 脑把自然语言映射到具体 tool——所有工具定义在这里加，不改 Python
+# 以后接 Qwen ToolCallLoop 时，这份配置直接喂给 registry.register()
+
+tools:
+  - name: open_notepad
+    description: 打开 Windows 记事本
+    endpoint: /api/world/open_notepad
+    keywords: [记事本, notepad, 文本编辑]
+    action: notepad.exe
+
+  - name: open_calc
+    description: 打开 Windows 计算器
+    endpoint: /api/world/open_calc
+    keywords: [计算器, calc, 计算]
+    action: calc.exe
+
+  - name: clean_temp
+    description: 清理系统临时文件（%TEMP% 下 1 天前的 .tmp/.log/.bak/.old）
+    endpoint: /api/world/clean_temp
+    keywords: [清理, 打扫, 垃圾, 临时, temp, 缓存, c盘, c 盘, 删除临时]
+    action: clean_temp_dir
+
+  - name: open_url
+    description: 在默认浏览器打开指定网址
+    endpoint: /api/world/open_url
+    keywords: [打开网站, 打开网页, 访问]
+    sites:
+      百度: https://www.baidu.com
+      b站: https://www.bilibili.com
+      哔哩: https://www.bilibili.com
+      知乎: https://www.zhihu.com
+      微博: https://weibo.com
+      youtube: https://www.youtube.com
+      油管: https://www.youtube.com
+      github: https://github.com
+      谷歌: https://www.google.com
+      google: https://www.google.com
+
+  - name: open_browser
+    description: 打开默认浏览器首页
+    endpoint: /api/world/open_browser
+    keywords: [浏览器, 网页, 上网, chrome, edge, browser]
+    action: https://www.bing.com
+
+# 意图识别触发词（命中任一即判 system_command）
+intent_triggers:
+  - 打开
+  - 启动
+  - 运行
+  - 开一下
+  - 开个
+  - 清一下
+  - 清理
+  - 打扫
+  - notepad
+  - calc
+  - 浏览器
+  - 记事本
+  - 计算器
+  - 临时文件
+  - temp
+  - 缓存
+  - 垃圾
+  - c盘
+
+# [P499 P2] MCP 外部 server 配置（空 = 不连；加一行就连）
+# 示例：
+# mcp_servers:
+#   - name: filesystem
+#     transport: stdio
+#     command: npx
+#     args: ["-y", "@modelcontextprotocol/server-filesystem", "~"]
+mcp_servers: []

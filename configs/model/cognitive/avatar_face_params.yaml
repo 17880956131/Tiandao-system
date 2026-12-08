@@ -1,0 +1,52 @@
+# 自我相貌参数（SelfAvatarIdentity 面部签名字段）— 遗传/突变/情境三层生成的映射配置（Tier 1）
+# 定位：face 参数名表 / 默认值 / 认知漂移幅度 / override 开关 / 预设模板 全部配置化。
+# 硬约束：软失败加载（缺段/缺键/未知键 → 回退代码内置缺省，绝不因配置崩，L8）；
+#        零网络；配置驱动（新增映射/预设下沉配置，不硬编码）。
+avatar_face_params:
+  drift_enabled: true          # 是否开启"认知态漂移(突变层)"；false → 相貌始终=身份基线（可复现）
+  drift_amp: 1.0               # 认知漂移幅度倍率（0=关闭漂移；1=默认；>1 更明显）
+  override_enabled: true       # 前端手动滑杆 override 是否允许（false → 前端隐藏面板，仅自动）
+  face_drift_items:            # [P745] 方案2：认知态漂移项列表（配置化不硬编码）——浅层项 + 结构项
+                               #   （结构项漂移幅度由 drift_amp 统一控制——默认小幅度；无身份/drift关→基线可复现）
+    - skinTone                 # 浅层（肤色）
+    - skinGlow                 # 浅层（光泽）
+    - eyeSparkle               # 浅层（神采）
+    - eyeBrightness            # 浅层（眼亮）
+    - hairColor                # 浅层（发色）
+    - hairCurly                # 浅层（卷度）
+    - faceShape                # 结构项（脸型——认知态微调）
+    - jawline                  # 结构项（下颌）
+    - cheekbones               # 结构项（颧骨）
+    - foreheadWidth            # 结构项（额宽）
+    - midFaceLength            # 结构项（中庭长度）
+    - eyeSize                  # 结构项（眼大）
+    - noseSize                 # 结构项（鼻大）
+    - mouthSize                # 结构项（嘴大）
+  face_keys:                   # 参数名表（顺序=生成序列；含脸型/体型/肤/发/眼 + 空间比例）
+    - faceShape                # 脸型
+    - eyeSize                  # 眼大
+    - noseSize                 # 鼻大
+    - mouthSize                # 嘴大
+    - cheekbones               # 颧骨
+    - jawline                  # 下颌
+    - foreheadWidth            # 额宽
+    - midFaceLength            # 中庭长度（截图空间比例项）
+    - faceProjection           # 前后（截图空间比例项）
+    - faceWidth                # 宽窄（截图空间比例项）
+    - height                   # 身高
+    - bodyType                 # 体型
+    - muscleMass               # 肌肉
+    - fatPercentage            # 脂肪
+    - skinTone                 # 肤色
+    - skinRoughness            # 肤质
+    - skinGlow                 # 光泽
+    - hairColor                # 发色
+    - hairTexture              # 发质
+    - hairDensity              # 发量
+    - hairCurly                # 卷度
+    - eyeColor                 # 眼色
+    - eyeBrightness            # 眼亮
+    - eyeSparkle               # 神采
+  defaults: {}                 # 逐参默认值覆盖（软失败：缺省用代码 0.5/基线）
+  presets:                     # 预设模板（前端"恢复自动/预设"用）：一套 0-1 名值对
+    neutral: {}                # 中性 → 全 0.5

@@ -1,0 +1,205 @@
+system_mount:
+  stages:
+  - name: 安全基座
+    steps:
+    - method: init_integrity_check
+      python_path: common.L2_0_tools.integrity_checker
+      init_method: create_integrity_checker
+      sub:
+        checker: integrity_checker
+        verified: integrity_verified
+    - method: init_safety_system
+      python_path: common.L2_0_tools.safety.system
+      init_method: get_safety_system
+      sub:
+        safety_base: safety_base
+        attack_defense: attack_defense
+        recursive_guard: recursive_guard
+  - name: 核心基础设施
+    steps:
+    - method: init_dependency_manager
+      python_path: common.L4_0_engines.world.environment.self.healer
+      init_method: EnvironmentSelfHealer
+      sub:
+        healer: dependency_manager
+        report: env_report
+    - method: init_unified_storage
+      python_path: common.L4_0_engines.infra.storage.unified.storage.hub
+      init_method: get_unified_storage_hub
+      attr: unified_store
+    - method: init_hardware_adapter
+      python_path: common.L5_2_services.hardware.abstraction_layer
+      init_method: HardwareAbstractionLayer
+      attr: hardware_adapter
+    - method: init_backup_manager
+      python_path: common.L4_0_engines.infra.unified.backup_storage.orchestrator
+      init_method: UnifiedBackupOrchestrator
+      attr: backup_manager
+  - name: 核心引擎
+    steps:
+    - method: init_inference_engine
+      python_path: common.L4_0_engines.infra.deployment.tier
+      init_method: auto_deploy
+      depends_on: [hardware_adapter]
+      sub:
+        deployment_tier: deployment_tier
+        hal: self_hal
+      init:
+        args:
+          hardware_adapter: $self.hardware_adapter
+    - method: init_world_model
+      python_path: common.L4_1_models.world_model
+      init_method: create_world_model
+      depends_on: [hardware_adapter]
+      target: world_model
+      sub:
+        optical_flow: optical_flow
+        color_block_processor: color_block_processor
+        attention_integrator: attention_integrator
+        shape_recognizer: shape_recognizer
+        visual_engine: visual_engine
+        block_universe: block_universe
+        shape_recognizer_v2: shape_recognizer_v2
+        block_guided_flow: block_guided_flow
+  - name: 认知系统
+    steps:
+    - method: init_unified_hardware_pool
+      python_path: common.L4_0_engines.hardware.unified.hardware.pool
+      init_method: get_unified_hardware_pool
+      attr: unified_hardware_pool
+    - method: init_sensor_system
+      python_path: common.L4_0_engines.hardware.sensors.sensor.pool.orchestrator
+      init_method: auto_configure
+      attr: sensor_system
+      depends_on: [unified_hardware_pool]
+      sub:
+        yolo_chain: yolo_chain
+        camera: camera_eye
+        visual_adapter: visual_perception_adapter
+    - method: init_audio_perception
+      python_path: common.L4_0_engines.cognitive.perception.loops.audio
+      init_method: create_audio_perception
+      attr: audio_perception
+      depends_on: [sensor_system]
+      sub:
+        audio_perception: audio_perception
+        acoustic_perception: acoustic_perception
+    - method: init_model_registry
+      python_path: common.L4_1_models.base.registry.model_registry
+      init_method: register_models
+    - method: init_knowledge_system
+      python_path: common.L3_0_base.models_cognitive.kg.graph
+      init_method: KnowledgeGraph
+      attr: knowledge_graph
+    - method: init_cognitive_system
+      python_path: common.L4_1_models.matrix.core
+      init_method: CognitiveMatrixCore
+      attr: cognitive_system
+      init:
+        args:
+          time_steps: 10
+          entity_dim: 64
+          relation_dim: 32
+          state_dim: 128
+    - method: init_consciousness_backend
+      python_path: common.L3_0_base.models_cognitive.cognitive.execution_loop
+      init_method: CognitiveConsciousnessMatrix
+      attr: consciousness_backend
+  - name: 视觉认知桥
+    steps:
+    - method: init_visual_cognitive_bridge
+      python_path: common.L4_1_models.cognitive.visual.cognitive.bridge
+      init_method: get_visual_cognitive_bridge
+      depends_on: [visual_perception_adapter, cognitive_system]
+      sub:
+        vc_bridge: vc_bridge
+        vc_closed_loop: vc_closed_loop
+        flow_bridge: flow_bridge
+  - name: 扩展系统
+    steps:
+    - method: init_brainstorm_engine
+      python_path: common.L4_0_engines.cognitive.imagination.engine
+      init_method: get_brainstorm_engine
+      depends_on: [cognitive_system, optical_flow, hardware_adapter, knowledge_graph]
+      attr: brainstorm_engine
+      init:
+        args:
+          cognitive_system: $self.cognitive_system
+    - method: init_learn_orchestrator
+      python_path: common.L2_0_tools.training.learn.orchestrator.core
+      init_method: UnifiedLearnOrchestrator
+      attr: learn_orchestrator
+    - method: init_triple_verifier
+      python_path: common.L4_1_models.cognitive.triple.line.verification
+      init_method: TripleLineVerification
+      attr: triple_verifier
+    - method: init_tokenizer
+      python_path: common.L4_0_engines.language.tokenizer.tokenizer
+      init_method: TiandaoTokenizer
+      attr: tokenizer
+  - name: 视频感知与认知资源 (v8.4+)
+    steps:
+    - method: init_video_perception
+      python_path: common.L4_0_engines.cognitive.integrations.variants.video
+      init_method: get_video_perception_bridge
+      attr: video_bridge
+    - method: init_cognitive_resources
+      python_path: common.L5_0_core.cognitive.resources
+      init_method: get_resource_orchestrator
+      attr: resource_orchestrator
+    - method: init_hilbert_space
+      python_path: common.L4_1_models.hilbert.consciousness_space
+      init_method: HilbertConsciousnessSpace
+      attr: hilbert_space
+  - name: 修复模块集成 (2026-07-07)
+    steps:
+    - method: init_demand_engine
+      python_path: common.L5_0_core.demand_engine
+      init_method: DemandEngine
+      attr: demand_engine
+      depends_on: [cognitive_system]
+  - name: 统一训练组件注册 (2026-07-23)
+    steps:
+    - method: register_unified_training_components
+      python_path: common.L5_2_services.orchestrators.unified.training.registrar
+      init_method: register_unified_training_components
+      attr: unified_training_registrar
+      depends_on: [cognitive_system, learn_orchestrator]
+    - method: init_entity_slots
+      python_path: common.L4_0_engines.cognitive.context.cognitive.state.entity_slots
+      init_method: AdaptiveEntitySlots
+      attr: entity_slots
+      depends_on: [cognitive_system]
+    - method: init_introspect_integration
+      python_path: common.L4_0_engines.cognitive.introspection.introspect_integration
+      init_method: CodeIntrospector
+      attr: introspect_integration
+    - method: init_curiosity_engine
+      python_path: common.L4_0_engines.cognitive.curiosity.engine
+      init_method: CuriosityEngine
+      attr: curiosity_engine
+      depends_on: [cognitive_system]
+    - method: init_training_orchestrator_core
+      python_path: common.L5_2_services.multi.module_registry.training.orchestrator.core
+      init_method: TrainingOrchestratorCore
+      attr: training_orchestrator_core
+      depends_on: [learn_orchestrator]
+    - method: init_memory_cleaner
+      python_path: common.L4_0_engines.memory.cleaner
+      init_method: MemoryCleaner
+      attr: memory_cleaner
+    - method: init_yolo_weight_manager
+      python_path: common.L4_0_engines.vision.yolo.weight.manager
+      init_method: get_yolo_manager
+      attr: yolo_weight_manager
+      depends_on: [hardware_adapter]
+    - method: init_brain_soul
+      python_path: whole_brain.interfaces.brain_soul
+      init_method: BrainSoul
+      attr: brain_soul
+      depends_on: [cognitive_system, knowledge_graph, learn_orchestrator]
+    - method: init_multimodal_integration
+      python_path: common.L3_0_base.models_multimodal.multimodal_integration
+      init_method: MultimodalIntegration
+      attr: multimodal_integration
+      depends_on: [cognitive_system]

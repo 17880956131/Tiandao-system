@@ -1,0 +1,82 @@
+{
+  "version": "1.0.0",
+  "flow_id": "",
+  "name": "数据处理流程",
+  "description": "标准数据处理流程 - 基础版本",
+  "category": "data_processing",
+  "status": "active",
+  "created_at": 1716315600.0,
+  "updated_at": 1716315600.0,
+  "created_by": "system",
+  "updated_by": "system",
+  "tags": ["data", "processing", "pipeline"],
+  "priority": 5,
+  "concurrency_limit": 10,
+  "timeout": 300,
+  "steps": [
+    {
+      "step_id": "step_1",
+      "name": "数据采集",
+      "description": "从数据源采集原始数据",
+      "handler": "tiandao.L5_0_core.data.collector.DataCollector",
+      "parameters": {"source": "database", "batch_size": 1000},
+      "dependencies": [],
+      "retry_count": 3,
+      "timeout": 60,
+      "error_handling": "retry"
+    },
+    {
+      "step_id": "step_2",
+      "name": "数据清洗",
+      "description": "清洗和预处理数据",
+      "handler": "tiandao.L5_0_core.data.cleaner.DataCleaner",
+      "parameters": {"remove_nulls": true, "normalize": true},
+      "dependencies": ["step_1"],
+      "retry_count": 2,
+      "timeout": 120,
+      "error_handling": "continue"
+    },
+    {
+      "step_id": "step_3",
+      "name": "数据分析",
+      "description": "对清洗后的数据进行分析",
+      "handler": "tiandao.L5_0_core.data.analyzer.DataAnalyzer",
+      "parameters": {"method": "statistical"},
+      "dependencies": ["step_2"],
+      "retry_count": 1,
+      "timeout": 180,
+      "error_handling": "fail"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "input_source",
+      "type": "string",
+      "description": "输入数据源",
+      "required": true,
+      "enum_values": ["database", "file", "api"]
+    },
+    {
+      "name": "output_path",
+      "type": "string",
+      "description": "输出路径",
+      "required": true
+    },
+    {
+      "name": "batch_size",
+      "type": "int",
+      "description": "批处理大小",
+      "required": false,
+      "default": 1000,
+      "min_value": 100,
+      "max_value": 10000
+    }
+  ],
+  "metadata": {
+    "author": "system",
+    "created_date": "2024-05-22",
+    "version_notes": "初始版本"
+  },
+  "config_description": "基础数据处理流程，包含数据采集、清洗、分析三个步骤",
+  "saved_at": 1716315600.0
+}

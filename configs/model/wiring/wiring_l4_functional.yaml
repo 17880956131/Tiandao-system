@@ -1,0 +1,264 @@
+version: '1.4'
+description: L4 模块层接线 — 算法/组件/业务流水线
+pyramid_layer: 4
+generated_at: '2026-07-15T10:00:00.000000'
+algorithm_groups:
+  attention:
+    name: 注意力算法组
+    pyramid_layer: 4
+    algorithms:
+    - self_attention
+    - cross_attention
+    - multi_head
+    - sparse_attention
+    - flash_attention
+    - sage_attention
+    members:
+    - common.L4_1_models.attention
+    - common.L3_0_base.models_cognitive.attention
+    - whole_brain.attention
+    component_refs:
+    - four_head_attention
+    - modular_attention
+    - sparse_attention
+    - multi_source_attention
+    - sana_flow_state_attention
+    default_operator: transform
+  fusion:
+    name: 融合算法组
+    pyramid_layer: 4
+    algorithms:
+    - weighted_fusion
+    - gate_fusion
+    - cross_modal_fusion
+    members:
+    - common.L4_1_models.matrix
+    - common.L4_0_engines.research.memetics
+    component_refs:
+    - sana_adaptive_fusion_modulator
+    - multimodal_fusion
+    - chinese_semantic_fusion
+    - tianshu_fusion
+    - multimodal_cognitive_matrix
+    default_operator: fuse
+  encoding:
+    name: 编码算法组
+    pyramid_layer: 4
+    algorithms:
+    - positional_encoding
+    - token_encoding
+    - semantic_encoding
+    - rope_encoding
+    members:
+    - common.L4_1_models.transformer
+    - common.L4_1_models.sensory
+    - whole_brain.rope
+    component_refs:
+    - vision_encoder
+    - audio_encoder
+    - touch_encoder
+    - visual_spike_train
+    - auditory_spike_train
+    - touch_spike_train
+    - detection_bridge
+    - jepa_encoder
+    - sana_glumbconv_encoder
+    - pulse_encoder
+    - snn_encoder
+    - spiking_cnn
+    - spiking_rnn
+    default_operator: transform
+  normalization:
+    name: 归一化算法组
+    pyramid_layer: 4
+    algorithms:
+    - layer_norm
+    - rms_norm
+    - fp32_rms_norm
+    - flash_norm
+    members:
+    - whole_brain.norm
+    default_operator: transform
+  feed_forward:
+    name: 前馈网络算法组
+    pyramid_layer: 4
+    algorithms:
+    - mlp
+    - swiglu
+    - tiled_linear
+    members:
+    - whole_brain.ffn
+    default_operator: transform
+  scheduling:
+    name: 调度算法组
+    pyramid_layer: 4
+    algorithms:
+    - flow_match
+    - diffusion
+    - ddim
+    - sa_solver
+    members:
+    - whole_brain.scheduler
+    - whole_brain.solver
+    component_refs:
+    - tianbing_scheduler
+    default_operator: schedule
+  dit_blocks:
+    name: DiT模块算法组
+    pyramid_layer: 4
+    algorithms:
+    - sana_dit
+    - lite_linear_attention
+    - qk_norm_attention
+    - adaln_modulation
+    members:
+    - whole_brain.dit
+    component_refs:
+    - sana_flow_condition_enhancer
+    default_operator: transform
+  distributed_topology:
+    name: 分布式拓扑算法组
+    pyramid_layer: 4
+    algorithms:
+    - ring_placement
+    - dp_placement
+    - tp_placement
+    - memory_estimation
+    members:
+    - whole_brain.distributed
+    default_operator: plan
+component_groups:
+  encoders:
+    name: 编码器组件组
+    pyramid_layer: 4
+    component_type: encoder
+    members:
+    - common.L4_1_models.sensory
+    - common.L4_1_models.snn
+    component_refs:
+    - vision_encoder
+    - audio_encoder
+    - touch_encoder
+    - visual_spike_train
+    - auditory_spike_train
+    - touch_spike_train
+    - detection_bridge
+    - jepa_encoder
+    - sana_glumbconv_encoder
+    - pulse_encoder
+    - snn_encoder
+    - spiking_cnn
+    - spiking_rnn
+    default_operator: transform
+  processors:
+    name: 处理器组件组
+    pyramid_layer: 4
+    component_type: processor
+    members:
+    - common.L4_1_models.matrix
+    - common.L4_1_models.liquid
+    - common.L4_1_models.dream
+    component_refs:
+    - matrix_core
+    - multimodal_cognitive_matrix
+    - real_time_vision_encoder
+    - feedback_learning_system
+    default_operator: invoke
+  storages:
+    name: 存储组件组
+    pyramid_layer: 5
+    component_type: storage
+    members:
+    - common.L5_0_core.memory
+    - common.L5_0_core.kg
+    component_refs:
+    - episodic_memory
+    - local_knowledge_store
+    - tianshu_storage
+    default_operator: registry
+  kv_caches:
+    name: KV缓存组件组
+    pyramid_layer: 4
+    component_type: cache
+    members:
+    - whole_brain.cache
+    default_operator: registry
+  inference_engines:
+    name: 推理引擎组件组
+    pyramid_layer: 4
+    component_type: inference
+    members:
+    - whole_brain.inference
+    - whole_brain.solver
+    default_operator: invoke
+  dit_components:
+    name: DiT组件组
+    pyramid_layer: 4
+    component_type: transformer
+    members:
+    - whole_brain.dit
+    default_operator: transform
+  distributed_components:
+    name: 分布式组件组
+    pyramid_layer: 4
+    component_type: distributed
+    members:
+    - whole_brain.distributed
+    default_operator: manage
+business_groups:
+  perception_pipeline:
+    name: 感知流水线
+    pyramid_layer: 4
+    stages:
+    - sensory_input
+    - encoding
+    - feature_extraction
+    members:
+    - common.L4_1_models.sensory
+    - common.L4_1_models.snn
+    default_operator: invoke_chain
+  cognition_pipeline:
+    name: 认知决策流水线
+    pyramid_layer: 4
+    stages:
+    - fusion
+    - reasoning
+    - decision
+    members:
+    - common.L4_1_models.matrix
+    - common.L4_0_engines.cognitive
+    default_operator: invoke_chain
+  execution_pipeline:
+    name: 任务执行流水线
+    pyramid_layer: 4
+    stages:
+    - planning
+    - scheduling
+    - monitoring
+    members:
+    - common.L4_0_engines.execution
+    default_operator: invoke_chain
+  pyramid_inference_pipeline:
+    name: 金字塔多尺度推理流水线
+    pyramid_layer: 4
+    stages:
+    - coarse_inference
+    - mid_refine
+    - fine_detail
+    members:
+    - whole_brain.inference
+    - whole_brain.scheduler
+    - whole_brain.solver
+    default_operator: invoke_chain
+  distributed_inference_pipeline:
+    name: 分布式推理编排流水线
+    pyramid_layer: 4
+    stages:
+    - topology_discovery
+    - shard_placement
+    - distributed_execution
+    - result_aggregation
+    members:
+    - whole_brain.distributed
+    - whole_brain.inference
+    default_operator: invoke_chain

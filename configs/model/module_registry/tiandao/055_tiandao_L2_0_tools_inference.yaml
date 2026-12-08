@@ -1,0 +1,37 @@
+_meta:
+  shard: '055'
+  key: tiandao.L2_0_tools.inference
+  page:
+  total: 3
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.inference.cache
+  python_path: common.L2_0_tools.inference.cache
+  module_type: submodule
+  description: inference cache 模块
+  parent_id: tiandao.L2_0_tools.inference
+  brain_region: association
+  class_name: inference_cache
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.inference.runtime
+  python_path: common.L2_0_tools.inference.runtime
+  module_type: submodule
+  description: inference runtime 模块
+  parent_id: tiandao.L2_0_tools.inference
+  brain_region: association
+  class_name: inference_runtime
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.inference.search.unified.search.adapter
+  python_path: common.L2_0_tools.inference.search.unified.search.adapter
+  module_type: submodule
+  description: unified search adapter 模块
+  parent_id: tiandao.L2_0_tools.inference
+  brain_region: association
+  class_name: unified_search_adapter
+  layer: 2
+  deprecated: true
+  status: infra_sink

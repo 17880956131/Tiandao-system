@@ -1,0 +1,58 @@
+# Docker build ignore — 排除不需要打包进镜像的文件
+
+# 版本控制
+.git/
+.gitignore
+.gitattributes
+
+# Python缓存
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+*.egg
+.eggs/
+
+# 虚拟环境
+venv/
+.venv/
+env/
+.env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 文档和测试 (可选 — 不需要在镜像里)
+docs/
+tests/
+*.md
+CHANGELOG.md
+
+# 数据文件 (通过卷挂载, 不打包进镜像)
+data/weights/
+data/checkpoints/
+logs/
+
+# 备份 (不打包进镜像, 体积大)
+backups/full/
+backups/incr/
+backups/incr_demo/
+
+# 临时文件
+tmp/
+*.log
+.pytest_cache/
+
+# 节点模块
+node_modules/
+
+# 前端 (不需要在API镜像里)
+client/
+
+# 构建文件
+Dockerfile
+docker-compose.yml
+.dockerignore

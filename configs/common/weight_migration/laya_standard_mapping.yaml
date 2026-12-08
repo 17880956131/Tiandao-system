@@ -1,0 +1,99 @@
+# Laya 决策模型 → 天道全脑决策桥接 参数映射
+# 用于加载 Laya 预训练权重到 LayaFrozenEncoder + CrossArchitectureProjection + DecisionEngine
+# 日期: 2026-09-28
+# P414: Laya决策引擎算法融入与权重通道验证
+
+meta:
+  name: laya_standard_mapping
+  version: "1.0"
+  description: "Laya multilingual / typed-decisions 决策模型到天道全脑决策桥接的参数映射"
+  compatible_models:
+    - laya-multilingual
+    - laya-typed-decisions
+    - laya-english
+  target_architecture: "LayaDecisionBridge (LayaFrozenEncoder + CrossArchitectureProjection + DecisionEngine)"
+  license: "MIT (ConvAI Innovations)"
+  frozen: true  # encoder 全部冻结，只训练投影层和决策头
+
+# 参数名映射规则
+# Laya 权重文件里的 key → 我们的 LayaFrozenEncoder 内部 key
+parameter_mapping:
+  # === Embedding 层 ===
+  "encoder.embeddings.tok_embeddings.weight": "model.embeddings.tok_embeddings.weight"
+  "encoder.embeddings.norm.weight": "model.embeddings.norm.weight"
+
+  # === Transformer 层 ===
+  # Attention
+  "encoder.layers.{i}.attn.Wqkv.weight": "model.layers.{i}.attn.Wqkv.weight"
+  "encoder.layers.{i}.attn.Wo.weight": "model.layers.{i}.attn.Wo.weight"
+  "encoder.layers.{i}.attn_norm.weight": "model.layers.{i}.attn_norm.weight"
+
+  # MLP
+  "encoder.layers.{i}.mlp.Wi.weight": "model.layers.{i}.mlp.Wi.weight"
+  "encoder.layers.{i}.mlp.Wo.weight": "model.layers.{i}.mlp.Wo.weight"
+  "encoder.layers.{i}.mlp_norm.weight": "model.layers.{i}.mlp_norm.weight"
+
+  # === 最终归一化 ===
+  "encoder.final_norm.weight": "model.final_norm.weight"
+
+  # === 决策头（typed-decisions 版本有，multilingual 版本没有）===
+  # act_head.0: Linear(hidden+4, 256)
+  # act_head.2: Linear(256, 2)
+  "act_head.0.weight": "laya_act_head.0.weight"
+  "act_head.0.bias": "laya_act_head.0.bias"
+  "act_head.2.weight": "laya_act_head.2.weight"
+  "act_head.2.bias": "laya_act_head.2.bias"
+
+# 维度投影配置
+dimension_projection:
+  enabled: true
+  use_cross_arch_proj: true
+  # Laya encoder hidden → 全脑 state_dim
+  # multilingual: 768 → 128
+  # typed-decisions: 1024 → 128
+  projection_init:
+    same_dim: "eye_"
+    diff_dim: "kaiming_uniform"
+
+# 层数映射
+layer_mapping:
+  strategy: "min_layers"
+  # multilingual: 22层
+  # typed-decisions: 28层
+
+# 词表映射
+vocab_mapping:
+  enabled: true
+  strategy: "direct"  # 直接用 Laya 自己的 tokenizer，不映射到天道词表
+  # multilingual: 256k vocab, pad_id=1
+  # typed-decisions: 50k vocab, pad_id=50283
+
+# 加载策略
+loading_strategy:
+  strict: false  # 非严格模式，允许 act_head 不存在（multilingual 版本没有决策头）
+  skip_unknown: true
+  log_missing: true
+  partial_load_allowed: true
+  freeze_encoder: true  # encoder 加载后全部冻结
+
+# 验证
+validation:
+  check_shapes: true
+  check_dtypes: true
+  report_missing: true
+  report_unexpected: true
+
+# 模型变体
+variants:
+  multilingual:
+    path: "data/models/hf/hub/models--convaiinnovations--laya-multilingual/snapshots/e4e9ddf21a7b1903b7acffd8814ad4307bf63a67/"
+    hidden_size: 768
+    num_layers: 22
+    vocab_size: 256000
+    has_act_head: false
+  typed-decisions:
+    path: "data/models/hub/laya-typed-decisions/"
+    hidden_size: 1024
+    num_layers: 28
+    vocab_size: 50283
+    has_act_head: true

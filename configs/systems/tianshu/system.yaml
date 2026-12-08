@@ -1,0 +1,120 @@
+# ============================================================
+#  tianshu — 天书系统配置
+#  描述: 天书 (Tianshu) — 知识引擎业务系统
+#  基线: KnowledgeCollector、EntityRelationExtractor、KnowledgeFusion、
+#        GraphStorage、ReasoningEngine、ConceptEmbedding、CognitiveMatrixSync
+#  组件数: 7
+# ============================================================
+
+system:
+  name: tianshu
+  chinese_name: 天书
+  version: "1.0.0"
+  description: 知识引擎业务系统
+  layer: L6
+  type: c4_system
+  base_class: BaseBusinessSystem
+  entry_class: TianshuSystem
+  entry_file: systems/tianshu/__init__.py
+  active: true
+  components: 7
+
+components:
+  collector:
+    name: collector
+    chinese_name: 知识采集器
+    description: KnowledgeCollector — 知识采集统一入口；天网/实时学习/用户反馈数据接入
+    exports:
+      - KnowledgeCollector
+    python_path: systems.tianshu.collector
+    enabled: true
+    order: 1
+    config:
+      max_queue: 200
+
+  extractor:
+    name: extractor
+    chinese_name: 实体关系抽取器
+    description: EntityRelationExtractor — 实体关系抽取；规则模式 + 名词短语抽取
+    exports:
+      - EntityRelationExtractor
+    python_path: systems.tianshu.extractor
+    enabled: true
+    order: 2
+
+  fusion:
+    name: fusion
+    chinese_name: 知识融合器
+    description: KnowledgeFusion — 知识融合；置信度累积 + 冲突检测 + 时间衰减
+    exports:
+      - KnowledgeFusion
+    python_path: systems.tianshu.fusion
+    enabled: true
+    order: 3
+    config:
+      fusion_default_alpha: 0.5
+
+  storage:
+    name: storage
+    chinese_name: 图存储
+    description: GraphStorage — 图数据库存储；SQLite持久化 + JSON快照
+    exports:
+      - GraphStorage
+    python_path: systems.tianshu.storage
+    enabled: true
+    order: 4
+
+  reasoning:
+    name: reasoning
+    chinese_name: 推理引擎
+    description: ReasoningEngine — 查询推理；传递性 + 逆关系 + 属性继承 + 合规检查
+    exports:
+      - ReasoningEngine
+    python_path: systems.tianshu.reasoning
+    enabled: true
+    order: 5
+    config:
+      reasoning_depth_limit: 5
+
+  embedding:
+    name: embedding
+    chinese_name: 概念向量化
+    description: ConceptEmbedding — 概念向量化；与认知矩阵 entity_dim 对齐
+    exports:
+      - ConceptEmbedding
+    python_path: systems.tianshu.embedding
+    enabled: true
+    order: 6
+    config:
+      embed_dim: 64
+
+  sync_manager:
+    name: sync_manager
+    chinese_name: 认知矩阵同步
+    description: CognitiveMatrixSync — 认知矩阵同步；注意力驱动子图预加载 + 双向状态推送
+    exports:
+      - CognitiveMatrixSync
+    python_path: systems.tianshu.sync
+    enabled: true
+    order: 7
+    dependencies:
+      - storage
+      - embedding
+
+capabilities:
+  - knowledge_collection
+  - entity_extraction
+  - knowledge_fusion
+  - graph_storage
+  - knowledge_reasoning
+  - concept_embedding
+  - cognitive_sync
+
+dependencies:
+  upstream:
+    - tianwang
+    - tiandao
+  downstream:
+    - tiandao
+
+init_order: 3

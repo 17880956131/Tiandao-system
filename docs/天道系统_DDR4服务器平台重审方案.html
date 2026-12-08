@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天道系统 · DDR4 服务器平台重审方案</title>
+<style>
+  :root{
+    --bg:#f6f6f4; --card:#ffffff; --ink:#1c1e21; --muted:#6b7280;
+    --line:#d9dce1; --accent:#c96a1f; --accent-soft:#fdf0e3;
+    --good:#1f7a4d; --bad:#b23a2e; --warn:#a16207;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+    line-height:1.7;font-size:14px}
+  .wrap{max-width:1120px;margin:0 auto;padding:24px 20px 60px}
+  header.hero{background:linear-gradient(135deg,#20242a,#343a44);color:#fff;
+    border-radius:12px;padding:28px 30px;margin-bottom:22px}
+  header.hero h1{margin:0 0 6px;font-size:26px;letter-spacing:.5px}
+  header.hero .sub{color:#c9ced6;font-size:13px}
+  header.hero .badges{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+    padding:3px 10px;border-radius:20px;font-size:12px;color:#e7eaef}
+  h2{font-size:19px;margin:34px 0 12px;padding-left:10px;border-left:4px solid var(--accent)}
+  h3{font-size:16px;margin:22px 0 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:18px 20px;margin:14px 0}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f0f1f4;font-weight:600;white-space:nowrap}
+  tr:nth-child(even) td{background:#fafafb}
+  .tag{display:inline-block;padding:1px 8px;border-radius:12px;font-size:12px;font-weight:600;white-space:nowrap}
+  .tag.good{background:#e2f3ea;color:var(--good)}
+  .tag.bad{background:#fbe5e2;color:var(--bad)}
+  .tag.warn{background:#fdf0dd;color:var(--warn)}
+  .tag.rec{background:var(--accent-soft);color:var(--accent)}
+  .callout{border-radius:8px;padding:12px 16px;margin:12px 0;font-size:13.5px}
+  .callout.rec{background:var(--accent-soft);border:1px solid #f0d9bd}
+  .callout.warn{background:#fdf6e3;border:1px solid #eed9a8}
+  .callout.no{background:#fbeae8;border:1px solid #efc6c1}
+  .callout.info{background:#eef3f8;border:1px solid #d5e0ec}
+  .price{font-weight:700;color:var(--accent)}
+  .src{color:var(--muted);font-size:11.5px;word-break:break-all}
+  .foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);
+    color:var(--muted);font-size:12px}
+  ul,ol{margin:8px 0;padding-left:22px}
+  li{margin:4px 0}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin:6px 0}
+  @media print{
+    body{background:#fff}
+    .card{box-shadow:none;border-color:#ccc}
+    header.hero{background:#333;color:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    th{background:#eee;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>天道系统 · DDR4 服务器平台重审方案</h1>
+    <div class="sub">预算：板+CPU+内存+电源+机箱 ≤5000 元（不含 GPU）｜ 目标：点亮 128GB ｜ 行情日期：2026-11-01 ｜ 承接上一轮 DDR5 平台裁决</div>
+    <div class="badges">
+      <span class="badge">真服务器平台</span>
+      <span class="badge">AMD SP3 / Intel LGA3647</span>
+      <span class="badge">价格逐项可溯源</span>
+      <span class="badge">分步克制采购</span>
+    </div>
+  </header>
+
+  <div class="legend">
+    <span><b>价格标注口径：</b></span>
+    <span><span class="tag rec">已查证</span> = 有商品页/挂牌实证</span>
+    <span><span class="tag warn">区间/两口径</span> = 来源口径不一，下单前询价</span>
+    <span><span class="tag bad">未查证</span> = 查不到可靠来源</span>
+  </div>
+
+  <section id="verdict">
+    <h2>一、结论速览（判据裁决）</h2>
+
+    <div class="callout no">
+      <b>判据裁决：5000 元一次性点亮 128GB —— 不可行。</b><br>
+      DDR4 内存同样被 2026 超级周期波及（颗粒现货月涨 12%、Q3 合约价预期涨 18–22%，涨幅约为 DDR5 的 1/3–1/5）。已查证中国二手市场真实价：<b>32GB DDR4 RDIMM ≈ ¥1,200–1,750/条（多源），128GB（4×32GB）≈ ¥4,800–7,000，仅内存就接近或超过整套预算</b>。市面「¥315/¥545/¥800 挂牌」部分为混合链接引流价（¥545 对应 16GB 2400 档），下单前必须按话术询价。<br>
+      <b>两平台 128GB 一次性实配：Intel 路线约 ¥6,100–7,700，AMD 路线约 ¥8,000–10,000 —— 均超 5000，差距全在内存。</b>
+    </div>
+
+    <div class="callout rec">
+      <b>可落地替代（推荐）：Intel LGA3647 路线，64GB 先点亮、分两期升 128GB。</b><br>
+      第 1 期：X11SPL-F（ATX，¥2,099 已查证）+ Silver 4210（85W，¥450）+ 2×32GB = 64GB ≈ <b>¥4,300–5,100 点亮</b>（按内存 ¥800–1,200/条两口径）；<br>
+      第 2 期：再补 2×32GB（¥1,600–2,400）插剩余槽位 → 128GB，总投入约 ¥5,900–7,500 分两期，比一次性更省且压力小。<br>
+      <b>64GB 对 40–80GB 训练目标：勉强够用</b>（7B–13B 推理 + 小 batch 训练，需 offload），128GB 才是舒适线——第 2 期尽量在内存价格回落后补。
+    </div>
+
+    <div class="callout warn">
+      <b>平台二选一结论：</b>两条都是真服务器平台（SP3 / LGA3647），家用板型均可直装（ATX）。<br>
+      • <b>Intel 路线（X11SPL-F）</b>：更便宜、CPU 白菜价（Silver 4210 ¥450）、85W 低功耗家用友好；代价：PCIe 3.0 全 x8 电气槽、6 通道（比 AMD 少 33% 内存带宽）、8 槽上限 256GB。<br>
+      • <b>AMD 路线（H11SSL-i）</b>：8 通道满带宽、3×物理 x16 槽（未来换 x16 卡可跑满 3.0 x16）、BMC 更强（AST2500）；代价：贵约 ¥1,300–2,500、180W TDP 上限。<br>
+      <b>对你现有的 Arc 130T（PCIe 4.0 x8 卡）：两条路线插上都跑 PCIe 3.0 x8 ≈ 7.9GB/s，带宽损失约 37%</b>（权重常驻显存时影响小，可接受）——两平台无差别，选便宜的。
+    </div>
+  </section>
+
+  <section id="ddr4-market">
+    <h2>二、DDR4 行情现状（不拍脑袋，先查证）</h2>
+    <div class="card">
+      <table>
+        <tr><th>维度</th><th>查证结果</th></tr>
+        <tr><td>供给端</td><td>三星 2026 H2 再切 30% DDR4 产能转 HBM3E；美光 2026-04 停产 4Gb、2026-08 前停 8Gb，2027 Q1 前彻底停 DDR4；长鑫 CXMT 扩产但良率爬坡慢（2026 H2 仅释放约 10% 全球产能）</td></tr>
+        <tr><td>价格端</td><td>DDR4 8Gb 颗粒现货<b>月涨约 12%</b>、Q3 合约价预期涨 18–22%；16GB DDR4 现货价比同容量 DDR5 贵约 70%（倒挂）</td></tr>
+        <tr><td>波及程度</td><td><b>被波及，但涨幅约为 DDR5 的 1/3–1/5</b>（对比：DDR5 服务器 64G 2026 Q1 +150%、Q2 +57%）——DDR4 是「慢涨+缺货」，不是 DDR5 那种暴涨</td></tr>
+        <tr><td>二手供给</td><td>2020–2024 年 EPYC 7002/7003 + Xeon 二代出货量千万级，<b>拆机 DDR4 RDIMM 存量巨大，二手仍可买到</b>；旧平台寿命按 3–5 年使用预期可行</td></tr>
+        <tr><td>引流价判定</td><td>「¥315/¥545/¥800 起」混合链接多为 16GB/低频条起价或引流；<b>32GB DDR4-3200 RDIMM 真实拆新原零售 ≈ ¥1,200–1,750（淘宝拆新原店 ×4、全新三星 ¥1,500、政府采购批量 ¥950、海外批发 ¥2,846 多源交叉）</b>；Intel 专员另查到 ¥800–840 单链接口径——两口径并存，下单必须询价核实</td></tr>
+      </table>
+      <p class="src">来源：三星/美光停产公告（2026-04/05）、颗粒现货价走势报道；价格见第九节来源清单</p>
+    </div>
+  </section>
+
+  <section id="platforms">
+    <h2>三、候选平台对照（AMD EPYC 7002/7003 SP3 vs Intel Xeon Scalable 二代 LGA3647）</h2>
+    <table>
+      <tr><th style="width:18%">维度</th><th>AMD 路线（首选板 H11SSL-i）</th><th>Intel 路线（首选板 X11SPL-F）</th><th>对你意味着什么</th></tr>
+      <tr><td>平台/插槽</td><td>EPYC 7002 Rome / 7003 Milan，SP3（LGA4094）</td><td>Xeon Scalable 一代/二代，LGA3647，C621</td><td>两条都是真服务器平台（DDR4 RDIMM + BMC/IPMI）</td></tr>
+      <tr><td>板型</td><td><b>ATX</b> 305×244mm，中塔直装</td><td><b>ATX</b> 305×244mm，中塔直装</td><td>家用塔式均可直装 ✅</td></tr>
+      <tr><td>内存通道/槽数</td><td><b>8 通道 × 8 槽</b>（1DPC 满速 3200），上限 2TB</td><td>6 通道 × 8 槽（2 通道双槽），上限 2TB（2933）</td><td>AMD 内存带宽高 33%；128GB 两平台都只占 4 通道</td></tr>
+      <tr><td>PCIe</td><td><b>3× PCIe 3.0 x16（电气 x16）+ 3× x8</b>——未来换 x16 卡可满 3.0 x16</td><td>2× 物理 x16 槽但<b>电气仅 x8</b> + 4× x8 + 1× x4</td><td>Arc 130T（x8 卡）两平台都跑 3.0 x8（~7.9GB/s）；换 x16 卡后 AMD 更友好</td></tr>
+      <tr><td>CPU 升级</td><td>7001→7002（需 R2.0 板）；7003 需 BIOS（官方标注 EOL，需确认版本）</td><td>一代→二代需 <b>BIOS v3.0a+</b>（买二手必确认已刷）</td><td>都有代际升级路；二手必须核 BIOS/修订版本</td></tr>
+      <tr><td>CPU TDP 上限</td><td>180W（H11SSL-i 官方）</td><td>165W（X11SPL-F 官方）</td><td>配 155W/85W 级 CPU 都够</td></tr>
+      <tr><td>BMC</td><td>AST2500，IPMI 2.0</td><td>AST2500，IPMI 2.0</td><td>相同</td></tr>
+      <tr><td>二手板价</td><td>¥1,950–2,400（已查证）</td><td><b>¥2,099（已查证，深圳店）</b></td><td>Intel 略便宜</td></tr>
+      <tr><td>入门 CPU 价</td><td>7302（16C/155W）≈ ¥550–700（已查证区间）</td><td>Silver 4210（10C/85W）≈ ¥450–580（已查证区间）</td><td>Intel CPU 更白菜、TDP 更低更安静</td></tr>
+      <tr><td>128GB 一次性总价</td><td>≈ <span class="price">¥8,000–10,000</span>（超）</td><td>≈ <span class="price">¥6,100–7,700</span>（超）</td><td>都不可行，差距在 4×32GB 内存</td></tr>
+      <tr><td>64GB 先点亮总价</td><td>≈ ¥5,700–6,800（略超）</td><td>≈ <span class="price">¥4,300–5,100</span>（临界达标）</td><td>Intel 是 5000 内唯一可行组合</td></tr>
+    </table>
+  </section>
+
+  <section id="boards">
+    <h2>四、主板逐块明细</h2>
+
+    <h3>4.1 Intel LGA3647 / C621</h3>
+    <table>
+      <tr><th style="width:16%">字段</th><th>Supermicro X11SPL-F ⭐ 推荐</th><th>X11SPA-T（出局）</th><th>X11DPi-NT（双路参考）</th></tr>
+      <tr><td>板型</td><td><b>ATX</b> 305×244mm，家用直装</td><td>E-ATX 330×305mm，需全塔</td><td>E-ATX 双路</td></tr>
+      <tr><td>内存</td><td>8 DIMM（6 通道，2 通道双槽），最大 2TB 3DS；<b>DDR4-2933</b>（二代）/2666（一代）</td><td>12 DIMM（6 通道 2DPC），最大 3TB</td><td>16 DIMM（双路各 8 槽），最大 4TB</td></tr>
+      <tr><td>PCIe</td><td>2× 物理 x16（<b>电气 x8</b>）+ 4× x8 + 1× x4；M.2 PCIe 3.0 x4</td><td>多路 PCIe 3.0，有真电气 x16（4 GPU 工作站设计）</td><td>双路 PCIe 3.0</td></tr>
+      <tr><td>CPU 升级</td><td>一代→二代需 <b>BIOS v3.0a+</b>（官方标注）</td><td>—</td><td>—</td></tr>
+      <tr><td>供电/TDP</td><td>165W 上限（供电接口官方页未直接写明，<span class="tag bad">未查证</span>）；VRM 被动</td><td>3×8-pin，205W</td><td>双路高功耗</td></tr>
+      <tr><td>BMC/板载</td><td>AST2500 + 专用 KVM LAN；双 1GbE；8×SATA3；1×M.2</td><td>AST2500</td><td>AST2500</td></tr>
+      <tr><td>二手价</td><td><b>¥2,099（已查证，深圳店单板）</b>；带 CPU 套餐 ¥2,700–2,800</td><td><b>¥5,100（已查证）</b>，单板超预算出局</td><td>¥2,250+，加第二颗 CPU 后超预算</td></tr>
+      <tr><td>家用/扩展</td><td>ATX 直装；VRM 被动无噪音；8 槽全满 256GB；2 块双槽 GPU（x8）</td><td>12 槽上限最高但机箱/预算不允许</td><td>未来双路扩展参考</td></tr>
+    </table>
+
+    <h3>4.2 AMD SP3 / EPYC 7002-7003</h3>
+    <table>
+      <tr><th style="width:16%">字段</th><th>Supermicro H11SSL-i ⭐ 对照首选</th><th>ASRock ROMED8-2T（无货）</th><th>Gigabyte MZ32-AR0 / ASUS KRPA-U16</th></tr>
+      <tr><td>板型</td><td><b>ATX</b> 305×244mm，家用直装</td><td>ATX 305×244mm</td><td>均 E-ATX 330mm，需全塔</td></tr>
+      <tr><td>内存</td><td>8 DIMM（8 通道 1DPC），最大 2TB；<b>DDR4-3200</b>（R2.0 板）</td><td>8 DIMM（8 通道），DDR4-3200</td><td>16 DIMM（8 通道 2DPC）；KRPA-U16 16 DIMM</td></tr>
+      <tr><td>PCIe</td><td>3× PCIe 3.0 <b>x16（电气 x16）</b> + 3× x8</td><td><b>7× PCIe 4.0 x16</b>（全场最强）</td><td>6× PCIe 4.0 x16（MZ32）/ 6 槽（KRPA）</td></tr>
+      <tr><td>CPU 升级</td><td>7001→7002 需 <b>R2.0 修订板</b>；7003 需 BIOS（官方已 EOL，需确认）</td><td>7003/7002/7001 官方列明</td><td>7003 原生（Rev 3.x / KRPA 原生）</td></tr>
+      <tr><td>供电/TDP</td><td>8-pin EPS，<b>180W 上限</b>；VRM 被动</td><td>—</td><td>MZ32 cTDP 240W；均被动</td></tr>
+      <tr><td>BMC/板载</td><td>AST2500；双 1GbE（I210）；16×SATA3；1×M.2 PCIe 3.0 x4</td><td>AST2600；2×10GbE（X550）</td><td>AST2600；KRPA 双 10GbE SFP+</td></tr>
+      <tr><td>二手价</td><td><b>¥1,950–2,400（已查证）</b></td><td><span class="tag bad">国内无货</span>（海外 $710+）</td><td>MZ32-AR0 ¥2,100（已查证）/ KRPA-U16 ¥2,700（已查证）</td></tr>
+      <tr><td>家用/扩展</td><td>ATX 直装；8 通道满速；2 块双槽 GPU（3.0 x16）</td><td>PCIe 4.0 最优但买不到</td><td>16 槽上限高但 E-ATX 机箱门槛高</td></tr>
+    </table>
+    <p class="src">官方规格来源：Supermicro X11SPL-F https://www.supermicro.com/en/products/motherboard/X11SPL-F ｜ H11SSL-i https://www.supermicro.com/en/products/motherboard/h11ssl-i ｜ ASRock https://www.asrockrack.com/general/productdetail.cn.asp?Model=ROMED8-2T ｜ 技嘉 https://www.gigabyte.cn/Enterprise/Server-Motherboard/MZ32-AR0-rev-3x ｜ 华硕手册 https://dlcdnets.asus.com/pub/ASUS/mb/SocketSP3(4094)/KRPA-U16/Manual/C18168_KRPA-U16_V5_WEB.pdf</p>
+  </section>
+
+  <section id="cpus">
+    <h2>五、CPU 候选表（2026-11 二手实价，已甄别引流价）</h2>
+    <table>
+      <tr><th>CPU</th><th>核心/线程</th><th>TDP</th><th>二手实价</th><th>性质/备注</th><th>预算可行性</th></tr>
+      <tr><td>Xeon Silver 4210（二代）</td><td>10C/20T</td><td>85W</td><td>¥450–580</td><td>正式版；85W 家用最安静</td><td>✅ 推荐起点</td></tr>
+      <tr><td>Xeon Silver 4214（二代）</td><td>12C/24T</td><td>85W</td><td>¥580–800</td><td>正式版</td><td>✅ 推荐（多 2 核）</td></tr>
+      <tr><td>Xeon Gold 5218（二代）</td><td>16C/32T</td><td>125W</td><td>¥500–800（正式版约 ¥600–900；¥200 挂牌为引流/ES）</td><td>正式版性价比甜点</td><td>✅ 预算可行</td></tr>
+      <tr><td>Xeon Gold 6148（一代）</td><td>20C/40T</td><td>150W</td><td>¥582–1,158（正式）；ES 版 ¥1,800（QLQ9，不推荐）</td><td>一代内存上限 2666</td><td>⚠️ 一代平台，不如 4210/5218</td></tr>
+      <tr><td>Xeon Gold 6254（二代）</td><td>18C/36T</td><td>200W</td><td>¥13,500（正显）</td><td>QS 工程片</td><td>❌ 出局</td></tr>
+      <tr><td>EPYC 7302（Rome）</td><td>16C/32T</td><td>155W</td><td>¥550–700（正式无锁；¥450/¥550 列表为系列起价）</td><td>正式版</td><td>✅ AMD 路线起点</td></tr>
+      <tr><td>EPYC 7352 / 7402（Rome）</td><td>24C/48T</td><td>155–180W</td><td>¥1,050 / ¥700–900</td><td>正式版</td><td>⚠️ 配齐整套略超</td></tr>
+      <tr><td>EPYC 7452（Rome）</td><td>32C/64T</td><td>155W</td><td>¥1,550</td><td>正式版</td><td>❌ 套整套超预算</td></tr>
+      <tr><td>EPYC 7313（Milan）</td><td>16C/32T</td><td>155W</td><td>¥1,700</td><td>正式版</td><td>❌ 比 7302 贵 3 倍不划算</td></tr>
+    </table>
+    <div class="callout info">甄别教训（沿用上轮方法论）：淘宝 ¥40/¥45/¥60/¥200 级挂牌全部是引流价/起批价/ES 工程样片，真实正式版成交价为上表区间；ES/QS 片有蓝屏/掉固件风险，不推荐。</div>
+  </section>
+
+  <section id="configs">
+    <h2>六、配置单（128GB / 64GB 两档，逐项价格构成）</h2>
+
+    <h3>6.1 128GB 一次性（判据：不可行，列出差距）</h3>
+    <table>
+      <tr><th>部件</th><th>Intel 路线（X11SPL-F）</th><th>AMD 路线（H11SSL-i）</th></tr>
+      <tr><td>主板</td><td>¥2,099（已查证）</td><td>¥2,200（已查证区间 1,950–2,400）</td></tr>
+      <tr><td>CPU</td><td>Silver 4214 ¥650（已查证区间）</td><td>EPYC 7302 ¥600（已查证区间）</td></tr>
+      <tr><td>内存 4×32GB</td><td>¥3,200–4,800（¥800–1,200/条，两口径）</td><td>¥4,800–7,000（¥1,200–1,750/条）</td></tr>
+      <tr><td>电源</td><td>二手 550–750W ¥85–135（已查证）</td><td>长城巨龙 1000W ¥169（已查证）</td></tr>
+      <tr><td>机箱</td><td>二手 ATX 静音 ¥65（已查证）</td><td>先马黑洞 7 ¥209（已查证）</td></tr>
+      <tr><td>散热器</td><td>约 ¥100（估算）</td><td>SP3 拆机 ¥100（估算）</td></tr>
+      <tr><td><b>合计</b></td><td><span class="price">≈ ¥6,100–7,700</span>（超 ¥1,100–2,700）</td><td><span class="price">≈ ¥8,000–10,000</span>（超 ¥3,000+）</td></tr>
+      <tr><td>结论</td><td colspan="2">差距 100% 来自内存：4×32GB 在 2026-11 行情下 ¥3,200–7,000，无法与板+U 同框装进 5000</td></tr>
+    </table>
+
+    <h3>6.2 64GB 先点亮（判据：Intel 路线临界达标）</h3>
+    <table>
+      <tr><th>部件</th><th>Intel 路线（推荐）</th><th>AMD 路线（对照）</th></tr>
+      <tr><td>主板</td><td>X11SPL-F ¥2,099</td><td>H11SSL-i ¥2,200</td></tr>
+      <tr><td>CPU</td><td>Silver 4210 ¥450</td><td>EPYC 7302 ¥600</td></tr>
+      <tr><td>内存 2×32GB</td><td>¥1,600–2,400</td><td>¥2,400–3,500</td></tr>
+      <tr><td>电源</td><td>二手 550W ¥85</td><td>¥169</td></tr>
+      <tr><td>机箱</td><td>二手 ATX ¥65</td><td>¥209</td></tr>
+      <tr><td>散热器</td><td>¥100（估算）</td><td>¥100（估算）</td></tr>
+      <tr><td><b>合计</b></td><td><span class="price">≈ ¥4,300–5,100</span>（临界：内存成交 ¥800/条则达标，¥1,200/条则略超 ¥100）</td><td>≈ ¥5,700–6,800（超）</td></tr>
+    </table>
+
+    <h3>6.3 推荐执行计划：分两期升 128GB（克制审慎，贴合经济约束）</h3>
+    <div class="card">
+      <ol>
+        <li><b>第 1 期（预算内）</b>：X11SPL-F ¥2,099 + Silver 4210 ¥450 + 2×32GB DDR4-2933 RDIMM（¥1,600–2,400）+ 二手 550W 电源 ¥85 + 二手静音机箱 ¥65 + 散热 ¥100 ≈ <b>¥4,300–5,100 点亮 64GB</b>（32GB 足够跑现有系统与 7B–13B 级模型的小 batch，40–80GB 目标需 offload）。<b>先把机器点亮验证，余量不要一次花完。</b></li>
+        <li><b>观望期</b>：内存价格在 2026-11 处于周期中段上行（Q3 合约预期 +18–22%），若 Q4–2027 回落（参考 DDR5 超级周期节奏），等报价下降再补货。</li>
+        <li><b>第 2 期（攒钱/价格回落）</b>：再买 2×32GB 同批次（¥1,600–2,400）插剩余槽 → 128GB，总投入 ≈ ¥5,900–7,500 分两期。X11SPL-F 共 8 槽，留足扩展位。</li>
+        <li><b>GPU</b>（不在本预算）：现有 Arc 130T 先插上跑 PCIe 3.0 x8（≈7.9GB/s，损失约 37% 但权重常驻显存影响小）；后续按需升级。</li>
+      </ol>
+    </div>
+
+    <div class="callout no">
+      <b>5000 内明确做不到什么：</b>① 一次性点亮 128GB（内存 4×32GB 就 ¥3,200–7,000）；② 双路（板 ¥2,250+ 加第二颗 CPU）；③ 16 DIMM 大板（X11SPA-T ¥5,100 / MZ32-AR0 E-ATX 机箱门槛）；④ PCIe 4.0 GPU 满血带宽（两平台都是 3.0，Arc 130T 损失约 37%）；⑤ 第三代平台（LGA4677/SP5 的 DDR5 已被上轮裁决不可行）；⑥ 全新主板+全新内存组合。
+    </div>
+  </section>
+
+  <section id="risks">
+    <h2>七、风险清单</h2>
+    <div class="card">
+      <ul>
+        <li><b>翻新/打磨条识别</b>：颗粒表面打磨痕迹、字体模糊、SPD 与标签不一致（三星 SPD ID 0x04D5 / 海力士 0x04E9 / 镁光 0x04FE，CPU-Z 或 dmidecode 读）；低频刷高频（标签 3200 实际 SPD 2666）；混批颗粒。买前必问：原装拆机还是翻新？颗粒批号是否一致？</li>
+        <li><b>ES/QS 工程样片</b>：低价 CPU（¥200 的 5218、¥45 的 4214、QLQ9 不显型号的 6148）多为 ES/QS，有锁频/蓝屏/掉固件风险；只买正式版无锁。</li>
+        <li><b>旧平台寿命</b>：LGA3647（2017/2019）与 SP3（2019/2021）均已 EOL；DDR4 停产退出趋势明确，但拆机存量巨大，按 3–5 年使用预期可行；散热/扣具配件仍在流通。</li>
+        <li><b>BIOS/修订版本陷阱</b>：X11SPL-F 必须 BIOS v3.0a+ 才点亮二代 CPU；H11SSL-i 必须 R2.0 修订才支持 7002（7003 需再确认 BIOS）。<b>下单前必须问清卖家当前 BIOS/修订版本。</b></li>
+        <li><b>内存价格两口径</b>：¥800（Intel 专员单链接）与 ¥1,200–1,750（内存专员多源）并存——下单前按话术询价，同一批次 2 条/4 条要同型号同批号。</li>
+        <li><b>PCIe 3.0 带宽</b>：Arc 130T 从 4.0 x8 降到 3.0 x8（≈7.9GB/s，损失约 37%）；大 batch 频繁 CPU↔GPU 传输时吞吐下降，训练加载阶段明显。若未来上 x16 卡，AMD H11SSL-i 的 3.0 x16 槽更友好。</li>
+        <li><b>电费与噪音</b>：Intel 85W CPU 满载整机约 250–300W（安静、电费低）；AMD 155W 约 350–400W。服务器板 VRM 被动无风扇，噪音来自机箱风扇；进 IPMI 调低风扇曲线。</li>
+        <li><b>资金风险</b>：全部二手件无官方质保，靠店保（要求 ≥3 个月）；分两期采购可摊薄风险，不要一次梭哈。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="checklist">
+    <h2>八、采购清单与核验话术</h2>
+    <div class="card">
+      <h3>第 1 期采购单（≈¥4,300–5,100）</h3>
+      <table>
+        <tr><th>部件</th><th>具体选型</th><th>渠道与目标价</th></tr>
+        <tr><td>主板</td><td>Supermicro X11SPL-F（单路 C621，ATX）</td><td>淘宝搜「X11SPL-F」目标 ¥2,099；问清 BIOS 是否 ≥v3.0a</td></tr>
+        <tr><td>CPU</td><td>Xeon Silver 4210（10C/85W 正式版，或 4214 多 2 核 ¥650）</td><td>淘宝搜「Silver 4210 正式版」目标 ¥450–580；避开 ¥200 以下引流/ES</td></tr>
+        <tr><td>内存</td><td>2×32GB DDR4-2933/3200 ECC REG RDIMM（三星/海力士/镁光拆机）</td><td>淘宝/闲鱼目标 ¥800–1,200/条；同批次同型号；4 条计划留扩展</td></tr>
+        <tr><td>电源</td><td>二手 550–750W 金牌（80 Plus）</td><td>¥85–135；未来加 GPU 再上 1000W</td></tr>
+        <tr><td>机箱</td><td>二手 ATX 中塔静音（带隔音棉佳）</td><td>¥65–150</td></tr>
+        <tr><td>散热器</td><td>LGA3647 塔式风冷（服务器拆机 4U 主动或第三方）</td><td>¥100–200</td></tr>
+      </table>
+      <h3>内存询价话术（复制发给客服）</h3>
+      <div class="callout info">
+        「你好，买 DDR4-2933/3200 ECC RDIMM 服务器条，问几点：① 原装拆机还是翻新/打磨？颗粒批号一致吗？② 包点亮吗？7 天无理由退换？店保多久（要 3 个月以上）？③ 我买 2 条（后续补 2 条），能保证同批次同型号同批号吗？④ 收到后我 CPU-Z 读 SPD，Manufacturer 和 Part Number 必须与条面标签一致，不一致能否退货？⑤ 发顺丰，点不亮来回运费谁出？」
+      </div>
+      <h3>收货后必做</h3>
+      <ul>
+        <li>CPU-Z/dmidecode 读 SPD 验真（三星 0x04D5 / 海力士 0x04E9 / 镁光 0x04FE）；核对标签 Part Number。</li>
+        <li>进 IPMI（AST2500）调低风扇曲线；确认内存 1DPC 插法（每通道主槽）。</li>
+        <li>跑 24h memtest86+ / 负载测试再确认收货；店保期内尽量多跑。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="sources">
+    <h2>九、来源清单（价格逐项回链）</h2>
+    <div class="card">
+      <h3>官方规格</h3>
+      <ul>
+        <li>Supermicro X11SPL-F：https://www.supermicro.com/en/products/motherboard/X11SPL-F（BIOS v3.0a 支持二代说明）</li>
+        <li>Supermicro H11SSL-i：https://www.supermicro.com/en/products/motherboard/h11ssl-i（R2.0 修订/7002 支持说明）</li>
+        <li>ASRock ROMED8-2T：https://www.asrockrack.com/general/productdetail.cn.asp?Model=ROMED8-2T ｜ 技嘉 MZ32-AR0：https://www.gigabyte.cn/Enterprise/Server-Motherboard/MZ32-AR0-rev-3x ｜ 华硕 KRPA-U16 手册：https://dlcdnets.asus.com/pub/ASUS/mb/SocketSP3(4094)/KRPA-U16/Manual/C18168_KRPA-U16_V5_WEB.pdf</li>
+      </ul>
+      <h3>中国市场价格（2026-11）</h3>
+      <ul>
+        <li>X11SPL-F 二手 ¥2,099：https://www.taobao.com/list/product/%E4%B8%BB%E6%9D%BFlga3647.htm?sort=sales-des ｜ 带 CPU 套餐 ¥2,700–2,800：https://mobile-phone.taobao.com/chanpin/b7eec35fc1d61e713f841084b19bb4dc.html</li>
+        <li>H11SSL-i ¥1,950–2,400：https://guangtao.taobao.com/topic-193400239.html ｜ https://guangtao.taobao.com/topic-167655052</li>
+        <li>MZ32-AR0 ¥2,100 / KRPA-U16 ¥2,700：https://www.taobao.com/list/product/%E4%B8%BB%E6%9D%BFepyc.htm</li>
+        <li>Silver 4210/4214：https://www.taobao.com/list/product/%E9%93%B6%E7%89%8C4214.htm ｜ Gold 5218：https://www.taobao.com/list/product/intel5218.htm ｜ 6254/6148 ES：https://www.taobao.com/list/dianpu/280947720.htm</li>
+        <li>EPYC 7302 ¥550 起：https://www.taobao.com/list/product/amd7452.htm ｜ 7352 ¥1,050：https://sg.world.taobao.com/product/%E9%9C%84%E9%BE%99cpu.htm ｜ 7452 ¥1,550：https://guangtao.taobao.com/topic-199319579.html ｜ 7313 ¥1,700：https://www.taobao.com/list/product/amdcpu%E6%8B%86%E6%9C%BA.htm</li>
+        <li>内存 32G 拆机（¥800–840 口径）：https://guangtao.taobao.com/product-1293560287a9775951761a680ea54badefdb2a0bda648bca5e44d5dc3ca3f7e5.html ｜ 多源 ¥1,200–1,750（淘宝拆新原店×4、全新三星 ¥1,500、京东 ¥7,399 64G、海外 Alibaba）；深科创 ¥545 为 16G 引流价判定</li>
+        <li>电源：二手全模组 RM750x ¥135：https://mobile-phone.taobao.com/chanpin/7612b4c3bd660416c52d99fb1778579bf3f3eb9134074ac330a52d9946b85e4e.html ｜ 长城巨龙 1000W ¥169：https://mobile-phone.taobao.com/chanpin/e74f300b4959f950bfc487cfb9fbfb4bb14d069028881c5d7092d9a6c797abb7.html</li>
+        <li>机箱：二手安钛克 P10C ¥65：https://mobile-phone.taobao.com/chanpin/978210000241eeca79b2d48576114425647ff89f9e7dfcc31b7f9b618eb38735.html ｜ 先马黑洞 7 ¥209：https://guangtao.taobao.com/topic-153615014</li>
+      </ul>
+      <h3>行情周期背景</h3>
+      <ul>
+        <li>三星/美光 DDR4 停产退出与涨价报道（2026-04/05）：三星平泽 DDR4 产能转 HBM3E（月减 15%，2026 H2 再切 30%）；美光 4Gb 停产、8Gb 2026-08 前停产；DDR4 8Gb 颗粒现货月涨 12%、Q3 合约预期 +18–22%</li>
+        <li>DDR5 对比基准（上轮已查证）：服务器 64G RDIMM 2026 Q1 +150%（中国证券报 https://epaper.cs.com.cn/zgzqb/images/2026-03/25/A07/zqDB1125.pdf）、Q2 +57%（东方财富 https://pdf.dfcfw.com/pdf/H3_AP202608071827748451_1.pdf）</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="foot">
+    <p>说明：本方案为上一轮「天道系统_服务器主板选型报告.html」的 DDR4 平台重审续篇，统计日期 2026-11-01。价格均为中国市场行情，标注「已查证」者有商品页/挂牌实证；「区间/两口径」项来源口径不一，下单前必须按第八节话术询价核实。用户约束（月薪约 1900、有分期债务）已纳入执行计划：分两期采购、留观望期、不一次梭哈。判据结论：5000 元一次性点亮 128GB 不可行；64GB 先点亮（Intel 路线临界达标）+ 分两期升 128GB 为可落地替代。</p>
+  </div>
+</div>
+</body>
+</html>

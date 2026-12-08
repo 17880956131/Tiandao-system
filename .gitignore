@@ -1,0 +1,275 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+*.whl
+dist/
+build/
+*.so
+*.dll
+
+# 项目提纯安全网（30天后确认无问题可删除）
+data/_purged/
+
+# 配置文件自动生成（运行时生成，不入库）
+configs/_generated/
+
+# 本机私有凭据（含摄像头明文账号/密码，禁止入库，文件本身保留在本机）
+configs/cam_connect.yaml
+
+# Virtual environments
+.venv/
+venv/
+env/
+virtualenv/
+.venv_old/
+
+# JavaScript / Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Flutter / Dart
+.dart_tool/
+.packages
+*.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.flutter-version
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.vs/
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Build artifacts
+*.exe
+*.dll
+*.so
+*.dylib
+*.obj
+*.o
+*.lib
+bin/
+
+# Test / coverage
+.coverage
+htmlcov/
+.pytest_cache/
+*.pytest_cache*
+pytest-of-*/
+
+# Data / cache
+data/cache/
+data/temp/
+browser_cache/
+tmp/
+
+# [P184] 组件 loss 实时观测文件：活实例每步写入，不纳管版本控制；
+# 需要留档时用 scripts/backfill_train_component_loss.py 生成带日期的快照。
+data/audit/train_component_loss_trace.csv
+
+# Logs
+*.log
+data/logs/
+# [P1052-闭环能力批] predict-act-verify 核对前预测台账（运行时真实 I/O，不入库）
+data/loop_ledger/
+data/loop_inbox/
+
+# 权重文件（通过持续学习动态生成，不被 Git 跟踪）
+*.pth
+*.pt
+*.pkl
+*.npy
+*.safetensors
+*.npz
+*.gguf
+data/checkpoints/
+data/models/
+data/weights/
+data/seeds/
+
+# 异步存储数据目录（本地生成，不上传云盘）
+data/local_fast/
+data/local_backup/
+data/cloud_sync/
+backups/
+!data/cloud_sync/README.md
+
+# 训练数据和原始数据（本地专用）
+data/datasets/
+data/training_data/
+data/raw/
+data/processed/
+data/embeddings/
+data/images/
+data/audio/
+data/video/
+data/slices/
+
+# 外部存储和大型数据（本地专用）
+data/external_weights/
+data/mujoco/
+data/simulation/
+data/database/
+
+# 版本和快照
+data/versions/
+data/kg_snapshots/
+data/backups/integrity/
+
+# 用户数据
+data/user_data/
+data/users/
+data/results/
+data/visualizations/
+
+# 模型检查点（自动生成）
+data/checkpoints/
+data/models/
+data/weights/
+
+# 临时文件
+*.tmp
+*.temp
+*.swp
+*~
+.cache/
+
+# Archives
+*.zip
+*.tar.gz
+*.7z
+*.rar
+
+# Third-party reference copies (not owned by this project)
+services/third_party/
+
+# Flutter SDK (accidentally copied into project)
+client/mobile/flutter/
+
+# MCP / AI tooling config (personal)
+.skynet/
+.trae/
+.workbuddy/
+
+# ===== 2026-08-10 提交前补充：排除运行时产物与大型本地数据 =====
+# 训练语料（本地专用，单文件可达数百 MB，不入库）
+data/text/
+# 训练缓存 / 评测数据 / vocab（运行时产物）
+data/training_cache/
+data/review_test/
+data/vocab/
+data/token_usage/
+data/consciousness_uploads/
+data/archive_tmp/
+# 运行日志
+logs/
+# 相机帧 / 临时图片
+data/*_frame*.jpg
+data/_tmp_*.png
+data/_tmp_*.jpg
+# SQLite 临时文件
+*.db-shm
+*.db-wal
+# 备份文件
+*.bak
+*.bak.*
+# 构建/依赖缓存目录（2026-08-21 根目录收口补登）
+.gradle-home/
+.pub-cache/
+.uploads/
+.ruff_cache/
+
+# ===== 2026-08-24 源码仓污染防护网：运行时产物一律不进 src/ =====
+# 数据/权重若被 CWD 相对路径误写入源码树，一律不入库；正确位置是根 data/
+src/data/
+src/data/**
+
+# ===== 2026-08-27 非规范目录防护网：根目录一旦复现即忽略，规范位置在 data/ =====
+# 手机模型拉取/下载若误落到项目根（规范：data/models/）
+models_from_phone/
+# 一次性诊断脚本散落在根目录（规范：data/tmp/<日期>/）
+tmp_*/
+# 诊断/探针/下载类临时产物散落根目录（规范：data/tmp/<日期>/，2026-08-27 提交治理补充）
+/_tmp_*
+/probe_*
+/download_*
+# data/tmp 临时脚本/调试产物（规范 tmp_root）
+data/tmp/
+
+# ===== 2026-09-09 上下文治理补充：临时快照与根目录训练产物 =====
+# 根目录临时快照目录（800MB 截图/日志/诊断产物，规范：data/tmp/<日期>/）
+20260821/
+# 桌面宠物旧版备份
+client/desktop-pet.bak/
+
+# ===== 2026-09-21 基线提交后收口：本地敏感库与根目录探针脚本不入库 =====
+# 本地密钥/用户数据库（含敏感数据，仅本机运行期使用，严禁入库）
+/keys.db
+/data/database_*.db
+# 用户账号/会话/聊天运行库：init_db() 导入即自建五表，库缺失自动重建（替代证据见 P1043 批次三十），仅本机运行期使用
+/data/users.db
+/data/users.db-*
+# 符号图审计产物：scripts/build_symbol_graph.py 全量 DROP 重建，无种子价值，可秒级重建（测试用 tmp 临时库，生产懒加载无库降级）
+/data/audit/symbol_graph.db*
+# 运行时空 schema 库：构造即 _init_db() 自建表，库缺失自动建空文件（替代证据见 P1043 批次三十·续），仅本机运行期使用
+/data/tianshu/graph.db*
+/data/web_learning/web_events.db*
+/data/weight_snapshots/snapshot_index.db*
+# 权重世代运行态快照（由 WeightRegistry.sync_weight_snapshot_to_kg 落盘，规则 X 禁入库）；VERSIONS.json 仅留静态 KG 版本记录
+/data/knowledge/weight_generations.json*
+# 根目录一次性探针脚本（现有 /probe_* 未覆盖下划线前缀，规范：data/tmp/<日期>/）
+/_probe_*
+
+data/reference_projects/
+
+
+# ===== 2026-10-07 累积改动收口：运行时学习产物与根目录临时文件 =====
+data/learn/
+test_torch.txt
+output/
+artifacts/
+client/desktop-pet/release/
+client/desktop-companion/release/
+data/worlds/current/vendor/
+data/states/
+data/init_reports/
+data/state/
+logs/governance/
+
+# ===== 2026-11-05 脏文件归属核实补漏：运行时权重分片与构建产物禁入库 =====
+# data/offload：P866/P990 offload 权重分片（真实权重，1GB+，规则X：禁提交禁删）
+data/offload/
+# 运行时 SQLite/记忆/基线（每次运行漂移，非源码）
+data/indexes/
+data/patterns/
+data/session/
+data/governance/
+data/memory/
+data/memory_archive/
+# 外部 agent VM 运行态工作区（.manusrc / probe_marker 等探针产物，非源码）
+data/manus_workspace/
+# Flutter/CMake 构建缓存与桌面端打包更新产物
+**/.cxx/
+client/desktop/updates/
+
+# 运行时数据（electron 桌面宠物持续写入；P690-3 提交事故根因：stash patch 含此文件必然 apply 失败）
+data/pet_interactions/rollout.jsonl
+data/virtual_desktop/state.json
+data/virtual_desktop/screenshots/frame_000000.jpg
+
+# 运行时产物与 TTS 缓存（不入库；2026-12-07 收口）
+data/runtime/
+data/tts_cache/
+data/storage/audit/immutable_safety.jsonl
+data/tianshu/graph_snapshot.json

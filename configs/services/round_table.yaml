@@ -1,0 +1,136 @@
+# ═════════════════════════════════════════════════════════════════
+#  圆桌协议配置 — 系统间通讯
+#
+#  配置协同:
+#    - path_registry.yaml: systems 段（路径绑定）
+#    - module_registry.yaml: 模块注册
+#    - 本文件: 圆桌席位、订阅、议长轮值
+# ═════════════════════════════════════════════════════════════════
+
+version: "1.0"
+description: "圆桌协议配置 — 11个C4系统的通讯架构"
+
+# ── 席位配置 ──────────────────────────────────────────
+seats:
+  tiandao:
+    seat_id: 0
+    domain: "认知、协调、全局"
+    speaker_topic: "全局议程主持"
+    default_subscriptions:
+      - "*"
+    auto_activate: true
+
+  tianwang:
+    seat_id: 1
+    domain: "感知、数据流、外部接入"
+    speaker_topic: "感知数据协调"
+    default_subscriptions:
+      - "perception.*"
+      - "command.global"
+    auto_activate: true
+
+  tianshu:
+    seat_id: 2
+    domain: "知识、记忆、推理"
+    speaker_topic: "知识共享与对齐"
+    default_subscriptions:
+      - "knowledge.*"
+      - "perception.*"
+    auto_activate: true
+
+  tianbing:
+    seat_id: 3
+    domain: "执行、操作、代理"
+    speaker_topic: "任务执行协调"
+    default_subscriptions:
+      - "task.*"
+      - "command.execute"
+    auto_activate: true
+
+  tianlao:
+    seat_id: 4
+    domain: "隔离、惩戒、管控"
+    speaker_topic: "安全事件处置"
+    default_subscriptions:
+      - "security.*"
+      - "alert.*"
+    auto_activate: true
+
+  tiandun:
+    seat_id: 5
+    domain: "防御、加密、保护"
+    speaker_topic: "防御策略协调"
+    default_subscriptions:
+      - "security.*"
+    auto_activate: true
+
+  tianmao:
+    seat_id: 6
+    domain: "主动防御、探测"
+    speaker_topic: "主动响应决策"
+    default_subscriptions:
+      - "security.threat.*"
+      - "security.probe.*"
+    auto_activate: true
+
+  tiangui:
+    seat_id: 7
+    domain: "安全约束、规则"
+    speaker_topic: "规则更新与合规"
+    default_subscriptions:
+      - "security.rule.*"
+      - "compliance.*"
+    auto_activate: true
+
+  tianjie:
+    seat_id: 8
+    domain: "扫描、清洗、审计"
+    speaker_topic: "系统健康审计"
+    default_subscriptions:
+      - "audit.*"
+      - "scan.*"
+    auto_activate: true
+
+  tiangong:
+    seat_id: 9
+    domain: "建造、任务生成"
+    speaker_topic: "工程任务规划"
+    default_subscriptions:
+      - "task.build.*"
+      - "engineering.*"
+    auto_activate: true
+
+  tianyan:
+    seat_id: 10
+    domain: "轨迹、流安全、可视化"
+    speaker_topic: "全系统状态监控"
+    default_subscriptions:
+      - "*"
+    auto_activate: true
+
+# ── 议长轮值 ──────────────────────────────────────────
+speaker_rotation:
+  enabled: true
+  order:
+    - tiandao    # 全局议程
+    - tianwang   # 感知数据协调
+    - tianshu    # 知识共享
+    - tiangui    # 规则合规
+    - tianyan    # 状态监控
+
+# ── 共识配置 ──────────────────────────────────────────
+consensus:
+  # 安全相关议题需要一致通过
+  unanimous_topics:
+    - "security.critical.*"
+    - "config.global.*"
+  # 普通议题多数通过
+  majority_topics:
+    - "task.*"
+    - "knowledge.*"
+  # 紧急议题议长裁定
+  speaker_topics:
+    - "alert.urgent.*"
+    - "emergency.*"
+  # 默认超时（秒）
+  default_timeout: 30.0

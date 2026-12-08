@@ -1,0 +1,68 @@
+# =============================================================================
+# 认知钢印-分支隔离配置（P917，规则 Y 从判据落地为执行机制）
+# 作者=AI 子代理（P917 实施）；生成模型=豆包 Doubao（版本运行时不可见，不编造）；
+# 日期=2026-10-30；AI 代理标识=是。规则 U 溯源。
+#
+# 设计：P363 配置驱动；默认 enabled=false 零生产启用/零回归；复用 P48-R2 退化闸门。
+# 钢印=确定性逻辑（低频变/错不起/无需泛化）→ requires_grad=False 硬冻结；
+# 景观=规律/统计结构（可学/可勘探）→ 可微分支。景观→钢印经 detach 断梯度图。
+# =============================================================================
+
+enabled: false            # 生产总开关：false=零启用（零代码改动，异常即回滚）
+status: registered        # registered / active / deprecated（规则V：下线唯一理由=被更优替代）
+
+# ── 钢印区候选（规则 Y 三维：变更频率×错误代价×是否需泛化）────────────────────
+stamp_components:
+  - id: bus_topology_contract
+    kind: config_gate
+    note: "信息总线契约 bus_topology.yaml，非张量 YAML，代码硬读取（S1）"
+    trainable: false
+  - id: p866_memory_gate
+    kind: code_hard_gate
+    note: "规则 W 内存门 monitor 线程 WS_STOP=18/AVAIL_STOP=2，非张量硬停（S2）"
+    trainable: false
+  - id: p48r2_probe_gate
+    kind: config_gate
+    note: "on_probe_error=reject 退化闸门 weight_hot_switch.py:168（S3）"
+    trainable: false
+  - id: standard_language_model
+    kind: frozen_nn_module
+    note: "P226/P487 标准语言层（Qwen 第三方权重容器）whole_brain_standard_lang_mixin.py:212-214 .eval()+requires_grad=False（S4）"
+    trainable: false
+    enforce_requires_grad_false: true
+  - id: whole_brain_data_buffer
+    kind: detached_storage
+    note: "数据缓冲存 v.detach().cpu()（S5）"
+    trainable: false
+  - id: weight_safety_snapshot
+    kind: detached_storage
+    note: "权重快照 v.detach().cpu().clone()（S6）"
+    trainable: false
+
+# ── 景观区（可微，train_step 返回带 grad_fn loss，入统一优化器）────────────────
+landscape_components:
+  - unified_latent_projector   # P911，contra 梯度占比 0.945
+  - module_registry_trainable  # 注册的 trainable_components
+  - self_supervised_component  # 对比目标 stop-gradient
+
+# ── 分支→钢印 detach 边界（既有，登记；enabled=true 时显式强制执行）────────────
+detach_boundaries:
+  - brain_buffer_mixin.py:77          # buffer 写回 v.detach().cpu()
+  - whole_brain_data_buffer.py:95     # processed[k]=v.detach().cpu()
+  - whole_brain_component_mixin.py:1113/1138  # bus batch 写回 .detach()
+  - whole_brain_language_mixin.py:377 # last_hidden .detach()
+  - compression_hook.py:108            # ref_container 快照 detached
+  - whole_brain_self_supervised_mixin.py:185/188/207  # z_target stop-grad
+
+# ── 质量闸门：复用 P48-R2，分支输出进钢印前探针校验失败即 reject ─────────────
+quality_gate:
+  enabled: true
+  on_probe_error: reject
+
+# ── 审计流程（规则 U 溯源 + git 回退锚点）─────────────────────────────────────
+audit:
+  changelog_doc: docs/validation/P917_*.md
+  rollback_anchor: "commit hash（每次钢印区变更记录）"
+  unfreeze_requires_reason: true   # S4 解冻须显式登记理由（P518/P554 参数扩散链）
+
+# 回退方式：enabled: false 即零启用；本配置不被生产加载时不产生任何行为变化。

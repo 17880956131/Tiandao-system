@@ -1,0 +1,519 @@
+_config_refs:
+  architecture:
+    layer_map:
+      attention_gating:
+      - thalamus
+      - multi_source_attention
+      - unified_attention
+      automation:
+      - basal_ganglia
+      - cerebellum
+      - dopamine_system
+      cognition:
+      - cognitive_matrix_unified
+      - cognitive_execution_loop
+      - cognitive_branch_predictor
+      execution:
+      - motor_cortex
+      - action_executor
+      loop_verification:
+      - recursive_verification
+      memory:
+      - dual_memory
+      - working_memory_buffer
+      - hippocampus_consolidator
+      perception:
+      - multimodal_uncertainty_gate
+      - ttt_visual_encoder
+      - unified_vision_system
+      verification:
+      - triple_line_verification
+      - hallucination_suppressor
+    source: configs/model/cognitive/cognitive_matrix_assembly.yaml
+  module_registry:
+    id_map:
+      basal_ganglia: tiandao.L4_1_models.neural.brain_core.BasalGanglia
+      cerebellum: tiandao.L4_1_models.neural.brain_core.Cerebellum
+      deep_transformer: common.L3_0_base.models_transformer.deep_transformer.DeepTransformerStack
+      dopamine: tiandao.L4_1_models.neural.brain_core.DopamineRewardSystem
+      dream_time_model: common.L4_0_engines.cognitive.dream.time.model.DreamTimeModel
+      emotion_modulator: tiandao.L4_1_models.tts.emotion_modulator.EmotionModulator
+      hippocampus: tiandao.L4_1_models.neural.brain_core.HippocampusConsolidator
+      jepa_encoder: common.L4_1_models.cognitive.jepa.world_model.jepa_encoder.JepaEncoder
+      motor_cortex: tiandao.L4_1_models.neural.special.motor_cortex.MotorCortex
+      multimodal_integration: common.L3_0_base.models_multimodal.multimodal_integration.MultimodalIntegration
+      snn_processor: common.L4_1_models.snn.processor.SNNProcessor
+      spiking_cnn: common.L4_1_models.snn.architectures.spiking_cnn.SpikingCNN
+      thalamus: tiandao.L4_1_models.neural.brain_core.Thalamus
+      universal_subspace: common.L4_1_models.neural.subspace.universal.UniversalSubspace
+      world_model_factory: common.L4_0_engines.vision.factory.WorldModelFactoryWorld
+    source: configs/model/cognitive/cognitive_matrix_assembly.yaml
+  pipeline_trigger:
+    event: on_train_step
+    pipeline: end_to_end_training
+    source: configs/services/pipelines/default_pipeline.yaml
+  training:
+    params:
+    - lr
+    - batch_size
+    - max_seq_len
+    - grad_clip
+    - weight_decay
+    source: configs/services/training/unified_training.yaml
+  writeback:
+    format: yaml
+    interval: 100
+    section: _persisted_state.module_effectiveness_scores
+    target: configs/services/training/train_topology.yaml
+_persisted_state:
+  module_effectiveness_scores:
+    cerebellum:
+    - 0.6275056471424711
+    - 0.21141709291405109
+    - 0.3580908445010938
+    - 0.28467795865983225
+    - 0.5238746382788483
+    - 0.5300229952139782
+    - 0.19305183358189792
+    - 0.2001992742778404
+    - 0.44513359967868205
+    - 0.28589534476364115
+    dopamine:
+    - 0.6275056471424711
+    - 0.21141709291405109
+    - 0.3580908445010938
+    - 0.28467795865983225
+    - 0.5238746382788483
+    - 0.5300229952139782
+    - 0.19305183358189792
+    - 0.2001992742778404
+    - 0.44513359967868205
+    - 0.28589534476364115
+    dream_time_model:
+    - 0.5
+    emotion_modulator:
+    - 0.6275056471424711
+    - 0.21141709291405109
+    - 0.3580908445010938
+    - 0.28467795865983225
+    - 0.5238746382788483
+    - 0.5300229952139782
+    - 0.19305183358189792
+    - 0.2001992742778404
+    - 0.44513359967868205
+    - 0.28589534476364115
+    hippocampus:
+    - 0.40176567754788167
+    - 0.3016855480949072
+    - 0.36060165514616627
+    - 0.125
+    - 0.32310981724172505
+    - 0.37031191795759666
+    - 0.3420170346727638
+    - 0.25157372361776364
+    - 0.5238746382788483
+    - 0.28589534476364115
+    jepa_encoder:
+    - 0.6275056471424711
+    - 0.21141709291405109
+    - 0.3580908445010938
+    - 0.28467795865983225
+    - 0.5238746382788483
+    - 0.5300229952139782
+    - 0.19305183358189792
+    - 0.2001992742778404
+    - 0.44513359967868205
+    - 0.28589534476364115
+    multimodal_integration:
+    - 0.6275056471424711
+    - 0.21141709291405109
+    - 0.3580908445010938
+    - 0.28467795865983225
+    - 0.5238746382788483
+    - 0.5300229952139782
+    - 0.19305183358189792
+    - 0.2001992742778404
+    - 0.44513359967868205
+    - 0.28589534476364115
+    snn_processor:
+    - 0.6275056471424711
+    - 0.21141709291405109
+    - 0.3580908445010938
+    - 0.28467795865983225
+    - 0.5238746382788483
+    - 0.5300229952139782
+    - 0.19305183358189792
+    - 0.2001992742778404
+    - 0.44513359967868205
+    - 0.28589534476364115
+    spiking_cnn:
+    - 0.6275056471424711
+    - 0.21141709291405109
+    - 0.3580908445010938
+    - 0.28467795865983225
+    - 0.5238746382788483
+    - 0.5300229952139782
+    - 0.19305183358189792
+    - 0.2001992742778404
+    - 0.44513359967868205
+    - 0.28589534476364115
+    thalamus:
+    - 0.6275056471424711
+    - 0.21141709291405109
+    - 0.3580908445010938
+    - 0.28467795865983225
+    - 0.5238746382788483
+    - 0.5300229952139782
+    - 0.19305183358189792
+    - 0.2001992742778404
+    - 0.44513359967868205
+    - 0.28589534476364115
+    universal_subspace:
+    - 0.6275056471424711
+    - 0.21141709291405109
+    - 0.3580908445010938
+    - 0.28467795865983225
+    - 0.5238746382788483
+    - 0.5300229952139782
+    - 0.19305183358189792
+    - 0.2001992742778404
+    - 0.44513359967868205
+    - 0.28589534476364115
+    world_model_factory:
+    - 0.3612943616070985
+    - 0.3454774468103123
+    - 0.3016855480949072
+    - 0.37031191795759666
+    - 0.28589534476364115
+  total_steps: 100
+description: train_step 动态自适应拓扑配置 — 声明式节点 DAG + 并行 + 条件分支 + 自适应反馈
+execution:
+  fallback_on_error: true
+  max_parallel_groups: 8
+  mode: dag_parallel_conditional
+  step_timeout: 30.0
+feedback:
+  adaptation:
+    demote_threshold: 0.3
+    hysteresis: 0.05
+    max_skip_per_step: 3
+    promote_threshold: 0.7
+    recovery_steps: 5
+    skip_threshold: 0.1
+  enabled: true
+  signals:
+    hilbert_state:
+      direction: positive
+      metric: coherence_delta
+      weight: 0.35
+    module_self_report:
+      direction: positive
+      metric: self_score
+      threshold: 0.5
+      weight: 0.25
+    training_metric:
+      direction: negative
+      metric: loss_delta
+      weight: 0.4
+  window_size: 10
+hilbert_injection:
+  sources:
+  - context.thalamus_relay
+  - context.dream_result
+  - context.jepa_embedding
+  - context.semantic_concepts
+  - context.emotional_concepts
+  - context.spike_features
+  - context.fused_concepts
+  - context.cerebellum_prediction
+  - context.unified_embedding
+  weights:
+    context.cerebellum_prediction: 0.4
+    context.dream_result: 0.3
+    context.emotional_concepts: 0.5
+    context.fused_concepts: 0.8
+    context.jepa_embedding: 0.5
+    context.semantic_concepts: 0.4
+    context.spike_features: 0.3
+    context.thalamus_relay: 1.0
+    context.unified_embedding: 0.6
+nodes:
+- _class_name: DopamineRewardSystem
+  _python_path: tiandao.L4_1_models.neural.brain_core.DopamineRewardSystem
+  conditions: []
+  enabled: true
+  execution: parallel
+  id: dopamine
+  inputs:
+  - name: current_state_features
+    source: context.combined_concepts_vector
+  - name: loss_improvement
+    source: context.loss_delta
+  - name: novelty
+    source: context.novelty_score
+  outputs:
+  - name: dopamine
+    target: context.dopamine_level
+  - name: rpe
+    target: context.rpe_signal
+  registry_id: dopamine
+- _class_name: DreamTimeModel
+  _python_path: common.L4_0_engines.cognitive.dream.time.model.DreamTimeModel
+  conditions:
+  - else_skip: true
+    threshold: 0.15
+    type: if_curiosity_below
+  enabled: true
+  execution: parallel
+  id: dream_time_model
+  inputs:
+  - name: curiosity_signal
+    source: context.curiosity_signal
+  - name: hilbert
+    source: context.hilbert
+  - name: real_seconds
+    source: constant.1.0
+  outputs:
+  - name: dream_result
+    target: context.dream_result
+  - name: n_concepts_before
+    target: context.dream_n_before
+  - name: n_concepts_after
+    target: context.dream_n_after
+  - name: lucidity
+    target: context.dream_lucidity
+  registry_id: dream_time_model
+- _class_name: JepaEncoder
+  _python_path: tiandao.L4_1_models.cognitive.jepa.world_model.jepa_encoder.JepaEncoder
+  conditions: []
+  enabled: true
+  execution: parallel
+  id: jepa_encoder
+  inputs:
+  - name: hidden_state
+    source: context.model_hidden
+  - name: target
+    source: context.combined_concepts_vector
+  outputs:
+  - name: embedding
+    target: context.jepa_embedding
+  - name: surprise
+    target: context.jepa_surprise
+  registry_id: jepa_encoder
+- _class_name: UniversalSubspace
+  _python_path: common.L4_1_models.neural.subspace.universal.UniversalSubspace
+  conditions: []
+  enabled: true
+  execution: parallel
+  id: universal_subspace
+  inputs:
+  - name: text_features
+    source: context.text_embedding
+  - name: visual_features
+    optional: true
+    source: context.vision_embedding
+  - name: cognitive_features
+    optional: true
+    source: context.jepa_embedding
+  outputs:
+  - name: unified_embedding
+    target: context.unified_embedding
+  - name: fusion_score
+    target: context.unified_fusion_score
+  registry_id: universal_subspace
+- _class_name: EmotionModulator
+  _python_path: tiandao.L4_1_models.tts.emotion_modulator.EmotionModulator
+  conditions: []
+  enabled: true
+  execution: parallel
+  id: emotion_modulator
+  inputs:
+  - name: concepts
+    source: context.combined_concepts
+  - name: dopamine
+    source: context.dopamine_level
+  outputs:
+  - name: modulated_concepts
+    target: context.emotional_concepts
+  - name: emotion_state
+    target: context.emotion_state
+  registry_id: emotion_modulator
+- _class_name: Cerebellum
+  _python_path: tiandao.L4_1_models.neural.brain_core.Cerebellum
+  conditions: []
+  enabled: true
+  execution: parallel
+  id: cerebellum
+  inputs:
+  - name: state
+    source: context.combined_concepts_vector
+  outputs:
+  - name: prediction
+    target: context.cerebellum_prediction
+  - name: prediction_error
+    target: context.cerebellum_error
+  registry_id: cerebellum
+- _class_name: SpikingCNN
+  _python_path: common.L4_1_models.snn.architectures.spiking_cnn.SpikingCNN
+  conditions: []
+  enabled: true
+  execution: parallel
+  id: spiking_cnn
+  inputs:
+  - name: visual_tensor
+    optional: true
+    source: context.vision_embedding
+  outputs:
+  - name: spike_features
+    target: context.spike_features
+  - name: spike_count
+    target: context.spike_count
+  registry_id: spiking_cnn
+- _class_name: WorldModelFactoryWorld
+  _python_path: tiandao.L4_0_engines.vision.factory.WorldModelFactoryWorld
+  conditions:
+  - divisor: 20
+    remainder: 0
+    type: if_step_mod
+  enabled: true
+  execution: parallel
+  id: world_model_factory
+  inputs:
+  - name: active_concepts
+    source: context.combined_concepts
+  outputs:
+  - name: model_instance
+    target: context.world_model_instance
+  registry_id: world_model_factory
+- _class_name: Thalamus
+  _python_path: tiandao.L4_1_models.neural.brain_core.Thalamus
+  conditions: []
+  depends_on:
+  - dopamine
+  enabled: true
+  execution: sequential
+  id: thalamus
+  inputs:
+  - name: text_features
+    source: context.text_embedding
+  - name: vision_features
+    optional: true
+    source: context.vision_embedding
+  - name: arousal
+    source: context.dopamine_level
+  - name: novelty
+    source: context.novelty_score
+  outputs:
+  - name: relay
+    target: context.thalamus_relay
+  - name: gates
+    target: context.gate_profile
+  - name: arousal
+    target: context.thalamus_arousal
+  registry_id: thalamus
+- _class_name: BasalGanglia
+  _python_path: tiandao.L4_1_models.neural.brain_core.BasalGanglia
+  conditions:
+  - threshold: 0.15
+    type: if_dopamine_above
+  depends_on:
+  - thalamus
+  - dopamine
+  enabled: true
+  execution: sequential
+  id: basal_ganglia
+  inputs:
+  - name: candidate_weights
+    source: context.combined_concepts
+  - name: dopamine_level
+    source: context.dopamine_level
+  - name: reward
+    optional: true
+    source: context.motor_reward
+  outputs:
+  - name: selected_actions
+    target: context.bg_actions
+  - name: value
+    target: context.bg_value
+  - name: action_probs
+    target: context.bg_probs
+  - name: motor_reward
+    target: context.motor_reward
+  registry_id: basal_ganglia
+- _class_name: MotorCortex
+  _python_path: tiandao.L4_1_models.neural.special.motor_cortex.MotorCortex
+  conditions:
+  - threshold: 0.3
+    type: if_bg_value_above
+  depends_on:
+  - basal_ganglia
+  enabled: true
+  execution: sequential
+  id: motor_cortex
+  inputs:
+  - name: action
+    source: context.bg_actions[0]
+  - name: state_context
+    source: context.combined_concepts
+  - name: bg_value
+    source: context.bg_value
+  outputs:
+  - name: command
+    target: context.motor_command
+  - name: confidence
+    target: context.motor_confidence
+  - name: motor_reward
+    target: context.motor_reward
+  registry_id: motor_cortex
+- _class_name: HippocampusConsolidator
+  _python_path: tiandao.L4_1_models.neural.brain_core.HippocampusConsolidator
+  conditions:
+  - divisor: 5
+    remainder: 0
+    type: if_step_mod
+  enabled: true
+  execution: parallel
+  id: hippocampus
+  inputs:
+  - name: concepts
+    source: context.combined_concepts
+  outputs:
+  - name: consolidated
+    target: context.semantic_concepts
+  - name: novel_count
+    target: context.novel_patterns
+  registry_id: hippocampus
+- _class_name: MultimodalIntegration
+  _python_path: foundation.L3_0_base.models_multimodal.multimodal_integration.MultimodalIntegration
+  conditions: []
+  depends_on:
+  - dream_time_model
+  - jepa_encoder
+  - universal_subspace
+  - emotion_modulator
+  enabled: true
+  execution: sequential
+  id: multimodal_integration
+  inputs:
+  - name: concepts_list
+    source: context.all_module_concepts
+  outputs:
+  - name: fused
+    target: context.fused_concepts
+  - name: consensus_score
+    target: context.consensus_score
+  registry_id: multimodal_integration
+- _class_name: SNNProcessor
+  _python_path: tiandao.L4_1_models.snn.snn_processor.SNNProcessor
+  conditions: []
+  enabled: true
+  execution: parallel
+  id: snn_processor
+  inputs:
+  - name: concept_vector
+    source: context.combined_concepts_vector
+  outputs:
+  - name: temporal_features
+    target: context.snn_temporal
+  registry_id: snn_processor
+version: '1.0'

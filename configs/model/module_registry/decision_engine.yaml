@@ -1,0 +1,12 @@
+# 决策引擎组件注册
+# ============================================
+
+decision_engine:
+  file: "src/common/L4_0_engines/training/learning_tree/decision_engine.py"
+  class: "DecisionEngine"
+  provides: ["decision_engine"]
+  requires: []
+  brain_region: learning
+  status: active
+  description: "决策学习引擎 - 学习最优策略（Actor-Critic）"
+  created: "2026-09-28"

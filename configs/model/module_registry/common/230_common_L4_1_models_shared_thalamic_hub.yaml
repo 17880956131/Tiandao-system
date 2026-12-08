@@ -1,0 +1,51 @@
+# 共享丘脑/联合皮层枢纽三模态（音频/视觉/语言）注册。
+# 经装配层 SharedBackboneLinkMixin._apply_shared_links 把各路径的 hub 属性以
+# setattr 注入同一 SharedThalamicHub 实例（先建后连，不复制），实现真实参数共享。
+# 本分片为手工真源，单文件覆盖 4 个模块路径。
+_meta:
+  shard: '230'
+  key: common.shared_thalamic_hub
+  page:
+  total: 4
+  source: '共享枢纽层三模态真实共享（手工真源，2026-12-07）'
+modules:
+- module_id: shared_thalamic_hub
+  python_path: common.L4_1_models.multimodal.shared_thalamic_hub
+  class_name: SharedThalamicHub
+  module_type: submodule
+  description: 被多模态以同一实例引用的共享丘脑/联合皮层枢纽（模态中继投影+跨模态共享核心）
+  layer: 4
+  aliases:
+  - SharedThalamicHub
+  status: active
+  auto_registered: false
+- module_id: audio_thalamic_path
+  python_path: common.L4_1_models.multimodal.shared_thalamic_hub
+  class_name: AudioThalamicPath
+  module_type: submodule
+  description: 音频路径（真实 AudioEncoder→共享枢纽），hub 由共享链接注入同一实例
+  layer: 4
+  aliases:
+  - AudioThalamicPath
+  status: active
+  auto_registered: false
+- module_id: visual_thalamic_path
+  python_path: common.L4_1_models.multimodal.shared_thalamic_hub
+  class_name: VisualThalamicPath
+  module_type: submodule
+  description: 视觉路径（真实 SpikingCNN→共享枢纽，不用不可微 vision_encoder 桩）
+  layer: 4
+  aliases:
+  - VisualThalamicPath
+  status: active
+  auto_registered: false
+- module_id: language_thalamic_path
+  python_path: common.L4_1_models.multimodal.shared_thalamic_hub
+  class_name: LanguageThalamicPath
+  module_type: submodule
+  description: 语言路径（真实意图 Transformer→同一共享枢纽，language_in_proj 中继）
+  layer: 4
+  aliases:
+  - LanguageThalamicPath
+  status: active
+  auto_registered: false

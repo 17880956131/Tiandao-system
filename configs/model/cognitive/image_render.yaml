@@ -1,0 +1,19 @@
+# 系统侧图像渲染桥配置（全脑生图双轨·出口 A，2026-08-21）
+# 模型侧（魂）自持 ImageDecoder（出口 B，brain_trainable_components）；
+# 系统侧（魄）渲染桥：全脑场景 → 提示词 → 外部模型渲染（Seedream API / 本地 SD v1.5）。
+#
+# 默认关（L8 降级）：provider 不可用或未配置 model_path 时返回 None，调用方用结构化场景文本兜底。
+image_render:
+  enabled: false                # true=启用系统侧渲染桥；false=关闭（默认，零回归）
+  provider: local_stub          # local_sd15（本地 Stable Diffusion v1.5 文生图）| seedream_api（需 api_key）| local_stub（降级）
+  local_sd15:                   # 本地文生图模型（已从 MNN 手机模型等价源拉取，data/models/stable-diffusion-v1-5）
+    model_path: "data/models/stable-diffusion-v1-5"
+    steps: 20                   # 采样步数（质量/速度权衡）
+    image_size: 512             # 生成尺寸
+    output_dir: "data/render/"  # 本地渲染图像输出目录（覆盖顶层 output_dir）
+  seedream_api:
+    base_url: ""                # 火山引擎 Seedream OpenAPI 端点（未配置则降级）
+    api_key: ""                 # API key（用户提供后填写；留空走 L8 降级）
+    model: "seedream-4-0"       # 模型版本
+    timeout_s: 30
+  output_dir: data/render/      # 渲染图像输出目录

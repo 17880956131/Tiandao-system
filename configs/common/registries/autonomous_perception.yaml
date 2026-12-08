@@ -1,0 +1,50 @@
+# 自动感知主循环配置（Autonomous Perception Loop）— [P558 续]
+# 魄侧后台感知循环：周期性采集视觉源 → YOLO 检测 → 认知矩阵更新
+# 数据链：桌面截图/摄像头帧 → VisualPerceptionAdapter.detect() → 检测对象
+#        → CognitiveMatrixCore.update()（感知入态）→ generate_concept_stream（概念流）
+#
+# 配置驱动（规则 E/P363）：所有运行参数在此声明，代码不硬编码。
+# 视觉源枚举（vision.source）：
+#   desktop_screenshot — 桌面截图（本机无摄像头时的默认源，自动采集，无需用户上传）
+#   camera            — 摄像头（需硬件可用）
+#   upload            — 用户上传图片（API 触发，非自动）
+
+autonomous_perception:
+  enabled: true
+  # [P562-真流式] 感知→训练直连：每 tick 检测向量直接进 RealtimeTrainingData，
+  # ServeTrainCoordinator 感知批优先消费（最新感知直接训练，无攒批等待）。
+  feed_training: true
+  # 三模态自主探测：每 tick 把视觉/音频/文字统一组装为感知事件，经 /ws/perception 主动推送。
+  narrative: true               # 文字模态：把检测与环境音合成一句中文感知叙述
+  # [P502-v10i] 装配等待：订阅装配完成前不 tick（防 0xc06d007f）。
+  # 订阅者 native（cv2/YOLO/audio）首次加载与感知 tick（YOLO 推理）并发 →
+  # DLL 序数错误（09:54/10:00 实测崩点）。感知循环等 SubscriptionManager
+  # _running=True（订阅全完成）后才 tick；订阅管理器不可用→自动降级不阻塞。
+  wait_for_subscriptions: true
+  # 感知周期（秒）：每 tick 采集一次视觉并更新认知矩阵。
+  # 5s 为平衡值：既能持续感知，又不显著消耗 CPU（YOLO 单帧 ~30-40ms）。
+  interval_s: 5.0
+
+  vision:
+    source: camera               # [2026-11-09 修复] desktop_screenshot → camera：摄像头 192.168.123.100 RTSP 已接通（/stream2 640x360 实测可拉流），让模型感知真实摄像头画面而非桌面截图
+    conf_threshold: 0.25         # YOLO 检测置信度阈值
+    max_detections: 8            # 单帧最多写入矩阵的检测数（按置信度取前 N）
+    min_area_ratio: 0.005        # 面积占比下限（过滤过小/噪声框）
+    grayscale_augment: false     # 截图转灰度增强（YOLO 输入预处理开关）
+
+  audio:
+    enabled: true               # 环境音自主采集（无麦克风/无 sounddevice 自动降级，不崩）
+    duration_s: 1.0             # 每 tick 同步录音时长（秒），短块不阻塞主循环
+    sample_rate: 16000          # 采样率
+    channels: 1                 # 单声道
+    rms_gate: 0.005             # 静音门限：RMS 低于此值视为安静，不生成声音事件
+
+  cognitive:
+    write_matrix: true           # 检测结果写入认知矩阵（update 感知入态）
+    residual_weight: 0.3         # 感知→矩阵残差权重（phases.py 同源参数）
+    concept_fallback: "未知"      # 无检测时的概念回退值
+
+  safety:
+    max_tick_cpu_s: 0.5          # 单 tick 预算（超时跳过后续，防感知拖垮主线程）
+    log_detections: true         # 检测结果写日志（可观测性）
+    errors_before_stop: 30       # 连续错误阈值（2026-11-09 10→30：YOLO 首帧懒加载约 90s，期间 tick 会失败，10 次阈值过早自停）

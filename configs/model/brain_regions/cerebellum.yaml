@@ -1,0 +1,62 @@
+# 天道系统 - cerebellum脑区训练/推理配置
+# 本文件 <= 1000行，每行 <= 100字符
+
+component:
+  module_id: cerebellum_cmac
+  python_path: common.L4_1_models.cerebellum.cmac
+  class_name: CerebellumCMACController
+  description: 小脑CMAC控制器，运动协调+时序预测+误差修正
+  brain_region: cerebellum
+  trainable: true
+  trainable_component: true
+
+# [P566 L5] 小脑时序预测器组件段（独立于 cerebellum_cmac）
+# 接入扩展再编码稀疏机制；aux_post 路由经 call_specs.yaml 消费
+component_predictor:
+  module_id: cerebellum_predictor
+  python_path: common.L4_1_models.neural.cerebellum
+  class_name: Cerebellum
+  description: 小脑时序预测器（含 GranuleExpansion 扩展再编码稀疏竞争机制）
+  brain_region: cerebellum
+  trainable: true
+  trainable_component: true
+  params:
+    state_dim: 64
+    memory_depth: 4
+
+params:
+  input_dim: 256
+  output_dim: 256
+  n_cells: 128
+  # efference copy（效应对照副本）：运动命令副本→前向模型→自因/外因归因
+  # 默认关，零回归；置 true 后 attribute_feedback() 才生效并写入归因快照
+  efference_copy_enabled: false
+  efference_copy_eps: 0.000001
+
+wiring:
+  input_sources:
+    - motor_command
+    - sensory_feedback
+  output_targets:
+    - corrected_motor
+    - timing_signal
+
+training:
+  loss_type: prediction_error+mse
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.1
+
+inference:
+  device: xpu
+  batch_size: 2
+  real_time_enabled: true
+
+# [P566] 小脑扩展再编码稀疏竞争机制（Marr-Albus 三段）
+# GranuleExpansionLayer 前置扩展，模式分离 + 稀疏化
+# apply_to_predictor=false 时不接入（零回归兜底）
+granule_expansion:
+  expansion_ratio: 8
+  k_ratio: 0.05
+  inhibition_enabled: true
+  apply_to_predictor: true

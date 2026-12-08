@@ -1,0 +1,533 @@
+_meta:
+  shard: '109'
+  key: common.L4_0_engines.pipelines
+  page:
+  total: 43
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: execution_analyzer
+  python_path: common.L4_0_engines.pipelines.execution.analyzer
+  class_name: ExecutionAnalyzer
+  module_type: submodule
+  description: ExecutionAnalyzer 模块
+  layer: 4
+  aliases:
+  - ExecutionAnalyzer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: execution_guard
+  python_path: common.L4_0_engines.pipelines.execution.guard
+  class_name: ExecutionGuard
+  module_type: submodule
+  description: ExecutionGuard 模块
+  layer: 4
+  aliases:
+  - ExecutionGuard
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: manus_tiangong_executor
+  python_path: common.L4_0_engines.pipelines.execution.tiangong
+  class_name: ManusTiangongExecutor
+  module_type: submodule
+  description: ManusTiangongExecutor 模块
+  layer: 4
+  aliases:
+  - ManusTiangongExecutor
+  brain_region: association
+  auto_registered: true
+  status: active
+- module_id: screen_capture_adapter
+  python_path: common.L4_0_engines.pipelines.infra.adapters
+  class_name: ScreenCaptureAdapter
+  module_type: submodule
+  description: ScreenCaptureAdapter 模块
+  layer: 4
+  aliases:
+  - ScreenCaptureAdapter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: pipeline_preprocessor
+  python_path: common.L4_0_engines.pipelines.infra.preprocessor
+  class_name: PipelinePreprocessor
+  module_type: submodule
+  description: PipelinePreprocessor 模块
+  layer: 4
+  aliases:
+  - PipelinePreprocessor
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: pipeline_scheduler
+  python_path: common.L4_0_engines.pipelines.infra.scheduler
+  class_name: PipelineScheduler
+  module_type: submodule
+  description: PipelineScheduler 模块
+  layer: 4
+  aliases:
+  - PipelineScheduler
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: pipeline_step_result
+  python_path: common.L4_0_engines.pipelines.infra.validator
+  class_name: PipelineStepResult
+  module_type: submodule
+  description: PipelineStepResult 模块
+  layer: 4
+  aliases:
+  - PipelineStepResult
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: preproc_vocab_coordinator
+  python_path: common.L4_0_engines.pipelines.infra.vocab_coordinator
+  class_name: PreprocVocabCoordinator
+  module_type: submodule
+  description: PreprocVocabCoordinator 模块
+  layer: 4
+  aliases:
+  - PreprocVocabCoordinator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: auto_evolution_pipeline
+  python_path: common.L4_0_engines.pipelines.meta.evolution
+  class_name: AutoEvolutionPipeline
+  module_type: submodule
+  description: AutoEvolutionPipeline 模块
+  layer: 4
+  aliases:
+  - AutoEvolutionPipeline
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: incremental_indexer
+  python_path: common.L4_0_engines.pipelines.meta.introspector
+  class_name: IncrementalIndexer
+  module_type: submodule
+  description: IncrementalIndexer 模块
+  layer: 4
+  aliases:
+  - IncrementalIndexer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: unified_perception_loop_engine_mixin
+  python_path: common.L4_0_engines.pipelines.neuroflow.loop_engine
+  class_name: UnifiedPerceptionLoopEngineMixin
+  module_type: submodule
+  description: UnifiedPerceptionLoopEngineMixin 模块
+  layer: 4
+  aliases:
+  - UnifiedPerceptionLoopEngineMixin
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: neuro_orchestrator
+  python_path: common.L4_0_engines.pipelines.neuroflow.orchestrator
+  class_name: NeuroOrchestrator
+  module_type: submodule
+  description: NeuroOrchestrator 模块
+  layer: 4
+  aliases:
+  - NeuroOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: neuro_verify
+  python_path: common.L4_0_engines.pipelines.neuroflow.verify
+  class_name: NeuroVerify
+  module_type: submodule
+  description: NeuroVerify 模块
+  layer: 4
+  aliases:
+  - NeuroVerify
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: realtime_perception_pipeline
+  python_path: common.L4_0_engines.pipelines.perception.realtime
+  class_name: RealtimePerceptionPipeline
+  module_type: submodule
+  description: RealtimePerceptionPipeline 模块
+  layer: 4
+  aliases:
+  - RealtimePerceptionPipeline
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: perception_stats
+  python_path: common.L4_0_engines.pipelines.perception.stats
+  class_name: PerceptionStats
+  module_type: submodule
+  description: PerceptionStats 模块
+  layer: 4
+  aliases:
+  - PerceptionStats
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: spatial_cognitive_map
+  python_path: common.L4_0_engines.pipelines.spatial.cognitive_map
+  class_name: SpatialCognitiveMap
+  module_type: submodule
+  description: SpatialCognitiveMap 模块
+  layer: 4
+  aliases:
+  - SpatialCognitiveMap
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: spatial_generation_bridge
+  python_path: common.L4_0_engines.pipelines.spatial.generation
+  class_name: SpatialGenerationBridge
+  module_type: submodule
+  description: SpatialGenerationBridge 模块
+  layer: 4
+  aliases:
+  - SpatialGenerationBridge
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: spatial_orchestrator
+  python_path: common.L4_0_engines.pipelines.spatial.orchestrator
+  class_name: SpatialOrchestrator
+  module_type: submodule
+  description: SpatialOrchestrator 模块
+  layer: 4
+  aliases:
+  - SpatialOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: spatial_perception_bridge
+  python_path: common.L4_0_engines.pipelines.spatial.perception
+  class_name: SpatialPerceptionBridge
+  module_type: submodule
+  description: SpatialPerceptionBridge 模块
+  layer: 4
+  aliases:
+  - SpatialPerceptionBridge
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: spatial_reasoning_bridge
+  python_path: common.L4_0_engines.pipelines.spatial.reasoning
+  class_name: SpatialReasoningBridge
+  module_type: submodule
+  description: SpatialReasoningBridge 模块
+  layer: 4
+  aliases:
+  - SpatialReasoningBridge
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: task_queue
+  python_path: common.L4_0_engines.pipelines.tasks.task_broker
+  class_name: TaskQueue
+  module_type: submodule
+  description: TaskQueue 模块
+  layer: 4
+  aliases:
+  - TaskQueue
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: task_engine
+  python_path: common.L4_0_engines.pipelines.tasks.task_engine
+  class_name: TaskEngine
+  module_type: submodule
+  description: TaskEngine 模块
+  layer: 4
+  aliases:
+  - TaskEngine
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: action_executor_adapter
+  python_path: common.L4_0_engines.pipelines.infra.adapters
+  class_name: ActionExecutorAdapter
+  module_type: submodule
+  description: ActionExecutorAdapter 模块
+  layer: 4
+  aliases:
+  - ActionExecutorAdapter
+  brain_region: motor
+  auto_registered: true
+  status: infra_sink
+- module_id: multimodal_integration_adapter
+  python_path: common.L4_0_engines.pipelines.infra.adapters
+  class_name: MultimodalIntegrationAdapter
+  module_type: submodule
+  description: MultimodalIntegrationAdapter 模块
+  layer: 4
+  aliases:
+  - MultimodalIntegrationAdapter
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: snn_action_generator_adapter
+  python_path: common.L4_0_engines.pipelines.infra.adapters
+  class_name: SNNActionGeneratorAdapter
+  module_type: submodule
+  description: SNNActionGeneratorAdapter 模块
+  layer: 4
+  aliases:
+  - SNNActionGeneratorAdapter
+  brain_region: neural
+  auto_registered: true
+  status: infra_sink
+- module_id: data_collector_adapter
+  python_path: common.L4_0_engines.pipelines.infra.adapters
+  class_name: DataCollectorAdapter
+  module_type: submodule
+  description: DataCollectorAdapter 模块
+  layer: 4
+  aliases:
+  - DataCollectorAdapter
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: learning_scheduler_adapter
+  python_path: common.L4_0_engines.pipelines.infra.adapters
+  class_name: LearningSchedulerAdapter
+  module_type: submodule
+  description: LearningSchedulerAdapter 模块
+  layer: 4
+  aliases:
+  - LearningSchedulerAdapter
+  brain_region: learning
+  auto_registered: true
+  status: infra_sink
+- module_id: model_update_pusher_adapter
+  python_path: common.L4_0_engines.pipelines.infra.adapters
+  class_name: ModelUpdatePusherAdapter
+  module_type: submodule
+  description: ModelUpdatePusherAdapter 模块
+  layer: 4
+  aliases:
+  - ModelUpdatePusherAdapter
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: world_model_dict_wrapper
+  python_path: common.L4_0_engines.pipelines.infra.adapters
+  class_name: WorldModelDictWrapper
+  module_type: submodule
+  description: WorldModelDictWrapper 模块
+  layer: 4
+  aliases:
+  - WorldModelDictWrapper
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: pipeline_adapter
+  python_path: common.L4_0_engines.pipelines.infra.adapters
+  class_name: PipelineAdapter
+  module_type: submodule
+  description: PipelineAdapter 模块
+  layer: 4
+  aliases:
+  - PipelineAdapter
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: gpu_inference_engine
+  python_path: common.L4_0_engines.pipelines.infra.preprocessor
+  class_name: GPUInferenceEngine
+  module_type: submodule
+  description: GPUInferenceEngine 模块
+  layer: 4
+  aliases:
+  - GPUInferenceEngine
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: semantic_verifier
+  python_path: common.L4_0_engines.pipelines.infra.preprocessor
+  class_name: SemanticVerifier
+  module_type: submodule
+  description: SemanticVerifier 模块
+  layer: 4
+  aliases:
+  - SemanticVerifier
+  brain_region: language
+  auto_registered: true
+  status: pending_owner
+- module_id: pipeline_validator
+  python_path: common.L4_0_engines.pipelines.infra.validator
+  class_name: PipelineValidator
+  module_type: submodule
+  description: PipelineValidator 模块
+  layer: 4
+  aliases:
+  - PipelineValidator
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: self_optimization_advisor
+  python_path: common.L4_0_engines.pipelines.meta.introspector
+  class_name: SelfOptimizationAdvisor
+  module_type: submodule
+  description: SelfOptimizationAdvisor 模块
+  layer: 4
+  aliases:
+  - SelfOptimizationAdvisor
+  brain_region: metacognition
+  auto_registered: true
+  status: pending_owner
+- module_id: common.L4_0_engines.pipelines.meta.introspector
+  python_path: common.L4_0_engines.pipelines.meta.introspector
+  class_name: TiandaoSelfIndexer
+  module_type: submodule
+  description: TiandaoSelfIndexer 模块
+  layer: 4
+  aliases:
+  - TiandaoSelfIndexer
+  - tiandao_self_indexer
+  brain_region: metacognition
+  auto_registered: true
+  status: infra_sink
+- module_id: hpc_job_submitter
+  python_path: common.L4_0_engines.pipelines.tasks.task_broker
+  class_name: HPCJobSubmitter
+  module_type: submodule
+  description: HPCJobSubmitter 模块
+  layer: 4
+  aliases:
+  - HPCJobSubmitter
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: heterogeneous_task_broker
+  python_path: common.L4_0_engines.pipelines.tasks.task_broker
+  class_name: HeterogeneousTaskBroker
+  module_type: submodule
+  description: HeterogeneousTaskBroker 模块
+  layer: 4
+  aliases:
+  - HeterogeneousTaskBroker
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_0_engines_pipelines_infra_version
+  python_path: common.L4_0_engines.pipelines.infra.version
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: infra
+  class_name: version
+  layer: 4
+- module_id: common_L4_0_engines_pipelines_neuroflow_visual_pipeline
+  python_path: common.L4_0_engines.pipelines.neuroflow.visual_pipeline
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: vision
+  class_name: visual_pipeline
+  layer: 4
+- module_id: common_L4_0_engines_pipelines_streaming_stream_integration
+  python_path: common.L4_0_engines.pipelines.streaming.stream_integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: stream_integration
+  layer: 4
+- module_id: common_L5_2_services_pipeline_adapters
+  python_path: common.L4_0_engines.pipelines.infra.adapters
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: infra
+  class_name: ScreenCaptureAdapter
+  layer: 4
+- module_id: manus_task_executor
+  python_path: common.L4_0_engines.pipelines.execution.tiangong
+  class_name: ManusTaskExecutor
+  module_type: submodule
+  description: ManusTaskExecutor 模块
+  layer: 4
+  aliases:
+  - ManusTaskExecutor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: whole_brain_self_indexer
+  python_path: common.L4_0_engines.pipelines.meta.introspector
+  class_name: WholeBrainSelfIndexer
+  module_type: submodule
+  description: WholeBrainSelfIndexer 模块
+  layer: 4
+  aliases:
+  - WholeBrainSelfIndexer
+  brain_region: metacognition
+  auto_registered: true
+  status: pending_owner
+- module_id: unified_pipeline_engine
+  python_path: common.L4_0_engines.pipelines.unified_pipeline_engine
+  class_name: UnifiedPipelineEngine
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=unified_pipeline_engine）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: task_template_planner
+  python_path: common.L4_0_engines.pipelines.execution.task_template_planner
+  class_name: TaskTemplatePlanner
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=task_template_planner）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: task_plan
+  python_path: common.L4_0_engines.pipelines.execution.tiangong
+  class_name: TaskPlan
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=task_plan）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: __screen_capture_bridge
+  python_path: common.L4_0_engines.pipelines.infra.scheduler
+  class_name: _ScreenCaptureBridge
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=__screen_capture_bridge）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: neuro_align
+  python_path: common.L4_0_engines.pipelines.neuroflow.align
+  class_name: NeuroAlign
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=neuro_align）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: tian_interface_wang
+  python_path: common.L4_0_engines.pipelines.neuroflow.perception_neuro_legacy
+  class_name: TianInterfaceWang
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=tian_interface_wang）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: perception_frame
+  python_path: common.L4_0_engines.pipelines.neuroflow.unified_perception_loop_types
+  class_name: PerceptionFrame
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=perception_frame）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: metric_layer
+  python_path: common.L4_0_engines.pipelines.spatial.cognitive_map
+  class_name: MetricLayer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=metric_layer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

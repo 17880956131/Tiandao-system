@@ -1,0 +1,1495 @@
+_meta:
+  shard: 006_p1
+  key: common.L4_1_models.cognitive
+  page: 1
+  total: 100
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: l4_cognitive_action_planner
+  python_path: common.L4_1_models.cognitive.action_planner
+  class_name: L4CognitiveActionPlanner
+  module_type: submodule
+  description: L4CognitiveActionPlanner 模块
+  layer: 4
+  aliases:
+  - L4CognitiveActionPlanner
+  brain_region: motor
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_1_models_cognitive_anti_filter_bubble
+  python_path: common.L4_1_models.cognitive.anti.filter.bubble
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: bubble
+  layer: 4
+- module_id: module_initializer
+  python_path: common.L4_1_models.cognitive.arch.init
+  class_name: ModuleInitializer
+  module_type: submodule
+  description: ModuleInitializer 模块
+  layer: 4
+  aliases:
+  - ModuleInitializer
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: learning_manager
+  python_path: common.L4_1_models.cognitive.arch.learning
+  class_name: LearningManager
+  module_type: submodule
+  description: LearningManager 模块
+  layer: 4
+  aliases:
+  - LearningManager
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: state_manager
+  python_path: common.L4_1_models.cognitive.arch.learning
+  class_name: StateManager
+  module_type: submodule
+  description: StateManager 模块
+  layer: 4
+  aliases:
+  - StateManager
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: moss_integrated_architecture
+  python_path: common.L4_1_models.cognitive.arch.main
+  class_name: MOSSIntegratedArchitecture
+  module_type: submodule
+  description: MOSSIntegratedArchitecture 模块
+  layer: 4
+  aliases:
+  - MOSSIntegratedArchitecture
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: processing_engine
+  python_path: common.L4_1_models.cognitive.arch.process
+  class_name: ProcessingEngine
+  module_type: submodule
+  description: ProcessingEngine 模块
+  layer: 4
+  aliases:
+  - ProcessingEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: avatar_evolution_trainer
+  python_path: common.L4_1_models.cognitive.avatar.evolution.trainer
+  class_name: AvatarEvolutionTrainer
+  module_type: submodule
+  description: AvatarEvolutionTrainer 模块
+  layer: 4
+  aliases:
+  - AvatarEvolutionTrainer
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: morph_library
+  python_path: common.L4_1_models.cognitive.avatar.morph
+  class_name: MorphLibrary
+  module_type: submodule
+  description: MorphLibrary 模块
+  layer: 4
+  aliases:
+  - MorphLibrary
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: bidirectional_attention
+  python_path: common.L4_1_models.cognitive.bidirectional.attention.framework
+  class_name: BidirectionalAttention
+  module_type: submodule
+  description: BidirectionalAttention 模块
+  layer: 4
+  aliases:
+  - BidirectionalAttention
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: bidirectional_attention_layer
+  python_path: common.L4_1_models.cognitive.bidirectional.attention.framework
+  class_name: BidirectionalAttentionLayer
+  module_type: submodule
+  description: BidirectionalAttentionLayer 模块
+  layer: 4
+  aliases:
+  - BidirectionalAttentionLayer
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: vertical_liquid_neurons
+  python_path: common.L4_1_models.liquid.variants.vertical
+  class_name: VerticalLiquidNeurons
+  module_type: submodule
+  description: VerticalLiquidNeurons 模块（[D1归并] 纠正误指：cognitive.bidirectional.attention.framework 实为 BidirectionalAttention，真源=liquid.variants.vertical）
+  layer: 4
+  aliases:
+  - VerticalLiquidNeurons
+  brain_region: association
+  auto_registered: true
+  status: active
+- module_id: cognitive_matrix
+  python_path: common.L4_1_models.cognitive.bidirectional.loop.components
+  class_name: CognitiveMatrix
+  module_type: submodule
+  description: CognitiveMatrix 模块
+  layer: 4
+  aliases:
+  - CognitiveMatrix
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: perception_input_processor
+  python_path: common.L4_1_models.cognitive.bidirectional.loop.components
+  class_name: PerceptionInputProcessor
+  module_type: submodule
+  description: PerceptionInputProcessor 模块
+  layer: 4
+  aliases:
+  - PerceptionInputProcessor
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: output_checker
+  python_path: common.L4_1_models.cognitive.bidirectional.loop.components
+  class_name: OutputChecker
+  module_type: submodule
+  description: OutputChecker 模块
+  layer: 4
+  aliases:
+  - OutputChecker
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: bidirectional_verification_loop
+  python_path: common.L4_1_models.cognitive.bidirectional.loop.core
+  class_name: BidirectionalVerificationLoop
+  module_type: submodule
+  description: BidirectionalVerificationLoop 模块
+  layer: 4
+  aliases:
+  - BidirectionalVerificationLoop
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_1_models_cognitive_branch_prediction_integration
+  python_path: common.L4_1_models.cognitive.branch.prediction.integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: integration
+  layer: 4
+- module_id: chinese_enhanced_integration
+  python_path: common.L4_1_models.cognitive.chinese.enhanced.integration
+  class_name: ChineseEnhancedIntegration
+  module_type: submodule
+  description: ChineseEnhancedIntegration 模块
+  layer: 4
+  aliases:
+  - ChineseEnhancedIntegration
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: chinese_enhanced_perception_system
+  python_path: common.L4_1_models.cognitive.chinese.enhanced.integration
+  class_name: ChineseEnhancedPerceptionSystem
+  module_type: submodule
+  description: ChineseEnhancedPerceptionSystem 模块
+  layer: 4
+  aliases:
+  - ChineseEnhancedPerceptionSystem
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: symbolic_cnn_stub
+  python_path: common.L4_1_models.cognitive.chinese.enhanced.integration
+  class_name: SymbolicCNNStub
+  module_type: submodule
+  description: SymbolicCNNStub 模块
+  layer: 4
+  aliases:
+  - SymbolicCNNStub
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: intent_router
+  python_path: common.L4_1_models.cognitive.codegraph.context
+  class_name: IntentRouterTool
+  module_type: submodule
+  description: IntentRouter 模块
+  layer: 4
+  aliases:
+  - IntentRouter
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_assembly
+- module_id: query_parser
+  python_path: common.L4_1_models.cognitive.codegraph.context
+  class_name: QueryParser
+  module_type: submodule
+  description: QueryParser 模块
+  layer: 4
+  aliases:
+  - QueryParser
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: graph_searcher
+  python_path: common.L4_1_models.cognitive.codegraph.context
+  class_name: GraphSearcher
+  module_type: submodule
+  description: GraphSearcher 模块
+  layer: 4
+  aliases:
+  - GraphSearcher
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: graph_context_builder
+  python_path: common.L4_1_models.cognitive.codegraph.context
+  class_name: GraphContextBuilder
+  module_type: submodule
+  description: GraphContextBuilder 模块
+  layer: 4
+  aliases:
+  - GraphContextBuilder
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: intent_router_context
+  python_path: common.L4_1_models.cognitive.codegraph.context
+  class_name: IntentRouterContext
+  module_type: submodule
+  description: IntentRouterContext 模块
+  layer: 4
+  aliases:
+  - IntentRouterContext
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_1_models_cognitive_codegraph_integration
+  python_path: common.L4_1_models.cognitive.codegraph.integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: integration
+  layer: 4
+- module_id: recursive_consciousness_core
+  python_path: common.L4_1_models.cognitive.cognition
+  class_name: RecursiveConsciousnessCore
+  module_type: submodule
+  description: 递归意识核心（前额叶PFC），认知重构+递归一致性+自我指纹稳定性
+  layer: 4
+  aliases:
+  - RecursiveConsciousnessCore
+  brain_region: cognitive
+  auto_registered: true
+  trainable: true
+  trainable_component: true
+  default_params:
+    input_dim: 256
+    hidden_dim: 256
+    output_dim: 256
+  status: active
+- module_id: concept_activation_counter
+  python_path: common.L4_1_models.cognitive.concept.hardening
+  class_name: ConceptActivationCounter
+  module_type: submodule
+  description: ConceptActivationCounter 模块
+  layer: 4
+  aliases:
+  - ConceptActivationCounter
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: concept_decay_manager
+  python_path: common.L4_1_models.cognitive.concept.hardening
+  class_name: ConceptDecayManager
+  module_type: submodule
+  description: ConceptDecayManager 模块
+  layer: 4
+  aliases:
+  - ConceptDecayManager
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: prototype_convergence
+  python_path: common.L4_1_models.cognitive.concept.hardening
+  class_name: PrototypeConvergence
+  module_type: submodule
+  description: PrototypeConvergence 模块
+  layer: 4
+  aliases:
+  - PrototypeConvergence
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: concept_hardening_persistence
+  python_path: common.L4_1_models.cognitive.concept.hardening
+  class_name: ConceptHardeningPersistence
+  module_type: submodule
+  description: ConceptHardeningPersistence 模块
+  layer: 4
+  aliases:
+  - ConceptHardeningPersistence
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: concept_hardening_engine
+  python_path: common.L4_1_models.cognitive.concept.hardening
+  class_name: ConceptHardeningEngine
+  module_type: submodule
+  description: ConceptHardeningEngine 模块
+  layer: 4
+  aliases:
+  - ConceptHardeningEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: active
+- module_id: concept_wave_alignment
+  python_path: common.L4_1_models.cognitive.concept.wave.alignment
+  class_name: ConceptWaveAlignment
+  module_type: submodule
+  description: ConceptWaveAlignment 模块
+  layer: 4
+  aliases:
+  - ConceptWaveAlignment
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: consciousness_gateway
+  python_path: common.L4_1_models.cognitive.consciousness_gateway.gateway
+  class_name: ConsciousnessGateway
+  module_type: submodule
+  description: ConsciousnessGateway 模块
+  layer: 4
+  aliases:
+  - ConsciousnessGateway
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: unified_neural_feature_encoder
+  python_path: common.L4_1_models.cognitive.consciousness_gateway.neural_verification_line
+  class_name: UnifiedNeuralFeatureEncoder
+  module_type: submodule
+  description: UnifiedNeuralFeatureEncoder 模块
+  layer: 4
+  aliases:
+  - UnifiedNeuralFeatureEncoder
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: neural_verification_line
+  python_path: common.L4_1_models.cognitive.consciousness_gateway.neural_verification_line
+  class_name: NeuralVerificationLine
+  module_type: submodule
+  description: NeuralVerificationLine 模块
+  layer: 4
+  aliases:
+  - NeuralVerificationLine
+  brain_region: consciousness
+  auto_registered: true
+  status: pending_owner
+- module_id: common.L4_1_models.cognitive.wave.cortical.traveling.belt
+  python_path: common.L4_1_models.cognitive.wave.cortical.traveling.belt
+  module_type: submodule
+  description: 皮层行波腰带 - 对标PNAS两类行波(前向Theta 2-6Hz枕→额+后向Beta 14-32Hz额→枕),相位梯度方向检测+行为时间预测(r²=0.574)
+  parent_id: tiandao.L4_1_models.cognitive
+  brain_region: cognitive
+  class_name: cortical_traveling_wave_belt
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_1_models.cognitive.wave.cortical_adapter
+  python_path: common.L4_1_models.cognitive.wave.cortical_adapter
+  module_type: submodule
+  description: 皮层行波适配器 - 桥接行波→spatiotemporal_axis+认知矩阵+action_executor,仿真benchmark+5阶段自动循环
+  parent_id: tiandao.L4_1_models.cognitive
+  brain_region: cognitive
+  class_name: cortical_wave_belt_adapter
+  layer: 4
+  deprecated: true
+  status: infra_sink
+- module_id: cross_layer_integrator
+  python_path: common.L4_1_models.cognitive.cross.layer.integrator
+  class_name: CrossLayerIntegrator
+  module_type: submodule
+  description: CrossLayerIntegrator 模块
+  layer: 4
+  aliases:
+  - CrossLayerIntegrator
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: base_encoder
+  python_path: common.L4_1_models.cognitive.deep.learning.engine
+  class_name: BaseEncoderLearning
+  module_type: submodule
+  description: BaseEncoder 模块
+  layer: 4
+  aliases:
+  - BaseEncoder
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: deep_learning_engine
+  python_path: common.L4_1_models.cognitive.deep.learning.engine
+  class_name: DeepLearningEngine
+  module_type: submodule
+  description: DeepLearningEngine 模块
+  layer: 4
+  aliases:
+  - DeepLearningEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: deep_thinking_framework
+  python_path: common.L4_1_models.cognitive.deep.thinking.framework
+  class_name: DeepThinkingFramework
+  module_type: submodule
+  description: DeepThinkingFramework 模块
+  layer: 4
+  aliases:
+  - DeepThinkingFramework
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: llm_deep_thinking_engine
+  python_path: common.L4_1_models.cognitive.deep.thinking.llm_enhanced
+  class_name: LLMDeepThinkingEngine
+  module_type: submodule
+  description: LLMDeepThinkingEngine 模块
+  layer: 4
+  aliases:
+  - LLMDeepThinkingEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: digital_human_lip_sync_mapper
+  python_path: common.L4_1_models.cognitive.digital.human.lip.sync.mapper
+  class_name: DigitalHumanLipSyncMapper
+  module_type: submodule
+  description: DigitalHumanLipSyncMapper 模块
+  layer: 4
+  aliases:
+  - DigitalHumanLipSyncMapper
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: digital_human_presentation_adapter
+  python_path: common.L4_1_models.cognitive.digital.human.presentation.adapter
+  class_name: DigitalHumanPresentationAdapter
+  module_type: submodule
+  description: DigitalHumanPresentationAdapter 模块
+  layer: 4
+  aliases:
+  - DigitalHumanPresentationAdapter
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: service_manager
+  python_path: common.L4_1_models.cognitive.ds4.patterns.integration
+  class_name: ServiceManagerServices
+  module_type: submodule
+  description: ServiceManager 模块
+  layer: 4
+  aliases:
+  - ServiceManager
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: service_manager_integration
+  python_path: common.L4_1_models.cognitive.ds4.patterns.integration
+  class_name: ServiceManagerIntegration
+  module_type: submodule
+  description: ServiceManagerIntegration 模块
+  layer: 4
+  aliases:
+  - ServiceManagerIntegration
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: dual_agent_work_space
+  python_path: common.L4_1_models.cognitive.dual.agent.workspace
+  class_name: DualAgentWorkSpace
+  module_type: submodule
+  description: DualAgentWorkSpace 模块
+  layer: 4
+  aliases:
+  - DualAgentWorkSpace
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: concept_knowledge
+  python_path: common.L4_1_models.cognitive.education.system
+  class_name: ConceptKnowledge
+  module_type: submodule
+  description: ConceptKnowledge 模块
+  layer: 4
+  aliases:
+  - ConceptKnowledge
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: simple_object_detector
+  python_path: common.L4_1_models.cognitive.education.system
+  class_name: SimpleObjectDetector
+  module_type: submodule
+  description: SimpleObjectDetector 模块
+  layer: 4
+  aliases:
+  - SimpleObjectDetector
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: cognitive_education_system
+  python_path: common.L4_1_models.cognitive.education.system
+  class_name: CognitiveEducationSystem
+  module_type: submodule
+  description: CognitiveEducationSystem 模块
+  layer: 4
+  aliases:
+  - CognitiveEducationSystem
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: embedding_initializer
+  python_path: common.L4_1_models.cognitive.embedding.initializer
+  class_name: EmbeddingInitializer
+  module_type: submodule
+  description: EmbeddingInitializer 模块
+  layer: 4
+  aliases:
+  - EmbeddingInitializer
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: graph_engine
+  python_path: common.L4_1_models.cognitive.engine.graph
+  class_name: GraphEngine
+  module_type: submodule
+  description: GraphEngine 模块
+  layer: 4
+  aliases:
+  - GraphEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: active
+- module_id: pde_solver
+  python_path: common.L4_1_models.cognitive.engine.pde
+  class_name: PDESolver
+  module_type: submodule
+  description: PDESolver 模块
+  layer: 4
+  aliases:
+  - PDESolver
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: pde_world_model
+  python_path: common.L4_1_models.cognitive.engine.pde
+  class_name: PDEWorldModelPDE
+  module_type: submodule
+  description: PDEWorldModel 模块
+  layer: 4
+  aliases:
+  - PDEWorldModel
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: cognitive_system_with_pde
+  python_path: common.L4_1_models.cognitive.engine.pde
+  class_name: CognitiveSystemWithPDE
+  module_type: submodule
+  description: CognitiveSystemWithPDE 模块
+  layer: 4
+  aliases:
+  - CognitiveSystemWithPDE
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: field_state
+  python_path: common.L4_1_models.cognitive.engine.pde
+  class_name: FieldState
+  module_type: submodule
+  description: FieldState 模块
+  layer: 4
+  aliases:
+  - FieldState
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: feature_tracker
+  python_path: common.L4_1_models.cognitive.engine.slam
+  class_name: FeatureTracker
+  module_type: submodule
+  description: FeatureTracker 模块
+  layer: 4
+  aliases:
+  - FeatureTracker
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: camera_pose_estimator
+  python_path: common.L4_1_models.cognitive.engine.slam
+  class_name: CameraPoseEstimator
+  module_type: submodule
+  description: CameraPoseEstimator 模块
+  layer: 4
+  aliases:
+  - CameraPoseEstimator
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: map_manager
+  python_path: common.L4_1_models.cognitive.engine.slam
+  class_name: MapManager
+  module_type: submodule
+  description: MapManager 模块
+  layer: 4
+  aliases:
+  - MapManager
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: slam_engine
+  python_path: common.L4_1_models.cognitive.engine.slam
+  class_name: SLAMEngine
+  module_type: submodule
+  description: SLAMEngine 模块
+  layer: 4
+  aliases:
+  - SLAMEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: enhanced_sensor_data_pool
+  python_path: common.L4_1_models.cognitive.enhanced.sensor.data_storage.pool
+  class_name: EnhancedSensorDataPool
+  module_type: submodule
+  description: EnhancedSensorDataPool 模块
+  layer: 4
+  aliases:
+  - EnhancedSensorDataPool
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: enhanced_target_matrix
+  python_path: common.L4_1_models.cognitive.enhanced.target.matrix
+  class_name: EnhancedTargetMatrix
+  module_type: submodule
+  description: EnhancedTargetMatrix 模块
+  layer: 4
+  aliases:
+  - EnhancedTargetMatrix
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: event_attention_integrator
+  python_path: common.L4_1_models.cognitive.event.attention.integration
+  class_name: EventAttentionIntegrator
+  module_type: submodule
+  description: EventAttentionIntegrator 模块
+  layer: 4
+  aliases:
+  - EventAttentionIntegrator
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: event_system_with_attention
+  python_path: common.L4_1_models.cognitive.event.attention.integration
+  class_name: EventSystemWithAttention
+  module_type: submodule
+  description: EventSystemWithAttention 模块
+  layer: 4
+  aliases:
+  - EventSystemWithAttention
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: simple_attention
+  python_path: common.L4_1_models.cognitive.event.attention.integration
+  class_name: SimpleAttentionClosed
+  module_type: submodule
+  description: SimpleAttention 模块
+  layer: 4
+  aliases:
+  - SimpleAttention
+  brain_region: attention
+  auto_registered: true
+  status: pending_assembly
+- module_id: simple_attention_integration
+  python_path: common.L4_1_models.cognitive.event.attention.integration
+  class_name: SimpleAttentionIntegration
+  module_type: submodule
+  description: SimpleAttentionIntegration 模块
+  layer: 4
+  aliases:
+  - SimpleAttentionIntegration
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: event_system_optimizer
+  python_path: common.L4_1_models.cognitive.event.system.optimizer
+  class_name: EventSystemOptimizer
+  module_type: submodule
+  description: EventSystemOptimizer 模块
+  layer: 4
+  aliases:
+  - EventSystemOptimizer
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: event_priority_manager
+  python_path: common.L4_1_models.cognitive.event.system.optimizer
+  class_name: EventPriorityManager
+  module_type: submodule
+  description: EventPriorityManager 模块
+  layer: 4
+  aliases:
+  - EventPriorityManager
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: parallel_event_processor
+  python_path: common.L4_1_models.cognitive.event.system.optimizer
+  class_name: ParallelEventProcessor
+  module_type: submodule
+  description: ParallelEventProcessor 模块
+  layer: 4
+  aliases:
+  - ParallelEventProcessor
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: self_state_fingerprinter
+  python_path: common.L4_1_models.cognitive.fingerprint
+  class_name: SelfStateFingerprinter
+  module_type: submodule
+  description: SelfStateFingerprinter 模块
+  layer: 4
+  aliases:
+  - SelfStateFingerprinter
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: frequency_memory_encoder
+  python_path: common.L4_1_models.cognitive.frequency.memory.system
+  class_name: FrequencyMemoryEncoder
+  module_type: submodule
+  description: FrequencyMemoryEncoder 模块
+  layer: 4
+  aliases:
+  - FrequencyMemoryEncoder
+  brain_region: memory
+  auto_registered: true
+  status: pending_owner
+- module_id: natural_language_generator
+  python_path: common.L4_1_models.cognitive.frequency.memory.system
+  class_name: NaturalLanguageGenerator
+  module_type: submodule
+  description: NaturalLanguageGenerator 模块
+  layer: 4
+  aliases:
+  - NaturalLanguageGenerator
+  brain_region: language
+  auto_registered: true
+  status: pending_owner
+- module_id: frequency_memory_manager
+  python_path: common.L4_1_models.cognitive.frequency.memory.system
+  class_name: FrequencyMemoryManager
+  module_type: submodule
+  description: FrequencyMemoryManager 模块
+  layer: 4
+  aliases:
+  - FrequencyMemoryManager
+  brain_region: memory
+  auto_registered: true
+  status: infra_sink
+- module_id: integrated_consciousness_system
+  python_path: common.L4_1_models.cognitive.frequency.memory.system
+  class_name: IntegratedConsciousnessSystem
+  module_type: submodule
+  description: IntegratedConsciousnessSystem 模块
+  layer: 4
+  aliases:
+  - IntegratedConsciousnessSystem
+  brain_region: memory
+  auto_registered: true
+  status: pending_owner
+- module_id: spatial_temporal_index
+  python_path: common.L4_1_models.cognitive.historical.cognitive.axis
+  class_name: SpatialTemporalIndex
+  module_type: submodule
+  description: SpatialTemporalIndex 模块
+  layer: 4
+  aliases:
+  - SpatialTemporalIndex
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_assembly
+- module_id: common.L4_1_models.cognitive.historical.cognitive.axis.calendar
+  python_path: common.L4_1_models.cognitive.historical.cognitive.axis.calendar
+  class_name: TiandaoCalendar
+  module_type: submodule
+  description: TiandaoCalendar 模块
+  layer: 4
+  aliases:
+  - TiandaoCalendar
+  - tiandao_calendar
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_assembly
+- module_id: historical_cognitive_axis
+  python_path: common.L4_1_models.cognitive.historical.time.axis
+  class_name: HistoricalCognitiveAxisL428
+  module_type: submodule
+  description: HistoricalCognitiveAxis 模块
+  layer: 4
+  aliases:
+  - HistoricalCognitiveAxis
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_assembly
+- module_id: historical_time_axis
+  python_path: common.L4_1_models.cognitive.historical.time.axis
+  class_name: HistoricalTimeAxis
+  module_type: submodule
+  description: HistoricalTimeAxis 模块
+  layer: 4
+  aliases:
+  - HistoricalTimeAxis
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: dual_memory
+  python_path: common.L4_1_models.cognitive.historical.time.axis
+  class_name: DualMemory
+  module_type: submodule
+  description: DualMemory 模块
+  layer: 4
+  aliases:
+  - DualMemory
+  brain_region: memory
+  auto_registered: true
+  status: pending_owner
+- module_id: historical_cognitive_axis_axis_l4
+  python_path: common.L4_1_models.cognitive.historical.time.axis
+  class_name: HistoricalCognitiveAxisAxisL4
+  module_type: submodule
+  description: HistoricalCognitiveAxisAxisL4 模块
+  layer: 4
+  aliases:
+  - HistoricalCognitiveAxisAxisL4
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: info_geo_optimizer
+  python_path: common.L4_1_models.cognitive.info.geo.optimizer
+  class_name: InfoGeoOptimizer
+  module_type: submodule
+  description: InfoGeoOptimizer 模块
+  layer: 4
+  aliases:
+  - InfoGeoOptimizer
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: information_geometry
+  python_path: common.L4_1_models.cognitive.info.geometry
+  class_name: InformationGeometry
+  module_type: submodule
+  description: InformationGeometry 模块
+  layer: 4
+  aliases:
+  - InformationGeometry
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: information_theory
+  python_path: common.L4_1_models.cognitive.info.theory
+  class_name: InformationTheory
+  module_type: submodule
+  description: InformationTheory 模块
+  layer: 4
+  aliases:
+  - InformationTheory
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: integrated_architecture_with_physics
+  python_path: common.L4_1_models.cognitive.integrated.architecture.with.physics
+  class_name: IntegratedArchitectureWithPhysics
+  module_type: submodule
+  description: IntegratedArchitectureWithPhysics 模块
+  layer: 4
+  aliases:
+  - IntegratedArchitectureWithPhysics
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: complete_integrated_system
+  python_path: common.L4_1_models.cognitive.integrated.demo
+  class_name: CompleteIntegratedSystem
+  module_type: submodule
+  description: CompleteIntegratedSystem 模块
+  layer: 4
+  aliases:
+  - CompleteIntegratedSystem
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: integration_flow_config
+  python_path: common.L4_1_models.cognitive.integration.flow.config
+  class_name: IntegrationFlowConfig
+  module_type: submodule
+  description: IntegrationFlowConfig 模块
+  layer: 4
+  aliases:
+  - IntegrationFlowConfig
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: slot_filler
+  python_path: common.L4_1_models.cognitive.intent.parser
+  class_name: SlotFiller
+  module_type: submodule
+  description: SlotFiller 模块
+  layer: 4
+  aliases:
+  - SlotFiller
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: intent_parser
+  python_path: common.L4_1_models.cognitive.intent.parser
+  class_name: IntentParser
+  module_type: submodule
+  description: IntentParser 模块
+  layer: 4
+  aliases:
+  - IntentParser
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: intent_instruction_bridge
+  python_path: common.L4_1_models.cognitive.intent.parser
+  class_name: IntentInstructionBridge
+  module_type: submodule
+  description: IntentInstructionBridge 模块
+  layer: 4
+  aliases:
+  - IntentInstructionBridge
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: intent_trace_tracker
+  python_path: common.L4_1_models.cognitive.intent.trace
+  class_name: IntentTraceTracker
+  module_type: submodule
+  description: IntentTraceTracker 模块
+  layer: 4
+  aliases:
+  - IntentTraceTracker
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: jepa_encoder
+  python_path: common.L4_1_models.cognitive.jepa.world_model.jepa_encoder
+  class_name: JEPAEncoder
+  module_type: submodule
+  description: JEPA编码器 — 视觉观测到抽象表示 (真正nn.Module)
+  layer: 4
+  aliases:
+  - JEPAEncoder
+  brain_region: cognitive
+  auto_registered: true
+  status: active
+- module_id: kg_cold_start_importer
+  python_path: common.L4_1_models.cognitive.kg.optimizer
+  class_name: KGColdStartImporter
+  module_type: submodule
+  description: KGColdStartImporter 模块
+  layer: 4
+  aliases:
+  - KGColdStartImporter
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: sentence_bert_embedding
+  python_path: common.L4_1_models.cognitive.kg.optimizer
+  class_name: SentenceBERTEmbedding
+  module_type: submodule
+  description: SentenceBERTEmbedding 模块
+  layer: 4
+  aliases:
+  - SentenceBERTEmbedding
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: kg_tamper_detector
+  python_path: common.L4_1_models.cognitive.kg.tamper.detector
+  class_name: KGTamperDetector
+  module_type: submodule
+  description: KGTamperDetector 模块
+  layer: 4
+  aliases:
+  - KGTamperDetector
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: action_projector
+  python_path: common.L4_1_models.cognitive.koopman.action_space
+  class_name: ActionProjector
+  module_type: submodule
+  description: ActionProjector 模块
+  layer: 4
+  aliases:
+  - ActionProjector
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: koopman_action_space
+  python_path: common.L4_1_models.cognitive.koopman.action_space
+  class_name: KoopmanActionSpace
+  module_type: submodule
+  description: KoopmanActionSpace 模块
+  layer: 4
+  aliases:
+  - KoopmanActionSpace
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: koopman_intent_mapper
+  python_path: common.L4_1_models.cognitive.koopman.intent_mapper
+  class_name: KoopmanIntentMapper
+  module_type: submodule
+  description: KoopmanIntentMapper 模块
+  layer: 4
+  aliases:
+  - KoopmanIntentMapper
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: koopman_mpc
+  python_path: common.L4_1_models.cognitive.koopman.mpc
+  class_name: KoopmanMPC
+  module_type: submodule
+  description: KoopmanMPC 模块
+  layer: 4
+  aliases:
+  - KoopmanMPC
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: koopman_snn_readout
+  python_path: common.L4_1_models.cognitive.koopman.snn_readout
+  class_name: KoopmanSNNReadout
+  module_type: submodule
+  description: KoopmanSNNReadout 模块
+  layer: 4
+  aliases:
+  - KoopmanSNNReadout
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: triple_line_verification
+  python_path: common.L4_1_models.cognitive.triple.line.verification
+  class_name: TripleLineVerification
+  module_type: submodule
+  description: 三线验证模块
+  layer: 4
+  aliases:
+  - TripleLineVerification
+  brain_region: cognitive
+  auto_registered: false
+  p344_registered: true
+  provides:
+  - triple_verification
+  requires: []
+  status: active
+- module_id: state_to_language_encoder
+  python_path: common.L4_1_models.cognitive.retrieval.state.to.language.state_to_language_encoder
+  class_name: StateToLanguageEncoderL410
+  module_type: submodule
+  description: StateToLanguageEncoderL410 模块
+  layer: 4
+  aliases:
+  - StateToLanguageEncoderL410
+  brain_region: unknown
+  auto_registered: true
+  status: pending_owner
+- module_id: space
+  python_path: common.L4_1_models.cognitive.selective.state.space
+  class_name: SelectiveStateSpace
+  module_type: submodule
+  description: SelectiveStateSpace 模块
+  layer: 4
+  aliases:
+  - SelectiveStateSpace
+  brain_region: unknown
+  auto_registered: true
+  status: pending_owner
+- module_id: multistage_diffraction
+  python_path: common.L4_1_models.cognitive.multistage_diffraction
+  class_name: MultistageDiffractionComponent
+  module_type: submodule
+  description: 神经衍射多阶段建模（experimental）：快照编码->跨阶段衍射融合->演化预测
+  layer: 4
+  aliases:
+  - MultistageDiffractionComponent
+  brain_region: cognitive
+  status: experimental
+  auto_registered: true
+- module_id: planned_action
+  python_path: common.L4_1_models.cognitive.action_planner
+  class_name: PlannedAction
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=planned_action）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: l4_recursive_cognition_memory
+  python_path: common.L4_1_models.cognitive.recursive_cognition_memory
+  class_name: L4RecursiveCognitionMemory
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=l4_recursive_cognition_memory）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: goal
+  python_path: common.L4_1_models.cognitive.self_model
+  class_name: Goal
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=goal）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: exploration_engine
+  python_path: common.L4_1_models.cognitive.anti.filter.bubble
+  class_name: ExplorationEngine
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=exploration_engine）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: morph_target
+  python_path: common.L4_1_models.cognitive.avatar.morph
+  class_name: MorphTarget
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=morph_target）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: hardened_concept
+  python_path: common.L4_1_models.cognitive.concept.hardening
+  class_name: HardenedConcept
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=hardened_concept）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: consciousness_gate_l452
+  python_path: common.L4_1_models.cognitive.consciousness_gateway.gate
+  class_name: ConsciousnessGateL452
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=consciousness_gate_l452）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: gateway_decision
+  python_path: common.L4_1_models.cognitive.consciousness_gateway.gateway
+  class_name: GatewayDecision
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=gateway_decision）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: cross_layer_router
+  python_path: common.L4_1_models.cognitive.cross.layer.integrator
+  class_name: CrossLayerRouter
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=cross_layer_router）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: base_encoder_learning
+  python_path: common.L4_1_models.cognitive.deep.learning.engine
+  class_name: BaseEncoderLearning
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=base_encoder_learning）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: thought_step
+  python_path: common.L4_1_models.cognitive.deep.thinking.llm_enhanced
+  class_name: ThoughtStep
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=thought_step）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: viseme_frame
+  python_path: common.L4_1_models.cognitive.digital.human.lip.sync.mapper
+  class_name: VisemeFrame
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=viseme_frame）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: mesh_deformation_params
+  python_path: common.L4_1_models.cognitive.digital.human.presentation.adapter
+  class_name: MeshDeformationParams
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=mesh_deformation_params）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: work_space_message
+  python_path: common.L4_1_models.cognitive.dual.agent.workspace
+  class_name: WorkSpaceMessage
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=work_space_message）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: dynamic_embedding
+  python_path: common.L4_1_models.cognitive.embedding.dynamic
+  class_name: DynamicEmbedding
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=dynamic_embedding）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: enhanced_autonomous_evaluation_system
+  python_path: common.L4_1_models.cognitive.enhanced.autonomous.evaluation.system
+  class_name: EnhancedAutonomousEvaluationSystem
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=enhanced_autonomous_evaluation_system）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: frequency_memory_unit
+  python_path: common.L4_1_models.cognitive.frequency.memory.system
+  class_name: FrequencyMemoryUnit
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=frequency_memory_unit）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: executable_instruction
+  python_path: common.L4_1_models.cognitive.intent.parser
+  class_name: ExecutableInstruction
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=executable_instruction）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: intent_entity
+  python_path: common.L4_1_models.cognitive.intent.trace
+  class_name: IntentEntity
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=intent_entity）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: energy_based_model
+  python_path: common.L4_1_models.cognitive.jepa.world_model.energy_model
+  class_name: EnergyBasedModel
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=energy_based_model）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: jepa_dynamics_predictor
+  python_path: common.L4_1_models.cognitive.jepa.world_model.jepa_predictor
+  class_name: JEPADynamicsPredictor
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=jepa_dynamics_predictor）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: jepa_energy_model
+  python_path: common.L4_1_models.cognitive.jepa.world_model.hierarchical.world.energy_model
+  class_name: JEPAEnergyModel
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=jepa_energy_model）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: hierarchical_jepa_world_model
+  python_path: common.L4_1_models.cognitive.jepa.world_model.hierarchical.world.model
+  class_name: HierarchicalJEPAWorldModel
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=hierarchical_jepa_world_model）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: parsed_action
+  python_path: common.L4_1_models.cognitive.language.to.action.decoder
+  class_name: ParsedAction
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=parsed_action）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: experience_trace
+  python_path: common.L4_1_models.cognitive.learner.experience
+  class_name: ExperienceTrace
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=experience_trace）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: moss_tts_pre_trained_model
+  python_path: common.L4_1_models.cognitive.moss_tts.architecture
+  class_name: MossTTSPreTrainedModel
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=moss_tts_pre_trained_model）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: moss_tts_output_with_past
+  python_path: common.L4_1_models.cognitive.moss_tts.types
+  class_name: MossTTSOutputWithPast
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=moss_tts_output_with_past）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: agent
+  python_path: common.L4_1_models.cognitive.multi.agent.coordinator
+  class_name: Agent
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=agent）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: cognitive_nl_decoder
+  python_path: common.L4_1_models.cognitive.natural.language.decoder
+  class_name: CognitiveNLDecoder
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=cognitive_nl_decoder）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: user_intent_profile
+  python_path: common.L4_1_models.cognitive.online.intent.learner
+  class_name: UserIntentProfile
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=user_intent_profile）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: model_fusion
+  python_path: common.L4_1_models.cognitive.optimization.model_fusion
+  class_name: ModelFusion
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=model_fusion）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: convergence_report
+  python_path: common.L4_1_models.cognitive.painting.convergence.monitor
+  class_name: ConvergenceReport
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=convergence_report）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: permission
+  python_path: common.L4_1_models.cognitive.protocol.permission_system
+  class_name: Permission
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=permission）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: consciousness_trigger
+  python_path: common.L4_1_models.cognitive.recursive.self.improver
+  class_name: ConsciousnessTrigger
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=consciousness_trigger）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: sparse_index
+  python_path: common.L4_1_models.cognitive.retrieval.hybrid_retriever
+  class_name: SparseIndex
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=sparse_index）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: clarity_report
+  python_path: common.L4_1_models.cognitive.state.optimizer
+  class_name: ClarityReport
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=clarity_report）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: strip_conv_descriptor
+  python_path: common.L4_1_models.cognitive.strip.conv.layer
+  class_name: StripConvDescriptor
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=strip_conv_descriptor）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: l4_two_ends_drawing_env
+  python_path: common.L4_1_models.cognitive.two.ends.alignment
+  class_name: L4TwoEndsDrawingEnv
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=l4_two_ends_drawing_env）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: unified_vision_system
+  python_path: common.L4_1_models.cognitive.unified.vision.system
+  class_name: UnifiedVisionSystem
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=unified_vision_system）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: dynamic_connection_layer
+  python_path: common.L4_1_models.cognitive.vla.core
+  class_name: DynamicConnectionLayer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=dynamic_connection_layer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: frequency_fluctuation_decoder
+  python_path: common.L4_1_models.cognitive.wave.frequency_fluctuation
+  class_name: FrequencyFluctuationDecoder
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=frequency_fluctuation_decoder）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: wavefront_snapshot
+  python_path: common.L4_1_models.cognitive.wave.cortical.traveling.belt
+  class_name: WavefrontSnapshot
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=wavefront_snapshot）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: workflow_success_record
+  python_path: common.L4_1_models.cognitive.workflow.self.optimization
+  class_name: WorkflowSuccessRecord
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=workflow_success_record）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

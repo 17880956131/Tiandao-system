@@ -1,0 +1,40 @@
+_meta:
+  shard: '148'
+  key: common.L5_2_services.consciousness
+  page:
+  total: 3
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: consciousness_meme
+  python_path: common.L5_2_services.consciousness.meme_bridge
+  class_name: ConsciousnessMeme
+  module_type: submodule
+  description: ConsciousnessMeme 模块
+  layer: 5
+  aliases:
+  - ConsciousnessMeme
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: consciousness_meme_pool
+  python_path: common.L5_2_services.consciousness.meme_bridge
+  class_name: ConsciousnessMemePool
+  module_type: submodule
+  description: ConsciousnessMemePool 模块
+  layer: 5
+  aliases:
+  - ConsciousnessMemePool
+  brain_region: consciousness
+  auto_registered: true
+  status: infra_sink
+- module_id: consciousness_meme_orchestrator
+  python_path: common.L5_2_services.consciousness.meme_bridge
+  class_name: ConsciousnessMemeOrchestrator
+  module_type: submodule
+  description: ConsciousnessMemeOrchestrator 模块
+  layer: 5
+  aliases:
+  - ConsciousnessMemeOrchestrator
+  brain_region: consciousness
+  auto_registered: true
+  status: deprecated  # [P904] 边缘自我改进机制冻结：意识模因桥无外部消费方（get_consciousness_meme_orch 仅自身引用），被统一训练图替代（规则V/P750），配置级停止消费，代码保留

@@ -1,0 +1,29 @@
+_meta:
+  shard: '053'
+  key: common.L2_0_tools.communication
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.communication.networking.oss_connector
+  python_path: common.L2_0_tools.communication.networking.oss_connector
+  module_type: submodule
+  description: oss connector 模块
+  parent_id: tiandao.L2_0_tools.communication
+  brain_region: association
+  class_name: oss_connector
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.communication.networking.oss_connector
+  status: infra_sink
+- module_id: common.L2_0_tools.communication.networking.tunnel_manager
+  python_path: common.L2_0_tools.communication.networking.tunnel_manager
+  module_type: submodule
+  description: tunnel manager 模块
+  parent_id: tiandao.L2_0_tools.communication
+  brain_region: association
+  class_name: tunnel_manager
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.communication.networking.tunnel_manager
+  status: infra_sink

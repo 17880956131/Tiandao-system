@@ -1,0 +1,108 @@
+_meta:
+  shard: 009
+  key: common.L5_0_core.core
+  page:
+  total: 9
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L5_0_core.memory.hall.layer
+  python_path: common.L5_0_core.memory.hall.layer
+  module_type: submodule
+  description: 记忆走廊层 - Hall类型(决策/偏好/里程碑)+AAAK 30x压缩+L0-L3四层记忆栈
+  parent_id: tiandao.L5_0_core
+  brain_region: memory
+  class_name: memory_hall_layer
+  layer: 5
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.communication.networking.cross.wing.tunnel
+  python_path: common.L2_0_tools.communication.networking.cross.wing.tunnel
+  module_type: submodule
+  description: 跨翼隧道 - Wing间自动发现+双向隧道+跨翼检索+重用性分析
+  parent_id: tiandao.L5_0_core
+  brain_region: association
+  class_name: cross_wing_tunnel
+  layer: 5
+  deprecated: true
+  status: infra_sink
+- module_id: common.L5_2_services.search.intent.router
+  python_path: common.L5_2_services.search.intent.router
+  module_type: submodule
+  description: 搜索意图路由器 - 23域多层正则匹配+TF-IDF评分+跨域重排
+  parent_id: tiandao.L5_0_core
+  brain_region: association
+  class_name: search_intent_router
+  layer: 5
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.cognitive.pe_field.pe.field.cognitive.adapter
+  python_path: common.L4_0_engines.cognitive.pe_field.pe.field.cognitive.adapter
+  module_type: submodule
+  description: PE-Field认知矩阵适配器 - 离散t→连续time_t编码+固定网格→连续(x,y)编码
+  parent_id: tiandao.L5_0_core
+  brain_region: cognitive
+  class_name: pe_field_cognitive_adapter
+  layer: 5
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.research.spatialclaw.kernel
+  python_path: common.L4_0_engines.research.spatialclaw.kernel
+  module_type: submodule
+  description: SpatialClaw感知内核 - 14原语预加载+有状态内核+命名空间变量共享
+  parent_id: tiandao.L5_0_core
+  brain_region: parietal
+  class_name: spatialclaw_kernel
+  layer: 5
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.research.spatialclaw.agent
+  python_path: common.L4_0_engines.research.spatialclaw.agent
+  module_type: submodule
+  description: SpatialClaw智能体 - Code-as-Action+5推理策略+59.9%基准
+  parent_id: tiandao.L5_0_core
+  brain_region: parietal
+  class_name: spatialclaw_agent
+  layer: 5
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.research.waves.wave.priority.scheduler
+  python_path: common.L4_0_engines.research.waves.wave.priority.scheduler
+  module_type: submodule
+  description: 行波优先级调度器 - 对标PNAS行波,θ前向→CRITICAL(认知/神经/空间),β后向→HIGH(知识图谱),优先级队列+TTL+重试
+  parent_id: tiandao.L5_0_core
+  brain_region: association
+  class_name: wave_priority_scheduler
+  layer: 5
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.command.frontback.command.bus
+  python_path: common.L4_0_engines.infra.command.frontback.command.bus
+  module_type: submodule
+  description: 前馈/反馈指令通道 - 论文设计灵感(θ前馈visual→action,β反馈action→visual),双通道通信+SpatialClaw桥+TLL
+  parent_id: tiandao.L5_0_core
+  brain_region: association
+  class_name: frontback_command_bus
+  layer: 5
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.knowledge.graph.kg.verify.bridge
+  python_path: common.L4_0_engines.knowledge.graph.kg.verify.bridge
+  module_type: submodule
+  description: KG验证集成桥—ownthink KG→三线验证4线注入(事实/编码/信号/编排器)+运行时查询API(query_kg_facts/query_kg_triples/get_training_signals)
+  parent_id: tiandao.L5_0_core
+  brain_region: association
+  class_name: kg_verify_bridge
+  layer: 5
+  deprecated: true
+  status: pending_assembly
+- module_id: prototype_convergence
+  python_path: common.L5_0_core.prototype_convergence
+  class_name: L5PrototypeConvergenceTracker
+  module_type: submodule
+  description: L5PrototypeConvergenceTracker 模块（[P595] variant-of：同 id 双注册——006 分片 common.L4_1_models.cognitive.concept.hardening.PrototypeConvergence 为主实现；本条目为 L5 追踪器变体，resolve 实证两文件均存在）
+  status: variant-of
+  layer: 5
+  aliases:
+  - L5PrototypeConvergenceTracker
+  brain_region: unknown
+  auto_registered: true

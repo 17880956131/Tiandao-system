@@ -1,0 +1,87 @@
+MIT License
+
+Copyright (c) 2025 Tiandao System
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## 附加声明：模型独立演化与外部参考合规说明
+
+### 一、核心定位
+
+本软件（"Tiandao System" / 天道系统）是一个**实时自学习的自主AI架构**。
+其模型权重和认知能力**不是**通过对任何其他模型的"蒸馏"、"套壳"或"复制"
+获得的，而是通过以下机制在运行环境中独立演化生成：
+
+1.  **实时交互学习**：SNN（脉冲神经网络）+ STDP（脉冲时序依赖可塑性）
+    在线学习机制，从用户交互和环境反馈中持续获取知识。
+2.  **认知矩阵自演化**：多模态认知矩阵通过世界建模、概念固化、液态桥接
+    等内部机制自我组织和优化。
+3.  **遗传算法搜索**：通过交叉、变异、适应度评估的结构化进化搜索，
+    发现更优的网络架构和超参数组合。
+4.  **经验回放巩固**：多层次记忆系统（工作记忆→情景记忆→程序记忆）
+    对经验进行重放和巩固。
+
+### 二、对外部开源模型的参考使用
+
+本项目可能**可选地**引用以下开源模型作为冷启动的参考初始化源（默认关闭，
+需用户手动启用）：
+
+-   仅提取**元信息和统计量**（模型架构配置、词表结构、嵌入维度、
+    权重均值/方差等分布统计），不提取完整权重作为推理依赖。
+-   提取的参考信息仅用于加速早期训练收敛，系统的最终能力完全来自
+    上述自主演化机制，而非对任何特定模型的模仿。
+-   所有可能引用的开源模型、其许可证和使用方式已在项目根目录的
+    `PRETRAINED_MODELS.md` 中完整记录。
+
+### 三、不依赖声明
+
+-   **不调用**任何闭源商业模型 API（如 ChatGPT、Claude、Gemini）
+    进行推理或用作训练信号。
+-   **不包含**任何第三方预训练模型的完整权重文件（.bin / .pth /
+    .safetensors）作为发布内容。
+-   **不以**任何模型的"替代品"或"克隆"身份进行分发或营销。
+
+### 四、许可证合规
+
+本项目自身采用 **MIT License** 进行分发。对引用的外部开源模型：
+
+-   仅使用采用宽松许可证（MIT、Apache 2.0、BSD-3-Clause、
+    Llama Community License 等）的模型。
+-   明确避开采用强传染性许可证（如 GPL 系列）的模型，
+    除非本项目的最终发布也相应地采用相同许可证。
+-   不使用任何禁止将输出用于训练竞品的闭源模型 API。
+
+### 五、法律风险隔离
+
+本架构的设计天然规避了当前 AI 法律争议中的主要风险：
+
+| 风险类型 | 本项目的状态 |
+|----------|-------------|
+| 著作权侵权 | 模型权重由实时交互学习演化生成，非复制他人作品 |
+| 服务条款违规 | 不依赖闭源 API 输出进行训练 |
+| 不正当竞争 | 非"搭便车"式蒸馏，核心技术为自主创新 |
+| 许可证传染 | 仅引用宽松许可证模型，独立 MIT 分发 |
+
+### 六、补充说明
+
+本声明不构成正式法律意见。如对本项目的合规性有疑问，
+请参阅 `PRETRAINED_MODELS.md` 获取完整的溯源记录，
+或咨询专业的开源法律顾问。

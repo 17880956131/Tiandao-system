@@ -1,0 +1,45 @@
+# 第三方模型 bridge 注册（P415 T1 补齐，2026-09-29）
+# ================================================
+# 统一接入：bridge 模式外部权重（老师模型）→ 全脑特征投影（参数扩散入口）
+# 模型树：configs/model/language_model_tree.yaml（12 模型 bridge_class 指向本组类）
+
+third_party_bridges:
+  yolo_detection_bridge:
+    file: "src/common/L4_1_models/vision/bridges/yolo_bridge.py"
+    class: "YoloDetectionBridge"
+    provides: ["yolo_detection_bridge", "external_vision_detection"]
+    requires: []
+    brain_region: visual_cortex
+    status: active
+    description: "ultralytics YOLO 外部权重 → 全脑视觉认知矩阵（detect/features/to_brain）"
+    created: "2026-09-29"
+
+  stable_diffusion_bridge:
+    file: "src/common/L4_1_models/vision/generative/sd_bridge.py"
+    class: "StableDiffusionBridge"
+    provides: ["stable_diffusion_bridge", "external_image_generation"]
+    requires: []
+    brain_region: visual_cortex
+    status: active
+    description: "diffusers SD v1.5 外部权重 → 全脑视觉认知矩阵（text2img/encode_text/to_brain）"
+    created: "2026-09-29"
+
+  piper_tts_bridge:
+    file: "src/common/L4_1_models/audio/tts/piper_bridge.py"
+    class: "PiperTTSBridge"
+    provides: ["piper_tts_bridge", "external_tts"]
+    requires: []
+    brain_region: auditory_cortex
+    status: active
+    description: "piper-tts 外部权重 → 全脑听觉认知矩阵（synthesize/audio_to_brain）"
+    created: "2026-09-29"
+
+  embedding_bridge:
+    file: "src/common/L4_0_engines/language/embedding/embedding_bridge.py"
+    class: "EmbeddingBridge"
+    provides: ["embedding_bridge", "external_semantic_embedding"]
+    requires: []
+    brain_region: language
+    status: active
+    description: "EmbeddingGemma-300m GGUF 外部权重 → 全脑语义认知矩阵（embed/embed_token_ids/to_brain）"
+    created: "2026-09-29"

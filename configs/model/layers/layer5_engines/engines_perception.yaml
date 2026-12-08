@@ -1,0 +1,404 @@
+description: engines层的perception功能域
+domain: perception
+module_count: 25
+modules:
+  ancps_engine:
+    dependencies: []
+    description: ANCPS自相关归一化互功率谱 - 对标朱亮亮天才突破,相位噪声免疫配准+任意相似匹配通用化
+    enabled: true
+    exports:
+    - ANCPSEngine
+    layer: vision
+    module_id: tiandao.L4_0_engines.vision.ancps_engine
+    order: 0
+    pipeline: models
+    python_path: common.L4_0_engines.vision.registration.ancps_engine
+  annotation_renderer:
+    dependencies: []
+    description: 标注渲染器 - 对标Supervision BoxAnnotator/TraceAnnotator/LabelAnnotator,HSV颜色映射+Bresenham线条+5x3像素字体+HUD叠加
+    enabled: true
+    exports:
+    - AnnotationRenderer
+    - BoxAnnotator
+    - TraceAnnotator
+    - LabelAnnotator
+    - ColorMapper
+    input_from: ancps_engine:output
+    layer: vision
+    module_id: tiandao.L4_0_engines.vision.annotation_renderer
+    order: 1
+    pipeline: models
+    python_path: common.L4_0_engines.vision.registration.annotation_renderer
+  block_guided_optical_flow:
+    dependencies: []
+    description: 色块引导光流(色块作为注意力机制,不取代光流场) - BlockSegmenter(grid/SLIC超像素生成色块)+AttentionWeighter(w=α运动+β颜色+γ认知+δ纹理显著性)+SparseBlockFlowComputer(单次LK批量调用+色块边界8点→topK筛选+仅注意力>阈值的活跃块)+GuidedFilterInterpolator(稀疏位移→IDW逆距离加权→高斯平滑稠密光流)+BlockGuidedOpticalFlow(统一入口+compute/fuse_with_dense+attention_map+perf_summary)
+    enabled: true
+    exports:
+    - ColorBlock
+    - BlockSegmenter
+    - AttentionWeighter
+    - SparseBlockFlowComputer
+    - GuidedFilterInterpolator
+    - BlockGuidedOpticalFlow
+    - demo_block_guided_flow
+    init_args:
+      attention_threshold: 0.12
+      n_grid: 8
+    input_from: autonomous_safety_protocol:output
+    layer: core
+    module_id: _UNAVAILABLE_block_guided_optical_flow
+    order: 12
+    pipeline: services
+    python_path: _UNAVAILABLE_block_guided_optical_flow
+  camera_eye:
+    dependencies: []
+    description: 摄像头驱动模块—CAMERA_EYE单例摄像头接口
+    enabled: true
+    exports:
+    - CAMERA_EYE
+    input_from: block_guided_optical_flow:output
+    layer: core
+    module_id: tiandao.L4_0_engines.vision.camera_eye
+    order: 13
+    pipeline: services
+    python_path: common.L4_0_engines.vision.sources.camera_eye
+  chinese_multimodal_encoder:
+    dependencies:
+    - prototype_convergence
+    - wave_monitor
+    - concept_label_bridge
+    description: '中文多模态语义编码: 音(Audio)+形(Glyph)+意(Semantic)+象形(Pictographic)四模态→认知波值+跨模态对齐'
+    enabled: true
+    exports:
+    - ChineseSemanticFusion
+    - AudioSemanticEncoder
+    - GlyphSemanticEncoder
+    - SemanticConceptEncoder
+    - ChineseMultimodalAligner
+    - AlignmentResult
+    - MultimodalConceptResult
+    layer: core
+    module_id: common.L4_0_engines.language.chinese.semantic.fusion
+    order: 15
+    pipeline: services
+    python_path: common.L4_0_engines.language.chinese.semantic.fusion
+  color_block_universe:
+    dependencies: []
+    description: 四坐标色块世界模型(7大应用统一) - ColorBlock(x/y/w/h+RGB+u/v→9浮点36B)+BlockCognitiveMapper(色块label_hash→entity_idx→认知矩阵EMA注入256entitySlider)+ColorBlockPhysics(牛顿力学重力+弹性碰撞+边界反弹+能量衰减)+ColorBlockDDIMBridge(色块→渲染帧+光流场+DDIM去噪→下一帧)+BlockVideoCodec(binary协议11float44B编码/解码+运动插值重建中间帧)+ColorBlockUniverse(spawn_grid/spawn_image→step物理+认知+DDIM→dashboard+分布式同步)
+    enabled: true
+    exports:
+    - ColorBlock
+    - BlockCognitiveMapper
+    - ColorBlockPhysics
+    - ColorBlockDDIMBridge
+    - BlockVideoCodec
+    - ColorBlockUniverse
+    - create_color_block_universe
+    - demo_color_block_universe
+    init_args:
+      entity_dim: 256
+      grid_cells: 8
+      render_h: 256
+      render_w: 256
+    input_from: wave_monitor:output
+    layer: core
+    module_id: _UNAVAILABLE_color_block_universe
+    order: 22
+    pipeline: services
+    python_path: _UNAVAILABLE_color_block_universe
+  continuous_video_understanding:
+    dependencies: []
+    description: 持续视频理解管道 — CNN特征提取(MobileNetV2 1280维)+光流编码(Farneback/RAFT)+LSTM时序建模(16帧序列)+HilbertConsciousnessSpace意识空间排列,
+      支持30FPS实时处理, GPU加速
+    enabled: true
+    exports:
+    - ContinuousVideoUnderstanding
+    - VideoUnderstandingConfig
+    - OpticalFlowEngine
+    - TemporalModel
+    init_priority: 8
+    input_from: consciousness_daemon:output
+    layer: core
+    module_id: common.L3_0_base.vision_core.continuous.video.understanding
+    order: 1
+    pipeline: consciousness
+    python_path: common.L3_0_base.vision_core.continuous.video.understanding
+  cyclic_shift_matrix:
+    dependencies: []
+    description: 循环移位矩阵(CSM) - 对标图像配准矩阵学派,任意亚像元精度平移(FFT移位定理),2D图像+批量支持
+    enabled: true
+    exports:
+    - CyclicShiftMatrix
+    input_from: cross_wing_tunnel:output
+    layer: vision
+    module_id: common.L4_0_engines.vision.cyclic.shift.matrix
+    order: 9
+    pipeline: models
+    python_path: common.L4_0_engines.vision.cyclic.shift.matrix
+  elongated_object_scene_scheduler:
+    dependencies: []
+    description: 细长目标场景调度器 - 天眼联动,窗宽比分析(mean/median/P95/elongated_pct)+9阈值触发(≥15%细长+≥2.0mean_AR+≥4.0P95),滞回开关+冷却+加权NMS融合(YOLO+Strip)+自适应fusion权重
+    enabled: true
+    exports:
+    - ElongatedObjectSceneScheduler
+    - SceneProfile
+    - SchedulerDecision
+    imports:
+    - strip_rcnn_plugin
+    input_from: duix_api_client:output
+    layer: core
+    module_id: common.L3_0_base.vision_core.elongated.object.scene.scheduler
+    order: 999
+    pipeline: default
+    python_path: common.L3_0_base.vision_core.elongated.object.scene.scheduler
+  face_analyzer:
+    dependencies: []
+    description: 人脸分析器 - 468关键点检测(mediapipe)+表情识别+头部姿态+EAR/MAR,优先mediapipe回退opencv
+    enabled: true
+    exports:
+    - FaceAnalyzer
+    - FaceResult
+    input_from: experiment_logger:output
+    layer: vision
+    module_id: tiandao.L4_0_engines.vision.face_analyzer
+    order: 14
+    pipeline: models
+    python_path: common.L4_0_engines.vision.tracking.face_analyzer
+  grid_color_dynamics:
+    dependencies: []
+    description: 网格色块颜色动力学(8x8→4坐标x/y/hue/sat+8维RGB+3层演化平流(运动保色)/扩散(Laplace∇²)/振荡(乘性sin)+时空叠加(α混合black+white→grey)+全局重叠检测+4坐标导出+从光流/图像初始化)
+    enabled: true
+    exports:
+    - GridColorDynamics
+    - ColorBlockState
+    - EvolutionConfig
+    - create_color_dynamics
+    - demo_black_white_superposition
+    input_from: global_compute_network:output
+    layer: core
+    module_id: common.L4_0_engines.vision.grid_color.grid.color.dynamics
+    order: 26
+    pipeline: perception
+    python_path: common.L4_0_engines.vision.grid_color.grid.color.dynamics
+  model_evaluator:
+    dependencies: []
+    description: 模型评估器 - 对标Supervision mAP/ConfusionMatrix,COCO 101点AP+逐类P/R/F1+混淆矩阵+KG认知注入
+    enabled: true
+    exports:
+    - ModelEvaluator
+    - EvaluationResult
+    input_from: memory_hall_layer:output
+    layer: vision
+    module_id: tiandao.L4_0_engines.vision.model_evaluator
+    order: 26
+    pipeline: models
+    python_path: common.L4_0_engines.vision.tracking.model_evaluator
+  polygon_zone_gate:
+    dependencies: []
+    description: 多边形区域注意力门控 - 对标Supervision sv.PolygonZone,射线法+进入/离开/停留检测+attention_gate联动+ZoneManager多区域
+    enabled: true
+    exports:
+    - PolygonZoneGate
+    - ZoneManager
+    - ZoneEvent
+    - ZoneEventType
+    - AttentionMode
+    input_from: pipeline_frequency_adapter:output
+    layer: vision
+    module_id: common.L4_0_engines.vision.polygon.zone.gate
+    order: 43
+    pipeline: models
+    python_path: common.L4_0_engines.vision.polygon.zone.gate
+  strip_rcnn_detector_adapter:
+    dependencies: []
+    description: Strip R-CNN检测适配器 - 对标Strip R-CNN,解耦检测头(分类+定位条带)+StripNet骨干(Tiny/Small)+旋转NMS+15类遥感目标(DOTA/HRSC2016/FAIR1M)+长宽比分布统计+SpatialClaw集成
+    enabled: true
+    exports:
+    - StripRCNDetectorAdapter
+    - OrientedDetectionBox
+    - DetectionResult
+    imports:
+    - strip_conv_layer
+    input_from: strip_detection_kg_mapper:output
+    layer: core
+    module_id: common.L4_0_engines.vision.algorithms.strip.rcnn.detector_adapter
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.vision.algorithms.strip.rcnn.detector_adapter
+  subpixel_registration:
+    dependencies: []
+    description: 亚像元配准管道 - CSM+ANCPS+非匹配区域抑制完整闭环,支持多帧超分+多模态配准
+    enabled: true
+    exports:
+    - SubPixelRegistration
+    - NonMatchingSuppressor
+    input_from: spacetime_aligner:output
+    layer: vision
+    module_id: tiandao.L4_0_engines.vision.subpixel_registration
+    order: 56
+    pipeline: models
+    python_path: common.L4_0_engines.vision.registration.subpixel_registration
+  supervision_adapter:
+    dependencies: []
+    description: 统一检测格式适配器 - 对标Supervision sv.Detections,5种格式(YOLO/Detector/Result/Object/Dict)互转+NMS+过滤+IOU
+    enabled: true
+    exports:
+    - Detections
+    input_from: subpixel_registration:output
+    layer: vision
+    module_id: tiandao.L4_0_engines.vision.supervision_adapter
+    order: 57
+    pipeline: models
+    python_path: common.L4_0_engines.vision.video.supervision_adapter
+  tiandao.L5_0_core.block_guided_optical_flow:
+    dependencies: []
+    description: BlockSegmenter+ColorBlock+AttentionWeighter 等6个类 导出:ColorBlock,BlockSegmenter,AttentionWeighter,SparseBlockFlowComputer,GuidedFilterInterpolator
+    enabled: true
+    exports:
+    - ColorBlock
+    - BlockSegmenter
+    - AttentionWeighter
+    - SparseBlockFlowComputer
+    - GuidedFilterInterpolator
+    - BlockGuidedOpticalFlow
+    - demo_block_guided_flow
+    input_from: tiandao.L5_0_core.autonomous_safety_protocol:output
+    layer: core
+    module_id: _UNAVAILABLE_block_guided_optical_flow
+    order: 7
+    pipeline: security
+    python_path: _UNAVAILABLE_block_guided_optical_flow
+  tiandao.L5_0_core.color_block_universe:
+    dependencies:
+    - tiandao.L5_0_core.local_diffusion_engine
+    description: ColorBlock+BlockCognitiveMapper+ColorBlockPhysics 等6个类 导出:ColorBlock,BlockCognitiveMapper,ColorBlockPhysics,ColorBlockDDIMBridge,BlockVideoCodec
+    enabled: true
+    exports:
+    - ColorBlock
+    - BlockCognitiveMapper
+    - ColorBlockPhysics
+    - ColorBlockDDIMBridge
+    - BlockVideoCodec
+    - ColorBlockUniverse
+    - create_color_block_universe
+    - demo_color_block_universe
+    layer: core
+    module_id: _UNAVAILABLE_color_block_universe
+    order: 24
+    pipeline: security
+    python_path: _UNAVAILABLE_color_block_universe
+  tiandao.L5_0_core.camera_eye:
+    dependencies:
+    - tiandao.L5_0_core.yolo_vision_chain
+    - tiandao.L5_1_system.tiandao_system
+    description: CameraEye
+    enabled: true
+    exports: []
+    layer: core
+    module_id: tiandao.L4_0_engines.vision.camera_eye
+    order: 8
+    pipeline: security
+    python_path: common.L4_0_engines.vision.sources.camera_eye
+  tiandao.L5_0_core.chinese_multimodal_encoder:
+    dependencies: []
+    description: AudioSemanticEncoder+GlyphFeatures+GlyphSemanticEncoder 等9个类
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.camera_eye:output
+    layer: core
+    module_id: common.L4_0_engines.language.chinese.semantic.fusion
+    order: 9
+    pipeline: security
+    python_path: common.L4_0_engines.language.chinese.semantic.fusion
+  tianlao_dream_bridge:
+    dependencies: []
+    description: 天牢梦境桥 - 天牢经验池→梦境管道3阶段整合(Light/REM/Deep+现实锚定+创造力加噪)+SLEEP.md调度器(cron/force)+可视化日志(phase/type/emotion/severity)+sleep_report.md报表
+    enabled: true
+    exports:
+    - TianlaoDreamBridge
+    - DreamScheduleEntry
+    - DreamVisualLog
+    imports:
+    - dream_consolidation_pipeline
+    - dream_reality_anchoring
+    - dream_creativity_booster
+    - dream_diary_generator
+    input_from: tiangong_ponytail_filter:output
+    layer: core
+    module_id: common.L4_0_engines.vision.algorithms.isolation_layer.dream.bridge
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.vision.algorithms.isolation_layer.dream.bridge
+  video_pipeline:
+    dependencies: []
+    description: 视频流水线 - 对标Supervision VideoSource/VideoSink,帧迭代器+Numpy存储+实时FPS计时+检测→追踪→标注→输出全管道
+    enabled: true
+    exports:
+    - VideoPipeline
+    - VideoSource
+    - VideoSink
+    - VideoInfo
+    input_from: unified_search_adapter:output
+    layer: vision
+    module_id: common.L4_0_engines.vision.video.pipeline
+    order: 68
+    pipeline: models
+    python_path: common.L4_0_engines.vision.video.pipeline
+  visual_cognitive_closed_loop:
+    dependencies: []
+    description: 视觉→认知闭环自适应学习 - TriSourceAligner(视觉HSV颜色提取+KG实体链接+Web联网查询:三源嵌入融合)+DiscrepancyDetector(物理观测vs内部知识差异检测:ATTRIBUTE_MISMATCH/KG_OUTDATED/NEW_CONCEPT/VISUAL_ERROR/WEB_CONFLICT五类)+AdaptiveCorrectionEngine(置信度衰减/新增三元组/创建实体/记录训练样本/融合权重自适应)+ClosedLoopVisualLearn(感知→对齐→差异→校正→认知更新完整闭环)
+    enabled: true
+    exports:
+    - TriSourceAligner
+    - DiscrepancyDetector
+    - AdaptiveCorrectionEngine
+    - ClosedLoopVisualLearn
+    - DiscrepancyType
+    - CorrectionAction
+    - AlignedSource
+    - Discrepancy
+    - ClosedLoopResult
+    - create_closed_loop
+    - demo_apple_scenario
+    input_from: visual_cognitive_bridge:output
+    layer: core
+    module_id: common.L4_0_engines.vision.cognitive.closed_loop
+    order: 15
+    pipeline: training
+    python_path: common.L4_0_engines.vision.cognitive.closed_loop
+  yolo_vision_chain:
+    dependencies: []
+    description: YOLO视觉检测链 - YOLODetectorBackend(ONNX/Torch/传统CV三后端推理:NMS+置信度过滤+自适应输入+特征提取)+YOLOVisionRenderer(bbox绘制+类别标签+置信度标注+中心点绘制)+CognitiveVisionBridge(检测→认知状态映射:awareness/attention/energy/coherence+注意模式social/indoor/outdoor/food/mixed)+YOLOVisionChain(三合一管道:detect→render→to_cognitive)
+    enabled: true
+    exports:
+    - YOLODetectorBackend
+    - YOLOVisionRenderer
+    - CognitiveVisionBridge
+    - YOLOVisionChain
+    - YOLODetection
+    - VisualCognitiveState
+    - create_yolo_chain
+    input_from: worldview_constructor:output
+    layer: core
+    module_id: common.L4_0_engines.vision.yolo.vision.chain
+    order: 20
+    pipeline: knowledge
+    python_path: common.L4_0_engines.vision.yolo.vision.chain
+  yolo_weight_manager:
+    dependencies: []
+    description: YOLO权重管理器 - 自动发现(data/models/yolo/weights/)+7种权重注册表(yolov8n/s/m+v10n/s+v11n/s)+自动选择最优(mAP优先级)+运行时切换+WSD权重叠加(多模型加权融合)+ultralytics自动下载+热更新(hotswap)+SHA256校验+模型缓存
+    enabled: true
+    exports:
+    - YOLOWeightManager
+    - WeightInfo
+    - KNOWN_WEIGHTS
+    - DEFAULT_WEIGHT_DIR
+    - get_yolo_manager
+    - get_yolo_model
+    - detect_with_best_yolo
+    input_from: yolo_vision_chain:output
+    layer: core
+    module_id: common.L4_0_engines.vision.yolo.weight.manager
+    order: 21
+    pipeline: knowledge
+    python_path: common.L4_0_engines.vision.yolo.weight.manager

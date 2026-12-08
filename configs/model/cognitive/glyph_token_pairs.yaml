@@ -1,0 +1,13 @@
+# 字形-词表指称配对采集配置（Phase 10-自主数据 P0-2）
+# 用户问题：文字字形识别与词表 Token 的对应怎么解决。
+# 本配置驱动：OCR 转译文本/联网检索文本 → 逐字符映射词表 id → 配对三元组落盘 jsonl，
+# 作为 RealtimeTrainingData 第 4 源（glyph）——字形-语言指称的文本级代理配对数据。
+# 范式：配置驱动 + 动态激活 + L8 降级（词表不可用→停用）+ L10（_simulated 标注）
+version: '1.0'
+description: 字形→词表 token 配对沉淀（指称链最后一环），进全模态实时训练数据源
+glyph_token_pairs:
+  enabled: true
+  pairs_path: data/cache/glyph_pairs.jsonl   # 配对落盘（可审计）
+  max_text_len: 200          # 单条配对文本限长（字符）
+  min_text_len: 2            # 短文本跳过（噪声过滤）
+  unk_id: 1                  # 词表外字符映射 id（对齐训练脚本 UNK=1）

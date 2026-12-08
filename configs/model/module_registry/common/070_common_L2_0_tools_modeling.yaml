@@ -1,0 +1,125 @@
+_meta:
+  shard: '070'
+  key: common.L2_0_tools.modeling
+  page:
+  total: 14
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.modeling.weights.weight_registry
+  python_path: common.L2_0_tools.modeling.weights.weight_registry
+  module_type: submodule
+  description: weight registry 模块
+  parent_id: tiandao.L2_0_tools.modeling_weights
+  brain_region: association
+  class_name: weight_registry
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.modeling_weights.weight_registry
+  status: infra_sink
+- module_id: common_L2_0_tools_modeling_checkpoint_manager
+  python_path: common.L2_0_tools.modeling.checkpoint.manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: manager
+  layer: 2
+- module_id: common_L2_0_tools_modeling_parameters_parameter_pass_manager
+  python_path: common.L2_0_tools.modeling.checkpoint.manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: manager
+  layer: 2
+- module_id: common_L2_0_tools_modeling_predictor_bridge
+  python_path: common.L2_0_tools.modeling.weights.integrations.bridge
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: bridge
+  layer: 2
+- module_id: common_L2_0_tools_modeling_weights_auto_loader_loader
+  python_path: common.L2_0_tools.modeling.weights.auto_loader.loader
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: loader
+  layer: 2
+- module_id: common_L2_0_tools_modeling_weights_core_exporter
+  python_path: common.L2_0_tools.modeling.weights.core.exporter
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: exporter
+  layer: 2
+- module_id: common_L2_0_tools_modeling_weights_core_loader
+  python_path: common.L2_0_tools.modeling.weights.core.loader
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: loader
+  layer: 2
+- module_id: common_L2_0_tools_modeling_weights_core_manager
+  python_path: common.L2_0_tools.modeling.weights.core.manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: manager
+  layer: 2
+- module_id: common_L2_0_tools_modeling_weights_integrations_bridge
+  python_path: common.L2_0_tools.modeling.weights.integrations.bridge
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: bridge
+  layer: 2
+- module_id: common_L2_0_tools_modeling_weights_synchronization_manager
+  python_path: common.L2_0_tools.modeling.weights.synchronization.manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: manager
+  layer: 2
+- module_id: common_L4_0_engines_evolution_continuous_bridge
+  python_path: common.L2_0_tools.modeling.weights.integrations.bridge
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: bridge
+  layer: 2
+- module_id: common_L4_0_engines_modeling_weights_manager
+  python_path: common.L2_0_tools.modeling.checkpoint.manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: manager
+  layer: 2
+- module_id: common_L5_2_services_weight_exporter
+  python_path: common.L2_0_tools.modeling.weights.core.exporter
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: exporter
+  layer: 2
+- module_id: spatio_temporal_loader
+  python_path: common.L2_0_tools.modeling.weights.spatiotemporal_loader
+  class_name: SpatioTemporalLoader
+  module_type: submodule
+  description: SpatioTemporalLoader 模块
+  layer: 2
+  aliases:
+  - SpatioTemporalLoader
+  brain_region: temporal
+  auto_registered: true
+  status: infra_sink

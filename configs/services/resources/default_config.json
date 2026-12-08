@@ -1,0 +1,145 @@
+{
+  "model": {
+    "embedding_dim": 256,
+    "max_capacity": 10000,
+    "n_components": 10,
+    "confidence_threshold": 0.7
+  },
+  "system": {
+    "feedback_history_maxlen": 1000,
+    "vector_path_maxlen": 100,
+    "working_memory_maxlen": 100,
+    "log_level": "INFO",
+    "training_interval": 60,
+    "evaluation_interval": 10
+  },
+  "training": {
+    "learning_rate": 0.001,
+    "batch_size": 32,
+    "epochs": 100,
+    "lr_scheduler": "exponential",
+    "decay_rate": 0.95,
+    "save_threshold": 100
+  },
+  "real_time_training": {
+    "enabled": true,
+    "model_type": "incremental_pca",
+    "model_params": {
+      "n_components": 8,
+      "batch_size": 32
+    }
+  },
+  "model_manager": {
+    "weights_dir": "data/weights",
+    "parameters_dir": "data/parameters",
+    "save_interval": 3600,
+    "max_models": 10,
+    "compress_enabled": true,
+    "validation_enabled": true
+  },
+  "monitor": {
+    "log_dir": "logs",
+    "metrics_history_size": 1000,
+    "plot_interval": 300,
+    "alert_thresholds": {
+      "accuracy_drop": 0.1,
+      "loss_spike": 2.0,
+      "training_time_threshold": 300
+    }
+  },
+  "data_manager": {
+    "base_dir": "data",
+    "batch_size": 32,
+    "max_queue_size": 1000,
+    "preprocessing_enabled": true
+  },
+  "data_collector": {
+    "sources": ["database", "file_system", "message_queue"],
+    "polling_interval": 5,
+    "max_retries": 3
+  },
+  "data_quality": {
+    "enabled": true,
+    "quality_threshold": 0.8,
+    "validation_rules": ["null_check", "range_check", "type_check"]
+  },
+  "paths": {
+    "resources_dir": "configs/resources",
+    "configs_dir": "configs",
+    "weights_dir": "data/weights",
+    "parameters_dir": "data/parameters",
+    "data_dir": "data",
+    "logs_dir": "logs",
+    "plots_dir": "logs/plots"
+  },
+  "distributed": {
+    "enabled": false,
+    "backend": "tcp",
+    "rank": 0,
+    "world_size": 1,
+    "master_addr": "localhost",
+    "master_port": 23456,
+    "gradient_accumulation": 1,
+    "resource_allocation": {
+      "gpu_enabled": true,
+      "cpu_cores_per_process": 4,
+      "memory_per_process_gb": 8
+    }
+  },
+  "efficient_training": {
+    "enabled": true,
+    "trainer_type": "efficient",
+    "model_type": "mlp",
+    "model_params": {
+      "input_dim": 128,
+      "hidden_dim": 256,
+      "output_dim": 10
+    },
+    "memory_optimizer": {
+      "gradient_checkpointing": true,
+      "mixed_precision": true,
+      "flash_attention": true
+    },
+    "training_strategy": {
+      "learning_rate": 1e-4,
+      "weight_decay": 0.01,
+      "gradient_clipping": 1.0,
+      "mixed_precision": true
+    },
+    "resource_manager": {
+      "device_preference": ["cuda", "cpu"],
+      "memory_threshold_gb": 4.0,
+      "batch_size_adjustment": true
+    }
+  },
+  "multimodal_feedback": {
+    "enabled": true,
+    "supported_types": ["text", "image", "screenshot", "audio", "video"],
+    "confidence_thresholds": {
+      "high": 0.8,
+      "medium": 0.6,
+      "low": 0.4
+    },
+    "step_matching": {
+      "weights": {
+        "text_similarity": 0.35,
+        "keyword_match": 0.25,
+        "sequence_proximity": 0.20,
+        "ui_similarity": 0.15,
+        "error_pattern_match": 0.05
+      }
+    },
+    "clarification": {
+      "max_questions": 3,
+      "timeout_seconds": 300
+    },
+    "ocr_service": {
+      "enabled": true,
+      "provider": "internal"
+    },
+    "speech_recognition": {
+      "enabled": true,
+      "language": "zh-CN"
+    }
+  }
+}

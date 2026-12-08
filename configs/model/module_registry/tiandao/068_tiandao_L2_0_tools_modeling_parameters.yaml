@@ -1,0 +1,17 @@
+_meta:
+  shard: 068
+  key: tiandao.L2_0_tools.modeling_parameters
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L4_0_engines.modeling.parameters.overlay.engine
+  python_path: common.L4_0_engines.modeling.parameters.overlay.engine
+  module_type: submodule
+  description: parameter overlay engine 模块
+  parent_id: tiandao.L2_0_tools.modeling_parameters
+  brain_region: association
+  class_name: parameter_overlay_engine
+  layer: 4
+  deprecated: true
+  status: pending_assembly

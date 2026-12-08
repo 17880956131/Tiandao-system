@@ -1,0 +1,49 @@
+# 感觉脉冲编码配置
+# 神经形态脉冲编码器参数化配置
+
+spike_encoding:
+  # 视觉脉冲编码
+  visual:
+    dim: 128
+    steps: 16
+    threshold: 1.0
+    decay: 0.85
+    # 脉冲发放模式
+    firing_mode: integrate_and_fire
+    # 不应期 (时间步数)
+    refractory_period: 0
+    
+  # 听觉脉冲编码
+  auditory:
+    dim: 64
+    steps: 32
+    threshold: 0.8
+    decay: 0.9
+    firing_mode: leaky_integrate_and_fire
+    refractory_period: 1
+    
+  # 触觉脉冲编码
+  touch:
+    dim: 32
+    steps: 8
+    threshold: 1.2
+    decay: 0.8
+    firing_mode: integrate_and_fire
+    refractory_period: 0
+    
+  # 本体感觉脉冲编码
+  proprioceptive:
+    dim: 48
+    steps: 12
+    threshold: 1.0
+    decay: 0.85
+    firing_mode: adaptive_threshold
+    
+  # 全局配置
+  global:
+    # 最大脉冲频率 (Hz)
+    max_firing_rate: 1000
+    # 静息电位
+    resting_potential: 0.0
+    # 重置电位
+    reset_potential: -0.1

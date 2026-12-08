@@ -1,0 +1,18 @@
+# 流式视觉检测配置（P579 检测流式化核心）
+# 把 YOLO 检测结果（类别+框+置信度序列）接入时序建模/意识空间，与光流/深度通道对齐，
+# 形成真流式语义分析。第三方 .pt 权重只当数据走推理/感知路径，不进训练循环（P211）。
+# 加载入口：config_router load_yaml_config("model_cognitive_streaming_vision_detection")（P327 自动扫描注册长名）
+streaming_vision_detection:
+  enabled: false               # 默认关 = 零回归（镜像 use_depth 模式）；true 时 PerceptionAdapter/StreamingDetectionChain 才接线
+  detector_weights: "yolo11n.pt"   # 从 data/models/yolo/weights/ 选择（path_canon 解析，P382）；文件缺失走诚实降级 cv_fallback 并标注
+  confidence_thresh: 0.4        # YOLO 检测置信度阈值
+  use_detection_semantics: true # 启用检测语义通道（DetectionSemanticEncoder 88 维 → 时序输入）
+  detection_dim: 88             # DetectionSemanticEncoder 固定输出维度（与冻结决策一致）
+  source_tag: true              # 是否携带来源标记（yolo:<weight> | cv_fallback | unavailable）
+
+  temporal_alignment:            # 时序对齐（与深度通道 P509 同构）
+    enabled: true                # 是否创建 ContinuousVideoUnderstanding 做时序缓冲/拼列对齐
+    sequence_length: 16          # 时序窗口长度（LSTM 展开步数）
+    feature_dim: 64              # CNN 特征维度（降级简单 CNN；真实权重接入时由编码器决定）
+    use_optical_flow: false       # 流式检测链默认不开光流（省算力；需要时由上层 CVU 配置开启）
+    use_depth: false             # 默认不开深度（P509 已在多源配置独立控制）

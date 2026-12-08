@@ -1,0 +1,41 @@
+# [ss_fix1 块5根断点] verified 标签回流训练集 + 两道硬闸门配置
+# 目标：AnnotationEngine 落盘到 verified/ 的标签被训练侧真实读取并进入训练集；
+# 路径走 config_router 路由 + path_canon.canonicalize，代码不硬编码目录。
+# 其余防偏差闸门（双教师一致性/概率标定/来源隔离）本轮仅留接口，status=interface_only 未落地。
+
+verified_label_bridge:
+  enabled: true
+
+  # verified 标注目录（相对项目根；canonicalize 解析）。
+  # 真实落盘格式：AnnotationPoint.to_dict() 单文件 JSON（见 engine_types.py）。
+  verified_dir: data/annotations/verified
+
+  # ── 硬闸门① 人工抽检比例 ──────────────────────────────────────────
+  # 按可配置比例对进入训练集的标签做真值核对抽样；确定性 seed 可复现。
+  sampling_gate:
+    enabled: true
+    ratio: 0.20          # 抽检比例 [0,1]；0=不抽检，1=全检
+    seed: 42
+    min_sample: 1        # 样本数不足时至少抽检条数（ratio 折算后向下取整兜底）
+
+  # ── 硬闸门② holdout 回归验证 ──────────────────────────────────────
+  # 固定留存集；回训后在留存集上对比指标，不达标拒绝采纳/回滚。
+  holdout_gate:
+    enabled: true
+    holdout_ratio: 0.20  # 留存集比例 [0,1]，确定性 seed 切分
+    seed: 42
+    metric: accuracy     # 留存集指标口径（当前干跑口径：标签级准确率）
+    min_improvement: 0.0 # 候选指标相对基线的最低提升；0.0 = 不得回归（允许持平）
+    reject_on_regression: true
+
+  # ── 其余防偏差闸门：本轮仅接口，未落地（interface_only）────────────
+  gates:
+    dual_teacher_consistency:
+      enabled: false
+      status: interface_only   # 待落地：多教师一致性投票门槛（当前 MultiTeacherManager.agreement_rate 简化 1.0）
+    probability_calibration:
+      enabled: false
+      status: interface_only   # 待落地：置信度概率标定（当前置信度来自检测器/启发式，未标定）
+    source_isolation:
+      enabled: false
+      status: interface_only   # 待落地：auto/human/self 来源隔离训练权重（provenance 归一已有，训练侧隔离未落地）

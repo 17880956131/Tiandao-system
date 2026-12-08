@@ -1,0 +1,30 @@
+# 天道系统 - sensory脑区训练/推理配置
+component:
+  module_id: lightweight_backbone_adapter
+  python_path: common.L4_1_models.sensory.backbone_adapter
+  class_name: LightweightBackboneAdapter
+  description: 轻量级视觉Backbone适配器（自研CNN+全局池化）
+  brain_region: sensory
+  trainable: true
+  trainable_component: true
+
+params:
+  feature_dim: 256
+  freeze_backbone: false
+
+wiring:
+  input_sources:
+    - camera_frames
+    - vision_input
+  output_targets:
+    - visual_features
+
+training:
+  loss_type: feature_consistency
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.2
+
+inference:
+  device: xpu
+  batch_size: 2

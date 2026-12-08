@@ -1,0 +1,76 @@
+_meta:
+  shard: 9
+  key: common.L4_0_engines.audio
+  page:
+  total: 1
+  source: P167 统一音频语音引擎专项方案（2026-09-03）
+modules:
+- module_id: common.L4_0_engines.audio.unified_audio_engine
+  python_path: common.L4_0_engines.audio.unified_audio_engine
+  module_type: service
+  description: 统一音频语音引擎 - 半双工状态机设计，统一管理麦克风输入和扬声器输出，解决TTS/STT多线程资源冲突问题。支持VAD语音活动检测、可插拔STT/TTS后端（faster-whisper、edge-tts、pyttsx3）、自动交互循环。同一时间只做一件事（听或说），避免sounddevice资源冲突导致崩溃。
+  parent_id: tiandao.L4_0_engines.audio
+  aliases:
+  - UnifiedAudioEngine
+  - unified_audio_engine
+  - 统一音频语音引擎
+  - 音频引擎
+  - tiandao.L4_0_engines.audio.unified_audio_engine
+  brain_region: sensory
+  class_name: UnifiedAudioEngine
+  layer: 4
+  trainable: false
+  config_class: AudioEngineConfig
+  features:
+  - 半双工状态机（IDLE → LISTENING → PROCESSING → SPEAKING → IDLE）
+  - 统一音频设备管理（单线程管理麦克风和扬声器，避免资源冲突）
+  - VAD语音活动检测（基于能量阈值，支持静音超时检测）
+  - 可插拔STT后端（faster-whisper、whisper、none）
+  - 可插拔TTS后端（edge-tts、pyttsx3、none）
+  - TTS持久化缓存（按文本hash命名，避免重复合成）
+  - 自动交互循环（录音 → STT识别 → 模型回调 → TTS播放）
+  - 事件回调机制（状态变化、语音开始/结束、STT结果、TTS开始/结束）
+  - 录音文件保存（调试用）
+  dependencies:
+  - sounddevice
+  - soundfile
+  - numpy
+  - faster-whisper (可选，STT后端)
+  - edge-tts (可选，TTS后端)
+  - pyttsx3 (可选，TTS后端)
+  default_config:
+    sample_rate: 16000
+    channels: 1
+    vad_energy_threshold: 0.01
+    vad_silence_duration: 1.0
+    vad_min_speech_duration: 0.3
+    vad_max_speech_duration: 30.0
+    stt_backend: faster_whisper
+    stt_model_size: base
+    stt_language: zh
+    tts_backend: edge_tts
+    tts_voice: zh-CN-XiaoxiaoNeural
+    tts_rate: +0%
+    tts_volume: +0%
+    debug: false
+    save_recordings: false
+  status: implemented
+  version: 1.0.0
+  created: 2026-09-03
+  updated: 2026-09-03
+- module_id: unified_audio_engine
+  python_path: common.L4_0_engines.audio.unified_audio_engine
+  class_name: UnifiedAudioEngine
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=unified_audio_engine）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: audio_semantic_extractor
+  python_path: common.L4_0_engines.audio.acoustic.pipeline
+  class_name: AudioSemanticExtractor
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=audio_semantic_extractor）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

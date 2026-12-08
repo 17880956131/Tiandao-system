@@ -1,0 +1,117 @@
+_meta:
+  shard: 069
+  key: tiandao.L2_0_tools.modeling_weights
+  page:
+  total: 11
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.modeling.weights.core.store
+  python_path: common.L2_0_tools.modeling.weights.core.store
+  module_type: submodule
+  description: core weight store 模块
+  parent_id: tiandao.L2_0_tools.modeling_weights
+  brain_region: association
+  class_name: core_weight_store
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.modeling.weights.sharded.store
+  python_path: common.L2_0_tools.modeling.weights.sharded.store
+  module_type: submodule
+  description: sharded weight store 模块
+  parent_id: tiandao.L2_0_tools.modeling_weights
+  brain_region: association
+  class_name: sharded_weight_store
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.modeling.weights.auto_loader.loader
+  python_path: common.L2_0_tools.modeling.weights.auto_loader.loader
+  module_type: submodule
+  description: weight auto loader 模块
+  parent_id: tiandao.L2_0_tools.modeling_weights
+  brain_region: association
+  class_name: weight_auto_loader
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.modeling.weights.core.exporter
+  python_path: common.L2_0_tools.modeling.weights.core.exporter
+  module_type: submodule
+  description: weight exporter 模块
+  parent_id: tiandao.L2_0_tools.modeling_weights
+  brain_region: association
+  class_name: weight_exporter
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.modeling.weights.integrations.bridge
+  python_path: common.L2_0_tools.modeling.weights.integrations.bridge
+  module_type: submodule
+  description: weight injection bridge 模块
+  parent_id: tiandao.L2_0_tools.modeling_weights
+  brain_region: association
+  class_name: weight_injection_bridge
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.modeling.weights.core.loader
+  python_path: common.L2_0_tools.modeling.weights.core.loader
+  module_type: submodule
+  description: weight loader 模块
+  parent_id: tiandao.L2_0_tools.modeling_weights
+  brain_region: association
+  class_name: weight_loader
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.modeling.weights.core.manager
+  python_path: common.L2_0_tools.modeling.weights.core.manager
+  module_type: submodule
+  description: weight manager 模块
+  parent_id: tiandao.L2_0_tools.modeling_weights
+  brain_region: association
+  class_name: weight_manager
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.modeling.weights.core.migration
+  python_path: common.L2_0_tools.modeling.weights.core.migration
+  module_type: submodule
+  description: weight migration 模块
+  parent_id: tiandao.L2_0_tools.modeling_weights
+  brain_region: association
+  class_name: weight_migration
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.modeling.weights.refinery.core
+  python_path: common.L2_0_tools.modeling.weights.refinery.core
+  module_type: submodule
+  description: weight refinery core 模块
+  parent_id: tiandao.L2_0_tools.modeling_weights
+  brain_region: association
+  class_name: weight_refinery_core
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.modeling.weights.refinery.io
+  python_path: common.L2_0_tools.modeling.weights.refinery.io
+  module_type: submodule
+  description: weight refinery io 模块
+  parent_id: tiandao.L2_0_tools.modeling_weights
+  brain_region: association
+  class_name: weight_refinery_io
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.modeling.weights.synchronization.manager
+  python_path: common.L2_0_tools.modeling.weights.synchronization.manager
+  module_type: submodule
+  description: weight synchronization manager 模块
+  parent_id: tiandao.L2_0_tools.modeling_weights
+  brain_region: association
+  class_name: weight_synchronization_manager
+  layer: 2
+  deprecated: true
+  status: infra_sink

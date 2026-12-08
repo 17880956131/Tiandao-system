@@ -1,0 +1,18 @@
+_meta:
+  shard: '023'
+  key: common.L2_0_tools.data_paths
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.data_paths
+  python_path: common.L2_0_tools.data_paths
+  module_type: submodule
+  description: data paths 模块
+  parent_id: tiandao.L2_0_tools
+  brain_region: association
+  class_name: data_paths
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.data_paths
+  status: infra_sink

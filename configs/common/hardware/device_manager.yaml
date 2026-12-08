@@ -1,0 +1,461 @@
+# ──────────────────────────────────────────────
+# 设备管理器配置 — 动态硬件发现 + 能力分配 + 训练管线绑定
+# ──────────────────────────────────────────────
+
+meta:
+  version: "2.0.0"
+  scan_on_startup: true
+  scan_interval_seconds: 120
+  max_init_attempts: 3
+
+# ═══════════════════════════════════════════
+# [P404] 全局设备强制开关 — 唯一的设备决策入口！
+# 其他7个硬件检测入口（hw_detector/hardware_adapter/capabilities/
+# compute_probe/wmi_detector/compute_abstraction/auto_scaling）
+# 都不许自己检测设备！必须通过 DeviceAdapter 读这里！
+#
+# 可选值:
+#   auto  — 自动检测（有GPU就用GPU，没GPU就用CPU）
+#   cpu   — 强制用CPU
+#   xpu   — 强制用Intel XPU
+#   cuda  — 强制用NVIDIA CUDA
+# ═══════════════════════════════════════════
+force_device: auto
+
+# ═══════════════════════════════════════════
+# 设备分类与能力描述
+# ═══════════════════════════════════════════
+
+capability_tiers:
+  vision:
+    - camera_front
+    - camera_0
+    - camera_2
+    - virtual_camera
+  audio_input:
+    - microphone_main
+    - microphone_0
+    - virtual_microphone
+  audio_output:
+    - speaker_main
+    - speaker_0
+    - virtual_speaker
+  compute:
+    - cpu_primary
+    - gpu_cuda
+    - npu_via_cpu
+  perception:
+    - vision_yolo_main
+    - vision_yolo_v8
+  input:
+    - touchpad_main
+    - keyboard_virtual
+
+# ═══════════════════════════════════════════
+# 训练管线与设备的绑定映射
+# ═══════════════════════════════════════════
+
+training_pipelines:
+  physical_sync:
+    requires: [vision, audio_input]
+    preferred_devices: [camera_front, microphone_main]
+    fallback: virtual_camera
+  dual_line:
+    requires: [vision, compute]
+    preferred_devices: [camera_front, cpu_primary]
+    optional: [gpu_cuda]
+  web_search:
+    requires: [compute]
+    uses: [cpu_primary]
+  model_refinement:
+    requires: [compute]
+    preferred_devices: [gpu_cuda]
+    fallback: cpu_primary
+  memory_distillation:
+    requires: [compute]
+    uses: [cpu_primary]
+  snn_learning:
+    requires: [compute]
+    preferred_devices: [npu_via_cpu, cpu_primary]
+
+# ═══════════════════════════════════════════
+# 设备定义 (完整清单)
+# ═══════════════════════════════════════════
+
+devices:
+  camera_front:
+    type: camera
+    driver: opencv_camera
+    backend: dshow
+    # [2026-11-11] 稳定硬件 ID 绑定：按 DirectShow 友好名 + VID&PID 配对，
+    # 启动时解析真实 index（不再依赖易变的枚举顺序/盲目扫描）。
+    match:
+      dshow_name: "UGREEN Camera 1080P"
+      vid_pid: "0C45:636B"
+    on_mismatch: error  # 物理设备缺失/身份不符直接报错，禁止抢占其他摄像头
+    device_index: 0
+    capabilities:
+      - capture_frame
+      - resize
+      - stream
+    params:
+      width: 640
+      height: 480
+      fps: 30
+    status: auto  # auto|enabled|disabled|error
+    description: 主前置摄像头
+
+  camera_0:
+    type: camera
+    driver: opencv_camera
+    backend: dshow
+    # [2026-11-11] 第二路绑定 XiaoMi（VID&PID 2B7E:C817）。
+    match:
+      dshow_name: "XiaoMi WebCam"
+      vid_pid: "2B7E:C817"
+    on_mismatch: error
+    device_index: 1
+    capabilities:
+      - capture_frame
+      - resize
+    params:
+      width: 640
+      height: 480
+      fps: 30
+    status: auto
+    description: 第二路摄像头 (物理空间探测)
+
+  camera_2:
+    type: camera
+    driver: opencv_camera
+    backend: dshow
+    # [2026-11-11] 实测本机无内置/第三路摄像头（仅 UGREEN+XiaoMi 两路 USB）。
+    # 故意不写 match：index2 打不开即返回 None，且盲目扫描已删除，不会再抢占其他设备。
+    # 未来接入第三路时，按 camera_front 范式补 match 段即可。
+    device_index: 2
+    capabilities:
+      - capture_frame
+      - resize
+    params:
+      width: 640
+      height: 480
+      fps: 30
+    status: auto
+    description: 第三路摄像头 (笔记本自带)
+
+  # [2026-10-26] TP-LINK 客厅监控（RTSP 常驻视觉源，P913）：
+  #   backend=rtsp → UnifiedHardwarePool 启动独立拉流线程推 camera/rgb（训练感知流真实源，
+  #   消除禁假拒绝）。url 存配置不硬编码（P363）。凭据 admin/15907845a 为局域网内网设备。
+  # [P913-dyn 2026-11-04] 摄像头走 DHCP，断网重连后 IP 可能变化（曾 192.168.8.110 ARP Incomplete 失联）：
+  #   固定 url 作为优先候选；dynamic_discovery=true → 固定地址失联时并发扫描本网段
+  #   常见 RTSP 端口重新发现设备（IP 漂移治理），候选耗尽后按 rescan_interval_s 周期重扫。
+  camera_rtsp:
+    type: camera
+    driver: opencv_camera
+    backend: rtsp
+    device_index: -1
+    url: "rtsp://admin:15907845a@192.168.123.101:554/stream2"  # [2026-11-12 实测] DHCP 再漂移：192.168.8.103 → 192.168.123.101（MAC F8-C9-03-B2-21-31；/stream2 640x360、/stream1 3840x2160 均可拉流；Web 标题 "IPC"，554/2020 双端口开放）
+    dynamic_discovery: true
+    discovery:
+      enabled: true
+      subnet: ["192.168.8.0/24", "192.168.123.0/24"]  # [2026-11-11] 改为显式双网段：相机所在 192.168.8.0/24 不在本机网卡上（经路由可达），auto 枚举不到
+      ports: [554, 8554, 8000, 37777]
+      timeout_ms: 250
+      max_workers: 32
+      rescan_interval_s: 300  # 候选全部失联后的周期重扫间隔（秒）
+    capabilities:
+      - capture_frame
+      - resize
+      - stream
+    params:
+      width: 640
+      height: 480
+      fps: 15
+    status: enabled  # [2026-11-12 实测] 相机在线：192.168.123.101:554 RTSP 拉流成功（/stream2 640x360、/stream1 4K）
+    description: 客厅监控摄像头 (TP-LINK, RTSP 常驻源, 动态地址发现)
+
+  # [2026-10-26] 云台执行器（行动控制闭环：视觉感知→决策→云台动作→回看验证）。
+  #   backend=onvif_ptz → CameraPtzExecutor 翻译动作（left/right/up/down/stop/home）。
+  #   可用性由 probe 判定（ONVIF 需在 TP-LINK App 开启后才开放本地控制，未开则诚实报 unavailable，
+  #   不冒充动作已执行）。url 存配置不硬编码（P363）。onvif_url 需用户开启 ONVIF 后确认实际端点。
+  # [2026-10-26] 数字云台（协议模拟实现，用户明确要求）：物理云台 ONVIF PTZ 已实证只应答不执行
+  #   （TL-IPC48AW 固件云台仅认 App 私有协议）。数字云台用真实 4K 帧裁剪窗口变换模拟
+  #   left/right/up/down/zoom 动作语义；look_at(tx,ty) 窗口对准目标=数字转向看清目标。
+  #   帧来自真实 RTSP（禁假），动作生效由窗口状态可实测。backend=digital_ptz → DigitalPtzExecutor。
+  camera_dptz:
+    type: actuator
+    driver: digital_ptz_executor
+    backend: digital_ptz
+    device_index: -1
+    capabilities:
+      - ptz_move
+      - ptz_zoom
+      - ptz_look_at
+    params:
+      frame_width: 3840
+      frame_height: 2160
+      min_window: 0.12
+      max_zoom: 8
+      default_step: 0.08
+    status: enabled
+    description: 客厅监控数字云台 (协议模拟：真实帧裁剪窗口变换)
+
+  camera_ptz:
+    type: actuator
+    driver: camera_ptz_executor
+    backend: onvif_ptz
+    device_index: -1
+    # [2026-10-27] 实测端点修正：ONVIF 服务在 2020 端口（GetCapabilities XAddr），
+    # 旧值 80 端口只有 Web 界面无 ONVIF → probe 恒失败（"只应答不执行"误判根因）。
+    # 2020 实测：GetSystemDateAndTime 匿名 200 / GetProfiles token=profile_1 /
+    # ContinuousMove+Stop 真转（画面像素差实证）→ 物理云台真实可控。
+    url: "http://192.168.123.101:2020/onvif/service"  # [2026-11-12 实测] DHCP 再漂移：192.168.8.103 → 192.168.123.101（2020 端口实测开放；ONVIF 鉴权通过，设备 TL-IPC48AW-PLUS）
+    username: admin
+    password: "15907845a"
+    capabilities:
+      - ptz_move
+      - ptz_stop
+      - ptz_home
+    params:
+      timeout: 5
+      default_step_s: 0.6
+    status: enabled
+    description: 客厅监控云台 (TP-LINK, ONVIF PTZ 执行器)
+
+  virtual_camera:
+    type: camera
+    driver: stub_camera
+    backend: null
+    device_index: -1
+    capabilities:
+      - generate_noise
+    params:
+      width: 256
+      height: 256
+      fps: 5
+    status: auto
+    description: 虚拟摄像头 (噪声模拟)
+
+  microphone_main:
+    type: audio_input
+    driver: sr_microphone
+    device_index: 0
+    capabilities:
+      - record
+      - stream
+    params:
+      sample_rate: 16000
+      chunk_size: 1024
+      channels: 1
+    status: auto
+    description: 主麦克风
+
+  microphone_0:
+    type: audio_input
+    driver: sr_microphone
+    device_index: 0
+    capabilities:
+      - record
+    params:
+      sample_rate: 8000
+    status: auto
+    description: 备用麦克风
+
+  virtual_microphone:
+    type: audio_input
+    driver: stub_microphone
+    device_index: -1
+    capabilities:
+      - generate_silence
+    status: auto
+    description: 虚拟麦克风
+
+  speaker_main:
+    type: audio_output
+    driver: pyttsx3_speaker
+    capabilities:
+      - play
+      - synthesize
+    params:
+      rate: 160
+      volume: 0.8
+    status: auto
+    description: 主扬声器
+
+  speaker_0:
+    type: audio_output
+    driver: pyttsx3_speaker
+    capabilities:
+      - play
+    params:
+      rate: 150
+      volume: 0.7
+    status: auto
+    description: 备用扬声器
+
+  virtual_speaker:
+    type: audio_output
+    driver: stub_speaker
+    capabilities:
+      - null_output
+    status: auto
+    description: 虚拟扬声器
+
+  vision_yolo_main:
+    type: vision
+    driver: yolov8_vision
+    model_cache_key: yolo
+    capabilities:
+      - detect_objects
+      - classify_image
+    params:
+      confidence_threshold: 0.25
+      nms_threshold: 0.45
+      model_size: nano
+    status: optional
+    description: YOLOv8 Nano 视觉感知
+
+  vision_yolo_v8:
+    type: vision
+    driver: yolov8_vision
+    model_cache_key: yolo
+    capabilities:
+      - detect_objects
+    params:
+      confidence_threshold: 0.3
+      model_size: nano
+    status: optional
+    description: YOLOv8 视觉 (备用)
+
+  touchpad_main:
+    type: input
+    driver: pyautogui_touchpad
+    capabilities:
+      - cursor_position
+      - click
+      - scroll
+    status: auto
+    description: 触控板/鼠标
+
+  keyboard_virtual:
+    type: input
+    driver: virtual_keyboard
+    capabilities:
+      - key_press
+      - text_input
+    status: auto
+    description: 虚拟键盘
+
+  cpu_primary:
+    type: compute
+    driver: numpy_cpu
+    capabilities:
+      - array_compute
+      - model_inference
+    params:
+      cores_available: auto
+    status: auto
+    description: CPU 计算后端 (NumPy)
+
+  gpu_cuda:
+    type: compute
+    driver: torch_cuda
+    capabilities:
+      - gpu_compute
+      - model_inference
+      - tensor_ops
+    status: auto
+    description: CUDA GPU 加速后端
+
+  gpu_xpu:
+    type: compute
+    driver: torch_xpu
+    capabilities:
+      - gpu_compute
+      - model_inference
+      - tensor_ops
+    status: auto
+    description: Intel Arc XPU 加速后端
+
+  npu_via_cpu:
+    type: compute
+    driver: numpy_cpu
+    capabilities:
+      - simulated_npu
+      - spiking_compute
+    params:
+      simulated: true
+    status: auto
+    description: NPU 模拟 (CPU 降级)
+
+# ═══════════════════════════════════════════
+# 运行时动态切换策略
+# ═══════════════════════════════════════════
+
+switching:
+  detect_interval_s: 10
+  strategies:
+    on_device_lost:
+      action: switch_to_fallback
+      grace_period_s: 5
+      max_retries: 2
+    on_device_found:
+      action: promote_to_preferred
+      delay_s: 3
+    on_resource_low:
+      action: switch_to_stub
+      metric: cpu_percent_gt_90
+
+# ═══════════════════════════════════════════
+# 环境自适应 (引用 hardware_registry profiles)
+# ═══════════════════════════════════════════
+
+profiles:
+  daytime:
+    active_devices: [camera_front, microphone_main, speaker_main, cpu_primary, gpu_cuda, vision_yolo_main]
+    camera:
+      gain: 1.0
+      exposure: 0.033
+      denoise: false
+  nighttime:
+    active_devices: [camera_front, microphone_main, speaker_main, cpu_primary, gpu_cuda]
+    camera:
+      gain: 2.0
+      exposure: 0.5
+      denoise: true
+    microphone:
+      gain: 1.5
+  low_power:
+    active_devices: [virtual_camera, virtual_microphone, virtual_speaker, cpu_primary]
+    camera:
+      width: 320
+      height: 240
+      fps: 15
+
+# ═══════════════════════════════════════════
+# 远端算力池（跨设备算力池 V2 · L2 设备管理）
+# ═══════════════════════════════════════════
+# enabled: false 默认关（防裸奔零回归）；开启后接入 Gossip 动态发现
+# 远端仅作算力核心（sense/search/小算子卸载），训练主图永不指向远端=数据不出机。
+# 手机门槛：battery 低于 min_battery_pct 或 ram 占用高于 max_ram_pct 剔除。
+
+remote:
+  enabled: false
+  auth_token: ""            # 节点接入鉴权（空=仅本机回环/内网可用，建议配置随机串）
+  gossip:
+    heartbeat_interval: 5.0
+    gossip_interval: 10.0
+    offline_timeout: 15.0
+    remove_timeout: 300.0
+    max_neighbors: 20
+  phone:
+    weight: 0.3             # 手机容量权重（低算力降权）
+    min_battery_pct: 20     # 电量低于 20% 剔除
+    max_ram_pct: 85         # 内存占用高于 85% 剔除
+  desktop:
+    weight: 1.0
+  allowed_ops:
+    - sense_offload
+    - search_offload
+    - matmul_small
+

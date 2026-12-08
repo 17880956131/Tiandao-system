@@ -1,0 +1,216 @@
+{
+  "total": 26,
+  "passed": 25,
+  "failed": 1,
+  "duration_ms": 198.8503932952881,
+  "results": [
+    {
+      "name": "项目根目录",
+      "level": "L1",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system",
+      "message": "正常 (102 项)",
+      "severity": "info"
+    },
+    {
+      "name": "配置目录 (configs/)",
+      "level": "L1",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\configs",
+      "message": "正常 (76 项)",
+      "severity": "info"
+    },
+    {
+      "name": "源码目录 (src/)",
+      "level": "L1",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\src",
+      "message": "正常 (7 项)",
+      "severity": "info"
+    },
+    {
+      "name": "数据根目录 (data/)",
+      "level": "L1",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data",
+      "message": "正常 (115 项)",
+      "severity": "info"
+    },
+    {
+      "name": "系统配置",
+      "level": "L2",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\configs\\system.yaml",
+      "message": "可解析, 顶层节点: ['server', 'client_api', 'model_dimensions', 'snn', 'cognitive']",
+      "severity": "info"
+    },
+    {
+      "name": "推理配置",
+      "level": "L2",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\configs\\reasoner.yaml",
+      "message": "可解析, 顶层节点: ['reasoner']",
+      "severity": "info"
+    },
+    {
+      "name": "权重注册表",
+      "level": "L2",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\configs\\weight_registry.yaml",
+      "message": "可解析, 顶层节点: ['description', 'version', 'global', 'models', 'params']",
+      "severity": "info"
+    },
+    {
+      "name": "路径注册表",
+      "level": "L2",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\configs\\path_registry.yaml",
+      "message": "可解析, 顶层节点: ['paths', 'systems', 'models', 'deprecated']",
+      "severity": "info"
+    },
+    {
+      "name": "模块集成配置",
+      "level": "L2",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\configs\\module_integration.yaml",
+      "message": "可解析, 顶层节点: ['version', 'description', '_import_dir', '_import', 'training_infra/data']",
+      "severity": "info"
+    },
+    {
+      "name": "依赖注册表",
+      "level": "L2",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\configs\\dependency_registry.yaml",
+      "message": "可解析, 顶层节点: ['version', 'cross_layer_dependencies', 'known_reverse_dependencies']",
+      "severity": "info"
+    },
+    {
+      "name": "统一训练配置",
+      "level": "L2",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\configs\\unified_training.yaml",
+      "message": "可解析, 顶层节点: ['version', 'description', 'orchestrator', 'optimizer', 'scheduler']",
+      "severity": "info"
+    },
+    {
+      "name": "权重根目录",
+      "level": "L3",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\weights",
+      "message": "正常 (19 项)",
+      "severity": "info"
+    },
+    {
+      "name": "检查点目录",
+      "level": "L3",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\checkpoints",
+      "message": "正常 (21 项)",
+      "severity": "info"
+    },
+    {
+      "name": "主模型权重 (self_assembling_model)",
+      "level": "L3",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\weights\\self_assembling_model_v1.0.0.safetensors",
+      "message": "已注册, step=39",
+      "severity": "info"
+    },
+    {
+      "name": "统一词表",
+      "level": "L3",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\vocab\\unified_vocab.json",
+      "message": "正常 (236.7 KB)",
+      "severity": "info"
+    },
+    {
+      "name": "预训练嵌入",
+      "level": "L3",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\embeddings\\emb_pretrained.npy",
+      "message": "正常 (1000.1 KB)",
+      "severity": "info"
+    },
+    {
+      "name": "知识图谱",
+      "level": "L4",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\knowledge\\knowledge_graph.json",
+      "message": "正常 (2.1 KB)",
+      "severity": "info"
+    },
+    {
+      "name": "trunk 记忆",
+      "level": "L4",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\memory\\trunk_memories.json",
+      "message": "正常 (11.2 KB)",
+      "severity": "info"
+    },
+    {
+      "name": "自演化训练日志",
+      "level": "L4",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\self_evolving\\training_log.jsonl",
+      "message": "正常 (11.6 KB)",
+      "severity": "info"
+    },
+    {
+      "name": "记忆归档目录",
+      "level": "L4",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\memory_archive",
+      "message": "正常 (200 项)",
+      "severity": "info"
+    },
+    {
+      "name": "连续性快照",
+      "level": "L4",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\continuity\\snapshots",
+      "message": "正常 (8 项)",
+      "severity": "info"
+    },
+    {
+      "name": "视觉感知权重",
+      "level": "L4",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\weights\\modal_vision",
+      "message": "正常 (4 项)",
+      "severity": "info"
+    },
+    {
+      "name": "音频感知权重",
+      "level": "L4",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\weights\\modal_audio",
+      "message": "正常 (2 项)",
+      "severity": "info"
+    },
+    {
+      "name": "黄金基线",
+      "level": "L4",
+      "passed": false,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\golden_baselines",
+      "message": "目录不存在: C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\golden_baselines",
+      "severity": "info"
+    },
+    {
+      "name": "环境草图",
+      "level": "L4",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\environment_sketches",
+      "message": "正常 (13 项)",
+      "severity": "info"
+    },
+    {
+      "name": "考试报告",
+      "level": "L4",
+      "passed": true,
+      "path": "C:\\Users\\17880\\Desktop\\Tiandao-system\\data\\exam_reports",
+      "message": "正常 (25 项)",
+      "severity": "info"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+# Phi 架构族配置
+# ============================================
+# 包含：Phi / Phi 2 / Phi 3
+# ============================================
+
+meta:
+  family: "phi"
+  version: "1.0"
+  confidence: 0.88
+  created: "2026-09-23"
+  description: "Microsoft Phi 系列，小模型，高质量数据训练"
+
+# ============================================
+# 架构指纹识别规则
+# ============================================
+fingerprint:
+  gguf_arch_prefix:
+    - "phi"
+  
+  weight_name_keywords:
+    - "model.layers"
+    - "self_attn"
+  
+  special_features:
+    - "gqa"
+    - "swiglue"
+    - "rope"
+
+# ============================================
+# 默认结构参数
+# ============================================
+default_config:
+  hidden_dim: 2560
+  num_layers: 32
+  num_heads: 32
+  num_kv_heads: 32
+  vocab_size: 32064
+  context_length: 4096
+  attention_mechanism: "mha"
+
+# ============================================
+# 权重映射规则
+# ============================================
+weight_mapping:
+
+  - source: "model.embed_tokens.weight"
+    target: "embedding.weight"
+    transpose: false
+
+  - source: "model.layers.{i}.self_attn.q_proj.weight"
+    target: "layers.{i}.attention.W_Q.weight"
+    transpose: true
+  - source: "model.layers.{i}.self_attn.k_proj.weight"
+    target: "layers.{i}.attention.W_K.weight"
+    transpose: true
+  - source: "model.layers.{i}.self_attn.v_proj.weight"
+    target: "layers.{i}.attention.W_V.weight"
+    transpose: true
+  - source: "model.layers.{i}.self_attn.dense.weight"
+    target: "layers.{i}.attention.W_O.weight"
+    transpose: true
+
+  # MLP
+  - source: "model.layers.{i}.mlp.fc1.weight"
+    target: "layers.{i}.mlp.W_up.weight"
+    transpose: true
+  - source: "model.layers.{i}.mlp.fc2.weight"
+    target: "layers.{i}.mlp.W_down.weight"
+    transpose: true
+
+  # Norm
+  - source: "model.layers.{i}.input_layernorm.weight"
+    target: "layers.{i}.norm1.weight"
+    transpose: false
+  - source: "model.layers.{i}.post_attention_layernorm.weight"
+    target: "layers.{i}.norm2.weight"
+    transpose: false
+
+  - source: "model.norm.weight"
+    target: "output_norm.weight"
+    transpose: false
+  - source: "lm_head.weight"
+    target: "lm_head.weight"
+    transpose: true
+
+# ============================================
+# 层数裁剪
+# ============================================
+layer_cropping:
+  enabled: true
+  max_layers: 6
+  strategy: "first_n"

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P447 聊天-分析-执行闭环数据流图</title>
+<style>
+  :root { --hun:#3b82f6; --po:#f59e0b; --ti:#10b981; --line:#cbd5e1; --bg:#f8fafc; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", system-ui, sans-serif; background: var(--bg); color:#0f172a; padding: 24px; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .sub { font-size: 13px; color:#64748b; margin-bottom: 18px; }
+  .loop-title { font-size: 15px; font-weight:700; margin: 22px 0 10px; }
+  .flow { display:flex; flex-wrap:wrap; gap:10px; }
+  .node { flex:1 1 210px; min-width:210px; border:1px solid var(--line); border-radius:10px; padding:12px; background:#fff; position:relative; }
+  .node .idx { position:absolute; top:-9px; left:12px; background:#0f172a; color:#fff; font-size:12px; padding:1px 8px; border-radius:8px; }
+  .node .name { font-weight:700; font-size:15px; margin:6px 0 6px; }
+  .node .carrier { font-size:12.5px; color:#334155; line-height:1.5; }
+  .node .side { display:inline-block; font-size:11px; margin-top:8px; padding:2px 8px; border-radius:8px; }
+  .side-hun { background:#e0effe; color:#1d4ed8; }
+  .side-po { background:#fef3c7; color:#b45309; }
+  .side-ti { background:#d1fae5; color:#047857; }
+  .arrow { align-self:center; font-size:20px; color:#64748b; }
+  .loopback { margin:20px 0 8px; border:1.5px dashed #6366f1; border-radius:10px; padding:12px; background:#eef2ff; }
+  .loopback .t { font-weight:700; color:#4338ca; font-size:14px; }
+  .loopback .d { font-size:12.5px; color:#3730a3; margin-top:4px; }
+  .legend { display:flex; gap:16px; flex-wrap:wrap; margin-top:16px; font-size:12.5px; color:#334155; }
+  .legend span b { font-weight:700; }
+  .note { margin-top:14px; font-size:12px; color:#94a3b8; }
+  .hub { margin:18px 0 6px; font-size:13px; color:#475569; background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px; }
+  .hub b { color:#0f172a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>聊天-分析-执行闭环数据流图</h1>
+  <div class="sub">对应 P447 专项方案 · 闭环语义到天道全脑主循环的接线映射（示意）</div>
+
+  <div class="hub">主循环驱动：<b>AutonomousLoop._tick()</b>（魄侧调度，interval_s 节流）— 所有阶段落于既有主循环，不新增独立线程 / 独立模块（规则 A / D）。</div>
+
+  <div class="loop-title">①→⑦ 闭环各阶段（每 tick 顺序推进）</div>
+  <div class="flow">
+    <div class="node"><span class="idx">①</span><div class="name">感知 · 检测异常</div><div class="carrier">cognitive_detector 等（魄采集，喂魂）</div><div class="side side-po">魄 · 采集</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><span class="idx">②</span><div class="name">分析 · 根因决策</div><div class="carrier">ConsciousnessDecisionGateway.decide / spontaneous_goal</div><div class="side side-hun">魂 · 决策</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><span class="idx">③</span><div class="name">配额 · 门控授权</div><div class="carrier">LoopQuotaGate.gate（[P73] 执行前授权）</div><div class="side side-po">魄 · 节流</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><span class="idx">④</span><div class="name">执行 · 自动落地</div><div class="carrier">ExecutionVMOrchestrator + claw_tool(GatedActionExecutor) + HardwareGateway.control</div><div class="side side-po">魄 · 执行</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><span class="idx">⑤</span><div class="name">反馈 · 结果评估</div><div class="carrier">evaluate_loopback(goal, result)</div><div class="side side-hun">魂 · 评估</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><span class="idx">⑥</span><div class="name">学习 · 经验沉淀</div><div class="carrier">update_policy + ReflectionLoop.reflect + MemoryRecall.recall</div><div class="side side-hun">魂 · 学习</div></div>
+    <div class="arrow">→</div>
+    <div class="node"><span class="idx">⑦</span><div class="name">溯源 · 事件记录</div><div class="carrier">_append_loop_log（seq/version 契约，可审计可重放）</div><div class="side side-po">魄 · 留痕</div></div>
+  </div>
+
+  <div class="loopback">
+    <div class="t">↺ 反馈回环：经验回流全脑记忆（闭环自进化的关键）</div>
+    <div class="d">⑥ 学习沉淀的结果经 update_policy / MemoryRecall 写回全脑记忆 → 影响下一轮 ① 检测灵敏度与 ② 决策倾向，形成自驱动循环。魄只采集与执行，学习/评估归魂（魂魄体分工约束）。</div>
+  </div>
+
+  <div class="legend">
+    <span><b style="color:var(--hun)">■ 魂</b> 想什么：目标/评估/学习</span>
+    <span><b style="color:var(--po)">■ 魄</b> 怎么跑：循环调度/执行/节流/留痕</span>
+    <span><b style="color:var(--ti)">■ 体</b> 事实：硬件回读（由魄采集喂魂）</span>
+  </div>
+
+  <div class="note">示意：基于 P447 接线方案的结构示意图，非精确运行指标。接口名均已在源码核实存在。</div>
+</div>
+</body>
+</html>

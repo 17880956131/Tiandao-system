@@ -1,0 +1,14 @@
+﻿# P79 本地语音转写（LocalSTT）— 语音文字与语言区域对接
+# 本地 Ollama whisper-small（本地离线，L12 零外部流量）。
+# 转写文本沉淀到 data/datasets/text/corpus_voice.txt（已挂载训练语料，语音对话入训）。
+# L8：whisper 不可用/失败 → 无 audio_hint（原始声学脉冲路径不受影响）。
+version: '1.0'
+description: 本地语音转写桥 — whisper-small 人声 → 文字 → 语言区域 HUD 语义
+local_stt:
+  enabled: true
+  model: whisper-small
+  rate_per_min: 6           # 语音转写限流（桌宠对话/自动表演需 ≥6/min，防 503；环境变量可覆盖）
+  sediment: true            # 转写文本沉淀为训练语料（corpus_voice.txt）
+  prompt: 请转写这段中文语音为文字。
+  language: zh               # 固定中文（识别"小豆/指令词"明显优于自动语言检测）
+  hotwords: 小豆,天道系统,讲个笑话,换个皮肤,你是谁,介绍一下你自己,超时,网络,逗号

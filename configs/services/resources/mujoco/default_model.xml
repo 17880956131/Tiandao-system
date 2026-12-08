@@ -1,0 +1,32 @@
+<mujoco>
+    <option gravity="0 0 -9.8" timestep="0.001"/>
+    
+    <worldbody>
+        <!-- 地面 -->
+        <geom name="ground" type="plane" size="10 10 0.1" rgba="0.5 0.5 0.5 1" condim="3"/>
+        
+        <!-- 光源 -->
+        <light name="light" pos="0 0 5" dir="0 0 -1"/>
+        
+        <!-- 相机 -->
+        <camera name="camera" pos="0 -5 2" lookat="0 0 0"/>
+        
+        <!-- 初始物体：球体 -->
+        <body name="sphere" pos="0 0 2">
+            <freejoint/>
+            <geom name="sphere_geom" type="sphere" size="0.2" rgba="0 1 0 1" mass="1"/>
+        </body>
+        
+        <!-- 初始物体：立方体 -->
+        <body name="box" pos="1 0 2">
+            <freejoint/>
+            <geom name="box_geom" type="box" size="0.2 0.2 0.2" rgba="1 0 0 1" mass="1"/>
+        </body>
+    </worldbody>
+    
+    <!-- 关节限制 -->
+    <default>
+        <joint armature="0.1"/>
+        <geom condim="3" friction="0.95" solref="0.02 1" solimp="0.8 0.8 0.1"/>
+    </default>
+</mujoco>

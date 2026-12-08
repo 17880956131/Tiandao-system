@@ -1,0 +1,30 @@
+# P748 第2档：AMP（自动混合精度）治理配置
+# ============================================================
+# 权威门控：v17 统一训练的「前向 autocast + backward/step」共用此开关
+# （经 SelfEvolvingOrchestratorTrainerMixin._get_amp_context 读取）。
+#
+# 硬约束：enabled: false（默认关）。
+#   enabled=false 时完全走原 fp32 路径，行为零变化（前向不包 autocast、
+#   backward 不 scale、step 直接 opt.step()）。
+#
+# 机制真相（规则Q）：
+#   - AMPContext（amp_context.py）：CPU→bfloat16 autocast，GPU→fp16+GradScaler。
+#   - autocast 只改变【前向计算/激活】的 dtype，不改变 weights/grads/Adam m/v
+#     的驻留 dtype。本机为 CPU（Intel Arc，无 CUDA）→ GradScaler 为 None。
+#   - 故第2档 resident 收益有限（只省激活峰值，不动 22.2GB 权重/梯度/Adam 驻留），
+#     真正的 resident 省内存在第3档（逐叶子 fp16 cast）。本档价值=打通 AMP 链路 + 零风险开关。
+# ============================================================
+
+# 总开关（默认关；[2026-10-19 主线C P748落地核验] 已开启=打通 AMP 链路+省激活峰值；
+#   回滚=改回 false。第3档逐叶子 fp16 仍关——生产权重口径探针在现有世代格式上受阻+对照基线未采，前置未满足。）
+# [2026-10-19 第四轮重启] 暂置 false=零回滚验证 AMP 接入真实循环（P804 项C）；
+#   验证训练正常后切回 true 观察 bf16 autocast 首轮。
+# [2026-10-20 第九轮验证] enabled=true 实证失败：DNNL does not support bf16
+#   → hippocampus_memory 等组件训练失败（[P145]/[P714] ERROR风暴）+ 内存15.3GB异常
+#   → 回滚 false（AMP链路已打通实证：`[AMP] 已启用` 日志正常；本机 Intel CPU bf16 硬件不可用）
+enabled: false
+
+# 精度模式（保留字段）：auto=按设备自动选择（AMPContext 实际行为）；
+#   cpu_bf16 / gpu_fp16 为文档语义。当前 AMPContext.__init__ 自动探测设备，
+#   不接受外部 mode 参数——本字段暂为占位说明，不改 AMPContext API。
+mode: auto

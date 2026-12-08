@@ -1,0 +1,79 @@
+# 引擎侧 CPU 高斯溅射渲染器配置（C 分期2 · 引擎侧 · world_model 形象通路）
+# 输入：SelfShapeGenerator 输出的 15 个 3D 高斯（每高斯 14 参数：
+#   position[3] + opacity[1] + scale[3] + rotation[4(四元数 w,x,y,z)] + color[3]）
+# 输出：RGB/RGBA 图像 ndarray。纯 CPU 软高斯溅射（针孔透视 + EWA 屏幕空间
+#   协方差 + 深度排序 alpha 合成），无 GPU 也能跑。
+#
+# 诚实标注（P102）：本渲染器输出为**合成占位形体的质量示意**——由参数化椭球
+#   高斯做软溅射叠加，**未经训练、不具备真实 3DGS 光学/解剖学质量**，仅作为
+#   世界模型"形象"通路的可视化占位，供后续可微 3DGS 渲染器替换。
+#
+# L8 零回归：enabled=false / 非法输入(NaN/形状不符) / 配置加载失败
+#   → 中性缺省渲染（标准站姿骨架），绝不抛异常打断主循环。
+#
+# P363：所有超参走本配置，禁止硬编码。P382：存图路径由调用方走 path_canon。
+
+self_shape_renderer:
+  enabled: true
+  trainable: false            # 纯推理渲染，不实现 train_step
+  gaussian_params: 14         # 每高斯参数数（公共接口契约，禁止更改）
+  num_gaussians: 15           # 与 self_shape.yaml body_parts 段严格一致
+
+  # ── 输出分辨率 / 通道 ──
+  output:
+    width: 512
+    height: 512
+    channels: 3               # 3=RGB, 4=RGBA（带透明度）
+
+  # ── 针孔相机模型（可配焦距/视角/相机位置/环绕角度列表）──
+  camera:
+    target: [0.0, 0.95, 0.0]  # 注视点(米, Y向上, Z向前)——人体腰胸之间
+    distance: 3.2             # 相机环绕半径(米)
+    fov_deg: 38.0             # 垂直视场角(度)
+    near: 0.05                # 近裁面(米)，z<=near 的高斯剔除
+    elevation_deg: 6.0        # 相机相对 target 的俯仰(度)，正值略俯视
+    up: [0.0, 1.0, 0.0]       # 世界上方向
+    # 环绕视角列表（度）：0=正面(相机在+Z看向主体)，90=右侧面，180=背面
+    azimuth_views_deg: [0.0, 90.0, 180.0]
+
+  # ── 软高斯溅射参数 ──
+  splat:
+    sigma_floor_px: 0.6       # 屏幕空间 sigma 下限(像素)，防止退化奇异性
+    gaussian_truncate: 3.0    # 包围盒 = ±truncate * sigma_max，越界像素不计算
+    alpha_scale: 1.0          # 整体不透明度缩放
+    min_alpha: 0.003          # 低于此权重的像素直接跳过（性能）
+
+  # ── 背景色（RGB, 0~1，深灰蓝以衬托蓝灰形体）──
+  background: [0.09, 0.10, 0.13]
+
+  # ── 标注（P102 诚实，强制叠加）──
+  annotation:
+    enabled: true
+    title: "SelfShapeRenderer · CPU 软高斯溅射"
+    watermark: "渲染质量示意——合成占位形体，非真实 3DGS 渲染"
+
+  # ── API 端点配置（桌面壁纸前端消费）──
+  api:
+    interval_s: 2.0          # 前端建议刷新周期（秒）
+    include_gaussians: false  # 是否在响应中返回 15×14 高斯参数（positions/opacities/scales/rotations/colors）
+    # annotation 水印开关复用上方 annotation.enabled，此处不重复配置
+
+  # ── 中性缺省 15 部件（L8：enabled=false/异常/配置失败 → 此标准站姿骨架）──
+  # 与 self_shape.yaml body_parts 段对齐：pos=椭球中心(米)，scale=三向半径，color=RGB。
+  # 这是渲染器内置兜底，不依赖 self_shape 包（避免顶层链入）。
+  neutral_parts:
+    - {name: pelvis,    position: [0.0, 0.90, 0.0],  scale: [0.14, 0.10, 0.10], color: [0.42, 0.45, 0.60]}
+    - {name: torso,      position: [0.0, 1.35, 0.0],  scale: [0.16, 0.22, 0.11], color: [0.45, 0.48, 0.63]}
+    - {name: head,       position: [0.0, 1.78, 0.0],  scale: [0.11, 0.12, 0.11], color: [0.62, 0.60, 0.66]}
+    - {name: upper_arm_L, position: [-0.26, 1.48, 0.0], scale: [0.055, 0.13, 0.055], color: [0.45, 0.48, 0.63]}
+    - {name: upper_arm_R, position: [0.26, 1.48, 0.0],  scale: [0.055, 0.13, 0.055], color: [0.45, 0.48, 0.63]}
+    - {name: lower_arm_L, position: [-0.34, 1.16, 0.0], scale: [0.045, 0.12, 0.045], color: [0.47, 0.50, 0.65]}
+    - {name: lower_arm_R, position: [0.34, 1.16, 0.0],  scale: [0.045, 0.12, 0.045], color: [0.47, 0.50, 0.65]}
+    - {name: hand_L,    position: [-0.37, 0.90, 0.0], scale: [0.04, 0.06, 0.04],   color: [0.62, 0.60, 0.66]}
+    - {name: hand_R,    position: [0.37, 0.90, 0.0],  scale: [0.04, 0.06, 0.04],   color: [0.62, 0.60, 0.66]}
+    - {name: upper_leg_L, position: [-0.10, 0.55, 0.0], scale: [0.06, 0.16, 0.06],  color: [0.40, 0.43, 0.58]}
+    - {name: upper_leg_R, position: [0.10, 0.55, 0.0],  scale: [0.06, 0.16, 0.06],  color: [0.40, 0.43, 0.58]}
+    - {name: lower_leg_L, position: [-0.10, 0.25, 0.0], scale: [0.05, 0.14, 0.05],  color: [0.42, 0.45, 0.60]}
+    - {name: lower_leg_R, position: [0.10, 0.25, 0.0],  scale: [0.05, 0.14, 0.05],  color: [0.42, 0.45, 0.60]}
+    - {name: foot_L,    position: [-0.10, 0.06, 0.04], scale: [0.05, 0.035, 0.08], color: [0.35, 0.37, 0.50]}
+    - {name: foot_R,    position: [0.10, 0.06, 0.04],  scale: [0.05, 0.035, 0.08], color: [0.35, 0.37, 0.50]}

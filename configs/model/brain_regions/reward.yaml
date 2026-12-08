@@ -1,0 +1,25 @@
+component:
+  module_id: dopamine_reward
+  python_path: common.L4_1_models.neural.brain_core
+  class_name: DopamineRewardSystem
+  description: 多巴胺奖励系统 - TD学习价值预测
+  brain_region: reward
+  trainable: true
+  trainable_component: true
+params:
+  gamma: 0.9
+  alpha: 0.1
+  baseline_reward: 0.1
+wiring:
+  input_sources:
+  - cognitive_state
+  - action_policy
+  output_targets:
+  - reward_signal
+dims:
+  input_dim_ref: arch_dims.reward.input_dim
+  hidden_dim_ref: arch_dims.reward.hidden_dim
+  output_dim_ref: arch_dims.reward.output_dim
+
+training:
+  learning_rate: 0.0001

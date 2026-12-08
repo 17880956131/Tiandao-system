@@ -1,0 +1,23 @@
+# [P113] 虫族协议运行层配置（SwarmRuntime · 心跳通道/引导包/镜像分布）
+# 定位：把协议层从纯逻辑接入真实运行通道（用户拍板"先把虫族心跳做完"）：
+#   1) 心跳通道 = 文件事件广播（L0 真实通道）+ HTTP 广播（SwarmHttpNode 真实化，
+#      host/port/peers 配置驱动，localhost 多节点可完整模拟晋升生命周期）
+#   2) 复活引导包 = 源代码下沉（身份 + 代码版本指针 + 镜像引用，分布到终端）
+#   3) 权重镜像 = SwarmMirror 超压缩量化导出 + 世代登记（晋升重建用）
+# 硬约束：默认关零回归 / 配置驱动 / L8 / 演化权随主体身份走（本层不改协议语义）
+swarm_runtime:
+  enabled: false                    # 默认关（接入真实通道前保持骨架）
+  swarm_dir: data/swarm             # 心跳/引导包/镜像根目录
+  mirror_dir: data/swarm/mirror     # 超压缩权重镜像目录（世代登记 manifest.json）
+  default_bits: 8                   # 镜像量化位数（8/4；4bit 约 8× 压缩）
+  thoughts_archive_dir: data/thoughts      # 念头存档目录（镜像分级备份：念头只登记指针）
+  thoughts_mirror_dir: data/thoughts/mirrors  # 镜像分级备份区（权重存档服务端，念头不持权重）
+  converge_dir: data/thoughts/converged    # 新主体收敛池（念头增量合并落盘，晋升后收敛）
+  http:
+    enabled: false                  # 真实 HTTP 心跳通道（默认关零回归；本地验证时开）
+    host: 127.0.0.1                 # 本节点监听地址
+    port: 0                         # 0 = 自动分配空闲端口（生产应固定）
+    peers: []                       # 邻居节点列表 http://host:port（主体+候选互联）
+    request_timeout: 1.5            # 广播请求超时秒数（单 peer 失败跳过不崩 L8）
+    offline_skip: 2                 # 连续失败次数 → 标记该 peer 离线（跳过广播防拖慢）
+    probe_interval: 5.0             # 离线 peer 恢复探测周期秒数

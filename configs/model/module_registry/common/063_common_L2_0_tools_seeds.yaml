@@ -1,0 +1,29 @@
+_meta:
+  shard: '063'
+  key: common.L2_0_tools.seeds
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.seeds.extractors
+  python_path: common.L2_0_tools.seeds.extractors
+  module_type: submodule
+  description: seed extractors 模块
+  parent_id: tiandao.L2_0_tools.seeds
+  brain_region: association
+  class_name: extractors
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.seeds.extractors
+  status: infra_sink
+- module_id: common.L2_0_tools.seeds.model_adapter
+  python_path: common.L2_0_tools.seeds.model_adapter
+  module_type: submodule
+  description: seed model adapter 模块
+  parent_id: tiandao.L2_0_tools.seeds
+  brain_region: association
+  class_name: model_adapter
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.seeds.model_adapter
+  status: infra_sink

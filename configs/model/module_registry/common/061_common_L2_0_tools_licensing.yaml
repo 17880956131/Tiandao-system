@@ -1,0 +1,29 @@
+_meta:
+  shard: '061'
+  key: common.L2_0_tools.licensing
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.licensing.compliance
+  python_path: common.L2_0_tools.licensing.compliance
+  module_type: submodule
+  description: license compliance 模块
+  parent_id: tiandao.L2_0_tools.licensing
+  brain_region: association
+  class_name: compliance
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.licensing.compliance
+  status: infra_sink
+- module_id: common.L2_0_tools.licensing.knowledge_base
+  python_path: common.L2_0_tools.licensing.knowledge_base
+  module_type: submodule
+  description: license knowledge base 模块
+  parent_id: tiandao.L2_0_tools.licensing
+  brain_region: association
+  class_name: knowledge_base
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.licensing.knowledge_base
+  status: infra_sink

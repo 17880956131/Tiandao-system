@@ -1,0 +1,29 @@
+_meta:
+  shard: '180'
+  key: common.L2_0_tools.module_auto_base
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: example_module
+  python_path: common.L2_0_tools.module_auto_base
+  class_name: ExampleModule
+  module_type: submodule
+  description: ExampleModule 模块
+  layer: 2
+  aliases:
+  - ExampleModule
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: decorated_module
+  python_path: common.L2_0_tools.module_auto_base
+  class_name: DecoratedModule
+  module_type: submodule
+  description: DecoratedModule 模块
+  layer: 2
+  aliases:
+  - DecoratedModule
+  brain_region: association
+  auto_registered: true
+  status: pending_owner

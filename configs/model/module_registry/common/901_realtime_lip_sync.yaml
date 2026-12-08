@@ -1,0 +1,62 @@
+_meta:
+  shard: '901'
+  key: common.L4_1_models.cognitive.digital.human.lip.sync.realtime
+  page:
+  total: 1
+  source: 断点b 补齐：中文实时口型 → VRM 嘴部 morph 桥（2026-12-01）
+modules:
+- module_id: pinyin_viseme_adapter
+  python_path: common.L4_1_models.cognitive.digital.human.lip.sync.pinyin_viseme
+  class_name: PinyinVisemeAdapter
+  module_type: submodule
+  description: 中文→拼音(a-z)→复用既有 DigitalHumanLipSyncMapper 规则；pypinyin 惰性 import，缺失 L8 软失败
+  layer: 4
+  aliases:
+  - PinyinVisemeAdapter
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: rms_envelope_extractor
+  python_path: common.L4_1_models.cognitive.digital.human.lip.sync.envelope
+  class_name: RmsEnvelopeExtractor
+  module_type: submodule
+  description: wav → 按帧 RMS 归一化包络，jaw_open 由真实能量调制；读取失败 L8 静音兜底
+  layer: 4
+  aliases:
+  - RmsEnvelopeExtractor
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: lip_motion_runtime_state
+  python_path: common.L4_1_models.cognitive.digital.human.lip.sync.runtime_state
+  class_name: LipMotionRuntimeState
+  module_type: submodule
+  description: 线程安全口型运行态；绑定播放起点，按当前时间对齐四通道，句尾向休息态衰减
+  layer: 4
+  aliases:
+  - LipMotionRuntimeState
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: mouth_morph_assembler
+  python_path: common.L5_2_services.avatar_shell.mouth_morph_bridge
+  class_name: MouthMorphAssembler
+  module_type: submodule
+  description: 四通道+元音类 → VRM 真实嘴部 morph 权重纯函数桥；非法 morph 名丢弃
+  layer: 5
+  aliases:
+  - MouthMorphAssembler
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: realtime_lip_sync_service
+  python_path: common.L5_2_services.avatar_shell.realtime_lip_sync_service
+  class_name: RealtimeLipSyncService
+  module_type: service
+  description: 实时口型编排入口；begin_sentence/current_morphs/stop 驱动 VRM 嘴部
+  layer: 5
+  aliases:
+  - RealtimeLipSyncService
+  brain_region: association
+  auto_registered: true
+  status: pending_owner

@@ -1,0 +1,26 @@
+_meta:
+  shard: '047'
+  key: common.L2_0_tools.sanitizer
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.sanitizer
+  python_path: common.L2_0_tools.sanitizer
+  module_type: submodule
+  description: sanitizer 模块
+  parent_id: tiandao.L2_0_tools
+  brain_region: association
+  class_name: sanitizer
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.sanitizer
+  status: infra_sink
+- module_id: common_L2_0_tools_sanitizer_pipeline
+  python_path: common.L2_0_tools.sanitizer.pipeline
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: pipeline
+  layer: 2

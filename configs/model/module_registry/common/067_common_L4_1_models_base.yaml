@@ -1,0 +1,88 @@
+_meta:
+  shard: '067'
+  key: common.L4_1_models.base
+  page:
+  total: 6
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L4_1_models.base.registry.model_registry
+  python_path: common.L4_1_models.base.registry.model_registry
+  module_type: submodule
+  description: model registry 模块
+  parent_id: tiandao.L2_0_tools.modeling_model
+  brain_region: association
+  class_name: model_registry
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.modeling_model.model_registry
+  status: infra_sink
+- module_id: model_router
+  python_path: common.L4_1_models.base.routing.model_router
+  class_name: ModelRouter
+  module_type: submodule
+  description: ModelRouter 模块
+  layer: 4
+  aliases:
+  - ModelRouter
+  brain_region: association
+  auto_registered: true
+  status: active
+- module_id: task_dispatcher
+  python_path: common.L4_1_models.base.routing.model_router
+  class_name: TaskDispatcher
+  module_type: submodule
+  description: TaskDispatcher 模块
+  layer: 4
+  aliases:
+  - TaskDispatcher
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L4_1_models_base_dimension_manager
+  python_path: common.L4_1_models.base.dimension_manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: dimension_manager
+  layer: 4
+- module_id: common_L4_1_models_base_model_config_manager
+  python_path: common.L4_1_models.base.model.config.manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: manager
+  layer: 4
+- module_id: common_L4_1_models_base_parameter_manager
+  python_path: common.L4_1_models.base.parameter_manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: parameter_manager
+  layer: 4
+- module_id: model_registry_bm
+  python_path: common.L4_1_models.base.model_factory
+  class_name: ModelRegistryBM
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=model_registry_bm）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: i_model_registry
+  python_path: common.L4_1_models.base.model_interface
+  class_name: IModelRegistry
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=i_model_registry）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: version_record
+  python_path: common.L4_1_models.base.registry.model_version_registry
+  class_name: VersionRecord
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=version_record）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

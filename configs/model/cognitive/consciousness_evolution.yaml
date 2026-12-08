@@ -1,0 +1,11 @@
+# 意识态演化卡尔曼平滑配置（Phase 10-补丁34-卡尔曼 落点3）
+# 意识态序列卡尔曼平滑 → 演化轨迹抗噪；协方差=不确定度量（意识上传"态"带置信度）。
+# 对角近似（各维独立一维卡尔曼，O(n) 免矩阵求逆）；纯 numpy 零新依赖，零训练量；
+# L8 降级；L13 激活报告；意识上传管线（ConsciousnessUploadPipeline.upload）接线。
+version: '1.0'
+description: 意识态演化卡尔曼平滑 — 上传带置信度
+consciousness_evolution:
+  enabled: false            # 默认关：零回归（原意识上传路径不受影响）
+  process_noise: 0.02       # 过程噪声 Q：意识态演化惯性的不确定性（演化漂移的"价格"）
+  measurement_noise: 0.1    # 观测噪声 R：单次意识态观测的不确定性
+  init_covariance: 1.0      # 初始协方差（首次观测前的不确定性 → 置信度下限）

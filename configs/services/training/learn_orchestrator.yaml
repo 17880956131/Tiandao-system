@@ -1,0 +1,5 @@
+# P506 训练推理循环间隔机制（负载节流，配置化）
+# 作用：自动/感知来源（无 user_instruction）的学习循环做间隔节流，
+# 避免空转学习（concept/triple≈0）高频占用 CPU，挤占感知注入/SSE/服务响应。
+# 配置路由自动注册名：services/training/learn_orchestrator
+learn_cycle_interval_s: 8.0   # 自动/感知来源两次完整学习的最小间隔（秒）；用户指令触发不节流

@@ -1,0 +1,468 @@
+_meta:
+  shard: '124'
+  key: common.L4_1_models.neural
+  page:
+  total: 28
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: ltc_cell
+  python_path: common.L4_1_models.neural.liquid.neuron.ode
+  class_name: LTCCell
+  module_type: submodule
+  description: LTCCell 模块
+  layer: 4
+  aliases:
+  - LTCCell
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: model_ensemble_with_subspace
+  python_path: common.L4_1_models.neural.model.subspace.integration
+  class_name: ModelEnsembleWithSubspace
+  module_type: submodule
+  description: ModelEnsembleWithSubspace 模块
+  layer: 4
+  aliases:
+  - ModelEnsembleWithSubspace
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: apple_recognition_model
+  python_path: common.L4_1_models.neural.special.apple_recognition
+  class_name: AppleRecognitionModel
+  module_type: submodule
+  description: AppleRecognitionModel 模块
+  layer: 4
+  aliases:
+  - AppleRecognitionModel
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: action_executor
+  python_path: common.L4_1_models.neural.special.motor_cortex
+  class_name: ActionExecutor
+  module_type: submodule
+  description: ActionExecutor 模块
+  layer: 4
+  aliases:
+  - ActionExecutor
+  brain_region: motor
+  auto_registered: true
+  # [P583-S2 运动-执行-强化接线] invoke 契约：output 阶段消费 motor_command，输出 action_result
+  invoke:
+    method: forward
+    stage: output
+    input_key: motor_command
+    output_key: action_result
+  status: active
+- module_id: subspace_alignment
+  python_path: common.L4_1_models.neural.subspace.alignment
+  class_name: SubspaceAlignment
+  module_type: submodule
+  description: SubspaceAlignment 模块
+  layer: 4
+  aliases:
+  - SubspaceAlignment
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: subspace_projector
+  python_path: common.L4_1_models.neural.subspace.universal
+  class_name: SubspaceProjector
+  module_type: submodule
+  description: SubspaceProjector 模块
+  layer: 4
+  aliases:
+  - SubspaceProjector
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: concept_storage_core
+  python_path: common.L4_1_models.neural.unified.matrix.storage.concept.storage.core
+  class_name: ConceptStorageCore
+  module_type: submodule
+  description: ConceptStorageCore 模块
+  layer: 4
+  aliases:
+  - ConceptStorageCore
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: concept_storage_io
+  python_path: common.L4_1_models.neural.unified.matrix.storage.concept.storage.io
+  class_name: ConceptStorageIO
+  module_type: submodule
+  description: ConceptStorageIO 模块
+  layer: 4
+  aliases:
+  - ConceptStorageIO
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: enhanced_liquid_mixin
+  python_path: common.L4_1_models.neural.unified.matrix.storage.liquid.optimizer
+  class_name: EnhancedLiquidMixin
+  module_type: submodule
+  description: EnhancedLiquidMixin 模块
+  layer: 4
+  aliases:
+  - EnhancedLiquidMixin
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: thalamus
+  python_path: common.L4_1_models.neural.brain_core
+  class_name: Thalamus
+  module_type: submodule
+  description: Thalamus 模块
+  layer: 4
+  aliases:
+  - Thalamus
+  brain_region: thalamus
+  auto_registered: true
+  status: pending_owner
+- module_id: basal_ganglia
+  python_path: common.L4_1_models.neural.brain_core
+  class_name: BasalGanglia
+  module_type: submodule
+  description: BasalGanglia 模块
+  layer: 4
+  aliases:
+  - BasalGanglia
+  brain_region: basal_ganglia
+  auto_registered: true
+  # [P583-S2] decision 阶段价值/动作选择；forward 要 dict，标准张量训练接口为 forward_tensor
+  invoke:
+    method: forward_tensor
+    stage: decision
+    input_key: decision_state
+    output_key: basal_ganglia_value
+  status: active
+- module_id: hippocampus_consolidator
+  python_path: common.L4_1_models.neural.brain_core
+  class_name: HippocampusConsolidator
+  module_type: submodule
+  description: HippocampusConsolidator 模块
+  layer: 4
+  aliases:
+  - HippocampusConsolidator
+  brain_region: limbic
+  auto_registered: true
+  status: pending_owner
+- module_id: dopamine_reward_system
+  python_path: common.L4_1_models.neural.brain_core
+  class_name: DopamineRewardSystem
+  module_type: submodule
+  description: DopamineRewardSystem 模块
+  layer: 4
+  aliases:
+  - DopamineRewardSystem
+  brain_region: dopaminergic
+  auto_registered: true
+  # [P583-S2] feedback 阶段 action_outcome → 奖励预测误差（多巴胺 RPE 语义）
+  invoke:
+    method: forward
+    stage: feedback
+    input_key: action_outcome
+    output_key: dopamine_rpe
+  status: active
+- module_id: cerebellum
+  python_path: common.L4_1_models.neural.brain_core
+  class_name: Cerebellum
+  module_type: submodule
+  description: Cerebellum 模块
+  layer: 4
+  aliases:
+  - Cerebellum
+  brain_region: cerebellar
+  auto_registered: true
+  # [P583-S2] cerebellum 阶段运动命令内模预测（forward 内 np.asarray 兼容 tensor）
+  invoke:
+    method: forward
+    stage: cerebellum
+    input_key: motor_cmd
+    output_key: cerebellum_prediction
+  status: active
+- module_id: liquid_neuron_ode
+  python_path: common.L4_1_models.neural.liquid.neuron.ode
+  class_name: LiquidNeuronODE
+  module_type: submodule
+  description: LiquidNeuronODE 模块
+  layer: 4
+  aliases:
+  - LiquidNeuronODE
+  brain_region: neural
+  auto_registered: true
+  status: pending_owner
+- module_id: motor_cortex
+  python_path: common.L4_1_models.neural.special.motor_cortex
+  class_name: MotorCortex
+  module_type: submodule
+  description: MotorCortex 模块
+  layer: 4
+  aliases:
+  - MotorCortex
+  brain_region: motor
+  auto_registered: true
+  # [P583-S2] output 阶段决策向量 → 运动命令（下游 ActionExecutor 消费 motor_command）
+  invoke:
+    method: forward
+    stage: output
+    input_key: decision_output
+    output_key: motor_command
+  status: active
+- module_id: knowledge_transfer_engine
+  python_path: common.L4_1_models.neural.subspace.universal
+  class_name: KnowledgeTransferEngine
+  module_type: submodule
+  description: KnowledgeTransferEngine 模块
+  layer: 4
+  aliases:
+  - KnowledgeTransferEngine
+  brain_region: neural
+  auto_registered: true
+  # [P583-S3 接线] 知识迁移引擎挂 association 阶段（语义=knowledge_injection），消费 fused，输出 knowledge_transfer
+  invoke:
+    method: forward
+    stage: association
+    input_key: fused
+    output_key: knowledge_transfer
+  status: active
+- module_id: matrix_optimizer_mixin
+  python_path: common.L4_1_models.neural.unified.matrix.storage.liquid.optimizer
+  class_name: MatrixOptimizerMixin
+  module_type: submodule
+  description: MatrixOptimizerMixin 模块
+  layer: 4
+  aliases:
+  - MatrixOptimizerMixin
+  brain_region: neural
+  auto_registered: true
+  status: infra_sink
+- module_id: serotonin_stabilizer
+  python_path: common.L4_1_models.neural.neurotransmitter_systems
+  class_name: SerotoninStabilizer
+  module_type: submodule
+  description: SerotoninStabilizer 模块
+  layer: 4
+  aliases:
+  - SerotoninStabilizer
+  brain_region: serotonergic
+  auto_registered: true
+  status: pending_owner
+- module_id: glutamate_excitatory_network
+  python_path: common.L4_1_models.neural.neurotransmitter_systems
+  class_name: GlutamateExcitatoryNetwork
+  module_type: submodule
+  description: GlutamateExcitatoryNetwork 模块
+  layer: 4
+  aliases:
+  - GlutamateExcitatoryNetwork
+  brain_region: glutamatergic
+  auto_registered: true
+  status: pending_owner
+- module_id: acetylcholine_arousal
+  python_path: common.L4_1_models.neural.neurotransmitter_systems
+  class_name: AcetylcholineArousal
+  module_type: submodule
+  description: AcetylcholineArousal 模块
+  layer: 4
+  aliases:
+  - AcetylcholineArousal
+  brain_region: cholinergic
+  auto_registered: true
+  status: pending_owner
+- module_id: noradrenaline_alertness
+  python_path: common.L4_1_models.neural.neurotransmitter_systems
+  class_name: NoradrenalineAlertness
+  module_type: submodule
+  description: NoradrenalineAlertness 模块
+  layer: 4
+  aliases:
+  - NoradrenalineAlertness
+  brain_region: noradrenergic
+  auto_registered: true
+  status: pending_owner
+- module_id: occipital_visual_cortex
+  python_path: common.L4_1_models.neural.neurotransmitter_systems
+  class_name: OccipitalVisualCortex
+  module_type: submodule
+  description: OccipitalVisualCortex 模块
+  layer: 4
+  aliases:
+  - OccipitalVisualCortex
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_1_models_neural_brain_fluid_orchestrator
+  python_path: common.L4_1_models.neural.brain.fluid.orchestrator
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: neural
+  class_name: orchestrator
+  layer: 4
+- module_id: common_L4_1_models_neural_learning_stdp
+  python_path: common.L4_1_models.neural.learning.stdp
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: stdp
+  layer: 4
+- module_id: common_L4_1_models_neural_neuron_manager
+  python_path: common.L4_1_models.neural.neuron_manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: neural
+  class_name: neuron_manager
+  layer: 4
+- module_id: common_L4_1_models_neural_real_time_weight_integration
+  python_path: common.L4_1_models.neural.real.time.weight.integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: neural
+  class_name: integration
+  layer: 4
+- module_id: common_L4_1_models_neural_resource_based_snn
+  python_path: common.L4_1_models.neural.resource.based.snn
+  module_type: wiring_node
+  description: 基类变体标注(P576 dup组D2) — L3_0_base.base.snn.snn为脑区无关基类;本条目为L4_1专属资源受限变体,保留原位不迁移
+  status: variant-of
+  variant_of: common_L3_0_base_base_snn_snn
+  brain_region: neural
+  class_name: snn
+  layer: 4
+- module_id: physics_freq_pinn
+  python_path: common.L4_1_models.components.physics.freq.pinn.world.physics.freq.physics_freq_pinn
+  class_name: FourierNeuralOperator
+  module_type: submodule
+  description: FourierNeuralOperator 模块
+  layer: 4
+  aliases:
+  - FourierNeuralOperator
+  brain_region: unknown
+  auto_registered: true
+  status: pending_owner
+- module_id: neuron_manager
+  python_path: common.L4_1_models.neural.neuron_manager
+  class_name: NeuronManager
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=neuron_manager）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: neurotransmitter_tick_engine
+  python_path: common.L4_1_models.neural.neurotransmitter_tick_engine
+  class_name: NeurotransmitterTickEngine
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=neurotransmitter_tick_engine）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: recursive_connection_kernel
+  python_path: common.L4_1_models.neural.architectures.circuit_nn
+  class_name: RecursiveConnectionKernel
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=recursive_connection_kernel）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: cnn
+  python_path: common.L4_1_models.neural.architectures.cnn
+  class_name: CNN
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=cnn）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: multi_input_sequential
+  python_path: common.L4_1_models.neural.architectures.gpt
+  class_name: MultiInputSequential
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=multi_input_sequential）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: rnn
+  python_path: common.L4_1_models.neural.architectures.rnn
+  class_name: RNN
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=rnn）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: simple_mlp
+  python_path: common.L4_1_models.neural.architectures.unified_nn
+  class_name: SimpleMLP
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=simple_mlp）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: distillation_receiver
+  python_path: common.L4_1_models.neural.learning.distillation
+  class_name: DistillationReceiver
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=distillation_receiver）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: stdp_learning_rule
+  python_path: common.L4_1_models.neural.learning.stdp
+  class_name: STDPLearningRule
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=stdp_learning_rule）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: subspace_integrated_model
+  python_path: common.L4_1_models.neural.model.subspace.integration
+  class_name: SubspaceIntegratedModel
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=subspace_integrated_model）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: simple_quantum_neuron
+  python_path: common.L4_1_models.neural.quantum.neuron.simple
+  class_name: SimpleQuantumNeuron
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=simple_quantum_neuron）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: real_time_weight_integrator
+  python_path: common.L4_1_models.neural.real.time.weight.integration
+  class_name: RealTimeWeightIntegrator
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=real_time_weight_integrator）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: resource_constrained_layer
+  python_path: common.L4_1_models.neural.resource.based.snn
+  class_name: ResourceConstrainedLayer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=resource_constrained_layer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: quantum_neuron
+  python_path: common.L4_1_models.neural.special.quantum_neuron
+  class_name: QuantumNeuron
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=quantum_neuron）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: unified_neural_layer
+  python_path: common.L4_1_models.neural.unified.neural.network
+  class_name: UnifiedNeuralLayer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=unified_neural_layer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

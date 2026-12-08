@@ -1,0 +1,13 @@
+_meta:
+  shard: '007'
+  key: systems.tiandao.L5_2_services
+  page: null
+  total: 0
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+# 批次四十七（2026-11-25，规则 X）：存根条目 tiandao.L5_0_core.feature_assembler 已摘除。
+# 依据：status=missing、declaration_only=true、deprecated=true、class_name 为小写叶子名；
+# 其 dotted 路径 systems.tiandao.L5_2_services.feature_assembler 在 src 无对应模块（薄壳目录仅 __init__.py）；
+# src/configs 无下游按该 id 引用（wiring/routes/assembly 精确命中 0；命中项均为生成台账/历史归档/自登记）。
+# 主条目 feature_assembler（真源 common.L5_2_services.feature_assembler.assembler.FeatureAssembler）
+# 保留在 common/008 分片，未删 src 源文件。
+modules: []

@@ -1,0 +1,100 @@
+adaptive_device:
+  # [P515-C15] 主进程解释器统一：watchdog 用此解释器拉起 main.py。
+  # 必须用 .venv（依赖完整：ultralytics/gguf/sentencepiece 等齐全）；
+  # python-sdk 等不完整环境运行期会 0xc06d007f DLL 延迟加载崩溃。
+  # 相对路径（相对项目根，watchdog python_exe() 解析；禁绝对路径——layer-taxonomy 门禁）。
+  interpreter: .venv/Scripts/python.exe
+  # [P502-v7 修正] 2026-10-07 根因实锤：业务进程（.venv stub→base 转发链）
+  # 实际加载 .venv 完整包（torch 2.13.0+xpu + gguf/openvino/sentencepiece，
+  # 进程模块实测 torch_xpu.dll 已加载）——GPU 不可用的真实原因 = 历史崩溃
+  # 触发的 P510 降级（cpu_ops 钉 training）而非环境残缺。解除 training 钉死
+  # 恢复 XPU 训练；P510 崩溃反馈仍兜底（再崩自动回 CPU-STABLE）。
+  # [P590 运行时成对抽象 2026-10-10] cpu_ops 消费方：
+  #   · training → WholeBrainTrainingEngine.__init__（训练强制 CPU）
+  #   · inference → chat_helpers._get_use_internal_model()（运行时熔断：
+  #     含 "inference" 时即使 use_internal_model=true 也强制走外部端点 ollama，
+  #     不碰本地 torch/XPU——驱动耦合硬崩的运行时熔断闸，热切换无需重启）
+  # [P599 用户决策 2026-10-11] CPU 训练 / GPU 推理分工：
+  #   training 加入 cpu_ops → 训练引擎（WholeBrainTrainingEngine P510 +
+  #   UnifiedTrainingBridge P599 对齐熔断）强制 CPU，训练编排器 to(cpu) 统一迁移
+  #   训练组件；推理不在 cpu_ops → core 经 apply_to_torch（P598 修复）保持 XPU。
+  #   覆写 P502-v7 解封决策：本轮按用户明确指令"CPU 训练 + GPU 推理"改回。
+  cpu_ops:
+  - assembly
+  - dequant
+  - warmup
+  - training
+  # inference 不在 cpu_ops 中 = 允许内部全脑推理走 XPU（P526 真机解封后 + P598 归位）。
+  # 若 XPU 驱动/算子再触发硬崩（0xc06d007f），在此追加 "inference" 即热熔断。
+  # [P604 联动 2026-10-11] 后端豁免：cpu_ops 熔断条件加"当前后端 ∉ 豁免列表"判断。
+  #   cuda 在豁免列表 → 不预防性钉 CPU（保留 GPU 训练/推理能力）；
+  #   xpu 不在豁免列表 → 仍按 cpu_ops 钉 CPU（XPU 驱动硬崩兜底不变）。
+  #   段缺失/空 → 行为与改造前完全一致（向后兼容）。
+  backend_exempt:
+    training: [cuda]
+    inference: [cuda]
+  enabled: true
+  evolution:
+    enabled: true
+    manifest_file: data/state/evolution_manifest.json
+  # [P511 Phase 4] 算力增加→自动扩容协调链
+  # 系统层（P372 第一层）：存能力矩阵档位阈值与每档扩容幅度。
+  # 引擎层（src/common/L4_0_engines/hardware/scaling_coordinator.py）做决策与触发；
+  # 模型侧只读取 decision_file 中的目标值（下次装配/训练生效），引擎不直接改模型代码。
+  scaling:
+    enabled: true
+    # 决策结果落盘路径（path_canon.canonicalize 处理），供装配/模型侧读取
+    decision_file: data/state/scaling_decision.json
+    # 能力快照落盘路径（与 evolution_manifest 并列，独立保存硬件能力矩阵）
+    snapshot_file: data/state/scaling_snapshot.json
+    # 算力档位阈值（升序：从低到高）。任一阈值满足即进入该档（取最高命中档）。
+    # vram_gb：单卡总显存；gpu_count：可见计算卡数量。
+    tiers:
+      - name: baseline
+        min_vram_gb: 0.0
+        min_gpu_count: 1
+      - name: boosted
+        min_vram_gb: 16.0
+        min_gpu_count: 1
+      - name: cluster
+        min_vram_gb: 32.0
+        min_gpu_count: 2
+    # 每档扩容目标（相对 baseline 的目标值，装配/下次训练读取）
+    # dim_growth_ratio：模型侧维度/层数目标倍率（1.0 = 不变）
+    # activation_rate：脑区运行时激活率目标（0~1）
+    # team_up_rate：脑区组队率目标（装配期，0~1，联动 P502 组队/显存预算）
+    targets:
+      baseline:
+        dim_growth_ratio: 1.0
+        activation_rate: 0.50
+        team_up_rate: 0.30
+      boosted:
+        dim_growth_ratio: 1.25
+        activation_rate: 0.75
+        team_up_rate: 0.50
+      cluster:
+        dim_growth_ratio: 1.50
+        activation_rate: 0.90
+        team_up_rate: 0.75
+  gpu_ops:
+  - inference
+  - expert_forward
+  - verify
+  - training
+  probe:
+    small_tensor_op: true
+    timeout_seconds: 30
+  state_file: data/state/adaptive_device.json
+  watchdog:
+    cooldown_seconds: 60
+    crash_threshold: 2
+    enabled: true
+    recover_after_minutes: 30
+  # [P1038-D1] 驱动变化检测后的可选 torch 自动升级（高风险，受网络/下载成本约束）。
+  gpu_deps:
+    # 默认关闭；环境变量 TIANDAO_AUTO_GPU_UPDATE=1 临时显式开启，=0 显式关闭。
+    auto_update: false
+    # 驱动/依赖检查子进程上限（秒）；超时终止整棵进程树并回收，不挂起启动。
+    check_timeout_seconds: 30
+    # pip 升级子进程上限（秒）；超时整树回收，继续使用当前 torch。
+    upgrade_timeout_seconds: 600

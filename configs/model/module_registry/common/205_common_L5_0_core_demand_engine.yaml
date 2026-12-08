@@ -1,0 +1,15 @@
+_meta:
+  shard: '205'
+  key: common.L5_0_core.demand_engine
+  page: null
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L5_0_core_demand_engine
+  python_path: common.L5_0_core.demand_engine
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: demand_engine
+  layer: 5

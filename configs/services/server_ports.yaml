@@ -1,0 +1,78 @@
+# 天道服务端口配置
+# 所有服务的 host/port 统一在此管理，禁止源码硬编码
+
+chat_server:
+  host: "0.0.0.0"
+  port: 5050
+  # [全脑接入系统 2026-08-19] 系统对话 /api/chat 真实走全脑模型路径：
+  #   use_internal_model=true  → route_nl 优先 DynamicBrainAssembler.run_information_flow
+  #                              （全脑信息流，22 脑区参与）；超时/失败 L8 降级 ollama/Agent
+  #   use_internal_model=false → 维持 2026-08-10 前熔断行为（外部 reasoner 兜底），零回归
+  # [P560 运行时解耦 2026-10-07] 熔断本地全脑推理：
+  #   本地 torch XPU 算子与驱动版本冲突（0xc06d007f 硬崩溃，装配可过、推理即崩），
+  #   锁定版本/驱动=锁死系统成长。改为运行时成对抽象：推理+训练出口走运行时层
+  #   （ollama 本地 GGUF / 云端 API），ollama/llama.cpp 自行适配驱动，系统本体无感。
+  #   true 时 route_nl 优先 DynamicBrainAssembler.run_information_flow（当前会硬崩溃）；
+  #   false 时 route_nl 走 ModelEndpointRegistry（model_endpoints.yaml default 端点）。
+  # [P525 自研回切 2026-10-09] 命令行自研链（cmd_chat/cmd_train）已全通且 CPU 实测稳定；
+  #   服务路径（route_nl）硬崩根因是 python-sdk 解释器 + .venv 原生 DLL 混合体（P560 §3.2），
+  #   非模型本身。改 true 前须在真机确认服务进程用纯 .venv python 跑（不转交 python-sdk）。
+  #   当前保持 false（服务路径维持熔断），命令行顶层对话已走自研。
+  # [P526 服务路径解封 2026-10-09] 真机 XPU 实测（删除 NO_GPU 注入后）：
+  #   · 解释器机制澄清：.venv 干活体 base_prefix=python-sdk（uv launcher exec），
+  #     cmd_chat/cmd_train 与之同源——"python-sdk 混合体必崩"命题被实测证伪
+  #   · P515 已根治 spawn 转交（非 .venv 直接拒绝，不再 execv 循环）
+  #   · run_information_flow（route_nl 核心）真机 XPU：exit=0、0 崩溃、auto_consumed=71、
+  #     matrix_state=有（P523 基线零回归）
+  #   · 三个历史崩点（0xc06d007f/0xC0000374/0xc0000005）当前代码+驱动下全部未复现
+  #   → 解除服务路径熔断，route_nl 回自研全脑（P560 §5.1 落地项逆操作，运行时解耦目标
+  #   保留：local_qwen/deepseek 仍在 ModelEndpointRegistry 作为降级兜底）。
+  # [2026-10-12 手机端对话优化·用户决策] use_internal_model 关闭：自研全脑语言输出
+  #   未训好（P525 登记"乱码级"，chr(id) 解码随机字符），手机端对话改由 ollama
+  #   驱动（reasoner.yaml backend=ollama）。自研全脑继续后台长训（R0011），
+  #   达标后回切 true。
+  use_internal_model: false
+  # 全脑单次推理超时（秒）：超时未返回 → L8 降级 reasoner/Agent，防失控复现拖垮 5050
+  internal_model_timeout_s: 120
+
+# [P1037] OpenAI 兼容入站服务（/v1/chat/completions、/v1/models、/health）
+# ⚠️ 本段**不新建监听端口、不新建进程、不新建 Flask 实例**（P145 + 规则O/P484）：
+#   mode=mounted_on_existing 表示端点挂载到既有 app 上复用其监听端口，
+#   外部按下面 advertise_port 拼 base_url 即可（http://<host>:<port>/v1）。
+# 装配点（register_openai_compat_routes）：
+#   · src/common/L5_2_services/orchestrators/system_orchestrator.py（dashboard app）
+#   · scripts/start.py _start_flask（stream 壳 app）
+# 消费方：src/common/L5_2_services/api/servers/openai_compat.py（禁源码硬编码端口）
+openai_compat_server:
+  mode: mounted_on_existing
+  host: "0.0.0.0"
+  # 对外广告端口 = 复用 chat_server 端口（同一进程同一监听，非独立服务）
+  advertise_port: 5050
+  # 挂载目标 app（仅登记用途，实际挂载由上面两个装配点执行）
+  mount_targets:
+    - chat_server      # 5050
+    - dashboard_server # 7860（system_orchestrator Phase5 / start.py _start_flask）
+
+sync_server:
+  host: "0.0.0.0"
+  port: 5051
+
+sensor_server:
+  host: "0.0.0.0"
+  port: 5052
+
+# [P395] 后台 Dashboard 服务配置
+dashboard_server:
+  host: "127.0.0.1"
+  port: 8080
+  # 启动时自动打开浏览器
+  auto_open_browser: true
+  # 前端静态文件目录
+  static_dir: "webui"
+  # 认知景观监控开关
+  cognitive_monitor:
+    enabled: true
+    # 数据刷新间隔（秒）
+    refresh_interval: 1.0
+    # 最多保留多少步历史数据
+    max_history_steps: 100

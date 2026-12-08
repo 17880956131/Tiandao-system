@@ -1,0 +1,355 @@
+_meta:
+  shard: '123'
+  key: common.L4_1_models.multimodal
+  page:
+  total: 19
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: real_time_vision_encoder
+  python_path: common.L4_1_models.matrix.variants.multimodal_components
+  class_name: RealTimeVisionEncoder
+  module_type: submodule
+  description: RealTimeVisionEncoder 模块
+  layer: 4
+  aliases:
+  - RealTimeVisionEncoder
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: unified_multimodal_system
+  python_path: common.L4_1_models.multimodal
+  class_name: UnifiedMultimodalSystem
+  module_type: submodule
+  description: UnifiedMultimodalSystem 模块
+  layer: 4
+  aliases:
+  - UnifiedMultimodalSystem
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: v_ctrl_condition_encoder
+  python_path: common.L4_1_models.multimodal.bridges.ppvctrl_bridge
+  class_name: VCtrlConditionEncoder
+  module_type: submodule
+  description: VCtrlConditionEncoder 模块
+  layer: 4
+  aliases:
+  - VCtrlConditionEncoder
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: concept_feature_encoder
+  python_path: common.L4_1_models.multimodal.concept.graph.fusion.concept.encoder
+  class_name: ConceptFeatureEncoder
+  module_type: submodule
+  description: ConceptFeatureEncoder 模块
+  layer: 4
+  aliases:
+  - ConceptFeatureEncoder
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: cross_modal_alignment
+  python_path: common.L4_1_models.multimodal.concept.graph.fusion.cross.modal.alignment
+  class_name: CrossModalAlignment
+  module_type: submodule
+  description: CrossModalAlignment 模块
+  layer: 4
+  aliases:
+  - CrossModalAlignment
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: graph_fusion_layer
+  python_path: common.L4_1_models.multimodal.concept.graph.fusion.graph.fusion
+  class_name: GraphFusionLayer
+  module_type: submodule
+  description: GraphFusionLayer 模块（P583 S4 接线：图融合入 fusion 阶段）
+  layer: 4
+  aliases:
+  - GraphFusionLayer
+  brain_region: multimodal_association
+  auto_registered: true
+  enabled: true
+  invoke:
+    method: forward
+    stage: fusion
+    input_key: fused
+    output_key: graph_fusion_out
+  status: pending_owner
+- module_id: scene_knowledge_graph
+  python_path: common.L4_1_models.multimodal
+  class_name: SceneKnowledgeGraph
+  module_type: submodule
+  description: SceneKnowledgeGraph 模块
+  layer: 4
+  aliases:
+  - SceneKnowledgeGraph
+  brain_region: multimodal
+  auto_registered: true
+  status: pending_assembly
+- module_id: lightweight_image_generator
+  python_path: common.L4_1_models.multimodal
+  class_name: LightweightImageGenerator
+  module_type: submodule
+  description: LightweightImageGenerator 模块
+  layer: 4
+  aliases:
+  - LightweightImageGenerator
+  brain_region: multimodal
+  auto_registered: true
+  status: pending_assembly
+- module_id: multimodal_cognitive_matrix
+  python_path: common.L4_1_models.matrix.variants.multimodal
+  class_name: MultimodalCognitiveMatrix
+  module_type: submodule
+  description: MultimodalCognitiveMatrix 模块
+  layer: 4
+  aliases:
+  - MultimodalCognitiveMatrix
+  brain_region: cognitive
+  auto_registered: true
+  status: active
+- module_id: feedback_learning_system
+  python_path: common.L4_1_models.matrix.variants.multimodal_feedback
+  class_name: FeedbackLearningSystem
+  module_type: submodule
+  description: FeedbackLearningSystem 模块
+  layer: 4
+  aliases:
+  - FeedbackLearningSystem
+  brain_region: learning
+  auto_registered: true
+  status: active
+- module_id: cog_video_x_transformer3_d
+  python_path: common.L4_1_models.multimodal.bridges.ppvctrl_bridge
+  class_name: CogVideoXTransformer3D
+  module_type: submodule
+  description: CogVideoXTransformer3D 模块
+  layer: 4
+  aliases:
+  - CogVideoXTransformer3D
+  brain_region: multimodal
+  auto_registered: true
+  status: pending_owner
+- module_id: video_control_pipeline
+  python_path: common.L4_1_models.multimodal.bridges.ppvctrl_bridge
+  class_name: VideoControlPipeline
+  module_type: submodule
+  description: VideoControlPipeline 模块
+  layer: 4
+  aliases:
+  - VideoControlPipeline
+  brain_region: multimodal
+  auto_registered: true
+  status: infra_sink
+- module_id: ppv_ctrl_tiandao_bridge
+  python_path: common.L4_1_models.multimodal.bridges.ppvctrl_bridge
+  class_name: PPVCtrlTiandaoBridge
+  module_type: submodule
+  description: PPVCtrlTiandaoBridge 模块
+  layer: 4
+  aliases:
+  - PPVCtrlTiandaoBridge
+  brain_region: multimodal
+  auto_registered: true
+  status: pending_assembly
+- module_id: common_L4_1_models_multimodal
+  python_path: common.L4_1_models.multimodal
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: multimodal
+  class_name: multimodal
+  layer: 4
+- module_id: common_L4_1_models_multimodal_concept_graph_integration
+  python_path: common.L4_1_models.multimodal.concept.graph.integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: multimodal
+  class_name: integration
+  layer: 4
+- module_id: common_L4_1_models_multimodal_fusion_fusion
+  python_path: common.L4_1_models.multimodal.fusion.fusion
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: multimodal
+  class_name: fusion
+  layer: 4
+- module_id: common_L4_1_models_multimodal_mind_map_enhanced_fusion
+  python_path: common.L4_1_models.multimodal.mind.map.enhanced.fusion
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: multimodal
+  class_name: fusion
+  layer: 4
+- module_id: image_decoder
+  python_path: common.L4_1_models.multimodal.image_decoder
+  class_name: ImageDecoder
+  module_type: submodule
+  description: ImageDecoder 模块（P583 S4 接线：潜空间→像素重建入 fusion 阶段）
+  layer: 4
+  aliases:
+  - ImageDecoder
+  brain_region: multimodal_association
+  auto_registered: true
+  enabled: true
+  invoke:
+    method: forward
+    stage: fusion
+    input_key: fused
+    output_key: image_decoder_out
+# [P583 S4 接线] 新增 module_id 格式条目（原仅 auto_generated 发现，无可消费 invoke 契约）
+  # [P693 维度契约] 诊断电池误喂 [B,64] -> expand Linear(128->512) 报 2x64 vs 128x512；
+  # 真实例化=无参 cls()（无 brain_regions yaml 覆盖），__init__ latent_dim=128 即引擎真源。
+  # 原语归位 fusion_encoding/multimodal_fusion；forward(latent) 期望 (B,128)->图(B,3,64,64)。
+  feed_contract:
+    forward_expects: latent        # (B, latent_dim=128)
+    expected_dim: 128
+    direction: decoder              # 融合潜空间 -> 像素
+    has_train_step: false
+  status: pending_owner
+- module_id: mind_map_enhanced_fusion
+  python_path: common.L4_1_models.multimodal.mind.map.enhanced.fusion
+  class_name: MindMapEnhancedFusion
+  module_type: submodule
+  description: MindMapEnhancedFusion 模块（P583 S4 接线：概念图增强融合入 fusion 阶段）
+  layer: 4
+  brain_region: multimodal_association
+  enabled: true
+  invoke:
+    method: forward
+    stage: fusion
+    input_key: fused
+    output_key: mind_map_fusion_out
+# [P583 S4 接线] video_decoder 原未注册，补注册（多模态域），潜空间→视频帧重建
+  status: pending_owner
+- module_id: video_decoder
+  python_path: common.L5_2_services.multimodal.decoder
+  class_name: VideoDecoder
+  module_type: submodule
+  description: VideoDecoder 模块（P583 S4 接线：融合状态→视频帧重建入 fusion 阶段）
+  layer: 4
+  brain_region: multimodal_association
+  enabled: true
+  invoke:
+    method: forward
+    stage: fusion
+    input_key: fused
+    output_key: video_decoder_out
+  # [P693 维度契约] 诊断电池误喂 fused_state[B,64] -> cat t_norm=[B,65] -> temporal_proj Linear(257->256)
+  # 报 2x65 vs 257x256；真实例化=无参 cls()（无 brain_regions yaml 覆盖），__init__ state_dim=256 即引擎真源。
+  # 原语归位 unmapped（规则表未命中，待人工判定，不影响契约：多模态解码器按 fused_state 输入设计）；
+  # forward(fused_state) 期望 (B,256)->(video(B,8,3,32,32), loss)。
+  feed_contract:
+    forward_expects: fused_state   # (B, state_dim=256)
+    expected_dim: 256
+    direction: decoder              # 意识态 -> 帧序列
+    has_train_step: false           # loss 仅在传 target_frames 时计算
+  status: infra_sink
+- module_id: ppv_ctrl_whole_brain_bridge
+  python_path: common.L4_1_models.multimodal.bridges.ppvctrl_bridge
+  class_name: PPVCtrlWholeBrainBridge
+  module_type: submodule
+  description: PPVCtrlWholeBrainBridge 模块
+  layer: 4
+  aliases:
+  - PPVCtrlWholeBrainBridge
+  brain_region: multimodal
+  auto_registered: true
+  status: pending_owner
+- module_id: aligner
+  python_path: common.L4_1_models.components.alignment.state.aligner
+  class_name: StateAligner
+  module_type: submodule
+  description: StateAligner 模块
+  layer: 4
+  aliases:
+  - StateAligner
+  brain_region: unknown
+  auto_registered: true
+  status: pending_owner
+- module_id: bridge
+  python_path: common.L4_1_models.components.alignment.state.bridge
+  class_name: StateBridge
+  module_type: submodule
+  description: StateBridge 模块。[批次四十七待接线] 与 state_bridge 同 class_name=StateBridge、同 class_path（common/L4_1_models/components/alignment/state/bridge.py:41）；静态扫描未见装配/引用精确命中，暂保留待 owner 复核，不摘除（规则 V/P750，不以无调用下线）。
+  layer: 4
+  aliases:
+  - StateBridge
+  brain_region: unknown
+  auto_registered: true
+  status: pending_owner
+- module_id: shared_semantic_space
+  python_path: common.L4_1_models.multimodal.alignment_engine
+  class_name: SharedSemanticSpace
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=shared_semantic_space）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: concept_graph_integration
+  python_path: common.L4_1_models.multimodal.concept.graph.integration
+  class_name: ConceptGraphIntegration
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=concept_graph_integration）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: unified_multimodal_encoder
+  python_path: common.L4_1_models.integrations.unified_multimodal_encoder
+  class_name: UnifiedMultimodalEncoder
+  module_type: encoder
+  description: >-
+    [P1057 主干·active] 路线二权威多模态入口（nn.Module，参数树完整）。专用 VisionEncoderVisual/
+    AudioEncoder/触觉 MLP/文本 embedding 分支懒加载，投影到统一 latent_dim；前向产出
+    visual_features(128D) → vision_z(64D)。装配条目 unified_latent_space 映射本组件
+    （brain_regions/unified_latent_space.yaml）；P1056 已用 10 张真实苹果图前向命中实证。
+  layer: 4
+  aliases:
+  - UnifiedMultimodalEncoder
+  - unified_latent_space
+  brain_region: integration
+  auto_registered: false
+  concept: unified_modal_encoding
+  route: route_two_active
+  role: main_multimodal_entry
+  status: active
+  provides:
+  - visual_features
+  - vision_z
+  - unified_latent
+  consumers:
+  - whole_brain_ae（消费 vision_z）
+  features:
+  - modal_type_embedding（P1057-A1，配置驱动开关，默认关闭零回归；
+    配置见 configs/model/unified_multimodal_encoder.yaml 的 modal_type_embedding 段）
+  evidence:
+  - P1056 §六 视觉链七层活性取证（装配/前向/下游消费闭环）
+  - trainable_components.yaml / unified_training.yaml 装配清单在列
+- module_id: whole_brain_ae
+  python_path: common.L4_1_models.integrations.whole_brain_ae
+  class_name: WholeBrainAE
+  module_type: encoder
+  description: >-
+    [P1057 主干·active] 路线二下游消费方（BaseTrainableComponent）。专用 enc_v/dec_v 等
+    模态编解码 + 共享 latent_norm；forward 真实读取 vision_z 键（whole_brain_ae.py:192）。
+    装配清单在列（trainable_components.yaml:212、unified_training.yaml:2157）。
+  layer: 4
+  aliases:
+  - WholeBrainAE
+  brain_region: association
+  auto_registered: false
+  concept: latent_reconstruction_ae
+  route: route_two_active
+  role: downstream_latent_consumer
+  status: active
+  requires:
+  - vision_z
+  consumers:
+  - whole_brain training loop
+  evidence:
+  - P1056 §六 vision_z 回流与 serial_stages 装配活性取证

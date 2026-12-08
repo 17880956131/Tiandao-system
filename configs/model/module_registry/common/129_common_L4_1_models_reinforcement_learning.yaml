@@ -1,0 +1,263 @@
+_meta:
+  shard: '129'
+  key: common.L4_1_models.reinforcement_learning
+  page:
+  total: 22
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: a2_c_agent
+  python_path: common.L4_1_models.reinforcement_learning.algorithms.a2c_agent
+  class_name: A2CAgent
+  module_type: submodule
+  description: A2CAgent 模块
+  layer: 4
+  aliases:
+  - A2CAgent
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: q_learning_agent
+  python_path: common.L4_1_models.reinforcement_learning.algorithms.agents
+  class_name: QLearningAgent
+  module_type: submodule
+  description: QLearningAgent 模块
+  layer: 4
+  aliases:
+  - QLearningAgent
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: actor_critic_network
+  python_path: common.L4_1_models.reinforcement_learning.algorithms.policy_optimization
+  class_name: ActorCriticNetwork
+  module_type: submodule
+  description: ActorCriticNetwork 模块
+  layer: 4
+  aliases:
+  - ActorCriticNetwork
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: replay_buffer
+  python_path: common.L4_1_models.reinforcement_learning.buffer
+  class_name: ReplayBuffer
+  module_type: submodule
+  description: ReplayBuffer 模块
+  layer: 4
+  aliases:
+  - ReplayBuffer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: subgoal_discovery
+  python_path: common.L4_1_models.reinforcement_learning.hierarchical_rl
+  class_name: SubgoalDiscovery
+  module_type: submodule
+  description: SubgoalDiscovery 模块
+  layer: 4
+  aliases:
+  - SubgoalDiscovery
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: count_based_exploration
+  python_path: common.L4_1_models.reinforcement_learning.motivation.intrinsic_estimators
+  class_name: CountBasedExploration
+  module_type: submodule
+  description: CountBasedExploration 模块
+  layer: 4
+  aliases:
+  - CountBasedExploration
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: inverse_dynamics_model
+  python_path: common.L4_1_models.reinforcement_learning.motivation.intrinsic_reward
+  class_name: InverseDynamicsModel
+  module_type: submodule
+  description: InverseDynamicsModel 模块
+  layer: 4
+  aliases:
+  - InverseDynamicsModel
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: unified_rl_system
+  python_path: common.L4_1_models.reinforcement_learning.unified_rl
+  class_name: UnifiedRLSystem
+  module_type: submodule
+  description: UnifiedRLSystem 模块
+  layer: 4
+  aliases:
+  - UnifiedRLSystem
+  brain_region: association
+  auto_registered: true
+  status: active
+- module_id: dqn_agent
+  python_path: common.L4_1_models.reinforcement_learning.algorithms.agents
+  class_name: DQNAgent
+  module_type: submodule
+  description: DQNAgent 模块
+  layer: 4
+  aliases:
+  - DQNAgent
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: policy_gradient_agent
+  python_path: common.L4_1_models.reinforcement_learning.algorithms.agents
+  class_name: PolicyGradientAgent
+  module_type: submodule
+  description: PolicyGradientAgent 模块
+  layer: 4
+  aliases:
+  - PolicyGradientAgent
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: ppo_agent
+  python_path: common.L4_1_models.reinforcement_learning.algorithms.policy_optimization
+  class_name: PPOAgent
+  module_type: submodule
+  description: PPOAgent 模块
+  layer: 4
+  aliases:
+  - PPOAgent
+  brain_region: learning
+  auto_registered: true
+  # [P583-S2 运动-执行-强化接线] feedback 阶段消费 action_outcome，输出 (logits,value)
+  invoke:
+    method: forward
+    stage: feedback
+    input_key: action_outcome
+    output_key: ppo_action_dist
+  status: active
+- module_id: prioritized_replay_buffer
+  python_path: common.L4_1_models.reinforcement_learning.buffer
+  class_name: PrioritizedReplayBuffer
+  module_type: submodule
+  description: PrioritizedReplayBuffer 模块
+  layer: 4
+  aliases:
+  - PrioritizedReplayBuffer
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: n_step_buffer
+  python_path: common.L4_1_models.reinforcement_learning.buffer
+  class_name: NStepBuffer
+  module_type: submodule
+  description: NStepBuffer 模块
+  layer: 4
+  aliases:
+  - NStepBuffer
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: offline_dataset
+  python_path: common.L4_1_models.reinforcement_learning.buffer
+  class_name: OfflineDataset
+  module_type: submodule
+  description: OfflineDataset 模块
+  layer: 4
+  aliases:
+  - OfflineDataset
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: reservoir_buffer
+  python_path: common.L4_1_models.reinforcement_learning.buffer
+  class_name: ReservoirBuffer
+  module_type: submodule
+  description: ReservoirBuffer 模块
+  layer: 4
+  aliases:
+  - ReservoirBuffer
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: option_controller
+  python_path: common.L4_1_models.reinforcement_learning.hierarchical_rl
+  class_name: OptionController
+  module_type: submodule
+  description: OptionController 模块
+  layer: 4
+  aliases:
+  - OptionController
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: empowerment_estimator
+  python_path: common.L4_1_models.reinforcement_learning.motivation.intrinsic_estimators
+  class_name: EmpowermentEstimator
+  module_type: submodule
+  description: EmpowermentEstimator 模块
+  layer: 4
+  aliases:
+  - EmpowermentEstimator
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: information_gain_estimator
+  python_path: common.L4_1_models.reinforcement_learning.motivation.intrinsic_estimators
+  class_name: InformationGainEstimator
+  module_type: submodule
+  description: InformationGainEstimator 模块
+  layer: 4
+  aliases:
+  - InformationGainEstimator
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: forward_dynamics_model
+  python_path: common.L4_1_models.reinforcement_learning.motivation.intrinsic_reward
+  class_name: ForwardDynamicsModel
+  module_type: submodule
+  description: ForwardDynamicsModel 模块
+  layer: 4
+  aliases:
+  - ForwardDynamicsModel
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: intrinsic_reward_system
+  python_path: common.L4_1_models.reinforcement_learning.motivation.intrinsic_reward
+  class_name: IntrinsicRewardSystem
+  module_type: submodule
+  description: IntrinsicRewardSystem 模块
+  layer: 4
+  aliases:
+  - IntrinsicRewardSystem
+  brain_region: learning
+  auto_registered: true
+  status: active
+- module_id: unified_rl
+  python_path: common.L4_1_models.reinforcement_learning.unified_rl
+  class_name: UnifiedRL
+  module_type: submodule
+  description: UnifiedRL 模块
+  layer: 4
+  aliases:
+  - UnifiedRL
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: __legacy_rl_system
+  python_path: common.L4_1_models.reinforcement_learning.unified_rl
+  class_name: _LegacyRLSystem
+  module_type: submodule
+  description: _LegacyRLSystem 模块
+  layer: 4
+  aliases:
+  - _LegacyRLSystem
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: rollout_buffer
+  python_path: common.L4_1_models.reinforcement_learning.algorithms.policy_optimization
+  class_name: RolloutBuffer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=rollout_buffer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

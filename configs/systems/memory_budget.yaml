@@ -1,0 +1,178 @@
+# P543 包4a · 装配前内存预算闸门配置（第一层系统级，规则〇点七）
+# 真源：tmp/p543_rootcause/s3_memory_budget.md §三
+# M_total 运行时读 psutil.virtual_memory().total，禁止写死成本机常量。
+# 未来服务器扩展：只改本文件的 usage_cap_ratio / reserve_bytes，不改代码。
+
+# 总开关
+enabled: true
+
+# 规则W：训练进程 WS ≤ usage_cap_ratio × M_total
+# 依据：AGENTS.md 规则W（P866）——31.4GB 板载内存不可扩，训练 WS 上限 65%
+usage_cap_ratio: 0.65
+
+# R_reserve：cap65 之内保留的安全余量（bytes）
+# 推导（保守上界，不是"经验值"）：
+#   1) torch caching allocator 实测开销：WS 9978.7MB − live_tensors 9722.2MB = 256.5MB
+#      （logs/tiandao.log:6976 step=23）
+#   2) 激活尖峰余量：A_i 按 2MB/M 参估，单步 forward peak 可能超估 0.5GB
+#   3) 系统 free 缓冲：历史最低 free=3.41GB（tiandao.log:6985），
+#      保留 0.24GB 缓冲使系统 free 不低于 ~3.17GB（Windows 健康线）
+#   合计：256.5 + 512 + 240 ≈ 1008.5MB ≈ 1.0 GiB
+reserve_bytes: 1073741824
+
+# A_i：每百万参数的激活与临时缓冲（MB）
+# 保守上界，依据：
+#   - budget_calc.py 实测账 B：14.76M 参 → 激活 29.5MB ≈ 2.0 MB/M
+#   - gradient_checkpointing 当前未包装任何层（checkpoint_layers=[]），无 GCP 折扣
+#   - 若未来开 GCP，此值可砍 60-80%（s3 §三.1 注）
+activation_mb_per_m_param: 2.0
+
+# 字节/参：g_i=1（全量可训）= 权重4 + 梯度4 + AdamW m/v 8 = 16
+bytes_per_param_trainable: 16
+# 冻结组件：只占权重 4 B/参
+bytes_per_param_frozen: 4
+
+# pinned 组件：先占位，永不剔除
+# auditory_encoder 必须 pinned（任务书硬要求：另一条执行线正在接它进装配链）
+# 929,745 参 × 16B + 1.9MB 激活 ≈ 16MB，占 65% 上限 0.076%，数学上不构成压力
+pinned:
+  - auditory_encoder
+  - neuro_visual_alignment
+  - neuro_align
+
+# 已知组件参数量静态估计（从配置维度/日志反推）
+# 未列出的组件用 unknown_params_estimate 兜底（保守 2M 参）
+params_estimate:
+  auditory_encoder: 929745
+  neuro_visual_alignment: 500000
+  neuro_align: 300000
+  vision_encoder: 2000000
+  generative_vision_encoder: 8000000
+  imagination_drawing: 4700000
+  differentiable_brush_renderer: 100000
+  pet_avatar_brush: 100000
+  causal_reasoning_network: 300000
+  test_self_supervised: 1000000
+
+# 未知组件兜底参数量（保守上界）
+unknown_params_estimate: 2000000
+
+# 超限硬失败：true=抛 memory_budget_exceeded；false=仅日志（仅调试用，生产必须 true）
+hard_fail: true
+
+# 结构化日志
+log_to_file: true
+log_file: logs/memory_gate.jsonl
+
+# ═══════════════════════════════════════════════════════════════════════════
+# [P1035 S38] 统一预算真源（2026-11-15）
+# ═══════════════════════════════════════════════════════════════════════════
+# 本节是整机内存预算的唯一真源。其他两处消费方：
+#   - compute_scheduler.adaptive.os_reserve_ram_mb
+#       → 语义映射 = unified_budget.os_reserved_gb × 1024（直接 GB→MB 换算）
+#   - serve_train_coordinator.coordinator.admission_required_free_gb
+#       → 语义约束 = max(admission_required_free_gb, danger_free_gb) ≤ tiandao_cap_gb
+#         当前值 4.0 是"裁剪后训练范围预估常驻+安全边际"，与本节 os_reserved 不同维度，
+#         保持不变；本节只建立"admission_required_free_gb ≤ tiandao_cap_gb"的约束关系。
+#
+# 公式：tiandao_cap_gb = physical_total_gb - os_reserved_gb - user_app_reserved_gb - safety_margin_gb
+# 硬约束：tiandao_cap_gb ≤ usage_cap_ratio × physical_total_gb（规则 W 锁死 65%）
+#
+# 每个数字必须标注来源：实测 / 历史统计 / 配置静态值 / 推算
+unified_budget:
+  # ── physical_total_gb ──
+  # 来源：实测（2026-11-15，PowerShell Get-CimInstance Win32_OperatingSystem）
+  #   TotalVisibleMemorySize = 32977 MB ≈ 31.43 GB
+  # 注意：这是 OS 可见物理内存，不是 BIOS 报告的 32GB；差值 ~0.6GB 被 iGPU/固件保留
+  # 运行时 memory_budget 闸门仍读 psutil.virtual_memory().total（本文件顶部注释），
+  # 本字段只用于统一对账，不替代运行时探测。
+  physical_total_gb: 31.4
+
+  # ── os_reserved_gb ──
+  # 来源：实测残量推算（2026-11-15）
+  # 推算过程：
+  #   UsedPhysical              = 25.43 GB
+  #   − Memory Compression WS   =  8.04 GB （柔性可回收，见下判断）
+  #   − 天道自身 WS (PID 28908)  =  1.61 GB
+  #   − 用户 APP (top10 残量)   ≈  2.70 GB （Doubao×3 + WPS云 + 通义 + DeepSeek + 另一python）
+  #   ─────────────────────────────────────────
+  #   残量（OS+系统缓存+后台）   = 13.08 GB
+  #   − 系统缓存(standby/modified，可回收) ≈ 5.0 GB
+  #   ─────────────────────────────────────────
+  #   真·不可回收 OS 驻留       ≈  8.0 GB （内核+驱动+关键服务+音频栈）
+  #
+  # 关键判断（Memory Compression 不算固定占用）：
+  #   Memory Compression (PID 3168) WS=8037 MB，但 PrivateMemorySize=29.3 MB。
+  #   它本质是 Windows 把其他进程不活跃页面压缩后的"仓库"，物理占着 RAM，
+  #   但语义上可回收（需要时解压/丢弃/换页）。**不计入 os_reserved_gb 固定预留**。
+  #   若把它当固定占用，会高估 OS 占用 ~8GB，导致天道 cap 被错误压缩。
+  #
+  # 旧值对齐：compute_scheduler.adaptive.os_reserve_ram_mb = 4096 (4.0GB)
+  #   → 偏低，实测真常驻约 8GB，已在 compute_scheduler.yaml 对齐到 8192。
+  os_reserved_gb: 8.0
+
+  # ── user_app_reserved_gb ──
+  # 来源：选项② 用户可配置名额（固定预留）
+  # 实测当前用户 APP（2026-11-15 top10 进程，除 MemCompression/天道/audiodg）：
+  #   Doubao PID 20512   846 MB
+  #   wpscloudsvr       589 MB
+  #   qianwen           283 MB
+  #   DeepSeek Harness  231 MB
+  #   Doubao PID 14316  263 MB
+  #   python PID 25220  257 MB
+  #   Doubao PID 21452  218 MB
+  #   合计 ≈ 2.7 GB
+  #
+  # 取 8.0 GB 的理由：覆盖"开满桌面软件"场景（浏览器多标签 2-4GB + IDE 1-2GB
+  #   + 通讯工具 + WPS + 其他）。当前只开了 Doubao/WPS/通义/DeepSeek，峰值场景
+  #   用户还可能开 Chrome/VSCode/微信。
+  #
+  # 代价：用户只开编辑器时，这 8GB 浪费，天道 cap 被压缩。
+  # 样本不足：memory_gate.jsonl 184 条记录的是预算闸门内部 avail_mb（cap_gib-ws_now），
+  #   不是外在进程占用历史；compute_scheduler audit_enabled=true 每 30s 审计外在进程，
+  #   但未落盘 jsonl，无 P95 历史样本可查。选项① max(实测峰值, 历史 P95) 暂不可行。
+  user_app_reserved_gb: 8.0
+
+  # ── safety_margin_gb ──
+  # 来源：配置静态值（沿用现有 reserve_bytes: 1073741824 = 1 GiB）
+  # 依据（本文件顶部注释已记录）：
+  #   torch caching allocator 实测开销 256 MB + 激活尖峰 512 MB + 系统 free 缓冲 240 MB ≈ 1.0 GB
+  safety_margin_gb: 1.0
+
+  # ── tiandao_cap_gb ──
+  # 来源：推算 = 31.4 − 8.0 − 8.0 − 1.0 = 14.4
+  # 验证规则 W 硬顶：usage_cap_ratio 0.65 × 31.4 = 20.4 GB
+  #   tiandao_cap 14.4 GB < 20.4 GB，取更紧值（考虑 OS+APP 后实际可给）
+  # 含义：天道 WS 实际可用上限是 14.4 GB，不是规则 W 的 20.4 GB。
+  #   规则 W 的 65% 是"训练 WS 硬顶"，tiandao_cap 是"考虑 OS+APP 后实际分配"，
+  #   两者取更紧值。
+  #
+  # 口径声明（2026-11-15 实测）：
+  #   本字段是【物理 RSS (Working Set)】口径，不是【提交内存 (Private Bytes)】口径。
+  #   实测 PID 28908：WS=1.56 GB / Priv=15.51 GB / PeakWS=8.19 GB / PeakPriv=16.18 GB。
+  #   Priv >> WS 说明大量私有页已被 Windows 换出到页面文件（CommitUsed 48.45/75.43 GB）。
+  #   两种口径的含义：
+  #     - 物理 RSS 口径（本字段）：天道实际占用物理 RAM 的上限。超了会直接挤压 OS/APP。
+  #     - 提交内存口径：天道"承诺"的内存额度。可以超过物理 cap，超出部分换出到页面文件，
+  #       不直接挤压物理 RAM，但会消耗 commit 配额（当前余量 26.98 GB）。
+  #   结论：tiandao_cap_gb=14.4GB 约束的是物理 RSS；Priv 涨到 16GB（峰值）是正常换出，
+  #   不是错误。规则 W 的"训练 WS 上限 65%"也是物理 RSS 口径。
+  tiandao_cap_gb: 14.4
+
+  # ── 降级判据（任一时刻）──
+  # tiandao_WS + OS_used + APP_used ≤ physical_total_gb
+  # 超限 → 降级（关组件）并记录降了哪些，不是崩溃。
+  # 降级顺序（先关后关的依据）：
+  #   1. language_quality_sample（本来 enabled:false，零训练价值）
+  #   2. inference_phase.feature_extraction（感知特征提取，辅助推理非核心）
+  #   3. inference_phase.trace_collection（推理痕迹收集，观测类）
+  #   4. 冻结 imagination_drawing (4.7M) / generative_vision_encoder (8M)（大参数量非核心训练）
+  #   5. 最后才动 trainable_components 白名单（P881 的活，动了等于放弃训练）
+  # 依据：先关"可观测但不产生训练价值"的 → 再关"辅助推理"的 →
+  #       再冻结"大参数量非核心"的 → 最后才动训练核心。
+  degradation_order:
+    - language_quality_sample          # 零训练价值，先关
+    - inference_trace_collection       # 观测类
+    - inference_feature_extraction     # 辅助推理
+    - freeze_noncore_vision_components # 冻结大参数量非核心
+    - trainable_whitelist_trim          # 最后才动训练核心（P881）

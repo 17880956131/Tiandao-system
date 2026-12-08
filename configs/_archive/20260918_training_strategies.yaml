@@ -1,0 +1,154 @@
+# [已归档] P344 训练策略组件注册（旧格式，已退役）
+#
+# 归档时间：2026-09-18
+# 退役原因：
+#   1) 文件名无数字前缀，不满足组件注册表递归加载规则 `[0-9]*.yaml`，从未被自动加载。
+#   2) 采用 `components:` + `{file, class}` 旧 schema；组件注册表所有 loader 只消费
+#      顶层 `modules:` 列表，且只读取 `python_path` / `class_name`，本文件 schema 不匹配。
+#   3) 其中 12 个策略的唯一消费者 `scripts/config_driven_trainer.py` 已列入废弃脚本清单。
+#
+# 替代文件（权威注册切片，已由官方写入器 sharding.append_modules 生成）：
+#   configs/module_registry/common/221_common_L4_0_engines_training_p1.yaml
+#
+# 本文件仅作历史留存，不参与任何运行时加载。
+
+components:
+  # ── 量化压缩策略 ──
+  - id: quantization_loop_strategy
+    file: src/common/L4_0_engines/training/quantization_loop_mixin.py
+    class: QuantizationLoopMixin
+    status: registered
+    provides:
+      - quantization_loop
+    requires: []
+    description: 动态量化+稀疏化+剪裁+热切换
+
+  # ── 训练推理循环策略 ──
+  - id: train_infer_loop_strategy
+    file: src/common/L4_0_engines/training/strategies/train_infer_loop_strategy.py
+    class: TrainInferLoopStrategyMixin
+    status: registered
+    provides:
+      - train_infer_loop
+    requires:
+      - replay_buffer
+    description: 摄像头采集→自监督训练→更新权重
+
+  # ── 语言区域训练策略 ──
+  - id: language_region_strategy
+    file: src/common/L4_0_engines/training/strategies/language_region_strategy.py
+    class: LanguageRegionStrategyMixin
+    status: registered
+    provides:
+      - language_region_training
+    requires:
+      - realtime_training_data
+      - standard_language_tokenizer
+    description: 语言区域真实语料训练步
+
+  # ── 联合训练策略 ──
+  - id: joint_training_strategy
+    file: src/common/L4_0_engines/training/strategies/joint_training_strategy.py
+    class: JointTrainingStrategyMixin
+    status: registered
+    provides:
+      - joint_training
+    requires:
+      - trainable_components
+      - shared_latent_space
+    description: 所有组件统一forward+统一backward
+
+  # ── 全脑损失计算策略 ──
+  - id: whole_brain_loss_strategy
+    file: src/common/L4_0_engines/training/strategies/whole_brain_loss_strategy.py
+    class: WholeBrainLossStrategyMixin
+    status: registered
+    provides:
+      - whole_brain_loss
+    requires:
+      - orchestrator
+      - realtime_training_data
+    description: 全脑前向损失计算
+
+  # ── 统一语言损失策略 ──
+  - id: unified_language_loss_strategy
+    file: src/common/L4_0_engines/training/strategies/unified_language_loss_strategy.py
+    class: UnifiedLanguageLossStrategyMixin
+    status: registered
+    provides:
+      - unified_language_loss
+    requires:
+      - e2e_language_bridge
+      - realtime_training_data
+    description: 统一e2e语言损失计算
+
+  # ── 统一单步策略 ──
+  - id: unified_step_strategy
+    file: src/common/L4_0_engines/training/strategies/unified_step_strategy.py
+    class: UnifiedStepStrategyMixin
+    status: registered
+    provides:
+      - unified_step
+    requires:
+      - unified_optimizer
+      - whole_brain_loss_strategy
+    description: 统一e2e单步（骨架）
+
+  # ── 基础损失计算策略 ──
+  - id: basic_loss_strategy
+    file: src/common/L4_0_engines/training/strategies/basic_loss_strategy.py
+    class: BasicLossStrategyMixin
+    status: registered
+    provides:
+      - basic_loss
+    requires:
+      - orchestrator
+    description: 基础损失计算（回退路径）
+
+  # ── 世代叠加训练策略 ──
+  - id: generational_training_strategy
+    file: src/common/L4_0_engines/training/strategies/generational_training_strategy.py
+    class: GenerationalTrainingStrategyMixin
+    status: registered
+    provides:
+      - generational_training
+    requires:
+      - generational_stack
+      - generational_loss
+    description: 世代叠加训练+提交新世代
+
+  # ── MTP损失计算策略 ──
+  - id: mtp_loss_strategy
+    file: src/common/L4_0_engines/training/strategies/mtp_loss_strategy.py
+    class: MTPLossStrategyMixin
+    status: registered
+    provides:
+      - mtp_loss
+    requires:
+      - mtp_head
+    description: MTP多Token预测损失
+
+  # ── 回放缓冲训练策略 ──
+  - id: replay_training_strategy
+    file: src/common/L4_0_engines/training/strategies/replay_training_strategy.py
+    class: ReplayTrainingStrategyMixin
+    status: registered
+    provides:
+      - replay_training
+    requires:
+      - replay_buffer
+      - visual_encoder
+    description: 回放缓冲多模态自监督训练
+
+  # ── 全脑训练步策略 ──
+  - id: whole_brain_training_step_strategy
+    file: src/common/L4_0_engines/training/strategies/whole_brain_training_step_strategy.py
+    class: WholeBrainTrainingStepStrategyMixin
+    status: registered
+    provides:
+      - whole_brain_training_step
+    requires:
+      - unified_language_loss_strategy
+      - mtp_loss_strategy
+      - optimizer
+    description: 全脑训练步（zero_grad→forward→backward→step）

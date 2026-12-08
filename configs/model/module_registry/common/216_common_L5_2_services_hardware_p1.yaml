@@ -1,0 +1,18 @@
+_meta:
+  shard: 216_p1
+  key: common.L5_2_services.hardware
+  page: 1
+  total: 1
+  source: module_registry 增量写回（sharding.append_modules）
+modules:
+- module_id: hardware_abstraction_layer
+  python_path: common.L5_2_services.hardware.abstraction_layer
+  class_name: HardwareAbstractionLayer
+  module_type: submodule
+  description: HardwareAbstractionLayer 模块
+  layer: 5
+  aliases:
+  - HardwareAbstractionLayer
+  brain_region: hardware
+  auto_registered: true
+  status: infra_sink

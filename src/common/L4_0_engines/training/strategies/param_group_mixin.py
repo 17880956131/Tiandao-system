@@ -1,0 +1,10 @@
+# -*- coding: utf-8 -*-
+"""ParamGroupMixin — 转发占位（P585 S0：C 类训练 Mixin 下沉归位）。
+
+真实实现已下沉至共享层 ``common.L3_0_base.mixins.trainer.param_group_mixin``；
+本文件仅 re-export，保持既有 import 路径兼容
+（WholeBrainTrainingEngine 动态注册表加载 + 顶部静态导入均不破）。
+"""
+from common.L3_0_base.mixins.trainer.param_group_mixin import ParamGroupMixin  # noqa: F401
+
+__all__ = ["ParamGroupMixin"]

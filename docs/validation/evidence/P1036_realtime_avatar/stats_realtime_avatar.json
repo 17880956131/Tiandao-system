@@ -1,0 +1,86 @@
+{
+  "crt": {
+    "vcruntime140_1.dll": "C:\\Windows\\System32\\vcruntime140_1.dll",
+    "vcruntime140.dll": "C:\\Windows\\System32\\vcruntime140.dll",
+    "msvcp140.dll": "C:\\Windows\\System32\\msvcp140.dll",
+    "msvcp140_1.dll": "C:\\Windows\\System32\\msvcp140_1.dll"
+  },
+  "torch_native": {
+    "torch_xpu.dll": "C:\\Users\\17880\\Desktop\\Tiandao-system\\.venv\\Lib\\site-packages\\torch\\lib\\torch_xpu.dll",
+    "torch_python.dll": "C:\\Users\\17880\\Desktop\\Tiandao-system\\.venv\\Lib\\site-packages\\torch\\lib\\torch_python.dll",
+    "torch_cpu.dll": "C:\\Users\\17880\\Desktop\\Tiandao-system\\.venv\\Lib\\site-packages\\torch\\lib\\torch_cpu.dll",
+    "uv.dll": "C:\\Users\\17880\\Desktop\\Tiandao-system\\.venv\\Lib\\site-packages\\torch\\lib\\uv.dll",
+    "libiomp5md.dll": "C:\\Users\\17880\\Desktop\\Tiandao-system\\.venv\\Lib\\site-packages\\torch\\lib\\libiomp5md.dll",
+    "c10.dll": "C:\\Users\\17880\\Desktop\\Tiandao-system\\.venv\\Lib\\site-packages\\torch\\lib\\c10.dll",
+    "c10_xpu.dll": "C:\\Users\\17880\\Desktop\\Tiandao-system\\.venv\\Lib\\site-packages\\torch\\lib\\c10_xpu.dll",
+    "_c.cp310-win_amd64.pyd": "C:\\Users\\17880\\Desktop\\Tiandao-system\\.venv\\Lib\\site-packages\\torch\\_C.cp310-win_amd64.pyd",
+    "torch_global_deps.dll": "C:\\Users\\17880\\Desktop\\Tiandao-system\\.venv\\Lib\\site-packages\\torch\\lib\\torch_global_deps.dll",
+    "torch.dll": "C:\\Users\\17880\\Desktop\\Tiandao-system\\.venv\\Lib\\site-packages\\torch\\lib\\torch.dll",
+    "shm.dll": "C:\\Users\\17880\\Desktop\\Tiandao-system\\.venv\\Lib\\site-packages\\torch\\lib\\shm.dll",
+    "libiompstubs5md.dll": "C:\\Users\\17880\\Desktop\\Tiandao-system\\.venv\\Lib\\site-packages\\torch\\lib\\libiompstubs5md.dll"
+  },
+  "torch_info": {
+    "torch": "2.14.1+xpu",
+    "c10_loaded": true
+  },
+  "rss_mb": 1296.6,
+  "machine_used_pct": 54.9,
+  "machine_avail_mb": 14524.0,
+  "render": {
+    "fires": 441,
+    "interval_ms": {
+      "mean": 34.016,
+      "p50": 33.91,
+      "p95": 34.418,
+      "max": 91.462
+    }
+  },
+  "last_paint_ms": 0.6791999912820756,
+  "think": {
+    "answer": "我是天道系统（Tiandao System）端侧全脑认知模型的语音助手界面，专注于提供智能、自然和流畅的语音交互体验。",
+    "latency_ms": 455.5
+  },
+  "lip_morphs": {
+    "Fcl_MTH_Small": 0.839,
+    "Fcl_MTH_Up": 0.0888
+  },
+  "ident": {
+    "enabled": 0.0,
+    "hue": 268.0,
+    "sat": 0.55,
+    "light": 0.5,
+    "energy_base": 0.5,
+    "expression_bias": 0.6,
+    "generation": 1.0,
+    "faceSeed": "",
+    "face": {
+      "faceShape": 0.5,
+      "eyeSize": 0.5,
+      "noseSize": 0.5,
+      "mouthSize": 0.5,
+      "cheekbones": 0.5,
+      "jawline": 0.5,
+      "foreheadWidth": 0.5,
+      "midFaceLength": 0.5,
+      "faceProjection": 0.5,
+      "faceWidth": 0.5,
+      "height": 0.5,
+      "bodyType": 0.5,
+      "muscleMass": 0.5,
+      "fatPercentage": 0.5,
+      "skinTone": 0.5,
+      "skinRoughness": 0.5,
+      "skinGlow": 0.5,
+      "hairColor": 0.5,
+      "hairTexture": 0.5,
+      "hairDensity": 0.5,
+      "hairCurly": 0.5,
+      "eyeColor": 0.5,
+      "eyeBrightness": 0.5,
+      "eyeSparkle": 0.5
+    }
+  },
+  "voice_loop_started": false,
+  "note": "mic/STT/AEC/TTS playback NOT exercised (start_voice_loop=false); unverified segment.",
+  "screenshot": "C:\\Users\\17880\\Desktop\\Tiandao-system\\docs\\validation\\evidence\\P1036_realtime_avatar\\realtime_avatar_offscreen.png"
+}

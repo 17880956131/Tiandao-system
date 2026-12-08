@@ -1,0 +1,16 @@
+_meta:
+  shard: '213'
+  key: common.L5_2_services.strip
+  page: null
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L5_2_services_strip_rcnn_detector_adapter
+  python_path: common.L5_2_services.strip.rcnn.detector_adapter
+  module_type: wiring_node
+  description: 重复id归并(P576 dup组D2) — 薄壳re-export,真源=common_L4_0_engines_vision_core_strip_rcnn_detector_adapter
+  status: forward
+  forward_to: common_L4_0_engines_vision_core_strip_rcnn_detector_adapter
+  brain_region: association
+  class_name: detector_adapter
+  layer: 5

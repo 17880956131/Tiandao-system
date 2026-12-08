@@ -1,0 +1,66 @@
+_meta:
+  shard: '114'
+  key: common.L1_0_definitions.types
+  page:
+  total: 7
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: perception_mode
+  python_path: common.L1_0_definitions.types.pipelines.perception.mode
+  class_name: PerceptionMode
+  module_type: submodule
+  description: PerceptionMode 模块
+  layer: 4
+  aliases:
+  - PerceptionMode
+  brain_region: vision
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L1_0_definitions_types_cognitive_unified_world_model_pkg_types
+  python_path: common.L1_0_definitions.types.cognitive.unified.world.model_pkg.types
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: types
+  layer: 1
+- module_id: common_L1_0_definitions_types_integration_types
+  python_path: common.L1_0_definitions.types.integration_types
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: integration_types
+  layer: 1
+- module_id: common_L1_0_definitions_types_kg_self_builder_types
+  python_path: common.L1_0_definitions.types.kg.self.builder_types
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: builder_types
+  layer: 1
+- module_id: common_L1_0_definitions_types_world_model_types
+  python_path: common.L1_0_definitions.types.world.model.types
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: world_model
+  class_name: types
+  layer: 1
+- module_id: common_L1_0_definitions_types_world_model_variant
+  python_path: common.L1_0_definitions.types.world.model.variant
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: world_model
+  class_name: variant
+  layer: 1
+- module_id: common_L4_1_models_cognitive_mode
+  python_path: common.L1_0_definitions.types.pipelines.perception.mode
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: sensorimotor
+  class_name: mode
+  layer: 1

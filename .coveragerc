@@ -1,0 +1,30 @@
+[run]
+source =
+    src/common
+    src/whole_brain
+    src/systems
+    src/tianqun
+    src/dynamic
+omit =
+    tests/*
+    scripts/*
+    examples/*
+    docs/*
+    client/*
+    deployments/*
+
+[report]
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+    raise NotImplementedError
+    pass
+    \s*\.{3}\s*$
+    @abstractmethod
+    @abc.abstractmethod
+
+[html]
+directory = htmlcov
+
+[xml]
+output = coverage.xml

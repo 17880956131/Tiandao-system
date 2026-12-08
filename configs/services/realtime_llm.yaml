@@ -1,0 +1,33 @@
+# 实时本地 LLM 思考器 — 语音闭环 think 回调适配器（断点 a）
+# 定位：把本地 Ollama 大模型适配成 streaming_voice_loop 可直接调用的
+#   think 回调（think(str) -> str）。进程内不加载模型权重，Ollama 为独立进程。
+# L8：enabled=false 或推理异常/超时 → think 返回空串，不打断语音环。
+# 铁律：只用本地免费组件，不碰付费 API；禁用 qwen3.5*（6.6GB，超内存预算）。
+
+version: '1.0'
+description: 配置驱动的本地 Ollama 实时思考器（think 回调 + 预热常驻）
+
+realtime_llm:
+  enabled: true                          # 总开关；false=think 恒返回 ""
+  base_url: "http://localhost:11434"     # 本机 Ollama 服务地址
+  model: "qwen2.5:0.5b"                  # 主模型（379MB，常驻后单轮约 125ms）
+  fallback_model: "qwen2.5:1.5b-instruct"  # 可选备用模型；主模型空/失败时兜底一次，留空则不兜底
+  vision_model: "qwen2.5vl:3b"           # 视觉推理模型（Text+Image）；仅 think_with_image 使用
+  vision_num_ctx: 4096                   # 视觉推理上下文长度（小上下文控内存，规则W）
+  timeout_s: 30.0                        # 单次推理超时（秒）
+  keep_alive: "30m"                      # 模型常驻时长（Ollama keep_alive），预热与保活复用
+  temperature: 0.3                       # 采样温度（语音闭环偏稳，低温度）
+  max_tokens: 128                        # 单轮最大生成 token（短句回复）
+
+  # 身份锚定：避免模型被问"你是谁"时自称 ChatGPT/GPT/第三方模型。
+  system_prompt: >-
+    你是天道系统（Tiandao System）端侧全脑认知模型的语音助手界面。
+    你不是 ChatGPT、不是 GPT、不是任何 OpenAI 或第三方模型——
+    你是天道系统自研全脑模型驱动的人工智能助手。
+    回答诚实、简洁、自然，用中文短句。
+
+  # 预热：启动时发一次最小请求把模型拉进内存并按 keep_alive 常驻，
+  # 规避冷启动 prompt 处理可达数秒的卡顿。
+  preheat:
+    enabled: true
+    prompt: "准备就绪，请待命。"

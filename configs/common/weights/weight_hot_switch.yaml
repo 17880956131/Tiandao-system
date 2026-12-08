@@ -1,0 +1,70 @@
+# 权重世代热切换（Phase 10-补丁24-热切换）配置
+# 衔接压缩迭代链路（世代落盘）与热更新理念（文件变更→自动生效）：
+#   训练/压缩产物落盘 → 本模块监测版本指纹变化 → 自动加载到推理实例（不重启进程）
+# L8：任一源/加载失败 → warning 记录，保留旧权重不 crash
+# L13：get_activation_report 报告切换状态
+weight_hot_switch:
+  enabled: true
+  # 检查节流（秒）：推理懒加载路径下每 check_interval_s 最多查一次文件系统
+  check_interval_s: 60
+  # 源优先级：列表顺序即优先序（命中更高优先源的新版本 → 切换该源，同轮不再切换低优先源）
+  # [P725] checkpoint 源已移除：P585 分片迁移后 save_language_weights 默认走 WeightSharder
+  # 分片落盘（data/weights/shards/language/），不再写 data/checkpoints/language_bridge.pt 单文件。
+  # 该源指纹恒 None，每 tick 白跑一次 os.path.exists 检查，属死源。generation 源已覆盖
+  # 同一权重集（bridge._four_head + core + gs），无需重复。
+  sources:
+    - brain_region_experts  # [P893] 按脑区专家切片加载（enabled=true 时优先；未启用/失败 L8 回退后续源）
+    - generation        # 训练世代快照（P1050 归档路径 data/weights/generations/legacy_gen_001/shards/；新权重走 .nshard）
+    - third_party_delta  # [P915 Phase C] 第三方 delta 叠加态（W=baseline+α·Δ_proj；third_party_delta.yaml hot_switch.enabled=false→返回False零启用）
+    - intelligent_core  # 压缩智能核（补丁24 data/weights/intelligent_core/train_loop/gen_*.safetensors）
+  # 各源路径（相对项目根；缺省值如下）
+  paths:
+    # [P725] checkpoint 路径保留但源已移除（历史路径，加载函数仍可用于手动调试）
+    checkpoint: data/checkpoints/language_bridge.pt
+    # [P1050] 世代根已并入 data/weights：旧 gen_001 目录现归档为
+    # data/weights/generations/legacy_gen_001（其下 shards 存历史 part_*.pt）。
+    # 注意：此路径仅用于指纹监测（gen_*.pt glob）；新权重本体统一走
+    # data/weights/shards 的 .nshard（见 weight_save_contract）。
+    generation: data/weights/generations/legacy_gen_001/shards
+    # [P870-2 路径修正] intelligent_core 实际产物在 data/weights/intelligent_core/
+    # （gen_0001.safetensors + gen_0002~0004.delta.safetensors），配置原写 train_loop/
+    # 子目录（不存在）→ 指纹恒 None → 源死。修正后已存在的压缩智能核可被热切换监测。
+    intelligent_core: data/weights/intelligent_core
+  # ── 世代迭代叠加加载（P46） ──
+  # enabled=false（默认）= 最新代替换（原行为，零回归）
+  # enabled=true  = 加载最近 max_generations 代按 method 加权融合（世代迭代叠加，
+  #                 复用一个 CognitiveWeightStack 已就绪的 blend 机制，不重造）
+  blend:
+    enabled: true            # 世代叠加总开关（true=最近 N 代加权融合；false=latest_only 零回归）
+    method: exponential      # weighted_sum / exponential / equal / latest_only
+    max_generations: 5       # 叠加最近 N 代（0=全部世代）
+  # ── 热切换质量闸门（P48-R2 治理）──
+  # 目的：防止训练/实验产物（未收敛、退化的语言权重）热切换进生产推理实例。
+  # 机制：apply 后按【生产推理同参数】生成探针文本，做退化检测：
+  #   ① 实质输出 ≥2 条（非空，排除崩溃/空输出）
+  #   ② 跨输入区分度 ≥2（排除"固定复读/标点退化"产物——P48 60步产物三条输入
+  #      全输出"感知样本"、贪心解码三条全逗号，均 distinct=1 被拒）
+  # 任一不达标 → 回滚旧权重 + 记录（L8 保留旧权重，不 crash）。
+  # CJK 比例/文本长度 = 报告型指标（写入 metrics/report），配置阈值 >0 才参与硬拒
+  # （实机实证：当前基线 p55 真实推理 avg_cjk≈0.07、长度 0-5，CJK/长度硬拒会误杀
+  #  基线 → 默认 0=不硬拒，模型质量提升后按需开启，如 min_cjk_ratio: 0.5）。
+  # enabled=true（默认）：安全闸门，退化产物被拒。 enabled=false：零回归。
+  quality_gate:
+    enabled: true            # 质量闸门总开关
+    probe_texts:             # 探针输入（多个，校验跨输入区分度）
+      - "你好，今天天气怎么样？"
+      - "小明是一名程序员，他每天写代码。"
+    max_probe_len: 24        # 探针生成长度上限
+    probe_temperature: 0.7   # 探针采样温度 = 生产推理 generate_with_intent 同参数
+    probe_top_k: 20          # （实测 temp=0.7/top_k=20/rep=1.2 下基线可复现，贪心 top_k=1 会让基线退化为全逗号）
+    probe_repetition_penalty: 1.2
+    min_cjk_ratio: 0.0       # 报告型；>0 时硬拒（平均 CJK 低于该值拒绝，如 0.5 拦 P69-R2 CJK 0.054 类）
+    min_text_len: 0          # 报告型；>0 时硬拒（需 ≥2 个输出达此长度）
+    on_probe_error: reject   # 探针失败时: reject=拒绝切换(安全优先) / allow=放行
+    # [P450] 探针输出认知偏差/自我催眠监测（默认关=零回归；已按需开启）
+    # 开启后对探针生成文本做 CognitiveBiasMonitor 判定，命中认知偏差/自我催眠
+    # （以偏概全/绝对化/归因单一/主观臆断/自我重复/自我肯定封闭/认知固化）
+    # → 追加 reason → 走既有回滚路径拒绝，防偏颇/自我强化产物热切换进生产。
+    # 开启依据：探针单类逻辑偏差 severity 已修正至 0.4（触发提醒），
+    # 且 P1/P2/自我催眠三组验证通过（默认关零回归 / 开启命中即拒 / 正常不误拒）。
+    enable_bias_check: true

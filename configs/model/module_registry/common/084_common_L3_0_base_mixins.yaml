@@ -1,0 +1,27 @@
+_meta:
+  shard: 084
+  key: common.L3_0_base.mixins
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: training_loop_mixin
+  python_path: common.L3_0_base.mixins.trainer.loop.mixin
+  class_name: TrainingLoopMixin
+  module_type: submodule
+  description: TrainingLoopMixin 模块
+  layer: 3
+  aliases:
+  - TrainingLoopMixin
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L3_0_base_mixins_trunk_exporter_mixin
+  python_path: common.L3_0_base.mixins.trunk.exporter.mixin
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  deprecated: true
+  brain_region: association
+  class_name: trunk_exporter_mixin
+  layer: 3

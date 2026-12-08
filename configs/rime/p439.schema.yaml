@@ -1,0 +1,76 @@
+# Rime schema: 音意双通（p439）拼音输入方案
+# [P439] 将音意双通引擎映射为小狼毫（Weasel/Rime）可加载的输入方案。
+# 架构：小狼毫 = Windows TSF 前端（系统级）；本 schema + 词典 = 引擎后端。
+#
+# 编码设计：
+#   - 全拼：词条 pinyin 去空格（buhaoyisi → 不好意思），不做音节拆分（见生成器）
+#   - 缩写：词条 abbr（bhys → 不好意思/备份预算），同码异义按 weight 排序
+#   - 简拼叠加：enable_completion 允许前缀即时候选
+#
+# 限制（如实声明，见 P439_Rime系统级输入法接入方案.md）：
+#   - 场景动态切换：Rime 原生按 weight 静态排序；chat/office 实时消歧需
+#     librime 插件或"多方案切换"（后续里程碑）
+#   - 声调标注上屏（带调拼音）与 Transformer 联想：Rime 原生不可达，
+#     走 librime 插件扩展点（后续里程碑）
+
+schema:
+  schema_id: p439
+  name: 音意双通
+  version: "0.1"
+  author:
+    - Tiandao System P439
+  description: |
+    音意双通输入法 · 场景词典 + 缩写快输（全拼/缩写双码并行）
+    小狼毫前端 + P439 引擎后端
+
+engine:
+  processors:
+    - ascii_composer
+    - recognizer
+    - key_binder
+    - speller
+    - selector
+    - navigator
+    - express_editor
+  segmentors:
+    - ascii_segmentor
+    - abc_segmentor
+    - punct_segmentor
+    - fallback_segmentor
+  translators:
+    - table_translator
+    - reverse_lookup_translator
+    - punct_translator
+
+speller:
+  alphabet: abcdefghijklmnopqrstuvwxyz
+  delimiter: " '"
+  max_code_length: 12
+  auto_clear: 0x08
+
+# 主译码：全拼词库 + 缩写词库叠加
+translator:
+  dictionary: p439
+  enable_user_dict: true
+  enable_completion: true
+  enable_encoder: true
+  preedit_format: []
+
+# 反查：候选词回显拼音（无操作，占位为后续声调标注扩展）
+reverse_lookup_translator:
+  dictionary: p439
+  enable_completion: false
+
+# 缩写辅助词库（与主库分离，便于独立更新）
+abc_segmentor:
+  extra_tags:
+    - abbr
+
+punctuator:
+  import_preset: symbols
+
+key_binder:
+  import_preset: default
+
+recognizer:
+  import_preset: default

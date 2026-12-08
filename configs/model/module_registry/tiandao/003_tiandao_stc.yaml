@@ -1,0 +1,20 @@
+_meta:
+  shard: '003'
+  key: tiandao.stc
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L4_0_engines.stc
+  python_path: common.L4_0_engines.stc
+  module_type: package
+  description: 天工系统 - 标准化模板建造框架
+  aliases:
+  - 天工系统
+  - Standard Template Construction
+  - stc_framework
+  brain_region: association
+  class_name: stc
+  layer: 4
+  deprecated: true
+  status: pending_assembly

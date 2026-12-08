@@ -1,0 +1,43 @@
+# 统一模型接入层 — 模型端点注册表（P1，2026-08-20）
+# 定位：收敛系统↔模型的接入契约（全脑 / 本地第三方 / 云端 API 三路径统一）。
+# 对齐白龙马 custom provider 模式：显式 base_url + model，apiKey 可 'none'。
+# 读方：src/common/L4_0_engines/cognitive/model_access.py（ModelEndpointRegistry 单例）。
+# L8：端点缺失/不可用 → 自检登记 degraded/missing，调用方走原降级链，不 crash。
+# L12：本地端点零流量；云端端点 key 走环境变量（api_key_env），不落盘明文。
+version: '1.0'
+description: 统一模型接入层 — 模型端点注册表（全脑/本地/云端统一契约）
+model_endpoints:
+  enabled: true                # 总开关（false=整个注册表不生效，调用方走原行为零回归）
+  default: whole_brain         # [P525 自研回切 2026-10-09] 默认推理出口=自研全脑模型
+                               #   （P560 曾切 local_qwen：本地 XPU 算子与驱动冲突→推理硬崩；
+                               #   自研链修复后（P520-524：训练→checkpoint→对话→装配→消费全闭环，
+                               #   CPU 模式实测稳定）改回自研；local_qwen 保留为可选兜底）
+  # [P831] 乱码止血 kill switch：brain_soul 输出不可读时降级 llama.cpp 外部 worker
+  #   （P829 坐实 in-house FourHeadLM=Frankenstein 装配体：匹配168/投影0/跳过253，60%随机初始化）。
+  #   true = 止血开启：brain_soul 输出经 _is_readable_text 闸门，不可读(r<0.3)则不直发乱码，
+  #          fall through 到 engine_router→LlamaCppEngine→Qwen2.5-0.5B GGUF（子进程隔离）。
+  #   false = 保留原行为（乱码直发），用于回退/对照。
+  garbled_fallback_to_llama: true
+  endpoints:
+    whole_brain:               # 内部全脑模型
+      kind: internal
+      type: brain_soul         # 走 DynamicBrainAssembler.run_information_flow
+      label: 全脑模型
+      health_check: run_information_flow
+    local_qwen:                # 本地第三方（ollama，OpenAI 兼容端点）
+      kind: external
+      type: openai_compatible
+      base_url: http://localhost:11434/v1
+      api_key: none
+      # 2026-08-21 专项修复：model 不再硬编码——"auto" 由扫描器从 ollama 库名单
+      # 按 prefer 偏好自动分配（pull/rm 后自动适应，杜绝"引用已删模型"断联）。
+      model: auto
+      prefer: ["qwen2.5-coder", "qwen3.5", "qwen2.5", "qwen"]   # 分配偏好：优先编码快的小模型 qwen2.5-coder（Arc 核显 20-40 tok/s）；qwen3.5 深度思考兜底；qwen2.5/qwen 兼容旧名
+      label: 本地 ollama 模型（auto 分配）
+    deepseek:                  # 云端 API（OpenAI 兼容）
+      kind: external
+      type: openai_compatible
+      base_url: https://api.deepseek.com/v1
+      api_key_env: DEEPSEEK_API_KEY   # 环境变量取 key，不落盘明文
+      model: deepseek-chat
+      label: DeepSeek

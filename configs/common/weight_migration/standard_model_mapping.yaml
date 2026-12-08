@@ -1,0 +1,198 @@
+# Qwen/Llama标准模型 → 天道标准层参数名映射表
+# 用于第三方权重加载时的参数名对齐
+# 创建时间：2026-09-16
+# 关联事故：P310 第三方权重对齐与语言模型树缺失事故
+
+version: "1.0"
+description: "Qwen/Llama标准模型参数名 → 天道标准层参数名映射，用于第三方权重加载"
+
+# ============================================================
+# Qwen2/Qwen2.5 标准模型映射
+# ============================================================
+qwen2:
+  model_name: "Qwen2/Qwen2.5系列"
+  description: "Qwen2和Qwen2.5标准架构，完全兼容"
+  
+  parameter_mapping:
+    # Embedding层
+    "model.embed_tokens.weight": "embedding.weight"
+    
+    # LayerNorm层
+    "model.norm.weight": "output_norm.weight"
+    
+    # 每个Transformer层
+    "model.layers.{i}.input_layernorm.weight": "layers.{i}.norm1.weight"
+    "model.layers.{i}.post_attention_layernorm.weight": "layers.{i}.norm2.weight"
+    
+    # Attention投影
+    "model.layers.{i}.self_attn.q_proj.weight": "layers.{i}.W_Q.weight"
+    "model.layers.{i}.self_attn.k_proj.weight": "layers.{i}.W_K.weight"
+    "model.layers.{i}.self_attn.v_proj.weight": "layers.{i}.W_V.weight"
+    "model.layers.{i}.self_attn.o_proj.weight": "layers.{i}.out_proj.weight"
+    
+    # Attention偏置（Qwen2有bias）
+    "model.layers.{i}.self_attn.q_proj.bias": "layers.{i}.W_Q.bias"
+    "model.layers.{i}.self_attn.k_proj.bias": "layers.{i}.W_K.bias"
+    "model.layers.{i}.self_attn.v_proj.bias": "layers.{i}.W_V.bias"
+    
+    # MLP（SwiGLU）
+    "model.layers.{i}.mlp.gate_proj.weight": "layers.{i}.gate_proj.weight"
+    "model.layers.{i}.mlp.up_proj.weight": "layers.{i}.up_proj.weight"
+    "model.layers.{i}.mlp.down_proj.weight": "layers.{i}.down_proj.weight"
+    
+    # LM Head（如果tie_embeddings=false）
+    "lm_head.weight": "lm_head.weight"
+  
+  dimension_projection:
+    enabled: true
+    description: "当源模型维度和目标维度不一致时，使用投影层对齐"
+    projection_method: "linear"  # linear / mlp
+    freeze_projection: true  # 投影层先冻结，训练后再放开
+
+  # GGUF格式专用映射（llama.cpp导出的GGUF模型参数名不一样）
+  gguf_format_mapping:
+    description: "GGUF格式参数名 → 天道标准层参数名（针对llama.cpp导出的模型）"
+
+    # Embedding层
+    "token_embd.weight": "embedding.weight"
+
+    # 每个Transformer层
+    "blk.{i}.attn_norm.weight": "layers.{i}.norm1.weight"
+    "blk.{i}.ffn_norm.weight": "layers.{i}.norm2.weight"
+
+    # Attention投影
+    "blk.{i}.attn_q.weight": "layers.{i}.W_Q.weight"
+    "blk.{i}.attn_k.weight": "layers.{i}.W_K.weight"
+    "blk.{i}.attn_v.weight": "layers.{i}.W_V.weight"
+    "blk.{i}.attn_output.weight": "layers.{i}.out_proj.weight"
+
+    # Attention偏置（Qwen2有bias）
+    "blk.{i}.attn_q.bias": "layers.{i}.W_Q.bias"
+    "blk.{i}.attn_k.bias": "layers.{i}.W_K.bias"
+    "blk.{i}.attn_v.bias": "layers.{i}.W_V.bias"
+
+    # MLP（SwiGLU）
+    "blk.{i}.ffn_gate.weight": "layers.{i}.gate_proj.weight"
+    "blk.{i}.ffn_up.weight": "layers.{i}.up_proj.weight"
+    "blk.{i}.ffn_down.weight": "layers.{i}.down_proj.weight"
+
+    # 输出层Norm
+    "output_norm.weight": "output_norm.weight"
+
+# ============================================================
+# Qwen3 模型映射（新增QK-Norm）
+# ============================================================
+qwen3:
+  model_name: "Qwen3系列"
+  description: "Qwen3架构，新增attn_q_norm和attn_k_norm，无attention bias"
+  
+  parameter_mapping:
+    # Embedding层
+    "model.embed_tokens.weight": "embedding.weight"
+    
+    # LayerNorm层
+    "model.norm.weight": "output_norm.weight"
+    
+    # 每个Transformer层
+    "model.layers.{i}.input_layernorm.weight": "layers.{i}.norm1.weight"
+    "model.layers.{i}.post_attention_layernorm.weight": "layers.{i}.norm2.weight"
+    
+    # Attention投影（Qwen3无bias）
+    "model.layers.{i}.self_attn.q_proj.weight": "layers.{i}.W_Q.weight"
+    "model.layers.{i}.self_attn.k_proj.weight": "layers.{i}.W_K.weight"
+    "model.layers.{i}.self_attn.v_proj.weight": "layers.{i}.W_V.weight"
+    "model.layers.{i}.self_attn.o_proj.weight": "layers.{i}.out_proj.weight"
+    
+    # 新增QK-Norm（Qwen3特有）
+    "model.layers.{i}.self_attn.q_norm.weight": "layers.{i}.q_norm.weight"
+    "model.layers.{i}.self_attn.k_norm.weight": "layers.{i}.k_norm.weight"
+    
+    # MLP（SwiGLU）
+    "model.layers.{i}.mlp.gate_proj.weight": "layers.{i}.gate_proj.weight"
+    "model.layers.{i}.mlp.up_proj.weight": "layers.{i}.up_proj.weight"
+    "model.layers.{i}.mlp.down_proj.weight": "layers.{i}.down_proj.weight"
+    
+    # LM Head（Qwen3有独立lm_head）
+    "lm_head.weight": "lm_head.weight"
+  
+  known_gaps:
+    - "QK-Norm层当前标准层不支持，需要新增"
+    - "无attention bias，需要适配"
+
+# ============================================================
+# Llama系列模型映射
+# ============================================================
+llama:
+  model_name: "Llama系列"
+  description: "Llama/Llama2/Llama3标准架构"
+  
+  parameter_mapping:
+    # Embedding层
+    "model.embed_tokens.weight": "embedding.weight"
+    
+    # LayerNorm层
+    "model.norm.weight": "output_norm.weight"
+    
+    # 每个Transformer层
+    "model.layers.{i}.input_layernorm.weight": "layers.{i}.norm1.weight"
+    "model.layers.{i}.post_attention_layernorm.weight": "layers.{i}.norm2.weight"
+    
+    # Attention投影
+    "model.layers.{i}.self_attn.q_proj.weight": "layers.{i}.W_Q.weight"
+    "model.layers.{i}.self_attn.k_proj.weight": "layers.{i}.W_K.weight"
+    "model.layers.{i}.self_attn.v_proj.weight": "layers.{i}.W_V.weight"
+    "model.layers.{i}.self_attn.o_proj.weight": "layers.{i}.out_proj.weight"
+    
+    # MLP
+    "model.layers.{i}.mlp.gate_proj.weight": "layers.{i}.gate_proj.weight"
+    "model.layers.{i}.mlp.up_proj.weight": "layers.{i}.up_proj.weight"
+    "model.layers.{i}.mlp.down_proj.weight": "layers.{i}.down_proj.weight"
+    
+    # LM Head
+    "lm_head.weight": "lm_head.weight"
+
+# ============================================================
+# DeepSeek系列模型映射
+# ============================================================
+deepseek:
+  model_name: "DeepSeek系列"
+  description: "DeepSeek-R1-Distill等基于Qwen的模型"
+  
+  parameter_mapping:
+    # 基本和Qwen2一样，只是rope_base和tie_embeddings不同
+    "model.embed_tokens.weight": "embedding.weight"
+    "model.norm.weight": "output_norm.weight"
+    
+    "model.layers.{i}.input_layernorm.weight": "layers.{i}.norm1.weight"
+    "model.layers.{i}.post_attention_layernorm.weight": "layers.{i}.norm2.weight"
+    
+    "model.layers.{i}.self_attn.q_proj.weight": "layers.{i}.W_Q.weight"
+    "model.layers.{i}.self_attn.k_proj.weight": "layers.{i}.W_K.weight"
+    "model.layers.{i}.self_attn.v_proj.weight": "layers.{i}.W_V.weight"
+    "model.layers.{i}.self_attn.o_proj.weight": "layers.{i}.out_proj.weight"
+    
+    "model.layers.{i}.mlp.gate_proj.weight": "layers.{i}.gate_proj.weight"
+    "model.layers.{i}.mlp.up_proj.weight": "layers.{i}.up_proj.weight"
+    "model.layers.{i}.mlp.down_proj.weight": "layers.{i}.down_proj.weight"
+    
+    "lm_head.weight": "lm_head.weight"
+  
+  known_gaps:
+    - "rope_base=10000，和Qwen标准的1000000不同，需要调整"
+    - "d_model=1536较大，需要维度投影"
+
+# ============================================================
+# 通用配置
+# ============================================================
+general:
+  # 未匹配到的参数怎么处理
+  unknown_param_strategy: "warn"  # warn / skip / error
+  
+  # 维度不匹配时怎么处理
+  dimension_mismatch_strategy: "project"  # project / skip / error
+  
+  # 自动检测模型架构（从文件名或metadata）
+  auto_detect_architecture: true
+  
+  # 默认使用的映射
+  default_architecture: "qwen2"

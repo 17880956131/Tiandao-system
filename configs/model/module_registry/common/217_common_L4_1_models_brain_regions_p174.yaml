@@ -1,0 +1,136 @@
+_meta:
+  shard: '217'
+  key: common.L4_1_models.brain_regions
+  page:
+  total: 1
+  source: P174配置驱动对齐改造（2026-09-04）
+modules:
+- module_id: amygdala_emotion_module
+  python_path: common.L4_1_models.emotion.amygdala
+  class_name: AmygdalaEmotionModule
+  module_type: submodule
+  description: 杏仁核情绪模块，VAD情绪预测（valence/arousal/dominance）
+  layer: 4
+  aliases:
+  - AmygdalaEmotionModule
+  - amygdala
+  brain_region: emotion
+  auto_registered: true
+  trainable: true
+  trainable_component: true
+  default_params:
+    emotion_dim: 64
+    fast_path_enabled: true
+    td_alpha: 0.1
+    td_gamma: 0.9
+  # [P583-S2 运动-执行-强化接线] amygdala 阶段感觉输入 → VAD 情感评估
+  invoke:
+    method: forward
+    stage: amygdala
+    input_key: sensory
+    output_key: amygdala_vad
+
+  status: active
+- module_id: hippocampus_module
+  python_path: common.L4_1_models.memory.hippocampus_module
+  class_name: HippocampusModule
+  module_type: submodule
+  description: 海马体记忆模块，工作记忆+情景缓冲+长期记忆巩固
+  layer: 4
+  aliases:
+  - HippocampusModule
+  - hippocampus
+  brain_region: memory
+  auto_registered: true
+  trainable: true
+  trainable_component: true
+  default_params:
+    input_dim: 256
+    hidden_dim: 256
+    working_memory_size: 8
+    episodic_buffer_size: 20
+    consolidate_every: 5
+    consolidation_threshold: 0.01
+
+  status: pending_owner
+- module_id: auditory_encoder
+  python_path: common.L4_1_models.audio.auditory_encoder
+  class_name: AuditoryEncoder
+  module_type: submodule
+  description: 听觉编码器，梅尔频谱→听觉特征向量
+  layer: 4
+  aliases:
+  - AuditoryEncoder
+  - auditory
+  brain_region: auditory
+  auto_registered: true
+  trainable: true
+  trainable_component: true
+  default_params:
+    input_dim: 80
+    hidden_dim: 256
+    output_dim: 256
+  device_hint: cpu
+  device_note: XPU不支持_slow_conv2d_forward算子，需在CPU运行
+
+  status: pending_owner
+- module_id: four_head_language_model
+  python_path: common.L4_0_engines.language.four_head_model
+  class_name: FourHeadLanguageModel
+  module_type: submodule
+  description: 四头Transformer语言模型，自定义多头注意力架构
+  layer: 4
+  aliases:
+  - FourHeadLanguageModel
+  - four_head
+  - language_model
+  brain_region: language
+  auto_registered: true
+  trainable: true
+  trainable_component: true
+  default_params:
+    vocab_size: 5000
+    d_model: 256
+    n_layers: 2
+    n_heads: 4
+    max_seq_len: 512
+    dropout: 0.1
+
+  status: pending_owner
+- module_id: causal_reasoning_network
+  python_path: common.L4_1_models.reasoning_attention_trainable
+  class_name: CausalReasoningNetwork
+  module_type: submodule
+  description: 可微因果推理网络，状态嵌入→因果关系强度预测+反事实推理
+  layer: 4
+  aliases:
+  - CausalReasoningNetwork
+  - causal_reasoning
+  brain_region: reasoning
+  auto_registered: true
+  trainable: true
+  trainable_component: true
+  default_params:
+    input_dim: 256
+    hidden_dim: 128
+    n_concepts: 32
+
+  status: pending_owner
+- module_id: attention_network
+  python_path: common.L4_1_models.reasoning_attention_trainable
+  class_name: AttentionNetwork
+  module_type: submodule
+  description: 独立注意力组件，多模态特征注意力加权+稀疏性正则
+  layer: 4
+  aliases:
+  - AttentionNetwork
+  - attention
+  brain_region: attention
+  auto_registered: true
+  trainable: true
+  trainable_component: true
+  default_params:
+    input_dim: 256
+    hidden_dim: 128
+    n_heads: 4
+  status: pending_owner

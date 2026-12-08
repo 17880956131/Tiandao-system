@@ -1,0 +1,95 @@
+_meta:
+  shard: '138'
+  key: common.L5_1_system.runtime
+  page:
+  total: 8
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: message
+  python_path: common.L5_1_system.runtime.communication.manager
+  class_name: Message
+  module_type: submodule
+  description: Message 模块
+  layer: 5
+  aliases:
+  - Message
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: adaptive_decision_system
+  python_path: common.L5_1_system.runtime.decision.system
+  class_name: AdaptiveDecisionSystem
+  module_type: submodule
+  description: AdaptiveDecisionSystem 模块
+  layer: 5
+  aliases:
+  - AdaptiveDecisionSystem
+  brain_region: decision
+  auto_registered: true
+  status: pending_assembly
+- module_id: integrated_decision_layer
+  python_path: common.L5_1_system.runtime.decision_system
+  class_name: IntegratedDecisionLayer
+  module_type: submodule
+  description: IntegratedDecisionLayer 模块
+  layer: 5
+  aliases:
+  - IntegratedDecisionLayer
+  brain_region: decision
+  auto_registered: true
+  status: pending_assembly
+- module_id: hardware_accelerator
+  python_path: common.L5_1_system.runtime.hardware.accelerator
+  class_name: HardwareAccelerator
+  module_type: submodule
+  description: HardwareAccelerator 模块
+  layer: 5
+  aliases:
+  - HardwareAccelerator
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: web_crawler_system
+  python_path: common.L5_1_system.runtime.web.crawler
+  class_name: WebCrawlerSystem
+  module_type: submodule
+  description: WebCrawlerSystem 模块
+  layer: 5
+  aliases:
+  - WebCrawlerSystem
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: communication_manager
+  python_path: common.L5_1_system.runtime.communication.manager
+  class_name: CommunicationManager
+  module_type: submodule
+  description: CommunicationManager 模块
+  layer: 5
+  aliases:
+  - CommunicationManager
+  brain_region: communications
+  auto_registered: true
+  status: infra_sink
+- module_id: decision_pipeline
+  python_path: common.L5_1_system.runtime.decision_system
+  class_name: DecisionPipeline
+  module_type: submodule
+  description: DecisionPipeline 模块
+  layer: 5
+  aliases:
+  - DecisionPipeline
+  brain_region: decision
+  auto_registered: true
+  status: infra_sink
+- module_id: decision_validator
+  python_path: common.L5_1_system.runtime.decision_system
+  class_name: DecisionValidator
+  module_type: submodule
+  description: DecisionValidator 模块
+  layer: 5
+  aliases:
+  - DecisionValidator
+  brain_region: decision
+  auto_registered: true
+  status: pending_assembly

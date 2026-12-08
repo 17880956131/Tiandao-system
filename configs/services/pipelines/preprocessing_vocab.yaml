@@ -1,0 +1,75 @@
+version: "1.0.0"
+description: "预处理系统 + 词汇表联合配置 — 单一权威来源"
+
+preprocessing:
+  visual:
+    target_size: [32, 32]
+    normalize: true
+    edge_detection: true
+    canny_low: 50
+    canny_high: 150
+    sensory_dim: 256
+    latent_dim: 128
+
+  text:
+    clean_json: true
+    max_text_length: 2048
+    segment_cjk_chars: true
+    segment_punctuation: true
+
+  gpu_inference:
+    batch_size: 8
+    auto_device: true
+    fallback_device: "cpu"
+
+vocabulary:
+  max_vocab: 8192
+  max_chars: 4096
+  embed_dim: 128
+  min_freq_build: 1
+  max_subword_len: 4
+  dynamic_extend: true
+  extend_limit: 2000
+  persist_path: "data/vocab/unified_vocab.json"
+
+  special_tokens:
+    - "<PAD>"
+    - "<UNK>"
+    - "<CLS>"
+    - "<SEP>"
+    - "<MASK>"
+    - "<SOS>"
+    - "<EOS>"
+
+  char_ranges:
+    - name: "CJK统一汉字"
+      start: 0x4E00
+      end: 0x9FFF
+      sample_per_range: 64
+    - name: "CJK扩展A"
+      start: 0x3400
+      end: 0x4DBF
+      sample_per_range: 32
+    - name: "平假名"
+      start: 0x3040
+      end: 0x309F
+    - name: "片假名"
+      start: 0x30A0
+      end: 0x30FF
+    - name: "韩文"
+      start: 0xAC00
+      end: 0xD7AF
+      sample_per_range: 64
+    - name: "西里尔"
+      start: 0x0400
+      end: 0x04FF
+      sample_per_range: 32
+
+  ascii_chars: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,!?;:'\"()[]{}<>+-*/=%@#$&_|~`^"
+
+pipeline_integration:
+  auto_build_on_start: true
+  auto_save_on_build: true
+  update_on_new_text: true
+  min_new_texts_to_trigger: 10
+  max_texts_buffer: 500

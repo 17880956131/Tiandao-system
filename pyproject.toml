@@ -1,0 +1,293 @@
+[project]
+name = "tiandao"
+# 版本号从 VERSION.md 读取 (唯一权威来源)
+# 构建时使用: python -c "from tiandao.version import VERSION; print(VERSION)"
+version = "8.4.0"
+description = "Tiandao 天道系统 - 九层一体架构 AI 系统"
+requires-python = ">=3.10"
+
+# ============ 核心依赖（必需）============
+dependencies = [
+    # 核心功能
+    "numpy>=1.20.0",
+    "pyyaml>=5.4.0",
+    "requests>=2.25.0",
+    "psutil>=5.9.0",
+
+    # 数据处理
+    "pandas>=1.3.0",
+    "scipy>=1.7.0",
+
+    # 机器学习基础
+    "scikit-learn>=1.0.0",
+
+    # 计算机视觉
+    "opencv-python>=4.5.0",
+    "Pillow>=9.0.0",
+
+    # 可视化
+    "matplotlib>=3.4.0",
+    "networkx>=2.5.0",
+
+    # Web/API
+    "flask>=2.0.0",
+    "flask-cors>=3.0.0",
+    "flask-socketio>=5.0.0",
+    "aiohttp>=3.8.0",
+
+    # 安全
+    "cryptography>=3.4.0",
+
+    # 工具
+    "tqdm>=4.62.0",
+    "python-dotenv>=0.19.0",
+    "chardet>=4.0.0",
+    "safetensors>=0.4.0",
+
+    # 管道开源组件 (pipeline OSS connectors)
+    "mss>=9.0.0",
+    "pyautogui>=0.9.50",
+    "pynput>=1.7.0",
+]
+
+# ============ CLI入口 ============
+[project.scripts]
+tiandao-server = "deployments.api_service:run_server"
+tiandao-check = "scripts.check_imports:main"
+
+[project.gui-scripts]
+tiandao-format = "tiandao.utils.format_converter_gui:main"
+
+# ============ 可选依赖组 ============
+[project.optional-dependencies]
+# 完整机器学习功能
+ml = [
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+    "transformers>=4.20.0",
+]
+
+# 计算机视觉
+cv = [
+    "opencv-python>=4.0.0",
+    "Pillow>=8.0.0",
+]
+
+# 音频处理
+audio = [
+    "soundfile>=0.12.0",
+    "sounddevice>=0.4.0",
+    "librosa>=0.9.0",
+    "pydub>=0.25.1",
+]
+
+# 脉冲神经网络 (SNN 管道)
+snn = [
+    "snntorch>=0.7.0",
+    "spikingjelly>=0.0.0",
+]
+
+# 屏幕捕获+桌面自动化 (screen_action 管道)
+pipeline_io = [
+    "mss>=9.0.0",
+    "pyautogui>=0.9.50",
+    "pynput>=1.7.0",
+]
+
+# 中文处理
+nlp = [
+    "jieba>=0.42.0",
+]
+
+# 可视化
+visualization = [
+    "matplotlib>=3.4.0",
+    "networkx>=2.5.0",
+]
+
+# API服务
+api = [
+    "uvicorn>=0.15.0",
+    "gunicorn>=20.0.0",
+    "fastapi>=0.100.0",
+    "websockets>=10.0",
+]
+
+# 硬件加速
+# 注意: intel-extension-for-pytorch (IPEX) 在 Windows 上无 PyPI 发行版，
+# 仅 Linux 可装。Windows 统一通过 OpenVINO Runtime 使用 Intel Arc GPU / AI Boost NPU。
+# 因此这里不把 IPEX 列为强依赖，避免 `pip install .[hardware]` 在 Windows 整体失败。
+hardware = [
+    "openvino>=2024.6.0",
+    "intel-openmp>=2023.0",
+]
+
+# 可选增强
+optional = [
+    "onnxruntime>=1.15.0",
+    "jax>=0.4.0",
+    "jaxlib>=0.4.0",
+    "numba>=0.57.0",
+    "mlflow>=2.5.0",
+    "hydra-core>=1.3.0",
+    "gym>=0.26.0",
+    "stable-baselines3>=2.0.0",
+    "dataclasses-json>=0.5.7",
+]
+
+# 开发工具
+dev = [
+    "pytest>=6.0.0",
+    "black>=21.0",
+    "flake8>=3.9.0",
+    "mypy>=0.950",
+    "isort>=5.0.0",
+    "pylint>=2.15.0",
+]
+
+# 完整安装（所有功能）
+full = [
+    "tiandao[ml]",
+    "tiandao[cv]",
+    "tiandao[audio]",
+    "tiandao[snn]",
+    "tiandao[pipeline_io]",
+    "tiandao[nlp]",
+    "tiandao[visualization]",
+    "tiandao[api]",
+    "tiandao[hardware]",
+    "tiandao[optional]",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tiandao = ["*.yml", "*.yaml", "*.json"]
+
+[tool.black]
+line-length = 120
+# 支持 Python 3.8 到最新版本
+target-version = ['py38', 'py39', 'py310', 'py311', 'py312']
+include = '\.pyi?$'
+exclude = '''
+/(
+    # directories
+    \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | _build
+  | buck-out
+  | build
+  | dist
+  | node_modules
+  | __pycache__
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 120
+multi_line_output = 3
+include_trailing_comma = true
+force_grid_wrap = 0
+use_parentheses = true
+ensure_newline_before_comments = true
+
+[tool.mypy]
+# 支持 Python 3.8 到 3.12
+python_version = "3.8"
+# 项目源代码路径
+mypypath = "src"
+# 启用的检查
+warn_return_any = true
+warn_unused_configs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_no_return = true
+# 禁用的检查
+disallow_untyped_defs = false
+ignore_missing_imports = true
+follow_imports_for_stubs = true
+# 排除的文件/目录
+exclude = [
+    "**/__pycache__",
+    "**/.git",
+    "**/logs",
+    "**/data",
+    "**/cache",
+    "**/backups",
+    "**/node_modules",
+    "**/.venv",
+]
+
+[tool.pylint.messages_control]
+max-line-length = 120
+disable = [
+    "C0111",  # missing-docstring
+    "C0103",  # invalid-name
+    "R0913",  # too-many-arguments
+    "R0914",  # too-many-locals
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+markers = [
+    "perf: 性能基准测试标记",
+    "slow: 慢速测试",
+]
+# Python 版本兼容性标记
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.coverage.run]
+# 覆盖率配置 — P0-B 修正: 指向实际源码目录
+source = ["src/common", "src/whole_brain", "src/systems"]
+omit = [
+    "*/tests/*",
+    "*/test_*.py",
+    "*/__pycache__/*",
+    "*/archive/*",
+    "*/_legacy/*",
+]
+
+[tool.coverage.report]
+# P0-B: 覆盖率门禁 — 低于 5% 则失败
+# 当前基线 ~6%（brand_resolver / connectors / 三大系统类 smoke test 已覆盖）
+fail_under = 5
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]
+
+[tool.ruff]
+target-version = "py310"
+exclude = [
+    "**/archive/**",
+    "**/.git/**",
+    "**/__pycache__/**",
+]
+
+[tool.ruff.lint]
+select = ["E9", "F822", "E722", "BLE001", "S110"]
+ignore = []
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["F822"]

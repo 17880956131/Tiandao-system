@@ -1,0 +1,108 @@
+_meta:
+  shard: '119'
+  key: common.L4_1_models.dream
+  page:
+  total: 7
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: dream_core_mixin
+  python_path: common.L4_1_models.dream.core
+  class_name: DreamCoreMixin
+  module_type: submodule
+  description: DreamCoreMixin 模块
+  layer: 4
+  aliases:
+  - DreamCoreMixin
+  brain_region: association
+  auto_registered: true
+  status: missing
+- module_id: dream_consolidation_pipeline
+  python_path: common.L4_1_models.dream.variants.consolidation_pipeline
+  class_name: DreamConsolidationPipeline
+  module_type: submodule
+  description: DreamConsolidationPipeline 模块
+  layer: 4
+  aliases:
+  - DreamConsolidationPipeline
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: dream_creativity_booster
+  python_path: common.L4_1_models.dream.variants.creativity_booster
+  class_name: DreamCreativityBooster
+  module_type: submodule
+  description: DreamCreativityBooster 模块
+  layer: 4
+  aliases:
+  - DreamCreativityBooster
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: dream_diary_generator
+  python_path: common.L4_1_models.dream.variants.diary_generator
+  class_name: DreamDiaryGenerator
+  module_type: submodule
+  description: DreamDiaryGenerator 模块
+  layer: 4
+  aliases:
+  - DreamDiaryGenerator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: dream_topology
+  python_path: common.L4_1_models.dream.variants.generator
+  class_name: DreamTopology
+  module_type: submodule
+  description: DreamTopology 模块
+  layer: 4
+  aliases:
+  - DreamTopology
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: dream_reality_anchoring_system
+  python_path: common.L4_1_models.dream.variants.reality_anchoring
+  class_name: DreamRealityAnchoringSystem
+  module_type: submodule
+  description: DreamRealityAnchoringSystem 模块
+  layer: 4
+  aliases:
+  - DreamRealityAnchoringSystem
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: dream_generator
+  python_path: common.L4_1_models.dream.variants.generator
+  class_name: DreamGenerator
+  module_type: submodule
+  description: DreamGenerator 模块
+  layer: 4
+  aliases:
+  - DreamGenerator
+  brain_region: default
+  auto_registered: true
+  status: pending_owner
+- module_id: dream_noise_event
+  python_path: common.L4_1_models.dream.variants.creativity_booster
+  class_name: DreamNoiseEvent
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=dream_noise_event）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: dream_frame
+  python_path: common.L4_1_models.dream.variants.generator
+  class_name: DreamFrame
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=dream_frame）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: reality_anchor
+  python_path: common.L4_1_models.dream.variants.reality_anchoring
+  class_name: RealityAnchor
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=reality_anchor）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

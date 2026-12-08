@@ -1,0 +1,17 @@
+_meta:
+  shard: '026'
+  key: tiandao.L2_0_tools.dynamic_importer
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.importer.dynamic
+  python_path: common.L2_0_tools.importer.dynamic
+  module_type: submodule
+  description: dynamic importer 模块
+  parent_id: tiandao.L2_0_tools
+  brain_region: association
+  class_name: dynamic_importer
+  layer: 2
+  deprecated: true
+  status: infra_sink

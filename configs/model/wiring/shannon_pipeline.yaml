@@ -1,0 +1,87 @@
+# Shannon 认知管道五阶段11Agent声明式定义
+# A3降解产物：从 pipeline.py 硬编码下沉至配置
+# 修改此文件即可调整Agent参数、阶段、依赖关系，无需改动代码
+description: "Shannon认知管道五阶段11Agent声明式定义（配置驱动替代pipeline.py硬编码）"
+concurrency: 3
+agents:
+  - name: diagnose_cognitive
+    phase: pre_recon
+    retry_config: preflight
+    max_turns: 50
+    timeout_s: 600.0
+    description: "诊断当前认知状态(能量/注意力/熵)"
+    prerequisites: []
+  - name: audit_safety
+    phase: pre_recon
+    retry_config: preflight
+    timeout_s: 600.0
+    description: "安全审计(敏感操作检测)"
+    prerequisites: []
+  - name: search_knowledge
+    phase: recon
+    prerequisites:
+      - diagnose_cognitive
+    retry_config: testing
+    max_turns: 150
+    timeout_s: 600.0
+    description: "搜索知识库/API/记忆中的相关信息"
+  - name: memory_recall
+    phase: recon
+    prerequisites:
+      - diagnose_cognitive
+    retry_config: testing
+    timeout_s: 600.0
+    description: "从四层记忆L0-L4中召回相关经验"
+  - name: paint_action
+    phase: vuln
+    prerequisites:
+      - search_knowledge
+      - memory_recall
+    retry_config: smart
+    max_turns: 500
+    timeout_s: 1200.0
+    description: "认知画图动作执行"
+  - name: evolve_step
+    phase: vuln
+    prerequisites:
+      - diagnose_cognitive
+    retry_config: smart
+    timeout_s: 600.0
+    description: "认知进化步骤"
+  - name: meme_cycle
+    phase: vuln
+    prerequisites:
+      - memory_recall
+    retry_config: testing
+    timeout_s: 600.0
+    description: "模因生命周期推进"
+  - name: check_convergence
+    phase: exploit
+    prerequisites:
+      - paint_action
+    retry_config: smart
+    timeout_s: 600.0
+    description: "收敛检查(KG+TF+NN三线)"
+  - name: bridge_status
+    phase: exploit
+    prerequisites:
+      - evolve_step
+      - meme_cycle
+    retry_config: testing
+    timeout_s: 600.0
+    description: "管道桥接状态检查"
+  - name: render_frame
+    phase: report
+    prerequisites:
+      - check_convergence
+    retry_config: immediate
+    timeout_s: 600.0
+    description: "渲染当前认知状态可视化"
+  - name: memory_remember
+    phase: report
+    prerequisites:
+      - check_convergence
+      - bridge_status
+    retry_config: testing
+    timeout_s: 600.0
+    description: "将成功经验写入四层记忆"

@@ -1,0 +1,19 @@
+# [P1052-批10] RAVDESS 真实情绪数据 → emotion_reconstruction 生产模块加载配置。
+# 仅声明数据定位与确定性特征参数；对应 loader（common.L4_1_models.emotion.emotion_dataset）
+# 无可训练参数、无优化器、无 backward，属数据管线组件而非训练孤岛（规则 P145）。
+# 数据目录被 .gitignore 忽略，本配置只登记相对项目根的规范路径，运行时再经
+# path_canon.canonicalize 规范化，禁止源码内写绝对路径。
+dataset:
+  logical_name: ravdess_emotion
+  # 经 path_canon.canonicalize 规范化（相对项目根）
+  root: data/datasets/ravdess_wav/RAVDESS_audio
+  glob: "**/*.wav"
+  # 文件实际采样率以 wav 头为准，仅当 != target_sr 时才重采样
+  target_sr: 16000
+  n_frames: 100
+  # RAVDESS 文件名 03-01-EE-EE-SS-SS-A.wav：第 3 段（0 基 index=2）为情绪 01..08
+  label_field_index: 2
+  label_offset: 1   # 文件名 01..08 → 类索引 0..7
+  num_classes: 8
+  # 复用确定性机械层 ProsodyFeatureExtractor：[pitch, energy, rate]
+  feature: prosody_pitch_energy_rate

@@ -1,0 +1,18 @@
+_meta:
+  shard: '164'
+  key: common.L5_2_services.parameter
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: parameter_pass_handler_mixin
+  python_path: common.L5_2_services.parameter.pass.manager_handler
+  class_name: ParameterPassHandlerMixin
+  module_type: submodule
+  description: ParameterPassHandlerMixin 模块
+  layer: 5
+  aliases:
+  - ParameterPassHandlerMixin
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

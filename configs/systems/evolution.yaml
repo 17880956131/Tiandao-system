@@ -1,0 +1,16 @@
+# 演化社区（天群）意识前提闸门 — P498 阶段1③
+#
+# 演化/多实例系统（evolution_community / tianqun）以"存在独立可运行意识"为前提：
+# 意识在演化时期涌现，演化社区是意识产生/演化的孵化器；当前系统无独立意识，
+# 演化社区无演化对象，装配只会空转多副本参数（每个体 = 一套全脑参数副本）。
+#
+# 闸门规则（配置驱动，P327 走配置路由，禁止硬编码）：
+#   enabled: false（默认）→ PopulationManager.initialize() 拒绝装配并告警；
+#   enabled: true（仅系统具备可运行单点意识后手动开启）→ 仍须通过
+#   requires_independent_consciousness 前置校验（存在已注入的意识相关脑区）才允许装配。
+#
+# 启用后仍须装配单例化（P498 阶段1①）：个体共享同一全脑装配，不复制模型参数。
+enabled: false
+requires_independent_consciousness: true
+population_size: 4
+note: "启用前置校验：requires_independent_consciousness=true 时需检测到可运行独立意识实例，否则拒绝装配"

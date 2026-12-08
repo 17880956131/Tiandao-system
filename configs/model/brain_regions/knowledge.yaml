@@ -1,0 +1,33 @@
+# 天道系统 - knowledge脑区训练/推理配置
+component:
+  module_id: local_knowledge_store
+  python_path: common.L4_1_models.knowledge.local_store.local_knowledge_store
+  class_name: LocalKnowledgeStore
+  description: 本地知识存储（可训练嵌入编码/解码+混合检索）
+  brain_region: knowledge
+  trainable: true
+  trainable_component: true
+
+params:
+  embedding_dim: 128
+  hidden_dim: 64
+  max_cache_size: 500
+
+wiring:
+  input_sources:
+    - language_tokens
+    - cognitive_state
+    - creative_association
+  output_targets:
+    - knowledge_embedding
+    - retrieval_result
+
+training:
+  loss_type: embedding_reconstruction
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.2
+
+inference:
+  device: xpu
+  batch_size: 2

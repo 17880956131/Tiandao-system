@@ -1,0 +1,30 @@
+_meta:
+  shard: '177'
+  key: common.L5_2_services.trunk
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: gradient_mixin
+  python_path: common.L5_2_services.trunk.gradient_mixin
+  class_name: GradientMixin
+  module_type: submodule
+  description: GradientMixin 模块
+  layer: 5
+  aliases:
+  - GradientMixin
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common.L5_2_services.trunk.pipeline
+  python_path: common.L5_2_services.trunk.pipeline
+  class_name: TiandaoTrunkPipeline
+  module_type: submodule
+  description: TiandaoTrunkPipeline 模块
+  layer: 5
+  aliases:
+  - TiandaoTrunkPipeline
+  - tiandao_trunk_pipeline
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

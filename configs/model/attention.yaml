@@ -1,0 +1,40 @@
+# 多头注意力集成器配置
+# 动态配置注意力头数组合，消除硬编码旋钮
+#
+# 用法:
+#   ensemble = MultiHeadAttentionEnsemble(d_model=256, config_path="...")
+#   output, consistency, diagnostics = ensemble(hidden_state)
+
+attention:
+  # 头数组合列表：支持任意数量的注意力实例
+  heads_combo:
+    - name: "3_heads"
+      num_heads: 3
+      intent_weight: 0.35
+    - name: "4_heads"
+      num_heads: 4
+      intent_weight: 0.70
+
+  # 融合模式:
+  #   consensus       — 一致性>0.8时平均融合，否则选高置信度输出
+  #   adaptive_weighted — 根据consistency连续调节融合权重
+  #   entropy_gated   — 基于信息熵选择融合权重
+  fusion_mode: "consensus"
+
+  # 一致性阈值
+  consistency_high: 0.8    # 高于此值视为"一致"
+  consistency_low: 0.3     # 低于此值触发"天眼"告警
+
+  # 注意力通用参数
+  d_model: 256
+  d_k: 64
+  window_size: 64
+  dropout: 0.1
+
+  # 认知调制系数
+  beta:
+    high_consistency: 1.0      # 一致时的更新幅度
+    medium_consistency: 0.7    # 中等一致
+    low_consistency: 0.3       # 不一致时的抑制
+    alert_threshold: 0.3       # 持续低于此值触发反思
+    alert_consecutive_steps: 5 # 连续多少步触发

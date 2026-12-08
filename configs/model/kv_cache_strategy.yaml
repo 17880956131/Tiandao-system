@@ -1,0 +1,110 @@
+# =============================================================================
+# KV 缓存策略统一配置（权威单一入口）
+# =============================================================================
+# 收敛分散在各处的 KV 缓存机制：策略参数 / 生命周期 / 量化 / 前缀复用 /
+# 合并 / 分页 / 共享压缩。每条机制登记：状态、启用、调用方(caller)、
+# 消费方(consumer)、参数。新增或治理 KV 缓存机制先改本文件。
+#
+# 状态约定：
+#   active       已接线且推荐使用（有真实调用方）
+#   experimental 新机制，已验证但未默认启用
+#   deprecated   已登记但无调用方 / 不推荐（保留代码用于回退，不接线）
+# =============================================================================
+kv_cache_strategy:
+  version: 1
+  description: "KV 缓存全机制统一登记与默认参数（调用方/消费方/状态）"
+  # ---- 全局默认（供 model_spec 未提供时 fallback）----
+  default:
+    policy: full            # full | window | dynamic
+    window: 2048
+    anchor: true
+    landmark_interval: 128
+    max_kv_len: 2048
+    quant_bits: 8
+
+  mechanisms:
+    # ---------------- 基础缓存（已接线）----------------
+    - id: kv_cache_base
+      status: active
+      enabled: true
+      caller: "KVCacheManager 实例化：deep_stack.py:503 / kv_cache.create_kv_cache"
+      consumer: "注意力 forward 读取 past_key_values 做增量推理"
+      params: {num_layers, num_heads, head_dim, max_seq_len}
+      description: "自注意力 KV 缓存（滑动窗口/变长/额外token），P230"
+
+    - id: sparse_window
+      status: active
+      enabled: false
+      caller: "FourHeadAttentionStandard.forward（kv_cache_policy=window）"
+      consumer: "注意力历史 KV 截断（位置0锚点 + 最近窗口）"
+      params: {window, anchor}
+      description: "滑动窗口+锚点稀疏，P232（LSA 简化版）"
+
+    - id: sparse_dynamic
+      status: active
+      enabled: false
+      caller: "FourHeadAttentionStandard.forward（kv_cache_policy=dynamic）"
+      consumer: "注意力历史 KV 分数驱动 top-k + landmark 截断"
+      params: {window, landmark_interval}
+      description: "注意力分数 EMA top-k + landmark，P233（=H2O 思想落地）"
+
+    - id: kv_quant
+      status: active
+      enabled: false
+      caller: "kv_cache.quantize_tensor / enable_quantization"
+      consumer: "KVCacheManager / RadixCache 存储位宽压缩"
+      params: {bits: 8}
+      description: "KV INT8/4bit 量化省显存，P231/P453"
+
+    # ---------------- 前缀复用（已接线）----------------
+    - id: radix_prefix
+      status: active
+      enabled: true
+      caller: "generate_mixin.generate（longest_prefix_match / insert_kv）"
+      consumer: "下一轮 generate 的 past_key_values 前缀复用"
+      params: {max_seq_len: 2048}
+      description: "Radix 前缀树 KV 复用，P417/P418（跨轮跳历史重算）"
+
+    # ---------------- 合并压缩（见说明）----------------
+    - id: kv_merge
+      status: deprecated
+      enabled: false
+      caller: "无（operator_registry 登记 kv_merge 但引擎无调度点）"
+      consumer: "无"
+      params: {merge_ratio: 0.5, sim_threshold: 0.85}
+      description: "硬均值序列合并（HCA 式）。实测重复合并→KV信息坍缩→生成复读，不推荐接线；改用 kv_merge_learn"
+
+    - id: kv_merge_learn
+      status: active
+      enabled: true  # [P559] 本能基础逻辑，默认常开；合并强度由模型自学习（长出来），触发阈值由系统内存预算推导
+      caller: "generate_mixin.generate → kv_cache.maybe_learned_merge（配置门控 + 系统约束 + 模型决策）"
+      consumer: "注意力历史 KV 学习式压缩（可训练重建，替代硬均值）"
+      params: {adaptive: true, token_dim: 64, compress_dim: 16, sim_threshold: 0.85,
+               mem_budget_bytes: 0, memory_fraction: 0.5, seq_cap: 8192,
+               min_ratio: 0.05, max_ratio: 0.6, ratio_k: 1.2, safety_factor: 0.8}
+      description: "学习式 KV 合并（本能基础逻辑常开）：合并强度为可训练参数，模型经'重建质量↔压缩收益'权衡自学习（实测 0.4→0.362）；触发阈值由系统内存预算推导（mem_budget_bytes=0 时自动探测可用内存×memory_fraction，规则E去硬编码）、冗余度给强度上限；两条生成路径接入——①全脑 generate_mixin.generate ②第三方 transformers 原生 generate_with_kv_merge（reasoner 等，逐 token 生成+内存门控合并）；权重 data/weights/kv_merge_learn.pt，已接入统一训练"
+
+    # ---------------- 已登记但未接线（deprecated）----------------
+    - id: paged_kv
+      status: deprecated
+      enabled: false
+      caller: "无调用点"
+      consumer: "无"
+      params: {page_size: 64, max_num_pages: 128}
+      description: "Paged KV 缓存（vLLM 参考），P527 创建但未接入推理链路"
+
+    - id: mla_shared
+      status: deprecated
+      enabled: false
+      caller: "无调用点"
+      consumer: "无"
+      params: {}
+      description: "MLA 层间/循环间潜空间共享，P332，未接入模型"
+
+    - id: continuous_batch
+      status: deprecated
+      enabled: false
+      caller: "无调用点"
+      consumer: "无"
+      params: {}
+      description: "连续批处理调度器，P356，定义但推理服务未使用"

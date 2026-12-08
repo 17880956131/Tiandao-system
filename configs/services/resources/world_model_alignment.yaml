@@ -1,0 +1,41 @@
+# 两端对齐世界模型配置
+alignment_world_model:
+  # 隐空间配置
+  latent_dim: 512
+  state_dim: 256
+  hidden_dim: 512
+  
+  # 物理引擎配置
+  physics:
+    gravity: 9.8
+    friction: 0.1
+    air_resistance: 0.01
+    dt: 0.01
+    
+  # 扩散模型配置
+  diffusion:
+    n_samples: 8
+    noise_level: 0.1
+    
+  # 两端对齐配置
+  alignment:
+    convergence_threshold: 0.05
+    target_adjustment_rate: 0.1
+    execution_adjustment_rate: 0.1
+    
+  # 训练配置
+  training:
+    learning_rate: 0.001
+    batch_size: 32
+    epochs: 100
+    
+# 输入配置
+input:
+  image_size: [64, 64]
+  channels: 1
+  
+# 输出配置
+output:
+  flow_visualization: true
+  prediction_visualization: true
+  alignment_visualization: true

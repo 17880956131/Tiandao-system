@@ -1,0 +1,49 @@
+# P923 感知空间编解码器注册声明（生产零启用）
+# 编码方向：感知(视觉空间/音频ITD-ILD) -> unified 空间表征[B,256]（对齐 unified_latent，无维度偏离）
+# 解码方向：[B,256] -> 感知重建（视觉特征/音频线索估计）
+# 规则 Y：固定线性投影+P922 正弦位置编码 = 确定性机械逻辑 -> 钢印化（无参数 is_trainable=false）
+perception_spatial_codec:
+  id: perception_spatial_codec
+  file: src/common/L4_1_models/integrations/perception_spatial_codec.py
+  class: PerceptionSpatialCodec
+  status: registered          # 仅注册，未启用
+  enabled: false              # 生产零启用
+  unified_dim: 256            # 对齐 unified_latent [B,256]
+  visual_dim: 128              # 对齐 VisionEncoderL425 feature_dim
+  coord_scale: 8.0            # P922 位置相位倍率（待真实网格跨度标定）
+  trainable: false             # 钢印：固定投影，不参与梯度
+  branches:
+    visual: { reuse: visual_spatial_encoder(P922), enabled_path: vision_encoder.apply_spatial_position }
+    audio:  { source: P920 ITD-ILD logic, itd_scale_us: 250.0, ild_scale_db: 6.0 }
+    tactile_motor: { status: condition_insufficient, note: 无触觉/运动空间感知数据，条件不足登记 }
+  provides: [perception_spatial_encode, perception_spatial_decode]
+  requires: []
+  quality_gate:
+    on_probe_error: reject     # 复用 P48-R2 退化闸门
+  note: "P923：enabled=false 时现有视觉/音频链行为与提交前一致；触觉-运动支路条件不足"
+
+# ── P924 候选①②③ 落地（同段单一配置源，registered/disabled）──
+vf_norm: layer                 # ① vf 归一化选择 none|layer（配置化，不硬编码）
+learnable_decoder:
+  status: registered
+  enabled: false               # ② 可学解码器，零启用
+  file: src/common/L4_1_models/integrations/perception_spatial_learn.py
+  class: LearnableDecoder
+  unified_dim: 256
+  visual_dim: 128
+  hidden: 256
+cross_modal_aligner:
+  status: registered
+  enabled: false               # ③ 跨模态对齐层，零启用
+  file: src/common/L4_1_models/integrations/perception_spatial_learn.py
+  class: CrossModalAligner
+  unified_dim: 256
+coord_scale_calibration:
+  status: pending_real_grid_data   # ① coord_scale 真实跨度标定占位（无真实网格数据，不编造）
+  current: 8.0
+operation_source:                 # P925 候选④ 触摸板轨迹接操作感知线（镜像 P726 RTD source=operation）
+  status: registered
+  enabled: false                 # 零启用
+  collector: pynput.mouse.Listener   # 非侵入后台线程，不抢焦点/不拦截
+  rtd_source: operation
+  note: "P728 非侵入纪律；仅本机回环本用户会话事件，不越界采集其他来源；探头窗口需真实触摸板移动触发"

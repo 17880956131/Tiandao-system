@@ -1,0 +1,127 @@
+﻿# ═══════════════════════════════════════════════════════════════
+# 设备角色注册表 — 算子/模块→设备映射配置化
+# 版本: 1.0 | 日期: 2026-08-15
+# ═══════════════════════════════════════════════════════════════
+#
+# 解决痛点：算子/模块设备映射硬编码在代码里（device="cpu" 等），
+# 设备不在/更换设备需改源码。本文件把映射提升到配置层——
+# 换 GPU / 换机器只改此文件，运行时按可用性自动降级。
+#
+# 设计原则：
+#   - 控制核心（control_role）恒 CPU：编排/决策/协议/转译留 CPU
+#   - 算力核心（算子/模块 preferred 指向 GPU）：重计算走 xpu/cuda
+#   - preferred 为有序降级链（第一个可用即选）；fallback 为兜底
+#   - threshold：算子级阈值分流（元素数 ≥ threshold 走 preferred，否则 fallback/cpu）
+#   - 缺失/解析失败 → 全 cpu（L8 优雅降级，零回归）
+#   - 显式 device 值（非 auto）时优先按注册表，注册表缺失才回退显式值
+
+meta:
+  version: "1.0"
+  # 控制核心：始终 CPU（编排/决策/协议/转译层不参与算力分流）
+  control_role: cpu
+
+roles:
+  # ── 训练主图（重计算→GPU，轻量→CPU 混合分工） ──
+  training:
+    concept_decoder:  { preferred: [xpu, cuda], fallback: cpu }
+    four_head_attn:   { preferred: [xpu, cuda], fallback: cpu }
+    matrix_core:      { preferred: [xpu, cuda], fallback: cpu }
+    liquid_integrator: { preferred: cpu }          # [P430 A7] 液态组件化（P427）后统一图内 CPU 训练，xpu/cuda 无独立消费收益——修正与代码实际一致
+    global_consciousness: { preferred: [xpu, cuda], fallback: cpu }
+    percept_encoders: { preferred: cpu }          # 感知编码器轻量→CPU（减少设备间拷贝）
+    reflection_aux:   { preferred: cpu }          # 反思附加监督轻量→CPU
+    modality_align:   { preferred: cpu }          # 模态对齐轻量→CPU
+    distill_trainer:  { preferred: [xpu, cuda], fallback: cpu }  # 蒸馏训练器（student/teacher 蒸馏，重算）
+    complete_trainer: { preferred: [xpu, cuda], fallback: cpu }  # 完整训练器（transformer 系统，重算）
+    # [P361] 自监督预训练（重计算 → GPU）
+    jepa_predictor:   { preferred: [xpu, cuda], fallback: cpu }  # JEPA 预测器（重算）
+    vicreg_projector: { preferred: [xpu, cuda], fallback: cpu }  # VICReg 投影头（重算）
+    contrastive_learner: { preferred: [xpu, cuda], fallback: cpu }  # 对比学习（重算）
+    cold_start_adapt: { preferred: [xpu, cuda], fallback: cpu }  # 冷启动适配（重算）
+
+  # ── 推理（解码器重计算→GPU，转译/控制→CPU） ──
+  inference:
+    generate_decoder: { preferred: [xpu, cuda], fallback: cpu }
+    semantic_encode:  { preferred: [xpu, cuda], fallback: cpu }
+    hud_translate:    { preferred: cpu }          # HUD 转译=控制/文本层→CPU
+    self_stt:         { preferred: cpu }          # 自研 STT 轻量→CPU
+    vision_analysis:  { preferred: cpu }          # YOLO/视频分析→CPU（外部推理管道）
+    neuro_visual:     { preferred: [xpu, cuda], fallback: cpu }  # NeuroVisualPipeline（NeuroVAE+XFM+扩散，重算）
+    image_render:     { preferred: [xpu, cuda], fallback: cpu }  # 系统侧图像渲染桥（文生图，重算）
+    moss:             { preferred: [xpu, cuda], fallback: cpu }  # MOSS 多模态 LLM（9631万，重算）
+
+  # ── 感知管道（视频/光流重计算→GPU，CPU 兜底） ──
+  # 收口 2026-08-18：视频理解 CNN 编码器 / GPUInferenceEngine / RAFT 光流
+  # 原硬编码 cuda 三元判断与 device="cuda" 参数 → 注册表降级链（xpu→cuda→cpu）
+  perception:
+    video_encoder:    { preferred: cpu }  # [P560续 2026-10-10] 视觉链 CNN 编码器钉 CPU：服务路径（python-sdk 混合体）在 XPU 装配/消费期硬崩 -1073741819（eigvalsh/eigh XPU fallback 同源）；HUD 真实环境端点要求"CPU 慢但稳"，见 docs/validation/P590
+    gpu_inference:    { preferred: [xpu, cuda], fallback: cpu }  # 预处理 GPU 推理引擎
+    optical_flow:     { preferred: cpu }  # [P560续2 2026-10-10] RAFT 光流钉 CPU：实测 /api/vision/hud 消费期 YOLO 成功后、RAFT(torchvision) 在 XPU 推理硬崩（10054 无 Traceback）——与 eigvalsh XPU fallback 同源
+    # [2026-08-21 NPU offload] 感知转译/特征编码 → NPU 优先（Intel AI Boost）
+    # GPU 专注训练，NPU 承担轻量感知编码（NpuAccel 消费；L8 NPU 不可用→CPU）
+    npu_offload:      { preferred: [npu, xpu, cuda], fallback: cpu }
+
+  # ── 算子级（阈值分流：大块→GPU 小块→CPU 防启动开销） ──
+  operator:
+    matmul_large:     { preferred: [xpu, cuda], fallback: cpu, threshold: 1024 }
+    # 小块 matmul → 远端池优先（跨设备 V2：单次结果小、算力收益大），禁用/无节点降级 cpu
+    matmul_small:     { preferred: [remote_pool, cpu], threshold: 1024 }
+    fft:              { preferred: [xpu, cuda], fallback: cpu, threshold: 4096 }
+    softmax:          { preferred: [xpu, cuda], fallback: cpu, threshold: 4096 }
+    embedding:        { preferred: [xpu, cuda], fallback: cpu, threshold: 2048 }
+
+  # ── 全脑组件（22 脑区装配 · 组件名=全脑注册名） ──
+  # 解决痛点：全脑组件装配后默认全部留在 CPU（硬编码），GPU/NPU 闲置；
+  # 本段把全脑组件设备分配配置化——重计算大头走 xpu/cuda（降级链），
+  # 轻量调节组件不声明 → 解析回退 cpu（默认在 cpu，零操作）。
+  # 迁移由 BrainSoul.awaken 硬件段按本段逐组件执行（L8：迁移失败保持原设备）。
+  whole_brain:
+    cognitive_matrix_core:     { preferred: [xpu, cuda], fallback: cpu }  # 认知矩阵核心（注入 core，由 apply_to_torch 迁 xpu 后需保持）
+    self_assembling_model:     { preferred: [xpu, cuda], fallback: cpu }  # 语言模型 9631万
+    brain_fluid:               { preferred: [xpu, cuda], fallback: cpu }  # SNN 脑液编排 4.6亿
+    brain_fluid_orchestrator:  { preferred: [xpu, cuda], fallback: cpu }
+    deep_transformer:          { preferred: [xpu, cuda], fallback: cpu }  # 深度 Transformer 515万
+    consciousness_bridge:      { preferred: [xpu, cuda], fallback: cpu }  # 意识桥 704万
+    four_head_attention:       { preferred: [xpu, cuda], fallback: cpu }  # 四头 85万
+    modular_attention:         { preferred: [xpu, cuda], fallback: cpu }
+    spatial_gradient_attention: { preferred: [xpu, cuda], fallback: cpu }  # 空间注意力梯度（重算）
+    sparse_attention:          { preferred: [xpu, cuda], fallback: cpu }
+    multi_source_attention:    { preferred: [xpu, cuda], fallback: cpu }
+    spiking_cnn:               { preferred: [xpu, cuda], fallback: cpu }  # 脉冲视觉
+    spiking_rnn:               { preferred: [xpu, cuda], fallback: cpu }
+    snn_encoder:               { preferred: [xpu, cuda], fallback: cpu }
+    vision_encoder:            { preferred: [xpu, cuda], fallback: cpu }
+    real_time_vision_encoder:  { preferred: [xpu, cuda], fallback: cpu }
+    audio_encoder:             { preferred: [xpu, cuda], fallback: cpu }
+    occipital_visual_cortex:   { preferred: [xpu, cuda], fallback: cpu }  # 枕叶视觉皮层
+    generative_vision_encoder: { preferred: [xpu, cuda], fallback: cpu }
+    visual_spike_train:        { preferred: [xpu, cuda], fallback: cpu }
+    auditory_spike_train:      { preferred: [xpu, cuda], fallback: cpu }
+    semantic_spike_encoder:    { preferred: [xpu, cuda], fallback: cpu }
+    language_understanding_hub: { preferred: [xpu, cuda], fallback: cpu }
+    cognitive_conditioned_decoder: { preferred: [xpu, cuda], fallback: cpu }
+    cognitive_language_generator:  { preferred: [xpu, cuda], fallback: cpu }
+    chinese_semantic_fusion:   { preferred: [xpu, cuda], fallback: cpu }
+    # [P391] 语言模型（FourHeadLanguageModel，重计算 → GPU）
+    language_model:           { preferred: [xpu, cuda], fallback: cpu }  # 四头语言模型 497M
+    # [P364] 自监督预训练组件（重计算 → GPU）
+    self_supervised_learning: { preferred: [xpu, cuda], fallback: cpu }
+    # 轻量/调节组件（pulse_encoder/touch_encoder/jepa_encoder/dopamine/
+    # cerebellum/amygdala/thalamus 等）默认在 cpu，不声明即回退 cpu
+
+  # ── 系统侧（CPU 常驻） ──
+  system:
+    orchestrator:     { preferred: cpu }
+    scheduler:        { preferred: cpu }
+    weight_registry:  { preferred: cpu }
+    sensor_pool:      { preferred: cpu }
+    accelerator:      { preferred: [xpu, cuda], fallback: cpu }  # 硬件加速器当前运行设备
+    weight_loader:    { preferred: cpu }          # 权重加载默认 cpu（加载后按需迁移）
+
+  # ── 远端算力池（跨设备算力池 V2 · L3 算子分配） ──
+  # preferred 含 remote_pool 的角色 → 远端节点池（DeviceRoleResolver 识别）；
+  # 远端池禁用/无可用节点 → 自动降级跳过 remote_pool 走后续降级链（cpu）。
+  # 训练主图角色永不指向 remote（数据不出机）；只卸载"单次结果小、算力收益大"的轻算子。
+  remote:
+    sense_offload:    { preferred: [remote_pool, cpu], fallback: cpu }
+    search_offload:   { preferred: [remote_pool, cpu], fallback: cpu }

@@ -1,0 +1,76 @@
+version: '1.3'
+description: 模块组 — 编码器/融合器/调用器/流水线/注册器
+pyramid_layer: 0
+generated_at: '2026-07-15T09:40:07.276087'
+module_groups:
+  encoders:
+    name: 编码器模块组
+    pyramid_layer: 0
+    connection_types:
+    - encode
+    - decode
+    - project
+    - calibrate
+    file_count: 68
+    operator: transform
+    method_convention:
+    - encode
+    - forward
+  fusers:
+    name: 融合器模块组
+    pyramid_layer: 0
+    connection_types:
+    - fusion
+    - align
+    - gate
+    file_count: 34
+    operator: fuse
+    method_convention:
+    - fuse
+    - forward
+  invokers:
+    name: 调用转发模块组
+    pyramid_layer: 0
+    connection_types:
+    - manager
+    - orchestrator
+    - coordinator
+    - dispatcher
+    - router
+    - bridge
+    - adapter
+    - connector
+    - integration
+    file_count: 209
+    operator: invoke
+    method_convention:
+    - run
+    - process
+    - handle
+    - execute
+  pipelines:
+    name: 流水线模块组
+    pyramid_layer: 0
+    connection_types:
+    - pipeline
+    - bootstrap
+    file_count: 38
+    operator: invoke_chain
+    method_convention:
+    - run
+    - step
+  registries:
+    name: 注册加载模块组
+    pyramid_layer: 0
+    connection_types:
+    - registry
+    - loader
+    - exporter
+    - compat
+    file_count: 62
+    operator: registry
+    method_convention:
+    - register
+    - load
+    - get
+    - export

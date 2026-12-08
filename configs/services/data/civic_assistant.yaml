@@ -1,0 +1,69 @@
+# [政务助手闭环] 本地政务助手最小有效闭环数据配置（问题→假设→检索核对→带出处答案→验证后回流）。
+# 引擎：common.L3_0_base.loop.civic_assistant。运行时台账在 data/loop_ledger（gitignored）。
+# 权威库为真实政策原文（data/knowledge/policy_library，带 source_url）；无 randn/合成/占位。
+civic:
+  logical_name: civic_assistant
+
+  # 本地权威库（政策/法规原文，markdown 带 frontmatter）
+  library:
+    root: data/knowledge/policy_library
+    glob: "*.md"
+
+  # 确定性 BM25 词法检索（无 torch/embedding，内存近零）
+  retrieval:
+    top_k: 5
+    min_score: 1.2          # 权威块最高分低于此值 → 未找到
+    min_coverage: 0.55      # 权威块对查询词的最低覆盖比例，低于此值 → 未找到（防公共字假阳性）
+    k1: 1.5
+    b: 0.75
+    support_ratio: 0.6      # 分数 >= 最高分*该比例的权威证据纳入冲突判定
+  negation_markers: ["不", "禁止", "不得", "不予", "无权", "未", "无", "废止"]
+  prohibition_markers: ["不得", "禁止", "不予", "无权"]
+  quantity_cues: ["年", "期限", "时间", "多少", "金额", "标准", "面积", "比例", "日", "月", "钱", "补助", "几"]
+
+  # 数值答案闸门：定量问题要求权威块含“数字+对应单位”，否则按未找到（防公共字/流程块假阳性）
+  # 键=问题中出现的单位关键词，值=该单位在政策原文中的同义写法
+  quantity_units:
+    元: ["元"]
+    毫米: ["毫米", "mm"]
+    周岁: ["周岁", "岁"]
+    年: ["年"]
+    平方米: ["平方米", "平米", "㎡"]
+    比例: ["%", "比例"]
+  value_seeking: ["多少", "几"]   # 无明确单位但显式追问数值时，要求块内含阿拉伯数字
+
+  # 三层台账（路径经 path_canon 规范化；raw/experience/falsified 分离）
+  ledger:
+    raw_path: data/loop_ledger/civic_assistant/usage_raw.jsonl
+    experience_path: data/loop_ledger/civic_assistant/experience_verified.jsonl
+    falsified_path: data/loop_ledger/civic_assistant/falsified.jsonl
+
+  no_evidence_text: 无依据：本地权威库中未检索到可支持或反驳该问题的证据。
+
+  # 语音入口：复用 WhisperASRBridge（→RealASR→local_stt_bridge 本地 faster-whisper，离线）
+  # 仅注入引用、模型懒加载，不另造 ASR 组件；路径走 path_canon
+  voice:
+    enabled: true
+    model_dir: data/models/whisper/small   # 仅用于推导档位，真实权重取本地 faster-whisper 快照
+    language: zh
+    device: cpu
+    compute_type: int8
+    silence_peak: 0.001                    # 峰值低于此值视为近静音，不送转写
+    no_speech_text: 未识别到有效语音：请检查音频内容或麦克风后重试。
+    asr_unavailable_text: 语音转写引擎当前不可用：请确认本地 faster-whisper 已安装且模型快照在盘。
+
+  # 麦克风实时采集：在语音入口前加采集层，产出临时 wav 后复用 answer_voice（不重写 ASR/三态）
+  microphone:
+    enabled: true
+    backend: sounddevice       # sounddevice | pyaudio（均为可选延迟导入，引擎保持纯标准库）
+    sample_rate: 16000
+    channels: 1
+    block_size: 1024           # 每块样本数，端点检测粒度
+    max_duration: 8.0          # 单次提问硬上限（秒）
+    fixed_duration: 0.0        # >0=固定时长录音不做端点检测；0=能量端点自动断句
+    energy_threshold: 0.0015    # 块 RMS 高于此值视为有声（按本机摄像头麦克风实测：底噪≤0.0009，语音0.002+）
+    silence_seconds: 1.2       # 说话后连续静音多久自动断句
+    start_timeout: 5.0         # 等待开口的最长时间，超时判无语音
+    device: null               # null=系统默认输入设备
+    device_unavailable_text: 未检测到可用麦克风或采集被占用：请检查录音设备后重试。
+    microphone_disabled_text: 麦克风入口已在配置中关闭。

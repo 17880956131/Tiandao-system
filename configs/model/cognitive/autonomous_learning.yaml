@@ -1,0 +1,18 @@
+# 自主学习通道配置（Phase 10-自主数据 P0-3）
+# 用户核心诉求："他自己获取数据，这是最主要的问题。"
+# 本配置驱动：缺口检测 → 自发查资料（看屏读字/联网）→ 字形配对沉淀 → 评估。
+# 流量控制 L12：联网通道复用 network_hint（自身 60s 节流 + gateway 全局限流/缓存/预算），
+# 缺口触发 + 门控 = 非自由联网。补丁方法论：逻辑全在 autonomous_learning.py，
+# consciousness_decision 仅白名单+分派 ≤5 行接线。
+# [P48-R7.2 用户拍板 AB 结合]：A 完全离线 + B 最低流量应急口。
+#   当前阶段多模态数据以物理环境（摄像头/麦克风/看屏 OCR）为主，无需联网；
+#   后期联网查资料/网络测试时再手动开启 use_network / 切 gateway 剖面。
+version: '1.0'
+description: 意识态白名单 learn 动作执行体 — 缺口 → 自发学习 → 数据沉淀
+autonomous_learning:
+  enabled: true
+  min_interval_s: 120        # 两次自主学习最小间隔（节流，避免频繁查询/抓屏）
+  use_network: true          # [P453 学习成熟] 启用联网学习（L12 network_hint 节流+流量门控，合规）；
+                            # 覆盖 R7.2 默认离线：用户拍板推进真实学习成熟，常见概念经联网取文本
+  use_screen: true           # 看屏读文字通道（虚拟屏抓帧 + OCR）＝物理环境数据源
+  collect_pairs: false       # [R7.2] 默认关闭 glyph 落盘（B，防单条污染训练，R6 教训）；后期需要时置 true

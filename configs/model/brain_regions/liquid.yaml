@@ -1,0 +1,31 @@
+component:
+  module_id: liquid_neuron
+  python_path: common.L4_1_models.liquid.variants.neurons
+  class_name: LiquidNeuronSystem
+  description: 液态神经元系统 - 连续时间动态
+  brain_region: liquid
+  trainable: true
+  trainable_component: true
+params:
+  input_dim: 128
+  hidden_dim: 64
+  n_components: 10
+  # [P438] 三进制约束层（TernaryConstraintMixin）：三态权重 STE + 死区三态判决
+  # 默认关闭（不改变现有链路）；开启后死区 θ=frac×σ，建议 frac∈[1.5, 2.0]
+  # mode: soft=训练软化（安全）/ hard=推理硬三态（只读下游）/
+  #       hard_ste=硬判决+梯度直通（[P438 10.8] 可回灌训练链路的硬输出）
+  constraint_cfg:
+    enabled: false
+    mode: soft
+    deadzone_theta_frac: 1.75
+    weight_ternary: true
+    weight_scale: null
+    weight_reg_lambda: 0.1
+wiring:
+  input_sources:
+  - state
+  - auditory_latent
+  output_targets:
+  - liquid_output
+training:
+  learning_rate: 0.0001

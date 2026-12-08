@@ -1,0 +1,26 @@
+_meta:
+  shard: '131'
+  key: common.L4_1_models.tts
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: emotion_modulator
+  python_path: common.L4_1_models.tts.emotion_modulator
+  class_name: EmotionModulator
+  module_type: submodule
+  description: EmotionModulator 模块
+  layer: 4
+  aliases:
+  - EmotionModulator
+  brain_region: emotion
+  auto_registered: true
+  status: pending_owner
+- module_id: emotion_profile
+  python_path: common.L4_1_models.tts.emotion_modulator
+  class_name: EmotionProfile
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=emotion_profile）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

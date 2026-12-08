@@ -1,0 +1,533 @@
+_meta:
+  shard: 086
+  key: common.L4_1_models.snn
+  page:
+  total: 42
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: spiking_cnn
+  python_path: common.L4_1_models.snn.architectures.spiking_cnn
+  class_name: SpikingCNN
+  module_type: submodule
+  description: 脉冲CNN — 可训练SNN视觉编码器 (真正nn.Module)
+  layer: 4
+  aliases:
+  - SpikingCNN
+  brain_region: sensory
+  auto_registered: true
+  status: active
+- module_id: spiking_rnn
+  python_path: common.L4_1_models.snn.architectures.spiking_rnn
+  class_name: SpikingRNN
+  module_type: submodule
+  description: 脉冲RNN — 可训练SNN时序编码器 (真正nn.Module)
+  layer: 4
+  aliases:
+  - SpikingRNN
+  brain_region: temporal
+  auto_registered: true
+  status: active
+- module_id: hybrid_vla_system
+  python_path: common.L4_1_models.snn.component_set.variants.npu_vla
+  class_name: HybridVLASystemGenerator
+  module_type: submodule
+  description: HybridVLASystem 模块
+  layer: 4
+  aliases:
+  - HybridVLASystem
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: frequency_to_current_encoder
+  python_path: common.L4_1_models.snn.brain.fluid.orchestrator
+  class_name: FrequencyToCurrentEncoder
+  module_type: submodule
+  description: FrequencyToCurrentEncoder 模块
+  layer: 4
+  aliases:
+  - FrequencyToCurrentEncoder
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: cellular_grid
+  python_path: common.L4_1_models.snn.component_set.variants.cellular_grid
+  class_name: CellularGrid
+  module_type: submodule
+  description: CellularGrid 模块
+  layer: 4
+  aliases:
+  - CellularGrid
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: learning_enabled_hybrid_vla
+  python_path: common.L4_1_models.snn.component_set.variants.integrated_systems
+  class_name: LearningEnabledHybridVLA
+  module_type: submodule
+  description: LearningEnabledHybridVLA 模块
+  layer: 4
+  aliases:
+  - LearningEnabledHybridVLA
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: numba_accelerated_snn
+  python_path: common.L4_1_models.snn.component_set.variants.numba_snn
+  class_name: NumbaAcceleratedSNN
+  module_type: submodule
+  description: NumbaAcceleratedSNN 模块
+  layer: 4
+  aliases:
+  - NumbaAcceleratedSNN
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: num_py_lif_neuron
+  python_path: common.L4_1_models.snn.component_set.variants.numpy_snn
+  class_name: NumPyLIFNeuron
+  module_type: submodule
+  description: NumPyLIFNeuron 模块
+  layer: 4
+  aliases:
+  - NumPyLIFNeuron
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: synaptic_plasticity_controller
+  python_path: common.L4_1_models.snn.learning.synaptic_plasticity
+  class_name: SynapticPlasticityController
+  module_type: submodule
+  description: SynapticPlasticityController 模块
+  layer: 4
+  aliases:
+  - SynapticPlasticityController
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: global_resource_monitor
+  python_path: common.L4_1_models.snn.resource
+  class_name: GlobalResourceMonitorChunk
+  module_type: submodule
+  description: GlobalResourceMonitor 模块
+  layer: 4
+  aliases:
+  - GlobalResourceMonitor
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: stdp
+  python_path: common.L4_1_models.snn.spike.processing
+  class_name: STDP
+  module_type: submodule
+  description: STDP 模块
+  layer: 4
+  aliases:
+  - STDP
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: pulse_encoder
+  python_path: common.L4_1_models.snn.spike.pulse_encoder
+  class_name: PulseEncoder
+  module_type: submodule
+  description: PulseEncoder 模块
+  layer: 4
+  aliases:
+  - PulseEncoder
+  brain_region: association
+  auto_registered: true
+  status: active
+- module_id: spike_timing_recorder
+  python_path: common.L4_1_models.snn.spike.recorder
+  class_name: SpikeTimingRecorder
+  module_type: submodule
+  description: SpikeTimingRecorder 模块
+  layer: 4
+  aliases:
+  - SpikeTimingRecorder
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: global_spike_scheduler
+  python_path: common.L4_1_models.snn.spike.scheduler
+  class_name: GlobalSpikeScheduler
+  module_type: submodule
+  description: GlobalSpikeScheduler 模块
+  layer: 4
+  aliases:
+  - GlobalSpikeScheduler
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: snn_encoder
+  python_path: common.L4_1_models.snn.brain.fluid.snn_modules
+  class_name: SNNEncoder
+  module_type: submodule
+  description: SNNEncoder 模块（[P595] variant-of：同 id 与 222 分片 common.L4_1_models.snn.processor.SNNProcessor 分叉登记；resolve 实证两文件均存在，非类名漂移。运行时以 assembly 脑区 yaml first-wins 为准；[P907 2026-10-28] 自 orchestrator 拆出至 snn_modules（规则G 行数红线））
+  status: variant-of
+  layer: 4
+  aliases:
+  - SNNEncoder
+  brain_region: neural
+  auto_registered: true
+- module_id: snn_decoder
+  python_path: common.L4_1_models.snn.brain.fluid.snn_modules
+  class_name: SNNDecoder
+  module_type: submodule
+  description: SNNDecoder 模块（[P907 2026-10-28] 自 orchestrator 拆出至 snn_modules（规则G 行数红线））
+  layer: 4
+  aliases:
+  - SNNDecoder
+  brain_region: neural
+  auto_registered: true
+  status: pending_owner
+- module_id: brain_fluid_orchestrator
+  python_path: common.L4_1_models.snn.brain.fluid.orchestrator
+  class_name: BrainFluidOrchestrator
+  module_type: submodule
+  description: BrainFluidOrchestrator 模块
+  layer: 4
+  aliases:
+  - BrainFluidOrchestrator
+  brain_region: neural
+  auto_registered: true
+  status: infra_sink
+- module_id: semantic_spike_encoder
+  python_path: common.L4_1_models.snn.encoding.semantic_spike_encoder
+  class_name: SemanticSpikeEncoder
+  module_type: submodule
+  description: 语言语义→LIF脉冲编码器（P40教师意识管道）
+  layer: 4
+  aliases:
+  - SemanticSpikeEncoder
+  brain_region: wernicke_area
+  auto_registered: true
+  # [P583-S3 接线] 语义脉冲编码器挂 matrix_core 阶段（教师语义→LIF脉冲通道），消费 fused，输出 semantic_spike
+  invoke:
+    method: forward
+    stage: matrix_core
+    input_key: fused
+    output_key: semantic_spike
+  # [P693 维度契约] 诊断电池误喂 [B,64] -> _semantic_proj Linear(768->64) 报 2x64 vs 768x64；
+  # 真实例化=无参 cls()（无 brain_regions/wernicke_area.yaml 覆盖），__init__ semantic_dim=768 即引擎真源。
+  # 原语归位 temporal_spiking/snn（manual：语义脉冲编码器=时序脉冲编码，原 conflict 已人工裁决）；
+  # 契约按脉冲输入侧设计：forward(semantic_vector) 期望 (B,768)->spike_probs(64,16)（语义->LIF脉冲）。
+  feed_contract:
+    forward_expects: semantic_vector  # (B, semantic_dim=768)
+    expected_dim: 768
+    direction: spike_encoder          # 语言语义 -> LIF 脉冲序列
+    has_train_step: false             # _tiandao_meta.train_method=forward
+  status: active
+- module_id: snn_input_encoder
+  python_path: common.L4_1_models.snn.brain.fluid.orchestrator
+  class_name: SNNInputEncoder
+  module_type: submodule
+  description: SNNInputEncoder 模块
+  layer: 4
+  aliases:
+  - SNNInputEncoder
+  brain_region: neural
+  auto_registered: true
+  status: pending_assembly
+- module_id: snn_output_decoder
+  python_path: common.L4_1_models.snn.brain.fluid.orchestrator
+  class_name: SNNOutputDecoder
+  module_type: submodule
+  description: SNNOutputDecoder 模块
+  layer: 4
+  aliases:
+  - SNNOutputDecoder
+  brain_region: neural
+  auto_registered: true
+  status: pending_assembly
+- module_id: pulse_feedback_loop
+  python_path: common.L4_1_models.snn.brain.fluid.orchestrator
+  class_name: PulseFeedbackLoop
+  module_type: submodule
+  description: PulseFeedbackLoop 模块
+  layer: 4
+  aliases:
+  - PulseFeedbackLoop
+  brain_region: neural
+  auto_registered: true
+  status: pending_assembly
+- module_id: dual_pulse_cognitive_architecture
+  python_path: common.L4_1_models.snn.brain.fluid.orchestrator
+  class_name: DualPulseCognitiveArchitecture
+  module_type: submodule
+  description: DualPulseCognitiveArchitecture 模块
+  layer: 4
+  aliases:
+  - DualPulseCognitiveArchitecture
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_assembly
+- module_id: npusnn_wrapper
+  python_path: common.L4_1_models.snn.component_set.variants.npu_vla
+  class_name: NPUSNNWrapper
+  module_type: submodule
+  description: NPUSNNWrapper 模块
+  layer: 4
+  aliases:
+  - NPUSNNWrapper
+  brain_region: neural
+  auto_registered: true
+  status: pending_owner
+- module_id: num_py_lif_layer
+  python_path: common.L4_1_models.snn.component_set.variants.numpy_snn
+  class_name: NumPyLIFLayer
+  module_type: submodule
+  description: NumPyLIFLayer 模块
+  layer: 4
+  aliases:
+  - NumPyLIFLayer
+  brain_region: neural
+  auto_registered: true
+  status: pending_owner
+- module_id: num_py_snn
+  python_path: common.L4_1_models.snn.component_set.variants.numpy_snn
+  class_name: NumPySNN
+  module_type: submodule
+  description: NumPySNN 模块
+  layer: 4
+  aliases:
+  - NumPySNN
+  brain_region: neural
+  auto_registered: true
+  status: pending_owner
+- module_id: num_py_temporal_fusion_snn
+  python_path: common.L4_1_models.snn.component_set.variants.numpy_snn
+  class_name: NumPyTemporalFusionSNN
+  module_type: submodule
+  description: NumPyTemporalFusionSNN 模块
+  layer: 4
+  aliases:
+  - NumPyTemporalFusionSNN
+  brain_region: temporal
+  auto_registered: true
+  status: pending_owner
+- module_id: energy_consumption_calculator
+  python_path: common.L4_1_models.snn.resource
+  class_name: EnergyConsumptionCalculator
+  module_type: submodule
+  description: EnergyConsumptionCalculator 模块
+  layer: 4
+  aliases:
+  - EnergyConsumptionCalculator
+  brain_region: neural
+  auto_registered: true
+  status: pending_owner
+- module_id: adaptive_scaling_engine
+  python_path: common.L4_1_models.snn.resource
+  class_name: AdaptiveScalingEngine
+  module_type: submodule
+  description: AdaptiveScalingEngine 模块
+  layer: 4
+  aliases:
+  - AdaptiveScalingEngine
+  brain_region: neural
+  auto_registered: true
+  status: pending_owner
+- module_id: efficiency_optimizer
+  python_path: common.L4_1_models.snn.resource
+  class_name: EfficiencyOptimizer
+  module_type: submodule
+  description: EfficiencyOptimizer 模块
+  layer: 4
+  aliases:
+  - EfficiencyOptimizer
+  brain_region: neural
+  auto_registered: true
+  status: pending_owner
+- module_id: resource_snn
+  python_path: common.L4_1_models.snn.resource
+  class_name: ResourceSNN
+  module_type: submodule
+  description: ResourceSNN 模块
+  layer: 4
+  aliases:
+  - ResourceSNN
+  brain_region: neural
+  auto_registered: true
+  status: pending_owner
+- module_id: stp
+  python_path: common.L4_1_models.snn.spike.processing
+  class_name: STP
+  module_type: submodule
+  description: STP 模块
+  layer: 4
+  aliases:
+  - STP
+  brain_region: neural
+  auto_registered: true
+  status: pending_owner
+- module_id: spike_processing
+  python_path: common.L4_1_models.snn.spike.processing
+  class_name: SpikeProcessing
+  module_type: submodule
+  description: SpikeProcessing 模块
+  layer: 4
+  aliases:
+  - SpikeProcessing
+  brain_region: neural
+  auto_registered: true
+  status: pending_owner
+- module_id: adaptive_param_controller
+  python_path: common.L4_1_models.snn.spike.recorder
+  class_name: AdaptiveParamController
+  module_type: submodule
+  description: AdaptiveParamController 模块
+  layer: 4
+  aliases:
+  - AdaptiveParamController
+  brain_region: neural
+  auto_registered: true
+  status: pending_owner
+- module_id: glial_cell
+  python_path: common.L4_1_models.snn.brain.glia.cells
+  class_name: GlialCell
+  module_type: submodule
+  description: GlialCell 模块
+  layer: 4
+  aliases:
+  - GlialCell
+  brain_region: neural
+  auto_registered: true
+  status: pending_owner
+- module_id: oligodendrocyte
+  python_path: common.L4_1_models.snn.brain.glia.cells
+  class_name: Oligodendrocyte
+  module_type: submodule
+  description: Oligodendrocyte 模块
+  layer: 4
+  aliases:
+  - Oligodendrocyte
+  brain_region: neural
+  auto_registered: true
+  status: pending_assembly
+- module_id: common_L4_1_models_snn_component_set_variants_learning_systems
+  python_path: common.L4_1_models.snn.component_set.variants.learning_systems
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: learning_systems
+  layer: 4
+- module_id: common_L4_1_models_snn_component_set_variants_lif_neurons
+  python_path: common.L4_1_models.snn.component_set.variants.lif_neurons
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: neural
+  class_name: lif_neurons
+  layer: 4
+- module_id: common_L4_1_models_snn_learning_trainer
+  python_path: common.L4_1_models.snn.learning.trainer
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: trainer
+  layer: 4
+- module_id: common_L4_1_models_snn_processor
+  python_path: common.L4_1_models.snn.processor
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: neural
+  class_name: processor
+  layer: 4
+- module_id: common_L4_1_models_snn_spiking_neural_network
+  python_path: common.L4_1_models.snn.spiking.neural.network
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: neural
+  class_name: network
+  layer: 4
+- module_id: hybrid_vla_system_npu_vla
+  python_path: common.L4_1_models.snn.component_set.variants.npu_vla
+  class_name: HybridVLASystemNpuVla
+  module_type: submodule
+  description: HybridVLASystemNpuVla 模块
+  layer: 4
+  aliases:
+  - HybridVLASystemNpuVla
+  brain_region: neural
+  auto_registered: true
+  status: pending_owner
+- module_id: global_resource_monitor_resource
+  python_path: common.L4_1_models.snn.resource
+  class_name: GlobalResourceMonitorResource
+  module_type: submodule
+  description: GlobalResourceMonitorResource 模块
+  layer: 4
+  aliases:
+  - GlobalResourceMonitorResource
+  brain_region: neural
+  auto_registered: true
+  status: pending_owner
+- module_id: liquid_synapse
+  python_path: common.L4_1_models.snn.liquid_synapse
+  class_name: LiquidSynapse
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=liquid_synapse）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: snn_processor
+  python_path: common.L4_1_models.snn.processor
+  class_name: SNNProcessor
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=snn_processor）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: spiking_conv2d
+  python_path: common.L4_1_models.snn.architectures.spiking_cnn
+  class_name: SpikingConv2d
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=spiking_conv2d）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: lifecycle_aware_cellular_grid
+  python_path: common.L4_1_models.snn.component_set.variants.integrated_systems
+  class_name: LifecycleAwareCellularGrid
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=lifecycle_aware_cellular_grid）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: spike_function
+  python_path: common.L4_1_models.snn.component_set.variants.lif_neurons
+  class_name: SpikeFunction
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=spike_function）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: neuron_metadata
+  python_path: common.L4_1_models.snn.component_set.variants.neuron_lifecycle
+  class_name: NeuronMetadata
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=neuron_metadata）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: simple_classification_dataset
+  python_path: common.L4_1_models.snn.learning.trainer
+  class_name: SimpleClassificationDataset
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=simple_classification_dataset）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: spiking_neural_network
+  python_path: common.L4_1_models.snn.spiking.neural.network
+  class_name: SpikingNeuralNetwork
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=spiking_neural_network）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

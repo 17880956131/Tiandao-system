@@ -1,0 +1,388 @@
+components:
+- name: embodied_cognitive_engine
+  class: common.L3_0_base.hardware.mobile.embodied_cognitive_engine.EmbodiedCognitiveEngine
+  enabled: true
+  priority: 5
+  lr_scale: 1.0
+  init_kwargs:
+    d_model: 256
+    mode: light
+    device: cpu
+- name: vision_encoder
+  class: common.L4_1_models.sensory.vision_encoder.VisionEncoder
+  enabled: true
+  priority: 10
+  lr_scale: 0.1
+  init_kwargs:
+    model_type: lightweight
+- name: real_time_vision_encoder
+  class: common.L4_1_models.sensory.vision_encoder.VisionEncoder
+  enabled: true
+  priority: 11
+  lr_scale: 0.5
+  init_kwargs:
+    real_time: true
+- name: audio_encoder
+  class: common.L4_1_models.sensory.variants.audio_models.AudioEncoder
+  enabled: true
+  priority: 12
+  lr_scale: 5.0
+  init_kwargs:
+  - 80
+  - 512
+  - 256
+- name: touch_encoder
+  class: common.L4_1_models.perception.touch.encoder.TouchEncoder
+  enabled: true
+  priority: 13
+  lr_scale: 0.5
+  init_kwargs:
+  - 64
+  - 128
+  - 256
+- name: vision_proj
+  class: torch.nn.Linear
+  enabled: true
+  priority: 20
+  lr_scale: 0.5
+  init_kwargs:
+  - 128
+  - 256
+- name: vision_noise_head
+  class: torch.nn.Linear
+  enabled: true
+  priority: 21
+  lr_scale: 0.3
+  init_kwargs:
+  - 256
+  - 256
+- name: align_fc
+  class: torch.nn.Linear
+  enabled: true
+  priority: 22
+  lr_scale: 0.8
+  init_kwargs:
+  - 768
+  - 256
+- name: fusion_weight
+  class: torch.nn.Parameter
+  enabled: true
+  priority: 23
+  lr_scale: 1.0
+  init_kwargs:
+    data:
+    - 0.333
+    - 0.333
+    - 0.334
+- name: model
+  class: common.L4_0_engines.modeling.self.assembling.model.SelfAssemblingModel
+  enabled: true
+  priority: 30
+  lr_scale: 1.0
+  weight_decay: 1e-5
+  init_kwargs:
+    task: general
+- name: consciousness_bridge
+  class: common.L4_0_engines.cognitive.integrations.bridges.trainable.consciousness.TrainableConsciousnessBridge
+  enabled: true
+  priority: 40
+  lr_scale: 0.2
+  init_kwargs:
+    d_model: 128
+    hilbert_dim: 64
+    entity_dim: 64
+    relation_dim: 32
+    state_dim: 128
+- name: triple_verification
+  class: common.L4_1_models.cognitive.triple.line.verification.TripleLineVerification
+  enabled: true
+  priority: 41
+  lr_scale: 0
+  init_kwargs:
+    threshold: 0.3
+- name: hilbert_bridge
+  class: common.L4_1_models.hilbert.consciousness_space.HilbertConsciousnessSpace
+  enabled: true
+  priority: 42
+  lr_scale: 0.5
+  init_kwargs:
+    hilbert_dim: 64
+- name: working_memory
+  class: common.L4_0_engines.cognitive.enhancements.cognitive_enhancements.WorkingMemoryBuffer
+  enabled: true
+  priority: 51
+  lr_scale: 0
+  init_kwargs:
+    capacity: 12
+    decay_rate: 0.07
+- name: gaba_network
+  class: common.L4_0_engines.cognitive.enhancements.cognitive_enhancements.GABAInhibitoryNetwork
+  enabled: true
+  priority: 52
+  lr_scale: 0
+  init_kwargs:
+    target_sparsity: 0.3
+    inhibition_strength: 0.4
+- name: dual_memory
+  class: common.L4_0_engines.cognitive.enhancements.cognitive_enhancements.DualHilbertMemory
+  enabled: true
+  priority: 53
+  lr_scale: 0
+  init_kwargs:
+    semantic_decay: 0.008
+    episodic_decay: 0.15
+    max_episodes: 50
+- name: generative_vision
+  class: common.L4_1_models.vision.generative.vision.encoder.GenerativeVisionEncoder
+  enabled: true
+  priority: 54
+  lr_scale: 0.1
+  init_kwargs:
+    latent_dim: 64
+    image_size: 64
+- name: env_sensor
+  class: common.L4_0_engines.world.environment.sensor.EnvironmentSensor
+  enabled: true
+  priority: 55
+  lr_scale: 0
+  init_kwargs:
+    image_size: 64
+- name: field_energy
+  class: common.L4_0_engines.cognitive.field_energy.field.energy.model.FieldEnergyModel
+  enabled: true
+  priority: 56
+  lr_scale: 0
+  init_kwargs:
+    hilbert_dim: 64
+- name: concept_projector
+  class: common.L4_0_engines.cognitive.concepts.concept_projector.ConceptProjector
+  enabled: true
+  priority: 57
+  lr_scale: 0
+  init_kwargs:
+    threshold: 0.05
+    max_concepts: 5
+- name: web_fetcher
+  class: common.L3_0_base.models_cognitive.web_fetcher.real.RealWebFetcher
+  enabled: true
+  priority: 58
+  lr_scale: 0
+  init_kwargs:
+    max_results: 3
+    timeout: 8.0
+- name: dual_cognitive
+  class: common.L4_1_models.cognitive.dual.demand.cognitive.system.ConsciousCognitiveMatrix
+  enabled: true
+  priority: 59
+  lr_scale: 0
+  init_kwargs:
+    dims:
+    - 64
+    - 128
+    - 64
+    - 240
+- name: action_executor
+  class: common.L4_1_models.neural.special.motor_cortex.ActionExecutor
+  enabled: true
+  priority: 60
+  lr_scale: 0.5
+  init_kwargs: {}
+- name: deep_transformer
+  class: common.L4_1_models.transformer.variants.deep_stack.DeepTransformerStack
+  enabled: true
+  priority: 61
+  lr_scale: 0.5
+  init_kwargs:
+    d_model: 128
+    num_layers: 6
+    num_heads: 4
+    d_ff: 512
+    dropout: 0.1
+- name: self_organizing
+  class: common.L4_0_engines.evolution.self_evolving.self.evolving.pipeline.SelfOrganizingSystem
+  enabled: true
+  priority: 62
+  lr_scale: 0
+  init_kwargs: {}
+- name: godel_agent
+  class: common.L4_0_engines.research.godel.GodelAgent
+  enabled: true
+  priority: 63
+  lr_scale: 0
+  init_kwargs: {}
+- name: config_integrator
+  class: common.L1_0_definitions.config.integrator.ConfigIntegrator
+  enabled: true
+  priority: 64
+  lr_scale: 0
+  init_kwargs: {}
+- name: feedback_learning
+  class: common.L4_1_models.matrix.variants.multimodal_feedback.FeedbackLearningSystem
+  enabled: true
+  priority: 65
+  lr_scale: 0.5
+  init_kwargs: {}
+- name: knowledge_graph
+  class: common.L3_0_base.models_cognitive.kg.graph.KnowledgeGraph
+  enabled: true
+  priority: 60
+  lr_scale: 0
+- name: brainstorm_engine
+  class: common.L4_0_engines.cognitive.imagination.engine.BrainstormEngine
+  enabled: true
+  priority: 61
+  lr_scale: 0
+- name: lite_encoder
+  class: common.L4_0_engines.cognitive.encoding.tiny_encoder.TinyEncoder
+  enabled: true
+  priority: 90
+  lr_scale: 0.5
+  init_kwargs:
+  - 256
+  - 128
+  - 64
+- name: lite_predictor
+  class: common.L4_0_engines.cognitive.encoding.tiny_encoder.TinyEncoder
+  enabled: true
+  priority: 91
+  lr_scale: 0.5
+  init_kwargs:
+  - 64
+  - 128
+  - 256
+- name: dream_time_model
+  class: common.L4_0_engines.cognitive.dream.time.model.DreamTimeModel
+  enabled: true
+  priority: 80
+  lr_scale: 0.3
+  description: 梦境时间膨胀模型 — 视频'控制梦境1秒'原理实现
+  init_kwargs:
+    dim: 64
+    neural_density_scale: 3.0
+    lucidity_gain: 10.0
+    exploration_depth_max: 100
+    curiosity_threshold: 0.15
+- name: cognitive_matrix_core
+  class: common.L4_1_models.matrix.core.CognitiveMatrixCore
+  enabled: true
+  priority: 71
+  lr_scale: 0.5
+  init_kwargs:
+    time_steps: 10
+    entity_dim: 64
+    relation_dim: 32
+    state_dim: 128
+- name: multimodal_fusion
+  class: common.L4_1_models.matrix.variants.multimodal.MultimodalFusionMultimodal
+  enabled: true
+  priority: 72
+  lr_scale: 0.5
+  init_kwargs: {}
+- name: lif_neuron
+  class: common.L3_0_base.base.snn.lif_neuron.BaseLIFNeuron
+  enabled: true
+  priority: 73
+  lr_scale: 0
+  init_kwargs:
+    input_dim: 128
+- name: amygdala_emotion_module
+  class: common.L4_1_models.emotion.amygdala.AmygdalaEmotionModule
+  enabled: true
+  priority: 74
+  lr_scale: 0.5
+  init_kwargs:
+    emotion_dim: 64
+    fast_path_enabled: true
+    td_alpha: 0.1
+    td_gamma: 0.9
+- name: cerebellum_cmac_controller
+  class: common.L4_1_models.cerebellum.cmac.CerebellumCMACController
+  enabled: true
+  priority: 75
+  lr_scale: 0.5
+  init_kwargs:
+    input_dim: 64
+    output_dim: 64
+    learning_rate: 0.01
+    tile_count: 32
+    weight_count: 256
+- name: sleep_consolidation
+  class: common.L4_1_models.sleep.consolidation.SleepConsolidationSystem
+  enabled: true
+  priority: 76
+  lr_scale: 0.5
+  init_kwargs:
+    sleep_duration: 20
+    awake_threshold: 100
+    ewc_lambda: 0.1
+    decay_rate: 0.9
+    prune_threshold: 0.001
+- name: graph_engine
+  class: common.L4_1_models.cognitive.engine.graph.GraphEngine
+  enabled: true
+  priority: 77
+  lr_scale: 0.5
+  init_kwargs: {}
+- name: episodic_memory
+  class: common.L4_1_models.cognitive.episodic_memory.EpisodicMemory
+  enabled: true
+  priority: 78
+  lr_scale: 0
+  init_kwargs: {}
+- name: reflection_engine
+  class: common.L4_1_models.transformer.reflection.closed.loop.ReflectionEngine
+  enabled: true
+  priority: 79
+  lr_scale: 0
+  init_kwargs: {}
+- name: moe_router
+  class: common.L4_0_engines.infra.architecture.grafts.CognitiveMoERouter
+  enabled: true
+  priority: 80
+  lr_scale: 0
+  init_kwargs: {}
+- name: reasoning_engine
+  class: common.L4_0_engines.cognitive.reasoning.ReasoningEngine
+  enabled: true
+  priority: 81
+  lr_scale: 0
+  init_kwargs: {}
+- name: dopamine_reward_system
+  class: common.L4_1_models.neural.brain_core.DopamineRewardSystem
+  enabled: true
+  priority: 82
+  lr_scale: 0.5
+  init_kwargs: {}
+- name: unified_rl_system
+  class: common.L4_1_models.reinforcement_learning.unified_rl.UnifiedRLSystem
+  enabled: true
+  priority: 83
+  lr_scale: 0.5
+  init_kwargs: {}
+- name: snn_processor
+  class: common.L4_1_models.snn.processor.SNNProcessor
+  enabled: true
+  priority: 84
+  lr_scale: 0.5
+  init_kwargs:
+    time_steps: 10
+- name: liquid_cognitive_bridge
+  class: common.L4_1_models.liquid.variants.cognitive_bridge.LiquidCognitiveBridge
+  enabled: true
+  priority: 85
+  lr_scale: 0.5
+  init_kwargs:
+    input_dim: 128
+- name: spatial_gradient_attention
+  class: common.L4_0_engines.cognitive.attention.spatial_gradient_attention.SpatialGradientAttention
+  # [P750 B1] 恢复 enabled（复审 P749 B4 停算）：设计消费方 CognitiveMatrixCore.fuse_spatial_attention
+  # 已接通（_run_association_stage → _inject_spatial_attention_to_core），输出不再是孤儿。
+  # train_step 梯度 P713/P738 已证 18/18 真实；恢复即把其优化器参数组（lr_scale:0.5）加回统一训练拓扑。
+  enabled: true
+  priority: 45
+  lr_scale: 0.5
+  init_kwargs:
+    input_dim: 256
+    d_model: 512
+    num_heads: 4
+    spatial_dim: 3

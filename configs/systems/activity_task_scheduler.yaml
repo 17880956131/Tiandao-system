@@ -1,0 +1,59 @@
+# 任务-活动分层调度器配置（P515 专项）
+# 归属：系统级调度（configs/systems/）——请求分发 / 资源分级 / 活动降频门控
+# 三层模型：底座（训练推理循环，保底不归零）/ 活动（本能循环，可降频不可杀）/
+#           任务（用户·模型请求，有终态，闭环即释放）
+# 判据：来源标签法——source=user / source=model → 任务；source=internal → 活动
+# 启用说明：P515 落地状态 enabled:true（无任务时 interval_scale 恒 1.0，行为零回归；
+#           任务存在时活动降频为预期行为）；如遇问题可置 false 一键回退零回归。
+
+activity_task_scheduler:
+  enabled: true
+  base_roles: [train]                     # 底座角色：任务期间适度降频（保底吞吐）
+  activity_roles: [perceive, decide, learn, autonomous]  # 活动角色：任务期间降频
+
+  downshift:
+    enabled: true
+    interval_scale: 4.0                   # 任务存在时活动循环间隔放大系数（默认档）
+    min_frequency: 0.25                   # 活动最低频率比例（不归零）
+    priority_scale:                       # 高优先级任务 → 活动降频更狠（level 0-3）
+      "0": 2.0                            # low：轻度降频
+      "1": 4.0                            # normal：默认档
+      "2": 6.0                            # high：重度降频
+      "3": 8.0                            # critical：全力让资源
+
+  base_floor:
+    interval_scale: 2.0                   # 任务期间底座间隔放大（保底，不归零）
+
+  task_defaults:
+    max_duration_s: 300                   # 兜底超时（无预算档时）
+    priority: 2                           # 默认优先级 level（0-3）
+    cap_budget_to_mem_waterline: true     # [P515-A5] 任务 mem 预算服从 P485 内存水位（85% 物理）
+    resource_budget:                      # priority level -> 资源预算（与 TaskPriority 贯通）
+      "0": {cpu_pct: 0.25, mem_mb: 512,  duration_s: 120}
+      "1": {cpu_pct: 0.50, mem_mb: 1024, duration_s: 300}
+      "2": {cpu_pct: 0.75, mem_mb: 2048, duration_s: 600}
+      "3": {cpu_pct: 0.90, mem_mb: 4096, duration_s: 1800}
+
+  # [P515-A4] 本能注册表联动：活动角色从 instinct_registry 自动派生
+  # （registry mechanisms 中 tier=instinct 的机制 key 按 role_map 映射到 ATS 角色，
+  #  并集并入 activity_roles —— 本能=活动恒定，修复手工配置漂移）。
+  instinct_registry_link:
+    enabled: true                         # 派生开关（读取失败 → 保留配置，L8）
+    config: instinct_registry             # 配置路由名（configs/systems/governance/instinct_registry.yaml）
+    role_map:                             # registry 机制 key -> ATS 活动角色（声明即必须活动）
+      cognitive_train_loop: [learn]           # 认知/训练推理循环 = 学习活动（train 留 base_roles 不被仲裁 blocked，P907 §十七 修正）
+      autonomous_feedback: [autonomous]        # 自主反馈执行链 = 自主循环
+      curiosity_exploration: [decide]          # 好奇心探索 = 决策循环
+      sensor_preprocessing: [perceive]         # 感知预处理 = 感知循环
+
+  source_rules:
+    user: task                            # 用户窗口 → 任务
+    model: task                           # 模型窗口 → 任务
+    internal: activity                    # 内部循环 → 活动
+
+  external_task_sources:
+    enabled: true                         # task_broker 队列打通：外部任务存在 → 活动降频
+    backend: file                         # file | redis（rabbitmq 依赖 task_broker 就绪，暂同 file 语义）
+    queue_dir: ""                         # 空 = TaskQueue 默认 ~/.tiandao/task_queue
+    redis_url: ""                         # backend=redis 时填写（如 redis://127.0.0.1:6379/0）
+    poll_interval_s: 2.0                  # 外部任务轮询节流（秒）

@@ -1,0 +1,854 @@
+# =============================================================================
+# 空壳衍射配置 — Shell-to-Real Resolution Map
+# =============================================================================
+# 版本: 1.0.0 | 生效: 2026-06-19 | 状态: 🔴 强制执行
+#
+# 设计目标:
+#   1. 统一管理所有空壳路径 → 真实实现路径的衍射映射
+#   2. 消除并行开发产生的路径碎片（同一模块在 2+ 个位置定义）
+#   3. 提供单一的权威来源，供 ShellResolutionManager 和 verify_integration 使用
+#   4. 与 alias_part1.yaml 联动：别名 → 模块ID → 真实路径
+#
+# 根因分析:
+#   - 并行开发：不同会话在不同子目录创建占位符
+#   - 路径碎片：_system_mount.yaml / models.yaml / tiandao_system.json 引用不一致
+#   - 缺少验证：无自动化工具检查 python_path 是否指向存根空壳
+#
+# 规则:
+#   - 所有存根文件必须在此注册 shell_path → real_path 衍射
+#   - 存根文件应改为 re-export（从真实实现导入并重新导出）
+#   - _system_mount.yaml 的 python_path 逐步迁移到 real_path
+#   - verify_integration.py 自动检查注册完整性
+# =============================================================================
+
+version: "1.0.0"
+description: >
+  空壳路径 → 真实实现路径的衍射映射表。
+  每个条目记录: 存根路径、真实路径、工厂函数、子组件来源。
+
+# ─── 全局设置 ───
+settings:
+  strict_mode: true                # true=存根必须在此注册，否则 verify 报错
+  auto_resolve: true               # true=ShellResolutionManager 自动衍射路径
+  validate_on_startup: true        # true=系统启动时自动验证
+  max_shell_lines: 30              # ≤此行数的文件视为可疑存根
+
+# =============================================================================
+# 衍射映射 — 每条映射解决一个空壳问题
+# =============================================================================
+resolutions:
+
+  # Step3-5 alias diffraction: common/L1_0_definitions/types/hardware/compute_engine_types.py → common/L4_0_engines/hardware/compute/backend.py
+  alias_compute_engine_types_compute:
+    shell_path: common.L1_0_definitions.types.hardware.compute_engine_types
+    real_path: common.L4_0_engines.hardware.compute.backend
+    shell_file: src/common/L1_0_definitions/types/hardware/compute_engine_types.py
+    real_file: src/common/L4_0_engines/hardware/compute/backend.py
+    status: re_export
+    class_name: ComputeBackend
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L1_0_definitions/types/research/liquid/_topology.py → common/L4_0_engines/research/liquid/topology.py
+  alias__topology_liquid:
+    shell_path: common.L1_0_definitions.types.research.liquid._topology
+    real_path: common.L4_0_engines.research.liquid.topology
+    shell_file: src/common/L1_0_definitions/types/research/liquid/_topology.py
+    real_file: src/common/L4_0_engines/research/liquid/topology.py
+    status: re_export
+    class_name: DynamicTopology
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L2_0_tools/modeling/self_questioning.py → common/L4_0_engines/cognitive/curiosity/engine.py
+  alias_self_questioning_curiosity:
+    shell_path: common.L2_0_tools.modeling.self_questioning
+    real_path: common.L4_0_engines.cognitive.curiosity.engine
+    shell_file: src/common/L2_0_tools/modeling/self_questioning.py
+    real_file: src/common/L4_0_engines/cognitive/curiosity/engine.py
+    status: re_export
+    class_name: CuriosityEngine
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_0_engines/cognitive/attention/base_attention.py → common/L3_0_base/cognitive/attention/base_attention.py
+  alias_base_attention_attention:
+    shell_path: common.L4_0_engines.cognitive.attention.base_attention
+    real_path: common.L3_0_base.cognitive.attention.base_attention
+    shell_file: src/common/L4_0_engines/cognitive/attention/base_attention.py
+    real_file: src/common/L3_0_base/cognitive/attention/base_attention.py
+    status: re_export
+    class_name: BaseCognitiveAttention
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_0_engines/cognitive/consciousness/base.py → common/L3_0_base/cognitive/consciousness/base_consciousness.py
+  alias_base_consciousness:
+    shell_path: common.L4_0_engines.cognitive.consciousness.base
+    real_path: common.L3_0_base.cognitive.consciousness.base_consciousness
+    shell_file: src/common/L4_0_engines/cognitive/consciousness/base.py
+    real_file: src/common/L3_0_base/cognitive/consciousness/base_consciousness.py
+    status: re_export
+    class_name: BaseConsciousness
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_0_engines/cognitive/memory/preloader.py → common/L5_0_core/memory/ops/preloader.py
+  alias_preloader_ops:
+    shell_path: common.L4_0_engines.cognitive.memory.preloader
+    real_path: common.L5_0_core.memory.ops.preloader
+    shell_file: src/common/L4_0_engines/cognitive/memory/preloader.py
+    real_file: src/common/L5_0_core/memory/ops/preloader.py
+    status: re_export
+    class_name: MemoryPreloader
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_0_engines/infra/detect/bridge.py → common/L4_1_models/sensory/spike_encoding.py
+  alias_bridge_sensory:
+    shell_path: common.L4_0_engines.infra.detect.bridge
+    real_path: common.L4_1_models.sensory.spike_encoding
+    shell_file: src/common/L4_0_engines/infra/detect/bridge.py
+    real_file: src/common/L4_1_models/sensory/spike_encoding.py
+    status: re_export
+    class_name: VisualSpikeTrain
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_0_engines/infra/response/composer.py → common/L3_0_base/models_cognitive/response_composer.py
+  alias_composer_models_cognitive:
+    shell_path: common.L4_0_engines.infra.response.composer
+    real_path: common.L3_0_base.models_cognitive.response_composer
+    shell_file: src/common/L4_0_engines/infra/response/composer.py
+    real_file: src/common/L3_0_base/models_cognitive/response_composer.py
+    status: re_export
+    class_name: ConfidenceLevel
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_0_engines/pipelines/infra/_types.py → common/L4_0_engines/pipelines/infra/validator.py
+  alias__types_infra:
+    shell_path: common.L4_0_engines.pipelines.infra._types
+    real_path: common.L4_0_engines.pipelines.infra.validator
+    shell_file: src/common/L4_0_engines/pipelines/infra/_types.py
+    real_file: src/common/L4_0_engines/pipelines/infra/validator.py
+    status: re_export
+    class_name: PipelineStepResult
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_0_engines/pipelines/neuroflow/align.py → systems/tianwang/neuro.py
+  alias_align_tianwang:
+    shell_path: common.L4_0_engines.pipelines.neuroflow.align
+    real_path: systems.tianwang.neuro
+    shell_file: src/common/L4_0_engines/pipelines/neuroflow/align.py
+    real_file: src/systems/tianwang/neuro.py
+    status: re_export
+    class_name: NeuroVisualState
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_0_engines/pipelines/neuroflow/tian_interfacewang.py → systems/tianwang/neuro.py
+  alias_tian_interfacewang_tianwang:
+    shell_path: common.L4_0_engines.pipelines.neuroflow.tian_interfacewang
+    real_path: systems.tianwang.neuro
+    shell_file: src/common/L4_0_engines/pipelines/neuroflow/tian_interfacewang.py
+    real_file: src/systems/tianwang/neuro.py
+    status: re_export
+    class_name: NeuroVisualState
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_0_engines/research/sana/world/opt/world.py → common/L4_1_models/world_model/sana_optimizer/attention.py
+  alias_world_sana_optimizer:
+    shell_path: common.L4_0_engines.research.sana.world.opt.world
+    real_path: common.L4_1_models.diffusion.sana_optimizer.attention
+    shell_file: src/common/L4_0_engines/research/sana/world/opt/world.py
+    real_file: src/common/L4_1_models/diffusion/sana_optimizer/attention.py
+    status: re_export
+    class_name: FlowStateAttention
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_0_engines/vision/sources/camera_source.py → common/L1_0_definitions/types/pipelines/perception/mode.py
+  alias_camera_source_perception:
+    shell_path: common.L4_0_engines.vision.sources.camera_source
+    real_path: common.L1_0_definitions.types.pipelines.perception.mode
+    shell_file: src/common/L4_0_engines/vision/sources/camera_source.py
+    real_file: src/common/L1_0_definitions/types/pipelines/perception/mode.py
+    status: re_export
+    class_name: PerceptionMode
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_1_models/attention/base.py → common/L4_1_models/attention/base.py
+  alias_base_attention:
+    shell_path: common.L4_1_models.attention.base
+    real_path: common.L4_1_models.attention.base
+    shell_file: src/common/L4_1_models/attention/base.py
+    real_file: src/common/L4_1_models/attention/base.py
+    status: re_export
+    class_name: ModuleAlias
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_1_models/attention/variants/fourhead.py → common/L4_1_models/attention/variants/fourhead.py
+  alias_fourhead_variants:
+    shell_path: common.L4_1_models.attention.variants.fourhead
+    real_path: common.L4_1_models.attention.variants.fourhead
+    shell_file: src/common/L4_1_models/attention/variants/fourhead.py
+    real_file: src/common/L4_1_models/attention/variants/fourhead.py
+    status: re_export
+    class_name: ModuleAlias
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_1_models/base/model_factory.py → common/L3_0_base/models_base/model_factory.py
+  alias_model_factory_models_base:
+    shell_path: common.L4_1_models.base.model_factory
+    real_path: common.L3_0_base.models_base.model_factory
+    shell_file: src/common/L4_1_models/base/model_factory.py
+    real_file: src/common/L3_0_base/models_base/model_factory.py
+    status: re_export
+    class_name: L3BaseModelRegistry
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_1_models/cognitive/information/theory.py → common/L4_1_models/cognitive/info/theory.py
+  alias_theory_info:
+    shell_path: common.L4_1_models.cognitive.information.theory
+    real_path: common.L4_1_models.cognitive.info.theory
+    shell_file: src/common/L4_1_models/cognitive/information/theory.py
+    real_file: src/common/L4_1_models/cognitive/info/theory.py
+    status: re_export
+    class_name: InformationTheory
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_1_models/cognitive/unified/world/model_pkg/__init__.py → common/L4_1_models/world_model/models/unified.py
+  alias___init___models:
+    shell_path: common.L4_1_models.cognitive.unified.world.model_pkg.__init__
+    real_path: common.L4_1_models.world_model.models.unified
+    shell_file: src/common/L4_1_models/cognitive/unified/world/model_pkg/__init__.py
+    real_file: src/common/L4_1_models/world_model/models/unified.py
+    status: re_export
+    class_name: UnifiedWorldModel
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_1_models/liquid/variants/vertical.py → common/L4_1_models/cognitive/bidirectional/attention/framework.py
+  alias_vertical_attention:
+    shell_path: common.L4_1_models.liquid.variants.vertical
+    real_path: common.L4_1_models.cognitive.bidirectional.attention.framework
+    shell_file: src/common/L4_1_models/liquid/variants/vertical.py
+    real_file: src/common/L4_1_models/cognitive/bidirectional/attention/framework.py
+    status: re_export
+    class_name: BidirectionalAttention
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_1_models/matrix/variants/multimodal.py → common/L4_1_models/multimodal/__init__.py
+  alias_multimodal_multimodal:
+    shell_path: common.L4_1_models.matrix.variants.multimodal
+    real_path: common.L4_1_models.multimodal.__init__
+    shell_file: src/common/L4_1_models/matrix/variants/multimodal.py
+    real_file: src/common/L4_1_models/multimodal/__init__.py
+    status: re_export
+    class_name: MultimodalFusionMultimodalL4
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_1_models/neural/unified/neural/network.py → common/L4_1_models/neural/unified_neural_network.py
+  alias_network_neural:
+    shell_path: common.L4_1_models.neural.unified.neural.network
+    real_path: common.L4_1_models.neural.unified_neural_network
+    shell_file: src/common/L4_1_models/neural/unified/neural/network.py
+    real_file: src/common/L4_1_models/neural/unified_neural_network.py
+    status: re_export
+    class_name: UnifiedNeuralNetwork
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_1_models/neural/unified_neural_network.py → common/L4_0_engines/cognitive/encoding/tiny_encoder.py
+  alias_unified_neural_network_encoding:
+    shell_path: common.L4_1_models.neural.unified_neural_network
+    real_path: common.L4_0_engines.cognitive.encoding.tiny_encoder
+    shell_file: src/common/L4_1_models/neural/unified_neural_network.py
+    real_file: src/common/L4_0_engines/cognitive/encoding/tiny_encoder.py
+    status: re_export
+    class_name: TinyEncoder
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_1_models/sensory/spike_encoding.py → common/L4_0_engines/infra/detect/bridge.py
+  alias_spike_encoding_detect:
+    shell_path: common.L4_1_models.sensory.spike_encoding
+    real_path: common.L4_0_engines.infra.detect.bridge
+    shell_file: src/common/L4_1_models/sensory/spike_encoding.py
+    real_file: src/common/L4_0_engines/infra/detect/bridge.py
+    status: re_export
+    class_name: DetectionBridge
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_1_models/transformer/complete/training/system.py → common/L4_1_models/transformer/final/optimized/attention.py
+  alias_system_optimized:
+    shell_path: common.L4_1_models.transformer.complete.training.system
+    real_path: common.L4_1_models.transformer.final.optimized.attention
+    shell_file: src/common/L4_1_models/transformer/complete/training/system.py
+    real_file: src/common/L4_1_models/transformer/final/optimized/attention.py
+    status: re_export
+    class_name: FinalOptimizedFourHeadAttention
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_1_models/world_model/sana_optimizer/condition_enhancer.py → common/L4_0_engines/research/sana/world/opt/world.py
+  alias_condition_enhancer_opt:
+    shell_path: common.L4_1_models.world_model.sana_optimizer.condition_enhancer
+    real_path: common.L4_1_models.diffusion.sana_optimizer.condition_enhancer
+    shell_file: src/common/L4_1_models/world_model/sana_optimizer/condition_enhancer.py
+    real_file: src/common/L4_1_models/diffusion/sana_optimizer/condition_enhancer.py
+    status: re_export
+    class_name: AdaptiveFusionModulator
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_1_models/world_model/sana_optimizer/fusion.py → common/L4_0_engines/research/sana/world/opt/world.py
+  alias_fusion_opt:
+    shell_path: common.L4_1_models.world_model.sana_optimizer.fusion
+    real_path: common.L4_1_models.diffusion.sana_optimizer.fusion
+    shell_file: src/common/L4_1_models/world_model/sana_optimizer/fusion.py
+    real_file: src/common/L4_1_models/diffusion/sana_optimizer/fusion.py
+    status: re_export
+    class_name: AdaptiveFusionModulator
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L4_1_models/world_model/sana_optimizer/spatial_encoder.py → common/L4_0_engines/research/sana/world/opt/world.py
+  alias_spatial_encoder_opt:
+    shell_path: common.L4_1_models.world_model.sana_optimizer.spatial_encoder
+    real_path: common.L4_1_models.diffusion.sana_optimizer.spatial_encoder
+    shell_file: src/common/L4_1_models/world_model/sana_optimizer/spatial_encoder.py
+    real_file: src/common/L4_1_models/diffusion/sana_optimizer/spatial_encoder.py
+    status: re_export
+    class_name: AdaptiveFusionModulator
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L5_0_core/audio/perception/loop/processor.py → common/L4_0_engines/cognitive/perception/loops/audio.py
+  alias_processor_loops:
+    shell_path: common.L5_0_core.audio.perception.loop.processor
+    real_path: common.L4_0_engines.cognitive.perception.loops.audio
+    shell_file: src/common/L5_0_core/audio/perception/loop/processor.py
+    real_file: src/common/L4_0_engines/cognitive/perception/loops/audio.py
+    status: re_export
+    class_name: AudioPerceptionLoop
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L5_2_services/api_registry/registry/checker.py → common/L5_2_services/api/integration/api_registry.py
+  alias_checker_integration:
+    shell_path: common.L5_2_services.api_registry.registry.checker
+    real_path: common.L5_2_services.api.integration.api_registry
+    shell_file: src/common/L5_2_services/api_registry/registry/checker.py
+    real_file: src/common/L5_2_services/api/integration/api_registry.py
+    status: re_export
+    class_name: AuthType
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L5_2_services/api_registry/utils/pipeline.py → common/L5_2_services/api/integration/api_registry.py
+  alias_pipeline_integration:
+    shell_path: common.L5_2_services.api_registry.utils.pipeline
+    real_path: common.L5_2_services.api.integration.api_registry
+    shell_file: src/common/L5_2_services/api_registry/utils/pipeline.py
+    real_file: src/common/L5_2_services/api/integration/api_registry.py
+    status: re_export
+    class_name: AuthType
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L5_2_services/claw_tool/executor.py → common/L4_0_engines/research/claw/tool/system.py
+  alias_executor_tool:
+    shell_path: common.L5_2_services.claw_tool.executor
+    real_path: common.L4_0_engines.research.claw.tool.system
+    shell_file: src/common/L5_2_services/claw_tool/executor.py
+    real_file: src/common/L4_0_engines/research/claw/tool/system.py
+    status: re_export
+    class_name: PermissionPipelineTool
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L5_2_services/claw_tool/prompt.py → common/L4_0_engines/research/claw/tool/system.py
+  alias_prompt_tool:
+    shell_path: common.L5_2_services.claw_tool.prompt
+    real_path: common.L4_0_engines.research.claw.tool.system
+    shell_file: src/common/L5_2_services/claw_tool/prompt.py
+    real_file: src/common/L4_0_engines/research/claw/tool/system.py
+    status: re_export
+    class_name: PermissionPipelineTool
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L5_2_services/consciousness/memory/continuous_session.py → common/L4_0_engines/evolution/continuous/consciousness.py
+  alias_continuous_session_continuous:
+    shell_path: common.L5_2_services.consciousness.memory.continuous_session
+    real_path: common.L4_0_engines.evolution.continuous.consciousness
+    shell_file: src/common/L5_2_services/consciousness/memory/continuous_session.py
+    real_file: src/common/L4_0_engines/evolution/continuous/consciousness.py
+    status: re_export
+    class_name: SessionStateManager
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L5_2_services/end/to/end/training/pipeline/trainer.py → common/L4_0_engines/infra/training/end_to_end/pipeline.py
+  alias_trainer_end_to_end:
+    shell_path: common.L5_2_services.end.to.end.training.pipeline.trainer
+    real_path: common.L4_0_engines.infra.training.end_to_end.pipeline
+    shell_file: src/common/L5_2_services/end/to/end/training/pipeline/trainer.py
+    real_file: src/common/L4_0_engines/infra/training/end_to_end/pipeline.py
+    status: re_export
+    class_name: EndToEndTrainingPipeline
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L5_2_services/odysseus/infra/network.py → common/L4_0_engines/research/odysseus/infra.py
+  alias_network_odysseus:
+    shell_path: common.L5_2_services.odysseus.infra.network
+    real_path: common.L4_0_engines.research.odysseus.infra
+    shell_file: src/common/L5_2_services/odysseus/infra/network.py
+    real_file: src/common/L4_0_engines/research/odysseus/infra.py
+    status: re_export
+    class_name: AtomicFileStore
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L5_2_services/output/validator_checker.py → common/L4_0_engines/infra/validation/output_validator.py
+  alias_validator_checker_validation:
+    shell_path: common.L5_2_services.output.validator_checker
+    real_path: common.L4_0_engines.infra.validation.output_validator
+    shell_file: src/common/L5_2_services/output/validator_checker.py
+    real_file: src/common/L4_0_engines/infra/validation/output_validator.py
+    status: re_export
+    class_name: FactConsistencyChecker
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L5_2_services/self_optimizing/hal_optimizer.py → common/L4_0_engines/evolution/self_improve/self/optimizing/hal.py
+  alias_hal_optimizer_optimizing:
+    shell_path: common.L5_2_services.self_optimizing.hal_optimizer
+    real_path: common.L4_0_engines.evolution.self_improve.self.optimizing.hal
+    shell_file: src/common/L5_2_services/self_optimizing/hal_optimizer.py
+    real_file: src/common/L4_0_engines/evolution/self_improve/self/optimizing/hal.py
+    status: re_export
+    class_name: HardwareProber
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # Step3-5 alias diffraction: common/L5_2_services/virtual/desktop/ui.py → common/L4_0_engines/desktop/_demo.py
+  alias_ui_desktop:
+    shell_path: common.L5_2_services.virtual.desktop.ui
+    real_path: common.L4_0_engines.desktop._demo
+    shell_file: src/common/L5_2_services/virtual/desktop/ui.py
+    real_file: src/common/L4_0_engines/desktop/_demo.py
+    status: re_export
+    class_name: VirtualBrowser
+    note: 'P1 Step3-5 子集重复替换: sub body 已替换为 from canonical import; 此处保留 ShellResolutionManager 衍射层'
+
+  # ─── 第 1 组: 第一轮已修复 (models/core/ 核心训练栈) ───
+  tiandao_core_model:
+    shell_path: common.L4_1_models.core.tiandao_core_model
+    real_path: tiandao.L4_0_engines.evolution.self_evolving.self_evolving_model
+    shell_file: src/common/L4_1_models/core/tiandao_core_model.py
+    real_file: src/common/L4_0_engines/evolution/self_evolving/self_evolving_model.py
+    factory_function: get_tiandao_core_model
+    status: re_export                  # 重定向到 SelfAssemblingModel
+    class_name: SelfAssemblingModel
+    note: "TiandaoCoreModel 已淘汰，re-export 壳通过 __getattr__ 重定向"
+
+  align_fc:
+    shell_path: common.L4_1_models.core.align_fc
+    real_path: common.L4_1_models.core.align_fc
+    shell_file: src/common/L4_1_models/core/align_fc.py
+    real_file: src/common/L4_1_models/core/align_fc.py
+    factory_function: get_align_fc
+    init_method: init_align_fc
+    status: real_impl                  # 空壳已重写为真实实现
+    class_name: AlignFC
+
+  fusion_weight:
+    shell_path: common.L4_1_models.core.fusion_weight
+    real_path: common.L4_1_models.core.fusion_weight
+    shell_file: src/common/L4_1_models/core/fusion_weight.py
+    real_file: src/common/L4_1_models/core/fusion_weight.py
+    factory_function: get_fusion_weight
+    init_method: init_fusion_weight
+    status: real_impl                  # 空壳已重写为真实实现
+    class_name: FusionWeight
+
+  # ─── 第 2 组: 第二轮已修复 (__all__=[] 纯空壳) ───
+  brainstorm_engine:
+    shell_path: common.L4_1_models.cognitive.brainstorm_engine
+    real_path: common.L5_0_core.core.imagination_engine
+    shell_file: src/common/L4_1_models/cognitive/brainstorm_engine.py
+    real_file: src/common/L5_0_core/imagination_engine.py
+    factory_function: get_brainstorm_engine
+    init_method: init_brainstorm_engine
+    status: re_export
+    class_name: BrainstormEngine
+
+  visual_cognitive_bridge:
+    shell_path: common.L4_1_models.cognitive.visual_cognitive_bridge
+    real_path: common.L5_0_core.core.visual_cognitive_bridge
+    shell_file: src/common/L4_1_models/cognitive/visual_cognitive_bridge.py
+    real_file: src/common/L5_0_core/visual_cognitive_bridge.py
+    factory_function: get_visual_cognitive_bridge
+    init_method: init_visual_cognitive_bridge
+    status: re_export
+    class_name: VisualToCognitiveBridge
+
+  jepa_world_model:
+    shell_path: common.L4_1_models.jepa.jepa_world_model
+    real_path: tiandao.L4_1_models.cognitive.jepa.world_model
+    shell_file: src/common/L4_1_models/jepa/jepa_world_model.py
+    real_file: src/common/L4_1_models/cognitive/jepa_world_model/__init__.py
+    factory_function: get_jepa_world_model
+    init_method: init_jepa_world_model
+    status: re_export
+    class_name: HierarchicalJEPAWorldModel
+
+  advanced_cognitive_modules:
+    shell_path: common.L4_1_models.cognitive.advanced_cognitive_modules
+    real_path: common.L4_1_models.cognitive.advanced_cognitive_modules
+    shell_file: src/common/L4_1_models/cognitive/advanced_cognitive_modules.py
+    real_file: src/common/L4_1_models/cognitive/advanced_cognitive_modules.py
+    factory_function: get_advanced_cognitive_modules
+    init_method: init_advanced_cognitive_modules
+    status: real_impl                  # 工厂返回 SimpleNamespace 聚合器
+    class_name: SimpleNamespace
+
+  spatio_temporal_processing:
+    shell_path: common.L4_1_models.cognitive.spatio_temporal_processing
+    real_path: common.L4_1_models.cognitive.cognitive_matrix_spatio_temporal_processing
+    shell_file: src/common/L4_1_models/cognitive/spatio_temporal_processing.py
+    real_file: src/common/L4_1_models/cognitive/cognitive_matrix_spatio_temporal_processing.py
+    factory_function: null              # 无工厂函数，直接导出函数
+    init_method: null
+    status: re_export
+    class_name: null
+
+  # ─── 第 3 组: 本轮修复 — 9 个存根空壳 (get_XXX → return None) ───
+  iit_integration:
+    shell_path: common.L3_0_base.models.iit_integration
+    real_path: common.L4_1_models.cognitive.iit_integration
+    shell_file: src/common/L4_1_models/iit_integration.py
+    real_file: src/common/L4_1_models/cognitive/iit_integration.py
+    factory_function: get_iit_integration
+    init_method: init_iit_integration
+    status: re_export                  # 存根将被改为 re-export
+    class_name: CognitiveMatrixIIT
+    sub_components: null
+
+  transformer_algorithms:
+    shell_path: common.L4_1_models.transformer.transformer_algorithms
+    real_path: common.L4_1_models.transformer.four_head_attention
+    shell_file: src/common/L4_1_models/transformer/transformer_algorithms.py
+    real_file: src/common/L4_1_models/transformer/four_head_attention.py
+    factory_function: get_transformer_algorithms
+    init_method: init_transformer_algorithms
+    status: re_export
+    class_name: FourHeadAttention
+    sub_components: [sparse_attn, social_attn, moe]
+
+  snn_algorithms:
+    shell_path: common.L4_1_models.snn.snn_algorithms
+    real_path: common.L4_1_models.snn.snn_processor
+    shell_file: src/common/L4_1_models/snn/snn_algorithms.py
+    real_file: src/common/L4_1_models/snn/snn_processor.py
+    factory_function: get_snn_algorithms
+    init_method: init_snn_algorithms
+    status: re_export
+    class_name: SNNProcessor
+    sub_components: [spiking_cnn, spiking_rnn, synaptic_plasticity]
+
+  brain_fluid_orchestrator:
+    shell_path: common.L3_0_base.models.neural.brain_fluid_orchestrator
+    real_path: common.L4_1_models.snn.brain_fluid_orchestrator
+    shell_file: src/common/L4_1_models/neural/brain_fluid_orchestrator.py
+    real_file: src/common/L4_1_models/snn/brain_fluid_orchestrator.py
+    factory_function: get_brain_fluid_orchestrator
+    init_method: init_brain_fluid_orchestrator
+    status: re_export
+    class_name: BrainFluidOrchestrator
+    sub_components: null
+
+  multimodal_fusion:
+    shell_path: common.L4_1_models.multimodal.multimodal_fusion
+    real_path: tiandao.L4_1_models.multimodal
+    shell_file: src/common/L4_1_models/multimodal/multimodal_fusion.py
+    real_file: src/common/L4_1_models/multimodal/__init__.py
+    factory_function: get_multimodal_fusion
+    init_method: init_multimodal_fusion
+    status: re_export
+    class_name: MultimodalFusion
+    sub_components: [mind_map, concept_graph]
+
+  audio_codec:
+    shell_path: common.L4_1_models.audio.audio_codec
+    real_path: common.L4_1_models.sensory.audio_models
+    shell_file: src/common/L4_1_models/audio/audio_codec.py
+    real_file: src/common/L4_1_models/cognitive/audio_models.py
+    factory_function: get_audio_codec
+    init_method: init_audio_codec
+    status: re_export
+    class_name: AudioEncoder
+    sub_components: [audio_encoder, audio_decoder, audio_lm]
+
+  transformer_extended:
+    shell_path: common.L4_1_models.transformer.transformer_extended
+    real_path: common.L4_1_models.transformer.hermes_transformer
+    shell_file: src/common/L4_1_models/transformer/transformer_extended.py
+    real_file: src/common/L4_1_models/transformer/hermes_transformer.py
+    factory_function: get_transformer_extended
+    init_method: init_transformer_extended
+    status: re_export
+    class_name: GroupedQueryAttention
+    sub_components: [reflection_engine, enhanced_attn, complete_trainer]
+
+  neural_extensions:
+    shell_path: common.L4_1_models.neural.neural_extensions
+    real_path: common.L4_1_models.neural.neuron_manager
+    shell_file: src/common/L4_1_models/neural/neural_extensions.py
+    real_file: src/common/L4_1_models/neural/neuron_manager.py
+    factory_function: get_neural_extensions
+    init_method: init_neural_extensions
+    status: re_export
+    class_name: NeuronManager
+    sub_components: [quantum_neuron, stdp_rule, apple_model, ensemble]
+
+  neural_circuit_attention:
+    shell_path: common.L4_1_models.cognitive.neural_circuit_attention
+    real_path: common.L4_1_models.cognitive.multi_source_attention
+    shell_file: src/common/L4_1_models/cognitive/neural_circuit_attention.py
+    real_file: src/common/L4_1_models/cognitive/multi_source_attention.py
+    factory_function: get_neural_circuit_attention
+    init_method: init_neural_circuit_attention
+    status: re_export
+    class_name: MultiSourceGate
+    sub_components: [auto_agent, perception_loop, self_play, config_init]
+
+  # ─── 第 4 组: 本轮修复 — unified_storage_hub 空壳 ───
+  unified_storage_hub:
+    shell_path: common.L5_0_core.core.unified_storage_hub
+    real_path: common.L5_0_core.core.storage_manager
+    shell_file: src/common/L5_0_core/unified_storage_hub.py
+    real_file: src/common/L5_0_core/storage_manager.py
+    factory_function: get_unified_storage_hub
+    init_method: get_unified_storage_hub
+    # StorageManager 没有 get_unified_storage_hub()，需要创建适配层
+    status: re_export
+    class_name: UnifiedStorageHub
+    sub_components: [CloudStorageAdapter, WorkspaceManager, StorageMount, DriveScanner]
+
+  # ─── 第 5 组: module_id 空壳重导出 ───
+  module_id:
+    shell_path: tiandao.L5_0_core.module_id
+    real_path: tiandao.L4_0_engines.infra.module_id
+    shell_file: src/common/L5_0_core/module_id.py
+    real_file: src/common/L4_0_engines/infra/module_id.py
+    factory_function: null
+    init_method: null
+    status: re_export
+    class_name: ModuleRegistry
+
+  # ─── 第 6 组: L1→L3 反向重导出衍射（2026-07-06）───
+  # 这些文件在 L1 定义了类型，但实际实现在 L3，L1 文件只是向后兼容的壳。
+  # 注册在此后：调用方可以继续 import L1 路径，ShellResolutionManager 自动衍射到 L3 实现。
+  # 调用方迁移到直接 import L3 后，这些条目即可删除。
+
+  l1_core_types:
+    shell_path: common.L1_0_definitions.types.core_types
+    real_path: common.L3_0_base.base.world.model
+    shell_file: src/common/L1_0_definitions/types/core_types.py
+    real_file: src/common/L3_0_base/base/world/model.py
+    factory_function: null
+    status: re_export
+    class_name: WorldModelConfig
+    note: "L1 定义层不应依赖 L3 基类层（单向依赖违规），此壳保留以兼容旧 world_model/ 的 ..core.types 相对导入"
+
+  # ─── 第 7 组: 文件重命名遗留别名衍射 ───
+  # 旧文件名 → 新文件名（__init__.py 懒加载映射中残留的旧名）
+  llama_old_lazy_alias:
+    shell_path: common.L4_0_engines.language.llama.llama_integration
+    real_path: common.L4_0_engines.language.llama.integration
+    shell_file: src/common/L4_0_engines/language/llama/__init__.py
+    real_file: src/common/L4_0_engines/language/llama/integration.py
+    factory_function: null
+    status: re_export
+    note: "llama_integration 是旧文件名，__init__ 懒加载曾指向此旧名"
+
+  # ─── 第 8 组: shannon 子包文件重命名衍射（2026-07-06）───
+  # 旧路径: .shannon.shannon_agent_registry / shannon_checkpoint_manager 等
+  #   是在 "shannon" 目录下又嵌套了 "shannon" 前缀子目录的产物
+  #   实际文件在: .agent_registry / .checkpoint.manager / .error.classifier / ...
+  # 所有 .shannon.shannon_* → .submodule 已修正，此组仅作记录
+
+  shannon_agent_registry_old:
+    shell_path: common.L4_0_engines.research.shannon.shannon.agent_registry
+    real_path: common.L4_0_engines.research.shannon.agent_registry
+    shell_file: null  # 无实际旧文件
+    real_file: src/common/L4_0_engines/research/shannon/agent_registry.py
+    factory_function: null
+    status: re_export
+    note: "旧嵌套路径 .shannon.shannon_agent_registry → 已修正为 .agent_registry（类: AgentPhase, AgentDefinition, AgentRegistry）"
+
+  shannon_checkpoint_old:
+    shell_path: common.L4_0_engines.research.shannon.shannon.checkpoint.manager
+    real_path: common.L4_0_engines.research.shannon.checkpoint.manager
+    shell_file: null
+    real_file: src/common/L4_0_engines/research/shannon/checkpoint/manager.py
+    factory_function: null
+    status: re_export
+    note: "旧嵌套路径 .shannon.checkpoint.shannon_checkpoint_manager → 已修正为 .checkpoint.manager"
+
+  shannon_error_old:
+    shell_path: common.L4_0_engines.research.shannon.shannon.error.classifier
+    real_path: common.L4_0_engines.research.shannon.error.classifier
+    shell_file: null
+    real_file: src/common/L4_0_engines/research/shannon/error/classifier.py
+    factory_function: null
+    status: re_export
+    note: "旧嵌套路径 .shannon.error.shannon_error_classifier → 已修正为 .error.classifier（类: DualErrorClassifier, ErrorCode）"
+
+  shannon_output_old:
+    shell_path: common.L4_0_engines.research.shannon.shannon.output.validator
+    real_path: common.L4_0_engines.research.shannon.output.validator
+    shell_file: null
+    real_file: src/common/L4_0_engines/research/shannon/output/validator.py
+    factory_function: null
+    status: re_export
+    note: "旧嵌套路径 .shannon.output.shannon_output_validator → 已修正为 .output.validator"
+
+  shannon_workflow_old:
+    shell_path: common.L4_0_engines.research.shannon.shannon.workflow.container
+    real_path: common.L4_0_engines.research.shannon.workflow.container
+    shell_file: null
+    real_file: src/common/L4_0_engines/research/shannon/workflow/container.py
+    factory_function: null
+    status: re_export
+    note: "旧嵌套路径 .shannon.workflow.shannon_workflow_container → 已修正为 .workflow.container"
+
+  # ─── 第 9 组: 断链修复模块衍射（2026-07-07）───
+  # 这些模块之前存在断链，已在新位置重建，此处注册衍射映射
+  # 方便旧引用路径通过 ShellResolutionManager 自动重定向到新位置
+
+  demand_engine_old:
+    shell_path: common.L4_0_engines.data.thin_modules.demand.demand_engine
+    real_path: common.L5_0_core.demand_engine
+    shell_file: null
+    real_file: src/common/L5_0_core/demand_engine.py
+    factory_function: DEMAND_ENGINE
+    status: re_export
+    class_name: DemandEngine
+    note: "DEMAND_ENGINE 已从 thin_modules 迁移到 L5_0_core"
+
+  camera_eye_types_old:
+    shell_path: common.L5_0_core.camera_eye_types
+    real_path: common.L5_0_core.camera.eye.types
+    shell_file: null
+    real_file: src/common/L5_0_core/camera/eye/types.py
+    factory_function: null
+    status: re_export
+    note: "camera_eye_types 已重构到 camera/eye/types.py"
+
+  audio_perception_loop_types_old:
+    shell_path: common.L5_0_core.audio_perception_loop_types
+    real_path: common.L5_2_services.audio.perception.loop.types
+    shell_file: null
+    real_file: src/common/L5_2_services/audio/perception/loop/types.py
+    factory_function: null
+    status: re_export
+    note: "audio_perception_loop_types 已重构到 audio/perception/loop/types.py"
+
+  adaptive_data_loader_dataclasses_old:
+    shell_path: common.L5_2_services.adaptive.data_storage.loader.dataclasses
+    real_path: common.L5_2_services.adaptive.data_storage.loader.chunk.types
+    shell_file: null
+    real_file: src/common/L5_2_services/adaptive/data_storage/loader/chunk/types.py
+    factory_function: null
+    status: re_export
+    class_name: ResourceScore
+    note: "数据加载器数据类已从 dataclasses 迁移到 chunk/types.py"
+
+  live_camera_demo_types_old:
+    shell_path: common.L5_2_services.live.camera.demo_types
+    real_path: common.L5_2_services.live.camera.demo.types
+    shell_file: null
+    real_file: src/common/L5_2_services/live/camera/demo/types.py
+    factory_function: null
+    status: re_export
+    note: "实时摄像头演示类型已重构到 demo/types.py"
+
+  training_orchestrator_core_old:
+    shell_path: common.L5_0_core.multi_module_training_orchestrator_core
+    real_path: common.L5_2_services.multi.module_registry.training.orchestrator.core
+    shell_file: null
+    real_file: src/common/L5_2_services/multi/module_registry/training/orchestrator/core.py
+    factory_function: null
+    status: re_export
+    class_name: TrainingOrchestratorCore
+    note: "TrainingOrchestratorCore 已迁移到 multi/module_registry/training/orchestrator/core.py"
+
+  adaptive_entity_slots_old:
+    shell_path: common.L4_0_engines.data.adaptive_entity_slots
+    real_path: common.L4_0_engines.cognitive.context.cognitive.state.entity_slots
+    shell_file: null
+    real_file: src/common/L4_0_engines/cognitive/context/cognitive/state/entity_slots.py
+    factory_function: null
+    status: re_export
+    class_name: AdaptiveEntitySlots
+    note: "AdaptiveEntitySlots 已从 data 迁移到 cognitive/context/cognitive/state/"
+
+  introspect_integration_old:
+    shell_path: common.L4_0_engines.cognitive.introspection.code_introspector
+    real_path: common.L4_0_engines.cognitive.introspection.introspect_integration
+    shell_file: null
+    real_file: src/common/L4_0_engines/cognitive/introspection/introspect_integration.py
+    factory_function: null
+    status: re_export
+    class_name: CodeIntrospector
+    note: "代码自省工具已重构到 introspect_integration.py"
+
+  yolo_weight_manager_old:
+    shell_path: common.L5_0_core.yolo_weight_manager
+    real_path: common.L4_0_engines.vision.yolo.weight.manager
+    shell_file: null
+    real_file: src/common/L4_0_engines/vision/yolo/weight/manager.py
+    factory_function: get_yolo_manager
+    status: re_export
+    class_name: YoloWeightManager
+    note: "YOLO权重管理器已从 L5_0_core 迁移到 L4_0_engines/vision/yolo/weight/manager.py"
+
+  curiosity_engine_old:
+    shell_path: common.L4_0_engines.cognitive.curiosity.curiosity_engine
+    real_path: common.L4_0_engines.cognitive.curiosity.engine
+    shell_file: null
+    real_file: src/common/L4_0_engines/cognitive/curiosity/engine.py
+    factory_function: null
+    status: re_export
+    class_name: CuriosityEngine
+    note: "好奇心引擎已从 curiosity_engine.py 迁移到 engine.py"
+
+  optimization_engine_old:
+    shell_path: common.L2_0_tools.training.optimization.optimization_engine
+    real_path: common.L2_0_tools.training.optimization.engine
+    shell_file: null
+    real_file: src/common/L2_0_tools/training/optimization/engine.py
+    factory_function: null
+    status: re_export
+    class_name: CognitiveMatrixOptimizer
+    note: "优化引擎已从 optimization_engine.py 迁移到 engine.py"
+
+  config_loader_old:
+    shell_path: common.L1_0_definitions.config.module.config_loader
+    real_path: common.L1_0_definitions.config.module_registry.config_loader
+    shell_file: null
+    real_file: src/common/L1_0_definitions/config/module_registry/config_loader.py
+    factory_function: load_config
+    status: re_export
+    class_name: ConfigLoader
+    note: "配置加载器已从 module/config_loader 迁移到 module_registry/config_loader"
+
+  memory_cleaner_old:
+    shell_path: common.L4_0_engines.cognitive.memory.memory.cleaner
+    real_path: common.L4_0_engines.memory.cleaner
+    shell_file: null
+    real_file: src/common/L4_0_engines/memory/cleaner.py
+    factory_function: clean_memories_on_startup
+    status: re_export
+    class_name: MemoryCleaner
+    note: "内存清理器已从 cognitive/memory/memory/cleaner 迁移到 memory/cleaner"
+
+  simulation_engine_core_old:
+    shell_path: common.L4_0_engines.world.simulation.simulation_engine
+    real_path: common.L4_0_engines.world.simulation.engine_core
+    shell_file: null
+    real_file: src/common/L4_0_engines/world/simulation/engine_core.py
+    factory_function: null
+    status: re_export
+    class_name: EventLogger
+    note: "模拟引擎核心已从 simulation_engine.py 迁移到 engine_core.py"
+
+  multimodal_integration_old:
+    shell_path: common.L4_1_models.cognitive.multimodal_integration
+    real_path: common.L3_0_base.models_multimodal.multimodal_integration
+    shell_file: null
+    real_file: src/common/L3_0_base/models_multimodal/multimodal_integration.py
+    factory_function: null
+    status: re_export
+    class_name: MultimodalIntegration
+    note: "多模态集成模型已从 L4_1_models/cognitive 迁移到 L3_0_base/models_multimodal"
+

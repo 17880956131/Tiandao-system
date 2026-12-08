@@ -1,0 +1,32 @@
+component:
+  module_id: jepa_world_model
+  python_path: common.L4_1_models.cognitive.jepa.world_model.hierarchical.world.model
+  class_name: HierarchicalJEPAWorldModel
+  description: JEPA层次世界模型 - 预测编码
+  brain_region: jepa
+  trainable: true
+  trainable_component: true
+params:
+  visual_dim: 128
+  embedding_dim: 128
+  action_dim: 8
+wiring:
+  input_sources:
+  - vision_latent
+  - action_policy
+  - cognitive_state
+  output_targets:
+  - predicted_world_state
+# P690 维度契约（配置化输入适配 P363）：
+#   train_step 读 batch["visual_obs"][B,visual_dim=128]（必需，缺失即 raise）；
+#   可选 batch["action"][B,action_dim=8]（缺省补零动作）。
+# 真相确认（P690 源码级）：引擎经 brain_region_loader._instantiate_one
+#   cls(**params) 用本 yaml params=visual_dim128/embedding128/action8；
+#   诊断电池 geometry_diagnose.py 无参 cls() 走 JEPAConfig 默认=512 是电池工件，
+#   非引擎漂移——规格书"512 vs 128 漂移"系误记，引擎真源=128，不硬改维度。
+feed_contract:
+  train_step_key: visual_obs       # [B, visual_dim=128] 必需
+  optional_keys: [action]          # action[B, action_dim=8] 可选，缺省补零
+  expected_dim: 128
+training:
+  learning_rate: 0.0001

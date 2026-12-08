@@ -1,0 +1,633 @@
+_meta:
+  shard: '115'
+  key: common.L4_0_engines.world
+  page:
+  total: 56
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: embodied_learn_loop
+  python_path: common.L4_0_engines.world.embodied.learn.loop
+  class_name: EmbodiedLearnLoop
+  module_type: submodule
+  description: EmbodiedLearnLoop 模块
+  layer: 4
+  aliases:
+  - EmbodiedLearnLoop
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: environment_self_healer
+  python_path: common.L4_0_engines.world.environment.self.healer
+  class_name: EnvironmentSelfHealer
+  module_type: submodule
+  description: EnvironmentSelfHealer 模块
+  layer: 4
+  aliases:
+  - EnvironmentSelfHealer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: environment_sensor
+  python_path: common.L4_0_engines.world.environment.sensor
+  class_name: EnvironmentSensor
+  module_type: submodule
+  description: EnvironmentSensor 模块
+  layer: 4
+  aliases:
+  - EnvironmentSensor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: farneback
+  python_path: common.L4_0_engines.vision.optical_flow.algorithms.farneback
+  class_name: Farneback
+  module_type: submodule
+  description: Farneback 模块
+  layer: 4
+  aliases:
+  - Farneback
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: lucas_kanade
+  python_path: common.L4_0_engines.vision.optical_flow.algorithms.lucas.kanade
+  class_name: LucasKanade
+  module_type: submodule
+  description: LucasKanade 模块
+  layer: 4
+  aliases:
+  - LucasKanade
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: raft_cpu
+  python_path: common.L4_0_engines.vision.optical_flow.algorithms.raft.cpu
+  class_name: RAFT_CPU
+  module_type: submodule
+  description: RAFT_CPU 模块
+  layer: 4
+  aliases:
+  - RAFT_CPU
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: raft_gpu
+  python_path: common.L4_0_engines.vision.optical_flow.algorithms.raft.gpu
+  class_name: RAFT_GPU
+  module_type: submodule
+  description: RAFT_GPU 模块
+  layer: 4
+  aliases:
+  - RAFT_GPU
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: attention_block_extractor
+  python_path: common.L4_0_engines.vision.attention.block.extractor
+  class_name: AttentionBlockExtractor
+  module_type: submodule
+  description: AttentionBlockExtractor 模块
+  layer: 4
+  aliases:
+  - AttentionBlockExtractor
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: optical_flow_attention_integrator
+  python_path: common.L4_0_engines.vision.attention.flow.integrator
+  class_name: OpticalFlowAttentionIntegrator
+  module_type: submodule
+  description: OpticalFlowAttentionIntegrator 模块
+  layer: 4
+  aliases:
+  - OpticalFlowAttentionIntegrator
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: block_segmenter
+  python_path: common.L4_0_engines.vision.color_block.segmenter
+  class_name: BlockSegmenterFlow
+  module_type: submodule
+  description: BlockSegmenter 模块
+  layer: 4
+  aliases:
+  - BlockSegmenter
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: block_tracker
+  python_path: common.L4_0_engines.vision.color_block.tracker
+  class_name: BlockTracker
+  module_type: submodule
+  description: BlockTracker 模块
+  layer: 4
+  aliases:
+  - BlockTracker
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: world_model_calibration_bridge
+  python_path: common.L4_0_engines.vision.calibration.bridge
+  class_name: WorldModelCalibrationBridge
+  module_type: submodule
+  description: WorldModelCalibrationBridge 模块
+  layer: 4
+  aliases:
+  - WorldModelCalibrationBridge
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: color_block_encoder
+  python_path: common.L4_0_engines.vision.color_block.codec
+  class_name: ColorBlockEncoder
+  module_type: submodule
+  description: ColorBlockEncoder 模块
+  layer: 4
+  aliases:
+  - ColorBlockEncoder
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: color_block_flow_processor
+  python_path: common.L4_0_engines.vision.color_block.flow_processor
+  class_name: ColorBlockFlowProcessor
+  module_type: submodule
+  description: ColorBlockFlowProcessor 模块
+  layer: 4
+  aliases:
+  - ColorBlockFlowProcessor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: stub_world_model
+  python_path: common.L4_0_engines.vision.factory
+  class_name: StubWorldModelWorld
+  module_type: submodule
+  description: StubWorldModel 模块
+  layer: 4
+  aliases:
+  - StubWorldModel
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: layered_image_renderer
+  python_path: common.L4_0_engines.vision.layered_render.image.renderer
+  class_name: LayeredImageRenderer
+  module_type: submodule
+  description: LayeredImageRenderer 模块
+  layer: 4
+  aliases:
+  - LayeredImageRenderer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: layer_separator
+  python_path: common.L4_0_engines.vision.layered_render.separator
+  class_name: LayerSeparator
+  module_type: submodule
+  description: LayerSeparator 模块
+  layer: 4
+  aliases:
+  - LayerSeparator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: layered_shape_recognizer
+  python_path: common.L4_0_engines.vision.layered_render.shape.recognizer
+  class_name: LayeredShapeRecognizer
+  module_type: submodule
+  description: LayeredShapeRecognizer 模块
+  layer: 4
+  aliases:
+  - LayeredShapeRecognizer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: motion_analyzer
+  python_path: common.L4_0_engines.vision.motion_analyzer
+  class_name: MotionAnalyzer
+  module_type: submodule
+  description: MotionAnalyzer 模块
+  layer: 4
+  aliases:
+  - MotionAnalyzer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: neural_renderer
+  python_path: common.L4_0_engines.vision.neural_renderer
+  class_name: NeuralRenderer
+  module_type: submodule
+  description: NeuralRenderer 模块
+  layer: 4
+  aliases:
+  - NeuralRenderer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: optical_flow_predictor
+  python_path: common.L4_0_engines.vision.optical_flow.predictor
+  class_name: OpticalFlowPredictor
+  module_type: submodule
+  description: OpticalFlowPredictor 模块
+  layer: 4
+  aliases:
+  - OpticalFlowPredictor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: unified_optical_flow
+  python_path: common.L4_0_engines.vision.optical_flow.unified
+  class_name: UnifiedOpticalFlow
+  module_type: submodule
+  description: UnifiedOpticalFlow 模块
+  layer: 4
+  aliases:
+  - UnifiedOpticalFlow
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: oscillator_attention_layer
+  python_path: common.L4_0_engines.world.model.oscillator.attention.layer
+  class_name: OscillatorAttentionLayer
+  module_type: submodule
+  description: OscillatorAttentionLayer 模块
+  layer: 4
+  aliases:
+  - OscillatorAttentionLayer
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: real_time_visual_engine
+  python_path: common.L4_0_engines.vision.realtime_engine.engine
+  class_name: RealTimeVisualEngine
+  module_type: submodule
+  description: RealTimeVisualEngine 模块
+  layer: 4
+  aliases:
+  - RealTimeVisualEngine
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: realtime_demo
+  python_path: common.L4_0_engines.vision.realtime_demo
+  class_name: RealtimeDemo
+  module_type: submodule
+  description: RealtimeDemo 模块
+  layer: 4
+  aliases:
+  - RealtimeDemo
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: shape_aggregator
+  python_path: common.L4_0_engines.vision.shape_aggregation.aggregator
+  class_name: ShapeAggregator
+  module_type: submodule
+  description: ShapeAggregator 模块
+  layer: 4
+  aliases:
+  - ShapeAggregator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: moore_neighbor_contour
+  python_path: common.L4_0_engines.vision.shape_aggregation.extended
+  class_name: MooreNeighborContour
+  module_type: submodule
+  description: MooreNeighborContour 模块
+  layer: 4
+  aliases:
+  - MooreNeighborContour
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: spacetime_fuser
+  python_path: common.L4_0_engines.vision.spatio_temporal.fuser
+  class_name: SpacetimeFuser
+  module_type: submodule
+  description: SpacetimeFuser 模块
+  layer: 4
+  aliases:
+  - SpacetimeFuser
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: spatio_temporal_evolution
+  python_path: common.L4_0_engines.vision.spatio_temporal.evolution
+  class_name: SpatioTemporalEvolution
+  module_type: submodule
+  description: SpatioTemporalEvolution 模块
+  layer: 4
+  aliases:
+  - SpatioTemporalEvolution
+  brain_region: temporal
+  auto_registered: true
+  status: pending_owner
+- module_id: rk4_integrator
+  python_path: common.L4_0_engines.world.physics.constrained.learner
+  class_name: RK4Integrator
+  module_type: submodule
+  description: RK4Integrator 模块
+  layer: 4
+  aliases:
+  - RK4Integrator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: joint_physical_inference
+  python_path: common.L4_0_engines.world.physics.joint.physical.inference
+  class_name: JointPhysicalInference
+  module_type: submodule
+  description: JointPhysicalInference 模块
+  layer: 4
+  aliases:
+  - JointPhysicalInference
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: grip_force_controller
+  python_path: common.L4_0_engines.world.robotics.grip.force.controller
+  class_name: GripForceController
+  module_type: submodule
+  description: GripForceController 模块
+  layer: 4
+  aliases:
+  - GripForceController
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: physics_simulator
+  python_path: common.L4_0_engines.world.simulation.engine.physics
+  class_name: PhysicsSimulator
+  module_type: submodule
+  description: PhysicsSimulator 模块
+  layer: 4
+  aliases:
+  - PhysicsSimulator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: event_logger
+  python_path: common.L4_0_engines.world.simulation.engine_core
+  class_name: EventLogger
+  module_type: submodule
+  description: EventLogger 模块
+  layer: 4
+  aliases:
+  - EventLogger
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: kalman_tracker
+  python_path: common.L4_0_engines.world.spacetime.aligner
+  class_name: KalmanTracker
+  module_type: submodule
+  description: KalmanTracker 模块
+  layer: 4
+  aliases:
+  - KalmanTracker
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: color_block_decoder
+  python_path: common.L4_0_engines.vision.color_block.codec
+  class_name: ColorBlockDecoder
+  module_type: submodule
+  description: ColorBlockDecoder 模块
+  layer: 4
+  aliases:
+  - ColorBlockDecoder
+  brain_region: world_model
+  auto_registered: true
+  status: pending_owner
+- module_id: color_block_interpolator
+  python_path: common.L4_0_engines.vision.color_block.codec
+  class_name: ColorBlockInterpolator
+  module_type: submodule
+  description: ColorBlockInterpolator 模块
+  layer: 4
+  aliases:
+  - ColorBlockInterpolator
+  brain_region: world_model
+  auto_registered: true
+  status: pending_owner
+- module_id: base_optical_flow_algorithm
+  python_path: common.L4_0_engines.vision.optical_flow.unified
+  class_name: BaseOpticalFlowAlgorithm
+  module_type: submodule
+  description: BaseOpticalFlowAlgorithm 模块
+  layer: 4
+  aliases:
+  - BaseOpticalFlowAlgorithm
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: motion_consistency_aggregator
+  python_path: common.L4_0_engines.vision.shape_aggregation.extended
+  class_name: MotionConsistencyAggregator
+  module_type: submodule
+  description: MotionConsistencyAggregator 模块
+  layer: 4
+  aliases:
+  - MotionConsistencyAggregator
+  brain_region: world_model
+  auto_registered: true
+  status: pending_owner
+- module_id: cognitive_attention_gate
+  python_path: common.L4_0_engines.vision.shape_aggregation.extended
+  class_name: CognitiveAttentionGate
+  module_type: submodule
+  description: CognitiveAttentionGate 模块
+  layer: 4
+  aliases:
+  - CognitiveAttentionGate
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: hu_template_matcher
+  python_path: common.L4_0_engines.vision.shape_aggregation.extended
+  class_name: HuTemplateMatcher
+  module_type: submodule
+  description: HuTemplateMatcher 模块
+  layer: 4
+  aliases:
+  - HuTemplateMatcher
+  brain_region: world_model
+  auto_registered: true
+  status: pending_assembly
+- module_id: z_order_compositor
+  python_path: common.L4_0_engines.vision.shape_aggregation.extended
+  class_name: ZOrderCompositor
+  module_type: submodule
+  description: ZOrderCompositor 模块
+  layer: 4
+  aliases:
+  - ZOrderCompositor
+  brain_region: world_model
+  auto_registered: true
+  status: pending_owner
+- module_id: layer_based_shape_recognizer
+  python_path: common.L4_0_engines.vision.shape_aggregation.extended
+  class_name: LayerBasedShapeRecognizer
+  module_type: submodule
+  description: LayerBasedShapeRecognizer 模块
+  layer: 4
+  aliases:
+  - LayerBasedShapeRecognizer
+  brain_region: world_model
+  auto_registered: true
+  status: pending_owner
+- module_id: physics_constrained_learner
+  python_path: common.L4_0_engines.world.physics.constrained.learner
+  class_name: PhysicsConstrainedLearner
+  module_type: submodule
+  description: PhysicsConstrainedLearner 模块
+  layer: 4
+  aliases:
+  - PhysicsConstrainedLearner
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: physics_templates
+  python_path: common.L4_0_engines.world.physics.constrained.learner
+  class_name: PhysicsTemplates
+  module_type: submodule
+  description: PhysicsTemplates 模块
+  layer: 4
+  aliases:
+  - PhysicsTemplates
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: progress_tracker
+  python_path: common.L4_0_engines.world.simulation.engine_core
+  class_name: ProgressTracker
+  module_type: submodule
+  description: ProgressTracker 模块
+  layer: 4
+  aliases:
+  - ProgressTracker
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: fallback_strategy
+  python_path: common.L4_0_engines.world.simulation.engine_core
+  class_name: FallbackStrategy
+  module_type: submodule
+  description: FallbackStrategy 模块
+  layer: 4
+  aliases:
+  - FallbackStrategy
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: ontology_generator
+  python_path: common.L4_0_engines.world.simulation.engine_core
+  class_name: OntologyGenerator
+  module_type: submodule
+  description: OntologyGenerator 模块
+  layer: 4
+  aliases:
+  - OntologyGenerator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: re_act_reporter
+  python_path: common.L4_0_engines.world.simulation.engine_core
+  class_name: ReACTReporter
+  module_type: submodule
+  description: ReACTReporter 模块
+  layer: 4
+  aliases:
+  - ReACTReporter
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: multi_agent_sim_pipeline
+  python_path: common.L4_0_engines.world.simulation.engine_core
+  class_name: MultiAgentSimPipeline
+  module_type: submodule
+  description: MultiAgentSimPipeline 模块
+  layer: 4
+  aliases:
+  - MultiAgentSimPipeline
+  brain_region: agent
+  auto_registered: true
+  status: infra_sink
+- module_id: audio_to_rpm_converter
+  python_path: common.L4_0_engines.world.spacetime.aligner
+  class_name: AudioToRPMConverter
+  module_type: submodule
+  description: AudioToRPMConverter 模块
+  layer: 4
+  aliases:
+  - AudioToRPMConverter
+  brain_region: audio
+  auto_registered: true
+  status: pending_owner
+- module_id: chart_curve_extractor
+  python_path: common.L4_0_engines.world.spacetime.aligner
+  class_name: ChartCurveExtractor
+  module_type: submodule
+  description: ChartCurveExtractor 模块
+  layer: 4
+  aliases:
+  - ChartCurveExtractor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: space_time_aligner
+  python_path: common.L4_0_engines.world.spacetime.aligner
+  class_name: SpaceTimeAligner
+  module_type: submodule
+  description: SpaceTimeAligner 模块
+  layer: 4
+  aliases:
+  - SpaceTimeAligner
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_0_engines_world_model_config_loader
+  python_path: common.L4_0_engines.vision.config_loader
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: world_model
+  class_name: config_loader
+  layer: 4
+- module_id: common_L4_0_engines_world_model_oscillator_flow_engine
+  python_path: common.L4_0_engines.vision.oscillator_field.engine
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: world_model
+  class_name: engine
+  layer: 4
+- module_id: block_segmenter_l414
+  python_path: common.L4_0_engines.vision.color_block.segmenter
+  class_name: BlockSegmenterL414
+  module_type: submodule
+  description: BlockSegmenterL414 模块
+  layer: 4
+  aliases:
+  - BlockSegmenterL414
+  brain_region: world_model
+  auto_registered: true
+  status: pending_owner
+- module_id: oscillator_field
+  python_path: common.L4_0_engines.world.model.oscillator.attention.layer
+  class_name: OscillatorField
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=oscillator_field）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: tactile_reading
+  python_path: common.L4_0_engines.world.robotics.grip.force.controller
+  class_name: TactileReading
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=tactile_reading）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

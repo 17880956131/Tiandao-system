@@ -1,0 +1,1176 @@
+_meta:
+  shard: 099
+  key: common.L4_0_engines.vision
+  page:
+  total: 87
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04；P579 流式检测链登记, 2026-10-09）
+modules:
+- module_id: visual_spike_encoder
+  python_path: common.L4_0_engines.vision.pipeline.cognitive
+  class_name: VisualSpikeEncoderVisual
+  module_type: submodule
+  description: VisualSpikeEncoder 模块
+  layer: 4
+  aliases:
+  - VisualSpikeEncoder
+  brain_region: vision
+  auto_registered: true
+  status: pending_assembly
+- module_id: virtual_screen_renderer
+  python_path: common.L4_0_engines.vision.visual.virtual_screen.interface
+  class_name: VirtualScreenInterface
+  module_type: submodule
+  description: 虚拟屏幕接口（原archive已迁移至vision/visual/virtual_screen）。[批次四十七待接线] 与 virtual_screen_interface 同 class_path/class_name；src 无 VirtualScreenRenderer 类；静态扫描未见装配/引用精确命中，暂保留待 owner 复核，不摘除（规则 V/P750）。
+  layer: 4
+  aliases:
+  - VirtualScreenRenderer
+  - VirtualScreenInterface
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: action_dispatcher
+  python_path: common.L4_0_engines.vision.visual.virtual_screen.action_dispatcher
+  class_name: ActionDispatcherAutoglm
+  module_type: submodule
+  description: ActionDispatcher 模块
+  layer: 4
+  aliases:
+  - ActionDispatcher
+  brain_region: occipital
+  auto_registered: true
+  status: infra_sink
+- module_id: camera_source_wrapper
+  python_path: common.L4_0_engines.vision.camera.source.wrapper
+  class_name: CameraSourceWrapper
+  module_type: submodule
+  description: CameraSourceWrapper 模块
+  layer: 4
+  aliases:
+  - CameraSourceWrapper
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: discrepancy_detector
+  python_path: common.L4_0_engines.vision.cognitive.closed_loop
+  class_name: DiscrepancyDetector
+  module_type: submodule
+  description: DiscrepancyDetector 模块
+  layer: 4
+  aliases:
+  - DiscrepancyDetector
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: block_cognitive_mapper
+  python_path: common.L4_0_engines.vision.color_block.color.block.universe
+  class_name: BlockCognitiveMapper
+  module_type: submodule
+  description: BlockCognitiveMapper 模块
+  layer: 4
+  aliases:
+  - BlockCognitiveMapper
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: sparse_block_flow_computer
+  python_path: common.L4_0_engines.vision.algorithms.block.guided.optical.flow
+  class_name: SparseBlockFlowComputer
+  module_type: submodule
+  description: SparseBlockFlowComputer 模块
+  layer: 4
+  aliases:
+  - SparseBlockFlowComputer
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: tianlao_dream_bridge
+  python_path: common.L4_0_engines.vision.algorithms.isolation_layer.dream.bridge
+  class_name: TianlaoDreamBridge
+  module_type: submodule
+  description: TianlaoDreamBridge 模块
+  layer: 4
+  aliases:
+  - TianlaoDreamBridge
+  brain_region: vision
+  auto_registered: true
+  status: pending_assembly
+- module_id: cyclic_shift_matrix
+  python_path: common.L4_0_engines.vision.cyclic.shift.matrix
+  class_name: CyclicShiftMatrix
+  module_type: submodule
+  description: CyclicShiftMatrix 模块
+  layer: 4
+  aliases:
+  - CyclicShiftMatrix
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: edge_message_type
+  python_path: common.L4_0_engines.vision.edge.bootstrap
+  class_name: EdgeMessageType
+  module_type: submodule
+  description: EdgeMessageType 模块
+  layer: 4
+  aliases:
+  - EdgeMessageType
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: grid_color_dynamics
+  python_path: common.L4_0_engines.vision.grid_color.grid.color.dynamics
+  class_name: GridColorDynamics
+  module_type: submodule
+  description: GridColorDynamics 模块
+  layer: 4
+  aliases:
+  - GridColorDynamics
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: live_camera_demo
+  python_path: common.L4_0_engines.vision.live.camera.demo
+  class_name: LiveCameraDemo
+  module_type: submodule
+  description: LiveCameraDemo 模块
+  layer: 4
+  aliases:
+  - LiveCameraDemo
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: yolo_detector
+  python_path: common.L4_0_engines.vision.pipeline.detection
+  class_name: YOLODetector
+  module_type: submodule
+  description: YOLODetector 模块
+  layer: 4
+  aliases:
+  - YOLODetector
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: vision_feature_encoder
+  python_path: common.L4_0_engines.vision.pipeline.feature
+  class_name: VisionFeatureEncoder
+  module_type: submodule
+  description: VisionFeatureEncoder 模块
+  layer: 4
+  aliases:
+  - VisionFeatureEncoder
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: polygon_zone_gate
+  python_path: common.L4_0_engines.vision.polygon.zone.gate
+  class_name: PolygonZoneGate
+  module_type: submodule
+  description: PolygonZoneGate 模块
+  layer: 4
+  aliases:
+  - PolygonZoneGate
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: ancps_engine
+  python_path: common.L4_0_engines.vision.registration.ancps_engine
+  class_name: ANCPSEngine
+  module_type: submodule
+  description: ANCPSEngine 模块
+  layer: 4
+  aliases:
+  - ANCPSEngine
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: color_mapper
+  python_path: common.L4_0_engines.vision.registration.annotation_renderer
+  class_name: ColorMapper
+  module_type: submodule
+  description: ColorMapper 模块
+  layer: 4
+  aliases:
+  - ColorMapper
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: non_matching_suppressor
+  python_path: common.L4_0_engines.vision.registration.subpixel_registration
+  class_name: NonMatchingSuppressor
+  module_type: submodule
+  description: NonMatchingSuppressor 模块
+  layer: 4
+  aliases:
+  - NonMatchingSuppressor
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: screen_source_wrapper
+  python_path: common.L4_0_engines.vision.screen.source.wrapper
+  class_name: ScreenSourceWrapper
+  module_type: submodule
+  description: ScreenSourceWrapper 模块
+  layer: 4
+  aliases:
+  - ScreenSourceWrapper
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: camera_eye
+  python_path: common.L4_0_engines.vision.sources.camera_eye
+  class_name: CameraEye
+  module_type: submodule
+  description: CameraEye 模块
+  layer: 4
+  aliases:
+  - CameraEye
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: kalman_box_tracker
+  python_path: common.L4_0_engines.vision.tracking.bytetrack_wrapper
+  class_name: KalmanBoxTracker
+  module_type: submodule
+  description: KalmanBoxTracker 模块
+  layer: 4
+  aliases:
+  - KalmanBoxTracker
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: face_analyzer
+  python_path: common.L4_0_engines.vision.tracking.face_analyzer
+  class_name: FaceAnalyzer
+  module_type: submodule
+  description: FaceAnalyzer 模块
+  layer: 4
+  aliases:
+  - FaceAnalyzer
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: model_evaluator
+  python_path: common.L4_0_engines.vision.tracking.model_evaluator
+  class_name: ModelEvaluator
+  module_type: submodule
+  description: ModelEvaluator 模块
+  layer: 4
+  aliases:
+  - ModelEvaluator
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: video_source
+  python_path: common.L4_0_engines.vision.video.pipeline
+  class_name: VideoSource
+  module_type: submodule
+  description: VideoSource 模块
+  layer: 4
+  aliases:
+  - VideoSource
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: core_visual_processor
+  python_path: common.L4_0_engines.vision.visual.core_processor
+  class_name: CoreVisualProcessor
+  module_type: submodule
+  description: CoreVisualProcessor 模块
+  layer: 4
+  aliases:
+  - CoreVisualProcessor
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: numpy_fe
+  python_path: common.L4_0_engines.vision.visual.encoder_builder
+  class_name: NumpyFE
+  module_type: submodule
+  description: NumpyFE 模块
+  layer: 4
+  aliases:
+  - NumpyFE
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: gene_sequence_visualizer
+  python_path: common.L4_0_engines.vision.visualization.gene.sequence.visualizer
+  class_name: GeneSequenceVisualizerL413
+  module_type: submodule
+  description: GeneSequenceVisualizer 模块
+  layer: 4
+  aliases:
+  - GeneSequenceVisualizer
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: target_matrix_visualizer
+  python_path: common.L4_0_engines.vision.visual.genetic
+  class_name: TargetMatrixVisualizer
+  module_type: submodule
+  description: TargetMatrixVisualizer 模块
+  layer: 4
+  aliases:
+  - TargetMatrixVisualizer
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: avatar_overlay
+  python_path: common.L4_0_engines.vision.visual.hud.avatar_overlay
+  class_name: AvatarOverlay
+  module_type: submodule
+  description: AvatarOverlay 模块
+  layer: 4
+  aliases:
+  - AvatarOverlay
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: system_dashboard
+  python_path: common.L4_0_engines.vision.visual.hud.system
+  class_name: SystemDashboard
+  module_type: submodule
+  description: SystemDashboard 模块
+  layer: 4
+  aliases:
+  - SystemDashboard
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: semantic_extractor
+  python_path: common.L4_0_engines.vision.visual.pipeline
+  class_name: SemanticExtractor
+  module_type: submodule
+  description: SemanticExtractor 模块
+  layer: 4
+  aliases:
+  - SemanticExtractor
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: virtual_screen_interface
+  python_path: common.L4_0_engines.vision.visual.virtual_screen.interface
+  class_name: VirtualScreenInterface
+  module_type: submodule
+  description: VirtualScreenInterface 模块
+  layer: 4
+  aliases:
+  - VirtualScreenInterface
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: screen_capture
+  python_path: common.L4_0_engines.vision.visual.virtual_screen.screen_capture
+  class_name: ScreenCapture
+  module_type: submodule
+  description: ScreenCapture 模块
+  layer: 4
+  aliases:
+  - ScreenCapture
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: architecture_exporter
+  python_path: common.L4_0_engines.vision.visualization.architecture_exporter
+  class_name: ArchitectureExporter
+  module_type: submodule
+  description: ArchitectureExporter 模块
+  layer: 4
+  aliases:
+  - ArchitectureExporter
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: visualization_base
+  python_path: common.L4_0_engines.vision.visualization.base
+  class_name: VisualizationBase
+  module_type: submodule
+  description: VisualizationBase 模块
+  layer: 4
+  aliases:
+  - VisualizationBase
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: genetic_vis_config
+  python_path: common.L4_0_engines.vision.visualization.genetic.config
+  class_name: GeneticVisConfig
+  module_type: submodule
+  description: GeneticVisConfig 模块
+  layer: 4
+  aliases:
+  - GeneticVisConfig
+  brain_region: occipital
+  auto_registered: true
+  status: infra_sink
+- module_id: genetic_visualizer
+  python_path: common.L4_0_engines.vision.visualization.genetic.main
+  class_name: GeneticVisualizer
+  module_type: submodule
+  description: GeneticVisualizer 模块
+  layer: 4
+  aliases:
+  - GeneticVisualizer
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: segment_visualizer
+  python_path: common.L4_0_engines.vision.visualization.genetic.segment
+  class_name: SegmentVisualizer
+  module_type: submodule
+  description: SegmentVisualizer 模块
+  layer: 4
+  aliases:
+  - SegmentVisualizer
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: sequence_visualizer
+  python_path: common.L4_0_engines.vision.visualization.genetic.sequence
+  class_name: SequenceVisualizer
+  module_type: submodule
+  description: SequenceVisualizer 模块
+  layer: 4
+  aliases:
+  - SequenceVisualizer
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: lisp_parser
+  python_path: common.L4_0_engines.vision.visualization.lisp.parser
+  class_name: LISPParser
+  module_type: submodule
+  description: LISPParser 模块
+  layer: 4
+  aliases:
+  - LISPParser
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: lisp_vidualizer
+  python_path: common.L4_0_engines.vision.visualization.lisp.visualizer
+  class_name: LISPVidualizer
+  module_type: submodule
+  description: LISPVidualizer 模块
+  layer: 4
+  aliases:
+  - LISPVidualizer
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: highlight_renderer
+  python_path: common.L4_0_engines.vision.visualization.vis_highlight
+  class_name: HighlightRenderer
+  module_type: submodule
+  description: HighlightRenderer 模块
+  layer: 4
+  aliases:
+  - HighlightRenderer
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: yolo_detector_backend
+  python_path: common.L4_0_engines.vision.yolo.vision.chain
+  class_name: YOLODetectorBackend
+  module_type: submodule
+  description: YOLODetectorBackend 模块
+  layer: 4
+  aliases:
+  - YOLODetectorBackend
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: yolo_weight_manager
+  python_path: common.L4_0_engines.vision.yolo.weight.manager
+  class_name: YOLOWeightManager
+  module_type: submodule
+  description: YOLOWeightManager 模块
+  layer: 4
+  aliases:
+  - YOLOWeightManager
+  brain_region: vision
+  auto_registered: true
+  status: infra_sink
+- module_id: archive_virtual_screen
+  python_path: common.L4_0_engines.vision.visual.virtual_screen.interface
+  class_name: VirtualScreenInterface
+  module_type: submodule
+  description: 归档虚拟屏幕（已迁移至vision/visual/virtual_screen，原archive已删除）
+  layer: 4
+  aliases:
+  - ArchiveVirtualScreen
+  brain_region: desktop
+  auto_registered: true
+  status: pending_owner
+- module_id: adaptive_correction_engine
+  python_path: common.L4_0_engines.vision.cognitive.closed_loop
+  class_name: AdaptiveCorrectionEngine
+  module_type: submodule
+  description: AdaptiveCorrectionEngine 模块
+  layer: 4
+  aliases:
+  - AdaptiveCorrectionEngine
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: closed_loop_visual_learn
+  python_path: common.L4_0_engines.vision.cognitive.closed_loop
+  class_name: ClosedLoopVisualLearn
+  module_type: submodule
+  description: ClosedLoopVisualLearn 模块
+  layer: 4
+  aliases:
+  - ClosedLoopVisualLearn
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: color_block_physics
+  python_path: common.L4_0_engines.vision.color_block.color.block.universe
+  class_name: ColorBlockPhysics
+  module_type: submodule
+  description: ColorBlockPhysics 模块
+  layer: 4
+  aliases:
+  - ColorBlockPhysics
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: color_block_ddim_bridge
+  python_path: common.L4_0_engines.vision.color_block.color.block.universe
+  class_name: ColorBlockDDIMBridge
+  module_type: submodule
+  description: ColorBlockDDIMBridge 模块
+  layer: 4
+  aliases:
+  - ColorBlockDDIMBridge
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: block_video_codec
+  python_path: common.L4_0_engines.vision.color_block.color.block.universe
+  class_name: BlockVideoCodec
+  module_type: submodule
+  description: BlockVideoCodec 模块
+  layer: 4
+  aliases:
+  - BlockVideoCodec
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: color_block_universe
+  python_path: common.L4_0_engines.vision.color_block.color.block.universe
+  class_name: ColorBlockUniverse
+  module_type: submodule
+  description: ColorBlockUniverse 模块
+  layer: 4
+  aliases:
+  - ColorBlockUniverse
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: block_guided_optical_flow
+  python_path: common.L4_0_engines.vision.algorithms.block.guided.optical.flow
+  class_name: BlockGuidedOpticalFlow
+  module_type: submodule
+  description: BlockGuidedOpticalFlow 模块
+  layer: 4
+  aliases:
+  - BlockGuidedOpticalFlow
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: bootstrap_agent
+  python_path: common.L4_0_engines.vision.edge.bootstrap
+  class_name: BootstrapAgent
+  module_type: submodule
+  description: BootstrapAgent 模块
+  layer: 4
+  aliases:
+  - BootstrapAgent
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: edge_orchestrator
+  python_path: common.L4_0_engines.vision.edge.bootstrap
+  class_name: EdgeOrchestrator
+  module_type: submodule
+  description: EdgeOrchestrator 模块
+  layer: 4
+  aliases:
+  - EdgeOrchestrator
+  brain_region: vision
+  auto_registered: true
+  status: infra_sink
+- module_id: lagrangian_particle_system
+  python_path: common.L4_0_engines.vision.grid_color.grid.color.dynamics
+  class_name: LagrangianParticleSystem
+  module_type: submodule
+  description: LagrangianParticleSystem 模块
+  layer: 4
+  aliases:
+  - LagrangianParticleSystem
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: visual_spike_feature
+  python_path: common.L4_0_engines.vision.pipeline.cognitive
+  class_name: VisualSpikeFeature
+  module_type: submodule
+  description: VisualSpikeFeature 模块
+  layer: 4
+  aliases:
+  - VisualSpikeFeature
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: zone_manager
+  python_path: common.L4_0_engines.vision.polygon.zone.gate
+  class_name: ZoneManager
+  module_type: submodule
+  description: ZoneManager 模块
+  layer: 4
+  aliases:
+  - ZoneManager
+  brain_region: vision
+  auto_registered: true
+  status: infra_sink
+- module_id: box_annotator
+  python_path: common.L4_0_engines.vision.registration.annotation_renderer
+  class_name: BoxAnnotator
+  module_type: submodule
+  description: BoxAnnotator 模块
+  layer: 4
+  aliases:
+  - BoxAnnotator
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: trace_annotator
+  python_path: common.L4_0_engines.vision.registration.annotation_renderer
+  class_name: TraceAnnotator
+  module_type: submodule
+  description: TraceAnnotator 模块
+  layer: 4
+  aliases:
+  - TraceAnnotator
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: label_annotator
+  python_path: common.L4_0_engines.vision.registration.annotation_renderer
+  class_name: LabelAnnotator
+  module_type: submodule
+  description: LabelAnnotator 模块
+  layer: 4
+  aliases:
+  - LabelAnnotator
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: annotation_renderer
+  python_path: common.L4_0_engines.vision.registration.annotation_renderer
+  class_name: AnnotationRenderer
+  module_type: submodule
+  description: AnnotationRenderer 模块
+  layer: 4
+  aliases:
+  - AnnotationRenderer
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: sub_pixel_registration
+  python_path: common.L4_0_engines.vision.registration.subpixel_registration
+  class_name: SubPixelRegistration
+  module_type: submodule
+  description: SubPixelRegistration 模块
+  layer: 4
+  aliases:
+  - SubPixelRegistration
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: byte_track_wrapper
+  python_path: common.L4_0_engines.vision.tracking.bytetrack_wrapper
+  class_name: ByteTrackWrapper
+  module_type: submodule
+  description: ByteTrackWrapper 模块
+  layer: 4
+  aliases:
+  - ByteTrackWrapper
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: video_sink
+  python_path: common.L4_0_engines.vision.video.pipeline
+  class_name: VideoSink
+  module_type: submodule
+  description: VideoSink 模块
+  layer: 4
+  aliases:
+  - VideoSink
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: video_pipeline
+  python_path: common.L4_0_engines.vision.video.pipeline
+  class_name: VideoPipeline
+  module_type: submodule
+  description: VideoPipeline 模块
+  layer: 4
+  aliases:
+  - VideoPipeline
+  brain_region: vision
+  auto_registered: true
+  status: infra_sink
+- module_id: genetic_blueprint_generator
+  python_path: common.L4_0_engines.vision.visual.genetic
+  class_name: GeneticBlueprintGenerator
+  module_type: submodule
+  description: GeneticBlueprintGenerator 模块
+  layer: 4
+  aliases:
+  - GeneticBlueprintGenerator
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: wave_value_generator
+  python_path: common.L4_0_engines.vision.visual.pipeline
+  class_name: WaveValueGenerator
+  module_type: submodule
+  description: WaveValueGenerator 模块
+  layer: 4
+  aliases:
+  - WaveValueGenerator
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: spike_generator
+  python_path: common.L4_0_engines.vision.visual.pipeline
+  class_name: SpikeGenerator
+  module_type: submodule
+  description: SpikeGenerator 模块
+  layer: 4
+  aliases:
+  - SpikeGenerator
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: cognitive_matrix_integrator
+  python_path: common.L4_0_engines.vision.visual.pipeline
+  class_name: CognitiveMatrixIntegrator
+  module_type: submodule
+  description: CognitiveMatrixIntegrator 模块
+  layer: 4
+  aliases:
+  - CognitiveMatrixIntegrator
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: visual_cognitive_pipeline
+  python_path: common.L4_0_engines.vision.visual.pipeline
+  class_name: VisualCognitivePipeline
+  module_type: submodule
+  description: VisualCognitivePipeline 模块
+  layer: 4
+  aliases:
+  - VisualCognitivePipeline
+  brain_region: vision
+  auto_registered: true
+  status: infra_sink
+- module_id: virtual_screen_factory
+  python_path: common.L4_0_engines.vision.visual.virtual_screen.interface
+  class_name: VirtualScreenFactory
+  module_type: submodule
+  description: VirtualScreenFactory 模块
+  layer: 4
+  aliases:
+  - VirtualScreenFactory
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: yolo_vision_renderer
+  python_path: common.L4_0_engines.vision.yolo.vision.chain
+  class_name: YOLOVisionRenderer
+  module_type: submodule
+  description: YOLOVisionRenderer 模块
+  layer: 4
+  aliases:
+  - YOLOVisionRenderer
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: cognitive_vision_bridge
+  python_path: common.L4_0_engines.vision.yolo.vision.chain
+  class_name: CognitiveVisionBridge
+  module_type: submodule
+  description: CognitiveVisionBridge 模块
+  layer: 4
+  aliases:
+  - CognitiveVisionBridge
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: yolo_vision_chain
+  python_path: common.L4_0_engines.vision.yolo.vision.chain
+  class_name: YOLOVisionChain
+  module_type: submodule
+  description: YOLOVisionChain 模块
+  layer: 4
+  aliases:
+  - YOLOVisionChain
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L1_0_definitions_types_vision_visual_pipeline
+  python_path: common.L4_0_engines.vision.visual.pipeline
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: vision
+  class_name: SemanticExtractor
+  layer: 4
+- module_id: common_L4_0_engines_vision_core_strip_rcnn_detector_adapter
+  python_path: common.L4_0_engines.vision.algorithms.strip.rcnn.detector_adapter
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: vision
+  class_name: detector_adapter
+  layer: 4
+- module_id: common_L4_0_engines_vision_video_supervision_adapter
+  python_path: common.L4_0_engines.vision.video.supervision_adapter
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: vision
+  class_name: supervision_adapter
+  layer: 4
+- module_id: common_L5_2_services_tianlao_dream_bridge
+  python_path: common.L4_0_engines.vision.algorithms.isolation_layer.dream.bridge
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: vision
+  class_name: TianlaoDreamBridge
+  layer: 4
+- module_id: visual_spike_encoder_cognitive
+  python_path: common.L4_0_engines.vision.pipeline.cognitive
+  class_name: VisualSpikeEncoderCognitive
+  module_type: submodule
+  description: VisualSpikeEncoderCognitive 模块
+  layer: 4
+  aliases:
+  - VisualSpikeEncoderCognitive
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: vision_encoder_visual
+  python_path: common.L4_0_engines.vision.visual.encoder
+  class_name: VisionEncoderVisual
+  module_type: submodule
+  description: >-
+    [P1057 主干·active] 路线二专用视觉分支骨干。被 UnifiedMultimodalEncoder._ensure_vision_backbone
+    懒加载，前向产出 visual_features(128D) → vision_z(64D) → WholeBrainAE；P1056 已用 10 张真实
+    苹果图前向命中实证。宿主继承 BaseModule，内部 self.model 为懒加载 nn 模型；参数树挂载完整性
+    列入后续核验清单（P1057 动作清单 A3）。
+  layer: 4
+  aliases:
+  - VisionEncoderVisual
+  brain_region: vision
+  auto_registered: true
+  concept: vision_backbone
+  route: route_two_active
+  role: dedicated_vision_branch
+  status: active
+  consumers:
+  - unified_multimodal_encoder（视觉分支懒加载）
+  evidence:
+  - P1056 §六 视觉链七层活性取证（visual_features 128D → vision_z 64D）
+- module_id: gene_sequence_visualizer_genetic
+  python_path: common.L4_0_engines.vision.visual.genetic
+  class_name: GeneSequenceVisualizerGenetic
+  module_type: submodule
+  description: GeneSequenceVisualizerGenetic 模块
+  layer: 4
+  aliases:
+  - GeneSequenceVisualizerGenetic
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: action_dispatcher_l422
+  python_path: common.L4_0_engines.vision.visual.virtual_screen.action_dispatcher
+  class_name: ActionDispatcherL422
+  module_type: submodule
+  description: ActionDispatcherL422 模块
+  layer: 4
+  aliases:
+  - ActionDispatcherL422
+  brain_region: vision
+  auto_registered: true
+  status: infra_sink
+- module_id: offscreen_workspace
+  python_path: common.L4_0_engines.vision.visual.virtual_screen.offscreen_workspace
+  class_name: OffscreenWorkspace
+  module_type: submodule
+  description: 离屏工作区容器（headless 浏览器渲染+帧捕获，P729/P733）
+  layer: 4
+  aliases:
+  - OffscreenWorkspace
+  brain_region: vision
+  auto_registered: true
+  status: active
+- module_id: offscreen_workspace_hub
+  python_path: common.L4_0_engines.vision.visual.virtual_screen.offscreen_workspace
+  class_name: OffscreenWorkspaceHub
+  module_type: submodule
+  description: 离屏工作区 Hub（多实例并行+动作闭环+通道分流供给，P733）
+  layer: 4
+  aliases:
+  - OffscreenWorkspaceHub
+  brain_region: vision
+  auto_registered: true
+  status: active
+- module_id: vision_factory
+  python_path: common.L4_0_engines.vision.factory
+  class_name: VisionFactory
+  module_type: submodule
+  description: VisionFactory 模块
+  layer: 4
+  aliases:
+  - VisionFactory
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: vision_generation_mixin
+  python_path: common.L4_1_models.vision.generative.vision_generation_mixin
+  class_name: VisionGenerationMixin
+  module_type: mixin
+  description: 视觉生成Mixin - FlowMatching状态→像素生成统一管线，状态256维→潜空间64维→64x64x3像素，支持视频序列生成和自监督重建训练
+  layer: 4
+  aliases:
+  - VisionGenerationMixin
+  - vision_generation
+  brain_region: occipital
+  auto_registered: true
+  config:
+    state_dim: 256
+    vision_latent_dim: 64
+    image_size: 64
+    vision_channels: 3
+  status: active
+- module_id: vision_generative_model
+  python_path: common.L4_1_models.vision.generative.vision_generative_model
+  class_name: VisionGenerativeModel
+  module_type: model
+  description: 视觉生成主模型 - 组合4个Mixin（VisionGeneration+VisionTrainable+VideoGeneration+VideoAdvanced），统一TrainableComponent接口，统一VAE/流匹配/训练，支持图像/视频/高分辨率生成和端到端训练
+  layer: 4
+  aliases:
+  - VisionGenerativeModel
+  - vision_generative
+  brain_region: occipital
+  auto_registered: true
+  config:
+    state_dim: 256
+    vision_latent_dim: 64
+    image_size: 64
+    latent_channels: 16
+    latent_spatial_size: 8
+    flow_steps: 10
+    distill_steps: 4
+    target_resolution: 128
+    cache_enabled: true
+    audio_latent_dim: 128
+    trainable: true
+  status: active
+- module_id: isolation_dream_bridge
+  python_path: common.L4_0_engines.vision.algorithms.isolation_layer.dream.bridge
+  class_name: IsolationDreamBridge
+  module_type: submodule
+  description: IsolationDreamBridge 模块
+  layer: 4
+  aliases:
+  - IsolationDreamBridge
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: yolo_visual_encoder
+  python_path: common.L4_0_engines.vision.algorithms.yolo.visual.encoder
+  class_name: YoloLightEncoder
+  module_type: submodule
+  description: YoloLightEncoder 模块（P516 Phase 2：vision.core → vision.algorithms 改名同步）
+  layer: 4
+  aliases:
+  - YoloLightEncoder
+  - YoloNanoEncoder
+  - Focus
+  - CSPBlock
+  - DepthwiseBlock
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: streaming_detection_chain
+  python_path: common.L4_0_engines.vision.streaming.streaming_detection_chain
+  class_name: StreamingDetectionChain
+  module_type: wiring_node
+  description: "[P579] 流式检测链：YOLO 检测结果→88维检测语义向量→CVU 时序对齐进意识空间（第三方权重当数据不进训练；实时适配器消费路径）"
+  status: implemented
+  brain_region: sensory_input
+  layer: 4
+  aliases:
+  - StreamingDetectionChain
+  # [P577] invoke 契约接线（照 199_common_L4_0_engines_language.yaml 四头骨干样板）：
+  # method=process（链的主处理入口）；stage=sensory_input（信息流第 1 阶段）；
+  # output_key=streaming_detection 写回 state 供下游消费。
+  # 诚实说明：本组件为实时帧循环适配器消费，pipeline 引擎 serial_stages 托管方式不适配其
+  # 自驱/回调循环；真实消费证据由 PerceptionAdapter.get_detection_state()/链 get_state()
+  # 的 detection_count/weight_name/temporal_features_norm 提供（可复核日志/状态），
+  # 不依赖 pipeline 引擎实际 invoke 此契约。
+  invoke:
+    method: process
+    stage: sensory_input
+    output_key: streaming_detection
+- module_id: detection_semantic_encoder
+  python_path: common.L3_0_base.vision_core.continuous.detection.detection_semantic
+  class_name: DetectionSemanticEncoder
+  module_type: wiring_node
+  description: "[P579] 无状态逐帧检测语义特征化器（numpy only/零 torch，固定 88 维；时序记忆由下游时序模型提供）"
+  status: implemented
+  brain_region: sensory_input
+  layer: 3
+  aliases:
+  - DetectionSemanticEncoder
+- module_id: residual_refiner
+  python_path: common.L4_0_engines.vision.neural_renderer
+  class_name: ResidualRefiner
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=residual_refiner）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: encoded_frame
+  python_path: common.L4_0_engines.vision.color_block.codec_types
+  class_name: EncodedFrame
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=encoded_frame）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: oscillator_flow_engine
+  python_path: common.L4_0_engines.vision.oscillator_field.engine
+  class_name: OscillatorFlowEngine
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=oscillator_flow_engine）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: flow_interpolator
+  python_path: common.L4_0_engines.vision.oscillator_field.flow_interpolator
+  class_name: FlowInterpolator
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=flow_interpolator）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: oscillator_field_encoder
+  python_path: common.L4_0_engines.vision.oscillator_field.oscillator_field_encoder
+  class_name: OscillatorFieldEncoder
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=oscillator_field_encoder）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: simple_flow_predictor
+  python_path: common.L4_0_engines.vision.oscillator_field.simple_flow_predictor
+  class_name: SimpleFlowPredictor
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=simple_flow_predictor）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: zone_event
+  python_path: common.L4_0_engines.vision.polygon.zone.gate
+  class_name: ZoneEvent
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=zone_event）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: multi_camera_view
+  python_path: common.L4_0_engines.vision.sources.multi_camera_view
+  class_name: MultiCameraView
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=multi_camera_view）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: video_info
+  python_path: common.L4_0_engines.vision.video.pipeline
+  class_name: VideoInfo
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=video_info）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: detections
+  python_path: common.L4_0_engines.vision.video.supervision_adapter
+  class_name: Detections
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=detections）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: plugin_category
+  python_path: common.L4_0_engines.vision.visual.visualizer_base
+  class_name: PluginCategory
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=plugin_category）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: cognition_matrix_visualizer
+  python_path: common.L4_0_engines.vision.visual.hud.cognition
+  class_name: CognitionMatrixVisualizer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=cognition_matrix_visualizer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: visualization_error
+  python_path: common.L4_0_engines.vision.visualization.base
+  class_name: VisualizationError
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=visualization_error）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: gene_sequence_visualizer_l413
+  python_path: common.L4_0_engines.vision.visualization.gene.sequence.visualizer
+  class_name: GeneSequenceVisualizerL413
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=gene_sequence_visualizer_l413）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: architecture_renderer
+  python_path: common.L4_0_engines.vision.visualization.genetic.main
+  class_name: ArchitectureRenderer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=architecture_renderer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: matplotlib_visualizer
+  python_path: common.L4_0_engines.vision.visualization.target.matrix.visualizer.matplotlib.visualizer
+  class_name: MatplotlibVisualizer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=matplotlib_visualizer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: plotly_visualizer
+  python_path: common.L4_0_engines.vision.visualization.target.matrix.visualizer.plotly.visualizer
+  class_name: PlotlyVisualizer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=plotly_visualizer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

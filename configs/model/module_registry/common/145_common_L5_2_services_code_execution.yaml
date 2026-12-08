@@ -1,0 +1,18 @@
+_meta:
+  shard: '145'
+  key: common.L5_2_services.code_execution
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: code_execution_base
+  python_path: common.L5_2_services.code_execution.base
+  class_name: CodeExecutionBase
+  module_type: submodule
+  description: CodeExecutionBase 模块
+  layer: 5
+  aliases:
+  - CodeExecutionBase
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

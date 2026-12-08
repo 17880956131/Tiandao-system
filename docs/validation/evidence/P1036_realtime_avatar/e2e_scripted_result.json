@@ -1,0 +1,69 @@
+{
+  "input": "你好，请用一句中文介绍你自己。",
+  "think": [
+    {
+      "input": "你好，请用一句中文介绍你自己。",
+      "answer": "我是天道系统（Tiandao System）端侧全脑认知模型，由阿里云研发。",
+      "latency_ms": 1690.3
+    }
+  ],
+  "tts_wavs": [],
+  "morph_snapshots": [],
+  "non_rest_morphs": {},
+  "state_timeline": [
+    [
+      265954.504,
+      "listening"
+    ],
+    [
+      265954.504,
+      "thinking"
+    ],
+    [
+      265954.505,
+      "poll:thinking"
+    ],
+    [
+      265956.195,
+      "speaking"
+    ],
+    [
+      265956.195,
+      "poll:speaking"
+    ],
+    [
+      265956.699,
+      "listening"
+    ],
+    [
+      265956.699,
+      "poll:listening"
+    ],
+    [
+      265957.352,
+      "idle"
+    ]
+  ],
+  "errors": [],
+  "tts_available": false,
+  "final_state": "listening",
+  "echo_active_after": false,
+  "checks": {
+    "think_nonempty": true,
+    "tts_wav_produced": false,
+    "tts_wav_duration_gt_0": false,
+    "lip_non_rest_seen": false,
+    "state_back_listening": true,
+    "echo_gate_reset": true
+  },
+  "mem_after": {
+    "proc_rss_mb": 108.6,
+    "machine_pct": 59.1,
+    "used_gb": 19.96
+  },
+  "mem_before": {
+    "proc_rss_mb": 18.7,
+    "machine_pct": 59.0,
+    "used_gb": 19.9
+  }
+}

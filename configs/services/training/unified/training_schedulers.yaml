@@ -1,0 +1,73 @@
+# -*- coding: utf-8 -*-
+# [P328 2026-09-17] 训练调度器组件配置
+# 这是第一个完全配置驱动的组件样板：
+# - 不硬编码在引擎里
+# - 通过配置文件注册
+# - 引擎通过智能路由调用
+
+version: '1.0'
+description: 训练调度器组件配置（P328训练触发阈值机制）
+
+# 组件列表
+components:
+  training_trigger_scheduler:
+    # 组件基本信息
+    component_type: scheduler  # 调度器（不是可训练模型组件）
+    class_path: common.L4_0_engines.training.whole_brain.training_trigger_scheduler
+    class_name: TrainingTriggerScheduler
+
+    # 组件配置参数
+    kwargs:
+      enabled: true
+      train_interval_base: 8          # 基础训练间隔（步）
+      cooldown_after_train: 10        # 训练后冷却步数（防止死循环）
+      feedback_threshold: 10          # 积累多少条反馈才触发
+      hardware_aware_interval: true    # 是否根据硬件负载动态调节间隔
+      gpu_high_load_threshold: 0.85    # GPU使用率>85% → 加大间隔
+      gpu_low_load_threshold: 0.30     # GPU使用率<30% → 减小间隔
+
+    # 注册信息
+    enabled: true
+    description: 智能训练触发调度器 - 平时只推理积累经验，达到阈值才批量训练，省算力
+
+  dream_scheduler:
+    # 组件基本信息
+    component_type: scheduler  # 调度器（不是可训练模型组件）
+    class_path: common.L4_0_engines.training.whole_brain.dream_scheduler
+    class_name: DreamScheduler
+
+    # 组件配置参数
+    kwargs:
+      enabled: true
+      dream_interval: 50              # 每多少步做一次梦
+      min_memory_episodes: 5           # 最少积累多少记忆才做梦
+      dream_duration_steps: 5          # 一次做梦持续多少步
+      hardware_aware_interval: true      # 是否根据硬件负载动态调节间隔
+
+    # 注册信息
+    enabled: true
+    description: 做梦学习调度器 - 定期进入做梦模式巩固记忆、重放经验、RSI自进化
+
+  compression_hook:
+    # 组件基本信息
+    component_type: hook  # 钩子组件
+    class_path: common.L4_0_engines.training.whole_brain.compression_hook
+    class_name: WholeBrainCompressionHook
+
+    # 组件配置参数
+    kwargs:
+      enabled: true
+      interval_steps: 100              # 每多少步压缩一次
+      target_compression_ratio: 0.8    # 目标压缩率（保留80%精度）
+      quantization_bits: 8             # 量化位数
+
+    # 注册信息
+    enabled: true
+    description: 量化压缩钩子 - 定期对权重做量化压缩，省显存、省内存
+
+# 联动说明
+# 这些组件都是完全配置驱动的样板：
+# 1. 不硬编码在training_engine.py里
+# 2. 通过本配置文件注册
+# 3. 引擎通过配置路由（P327）调用get_component("组件名")
+# 4. 加新组件只需要加配置，不需要改引擎代码

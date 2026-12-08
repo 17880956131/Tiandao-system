@@ -1,0 +1,95 @@
+# 天道系统 - 全脑区训练/推理统一配置索引
+# 总分结构：本文件为总索引，各脑区配置在同目录子文件中
+# 每个子文件 <= 1000行，每行 <= 100字符
+_meta:
+  version: '1.0'
+  description: 全脑区训练/推理统一配置，递归加载同目录*.yaml
+  total_brain_regions: 29
+  loaded_at_runtime: true
+  architecture: tiandao_whole_brain
+  compliance:
+    max_lines_per_file: 1000
+    max_chars_per_line: 100
+    no_hardcoded_imports: true
+    config_driven_only: true
+
+# 脑区分片映射（总分结构）
+shard_map:
+  language: language.yaml
+  vision: vision.yaml
+  memory: memory.yaml
+  auditory: auditory.yaml
+  emotion: emotion.yaml
+  decision: decision.yaml
+  reasoning: reasoning.yaml
+  attention: attention.yaml
+  basal_ganglia: basal_ganglia.yaml
+  cerebellum: cerebellum.yaml
+  cognitive: cognitive.yaml
+  dream: dream.yaml
+  knowledge: knowledge.yaml
+  motor_cortex: motor_cortex.yaml
+  reinforcement_learning: reinforcement_learning.yaml
+  sensory: sensory.yaml
+  sleep: sleep.yaml
+  thalamus: thalamus.yaml
+  unified_latent_space: unified_latent_space.yaml
+  world_model: world_model.yaml
+  reward: reward.yaml
+  consciousness: consciousness.yaml
+  cognitive_matrix: cognitive_matrix.yaml
+  circuit: circuit.yaml
+  liquid: liquid.yaml
+  serotonin: serotonin.yaml
+  acetylcholine: acetylcholine.yaml
+  noradrenaline: noradrenaline.yaml
+  jepa: jepa.yaml
+
+# 全局默认配置（各脑区可覆盖）
+global_defaults:
+  device: auto  # auto/cpu/xpu/cuda
+  optimizer: adamw
+  learning_rate: 0.0001
+  weight_decay: 0.01
+  gradient_clip: 1.0
+  trainable: true
+  inference_enabled: true
+  weight_separation: true  # 模型源代码与权重数据分离
+
+# 统一注册表配置
+registry:
+  # 使用单一ComponentRegistry，同时支持类注册和实例注册
+  primary: common.L4_0_engines.infra.component_set.component_registry.ComponentRegistry
+  # 训练引擎从同一注册表发现可训练组件
+  training_engine_discovery: true
+  # 自动实例化（从类配置创建实例并注册）
+  auto_instantiate: true
+  # 延迟加载（推理时才实例化）
+  lazy_load: false
+
+# 接线编排全局配置
+wiring:
+  # 数据流方向：sensor -> perception -> cognition -> action
+  data_flow_direction: forward
+  # 多模态融合点
+  fusion_points:
+    - memory  # 视觉+听觉融合输入记忆
+    - decision  # 多模态状态输入决策
+    - reasoning  # 全脑状态输入推理
+  # 反馈回路
+  feedback_loops:
+    - language -> auditory -> language  # 说->听->学闭环
+    - vision -> memory -> vision  # 视觉记忆反馈
+    - emotion -> decision -> emotion  # 情绪决策反馈
+
+# 训练/推理统一计算图配置
+unified_compute_graph:
+  enabled: true
+  # 训练和推理使用同一计算图
+  same_graph_for_train_and_infer: true
+  # 权重热切换（训练中动态量化/压缩/稀疏/剪裁）
+  weight_hot_swap: true
+  # 自适应维度/层数扩展
+  adaptive_dim_layer_expansion: true
+  # 量化压缩循环（训练推理循环中持续量化压缩）
+  quantization_compression_loop: true

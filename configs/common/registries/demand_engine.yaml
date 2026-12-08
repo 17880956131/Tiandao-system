@@ -1,0 +1,25 @@
+# DemandEngine 配置：label→目标模板
+# 有真实检测 label 时按此生成具体目标，无检测回退 default_demands
+
+# label 衰减（过期自动清理，避免历史 label 永久残留）
+label_decay_enabled: false  # 默认关闭（回退旧行为）
+label_ttl_s: 300.0           # label 存活窗口（秒），默认5分钟
+
+default_demands:
+  - 探索周围环境
+  - 识别当前场景
+  - 学习新事物
+  - 保持警觉
+  - 理解对话意图
+
+label_templates:
+  chair: 观察当前椅子的位置与使用状态
+  person: 识别人物动作与意图
+  car: 分析车辆运动轨迹
+  dog: 观察宠物行为模式
+  cat: 观察宠物行为模式
+  bottle: 识别桌面上的容器
+  cup: 识别桌面杯子位置
+  laptop: 观察电脑屏幕内容
+  phone: 识别手机使用状态
+  book: 阅读当前可见书籍

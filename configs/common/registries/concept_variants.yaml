@@ -1,0 +1,908 @@
+# =============================================================================
+# 变体接线组合注册表 (Concept Variant Wiring Registry)
+# -----------------------------------------------------------------------------
+# 核心理念：概念变体 = 不同的接线组合
+#
+# 每个变体不仅仅是"同一个类的不同版本"，而是：
+#   - 不同的 __init__ 参数 → 不同的初始化接线
+#   - 不同的 forward 签名 → 不同的数据流接线
+#   - 不同的依赖模块 → 不同的模块组合接线
+#   - 不同的基类 → 不同的生命周期接线
+#
+# 配置层用逻辑名 + variant 标签来选择接线方式，例如：
+#   module: four_head_attention
+#   variant: optimized       ← 选择 OptimizedFourHeadAttention 接线方式
+#
+# 不指定 variant 时使用 default。
+# =============================================================================
+
+variant_families:
+
+  # ── 四头注意力接线变体族 ────────────────────────────────
+  # 4个真实实现，forward 签名差异显著，对应不同的认知接线方式
+  four_head_attention:
+    default: optimized
+    description: "四头注意力——不同变体对应不同的认知意识接线方式"
+    variants:
+      # 第1代：基础四头注意力，无认知状态接线
+      basic:
+        class_name: FourHeadAttention
+        path: common.L4_1_models.transformer.four.head.compat
+        base_class: nn.Module
+        status: deprecated
+        generation: 1
+        wiring:
+          init_params: [d_model, d_k, num_heads, dropout]
+          forward_params: [x, mask, reflection_bias]
+          requires_modules: []
+        note: "基础版，无认知意识状态接线"
+
+      # 第2代：增强版，增加反思偏置接线
+      enhanced:
+        class_name: EnhancedFourHeadAttention
+        path: common.L4_1_models.transformer.four.head.compat
+        base_class: nn.Module
+        status: deprecated
+        generation: 2
+        wiring:
+          init_params: [d_model, d_k, num_heads, dropout]
+          forward_params: [x, mask, reflection_bias]
+          requires_modules: [reflection_engine]
+        note: "增强版，增加 reflection_bias 接线"
+
+      # 第3代：优化版，BaseModule 子类，支持认知意识状态动态调节
+      optimized:
+        class_name: OptimizedFourHeadAttention
+        path: common.L4_1_models.attention.variants.fourhead
+        base_class: BaseModule
+        status: active
+        generation: 3
+        wiring:
+          init_params: [d_model, num_heads, dropout, use_intent]
+          forward_params: [x, mask, reflection_bias, consciousness_state]
+          requires_modules: [consciousness_bridge]
+        note: "优化版，支持 consciousness_state 动态调节，BaseModule 生命周期"
+
+      # 第3代实验：滑动窗口版，适合长序列
+      sliding_window:
+        class_name: SlidingWindowFourHeadAttention
+        path: common.L4_1_models.transformer.variants.sparse_attention
+        base_class: nn.Module
+        status: experimental
+        generation: 3
+        wiring:
+          init_params: [d_model, d_k, num_heads, window_size, use_global_token, dropout]
+          forward_params: [x, mask]
+          requires_modules: []
+        note: "滑动窗口版，适合长序列场景，但无认知接线"
+
+  # ── JEPA 编码器接线变体族 ──────────────────────────────
+  # 5个变体，基类不统一，是"基类形同虚设"的典型案例
+  jepa_encoder:
+    default: standard
+    description: "JEPA 编码器——不同变体对应不同的感知预测接线方式"
+    variants:
+      standard:
+        class_name: JEPAEncoder
+        path: common.L4_1_models.cognitive.jepa.world_model.jepa_encoder
+        base_class: nn.Module
+        status: active
+        generation: 1
+        wiring:
+          init_params: [visual_dim, embedding_dim, hidden_dims, dropout, use_layer_norm]
+          forward_params: [visual_input]
+          requires_modules: []
+        note: "标准 JEPA 编码器，nn.Module 基类"
+
+      lightweight:
+        class_name: LightweightJEPAEncoder
+        path: common.L4_1_models.cognitive.jepa.world_model.jepa_encoder
+        base_class: nn.Module
+        status: active
+        generation: 2
+        wiring:
+          init_params: [visual_dim, embedding_dim, use_depthwise]
+          forward_params: [visual_input]
+          requires_modules: []
+        note: "轻量版，深度可分离卷积"
+
+      multimodal:
+        class_name: MultiModalJEPAEncoder
+        path: common.L4_1_models.cognitive.jepa.world_model.jepa_encoder
+        base_class: nn.Module
+        status: experimental
+        generation: 2
+        wiring:
+          init_params: [visual_dim, audio_dim, tactile_dim, embedding_dim]
+          forward_params: [visual_input, audio_input, tactile_input]
+          requires_modules: [audio_encoder, tactile_encoder]
+        note: "多模态版，需要音频和触觉编码器接线"
+
+      perception:
+        class_name: PerceptionJEPAEncoder
+        path: common.L4_1_models.world_model.component_set.perception.jepa.encoder
+        base_class: BasePerceptionComponent
+        status: experimental
+        generation: 2
+        wiring:
+          init_params: [input_channels, state_dim]
+          forward_params: [input]
+          requires_modules: []
+        note: "感知组件版，BasePerceptionComponent 基类"
+
+  # ── SNN 后端接线变体族 ─────────────────────────────────
+  # 3个后端实现，签名不兼容
+  snn_backend:
+    default: numpy
+    description: "SNN 后端——不同变体对应不同的计算后端接线方式"
+    variants:
+      numpy:
+        class_name: NumPySNN
+        path: common.L4_1_models.snn.component_set.variants.numpy_snn
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: [layer_dims, tau, v_thresh, v_reset, dt, refractory_period]
+          forward_params: [spike_input]
+          requires_modules: []
+        note: "NumPy 后端，通用性最好"
+
+      numba:
+        class_name: NumbaAcceleratedSNN
+        path: common.L4_1_models.snn.component_set.variants.numba_snn
+        base_class: BaseModule
+        status: active
+        generation: 2
+        wiring:
+          init_params: [input_dim, hidden_dim, output_dim, tau, v_thresh, v_reset, dt, time_steps]
+          forward_params: [spike_input]
+          requires_modules: []
+        note: "Numba 加速后端，参数签名与 NumPy 版不兼容"
+
+      lifecycle:
+        class_name: LifecycleAwareSNN
+        path: common.L4_1_models.snn.component_set.variants.integrated_systems
+        base_class: NumPySNN
+        status: active
+        generation: 3
+        wiring:
+          init_params: [layer_dims, tau, v_thresh, v_reset, dt, refractory_period, enable_cellular, grid_height]
+          forward_params: [spike_input]
+          requires_modules: []
+        note: "生命周期感知版，继承 NumPySNN，增加细胞自动机"
+
+  # ── 认知系统接线变体族 ─────────────────────────────────
+  # 7个变体，全部直接继承 BaseModule，无统一中间基类
+  cognitive_system:
+    default: unified
+    description: "认知系统——不同变体对应不同的认知架构接线方式"
+    variants:
+      unified:
+        class_name: CognitiveSystem
+        path: common.L4_0_engines.cognitive.architecture.unified.separated.architecture
+        base_class: BaseModule
+        status: active
+        generation: 3
+        wiring:
+          init_params: [storage_path]
+          forward_params: [input]
+          requires_modules: []
+        note: "统一认知系统架构"
+
+      lightweight:
+        class_name: LightweightCognitiveSystem
+        path: common.L3_0_base.models_cognitive.lightweight.cognitive_system
+        base_class: BaseModule
+        status: legacy
+        generation: 1
+        wiring:
+          init_params: [config]
+          forward_params: [input]
+          requires_modules: []
+        note: "轻量版，config 字典初始化"
+
+      emergent:
+        class_name: EmergentCognitiveSystem
+        path: common.L3_0_base.models_cognitive.emergent.system
+        base_class: BaseModule
+        status: experimental
+        generation: 2
+        wiring:
+          init_params: [use_real_perception]
+          forward_params: [input]
+          requires_modules: [perception_pipeline]
+        note: "涌现认知系统，可选真实感知接线"
+
+      inertia:
+        class_name: CognitiveInertiaSystem
+        path: common.L3_0_base.models_cognitive.cognitive.inertia
+        base_class: BaseModule
+        status: active
+        generation: 2
+        wiring:
+          init_params: [default_overlay_alpha, default_decay_factor, default_confidence_threshold, default_exploration_rate]
+          forward_params: [input]
+          requires_modules: []
+        note: "认知惯性系统，参数化认知衰减"
+
+      execution:
+        class_name: CognitiveExecutionSystem
+        path: common.L3_0_base.models_cognitive.cognitive.execution_loop
+        base_class: none
+        status: legacy
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: [input]
+          requires_modules: []
+        note: "认知执行循环，无基类"
+
+      integrated:
+        class_name: IntegratedCognitiveSystem
+        path: common.L4_1_models.transformer.cognitive.world.transformer
+        base_class: BaseModule
+        status: active
+        generation: 3
+        wiring:
+          init_params: []
+          forward_params: [input]
+          requires_modules: [transformer_layers]
+        note: "集成认知系统，内部硬编码 Transformer 参数"
+
+      quantum:
+        class_name: QuantumCognitiveSystem
+        path: common.L4_1_models.quantum.cognitive.model
+        base_class: BaseModule
+        status: experimental
+        generation: 3
+        wiring:
+          init_params: [quantum_qubits, latent_dim, unified_dim]
+          forward_params: [input]
+          requires_modules: [quantum_engine]
+        note: "量子认知系统，需要量子引擎接线"
+
+  # ── 视觉编码器接线变体族 ───────────────────────────────
+  # 3个真实实现，继承3种不同基类
+  vision_encoder:
+    default: sensory
+    description: "视觉编码器——不同变体对应不同的视觉特征提取接线方式"
+    variants:
+      sensory:
+        class_name: VisionEncoderL425
+        path: common.L4_1_models.sensory.vision_encoder
+        base_class: nn.Module
+        status: active
+        generation: 3
+        wiring:
+          init_params: [model_type, device, enable_cache, cache_size, layer_config]
+          forward_params: [images]
+          requires_modules: []
+        note: "感官层视觉编码器，双继承 nn.Module+BaseModule，支持 layer_config"
+
+      engine:
+        class_name: VisionEncoderL425
+        path: common.L4_0_engines.vision.visual.encoder
+        base_class: BaseModule
+        status: active
+        generation: 2
+        wiring:
+          init_params: [model_type, device, enable_cache, cache_size]
+          forward_params: [images]
+          requires_modules: []
+        note: "引擎层视觉编码器，BaseModule 基类，无 layer_config"
+
+      world_model:
+        class_name: VisionEncoderL425
+        path: common.L4_1_models.world_model.component_set.perception.vision.encoder
+        base_class: BasePerceptionComponent
+        status: experimental
+        generation: 2
+        wiring:
+          init_params: [output_dim, config]
+          forward_params: [input]
+          requires_modules: []
+        note: "世界模型感知组件版，BasePerceptionComponent 基类"
+
+  # ── 学习系统接线变体族 ─────────────────────────────────
+  # 4个实现，只有1个正确继承 BaseLearningSystem
+  learning_system:
+    default: active
+    description: "学习系统——不同变体对应不同的学习策略接线方式"
+    variants:
+      active:
+        class_name: ActiveLearningSystem
+        path: common.L3_0_base.models_cognitive.active_learning
+        base_class: BaseModule
+        status: active
+        generation: 2
+        wiring:
+          init_params: [config]
+          forward_params: [input]
+          requires_modules: [learning_strategy]
+        note: "主动学习系统，组合 LearningStrategy"
+
+      feedback:
+        class_name: FeedbackLearningSystem
+        path: common.L4_1_models.multimodal.__init__
+        base_class: nn.Module
+        status: active
+        generation: 2
+        wiring:
+          init_params: [cognitive_dim, action_dim, lr, layer_config]
+          forward_params: [cognitive_state, action]
+          requires_modules: []
+        note: "反馈学习系统，双继承 nn.Module+BaseModule"
+
+      stdp:
+        class_name: STDPLearning
+        path: common.L4_1_models.snn.component_set.variants.learning_systems
+        base_class: BaseLearningSystem
+        status: active
+        generation: 1
+        wiring:
+          init_params: [input_size, output_size]
+          forward_params: [pre_spike, post_spike]
+          requires_modules: []
+        note: "STDP 学习规则，唯一正确继承 BaseLearningSystem"
+
+      realtime:
+        class_name: RealTimeLearningSystem
+        path: common.L4_1_models.snn.component_set.variants.learning_systems
+        base_class: none
+        status: experimental
+        generation: 3
+        wiring:
+          init_params: [input_size, output_size]
+          forward_params: [input]
+          requires_modules: [stdp_learning, meta_learning, experience_replay]
+        note: "实时学习系统，组合 STDP+元学习+经验回放"
+
+  # ── 稀疏注意力接线变体族 ───────────────────────────────
+  sparse_attention:
+    default: block
+    description: "稀疏注意力——不同变体对应不同的注意力稀疏化接线方式"
+    variants:
+      block:
+        class_name: BlockSparseAttention
+        path: common.L4_1_models.transformer.variants.sparse_attention
+        base_class: nn.Module
+        status: active
+        generation: 1
+        wiring:
+          init_params: [d_model, num_heads, block_size]
+          forward_params: [x, mask]
+          requires_modules: []
+        note: "块稀疏注意力"
+
+      hybrid:
+        class_name: HybridSparseAttention
+        path: common.L4_1_models.transformer.variants.sparse_attention
+        base_class: nn.Module
+        status: experimental
+        generation: 2
+        wiring:
+          init_params: [d_model, num_heads, sparsity_ratio]
+          forward_params: [x, mask]
+          requires_modules: []
+        note: "混合稀疏注意力"
+
+      varlen:
+        class_name: SparseVarLenAttention
+        path: common.L4_1_models.transformer.variants.sparse_attention
+        base_class: nn.Module
+        status: experimental
+        generation: 2
+        wiring:
+          init_params: [d_model, num_heads, max_length]
+          forward_params: [x, lengths, mask]
+          requires_modules: []
+        note: "变长稀疏注意力，需要 lengths 参数"
+
+  # ── SNN 编解码器接线变体族 ─────────────────────────────
+  snn_codec:
+    default: encoder
+    description: "SNN 编解码器——编码和解码是两种不同的接线方向"
+    variants:
+      encoder:
+        class_name: SNNEncoder
+        path: common.L4_1_models.snn.brain.fluid.orchestrator
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: [input_dim, hidden_dim, output_dim]
+          forward_params: [spike_input]
+          requires_modules: []
+        note: "SNN 编码器：脉冲信号 → 隐表征"
+
+      decoder:
+        class_name: SNNDecoder
+        path: common.L4_1_models.snn.brain.fluid.orchestrator
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: [input_dim, hidden_dim, output_dim]
+          forward_params: [hidden_repr]
+          requires_modules: []
+        note: "SNN 解码器：隐表征 → 脉冲信号"
+
+  # ══════════════════════════════════════════════════════════
+  #  第二批：核心训练模块变体族（从wiring_rules迁移）
+  # ══════════════════════════════════════════════════════════
+
+  # ── 多巴胺奖励 ────────────────────────────────────────
+  dopamine_reward:
+    default: standard
+    description: "多巴胺奖励系统"
+    variants:
+      standard:
+        class_name: DopamineRewardSystem
+        path: common.L4_1_models.neural.brain_core
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: []
+          requires_modules: []
+        note: "标准多巴胺奖励系统"
+
+  # ── 海马体记忆 ────────────────────────────────────────
+  hippocampus_memory:
+    default: standard
+    description: "海马体记忆巩固"
+    variants:
+      standard:
+        class_name: HippocampusConsolidator
+        path: common.L4_1_models.neural.brain_core
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: [hidden]
+          requires_modules: []
+        note: "海马体记忆巩固器"
+
+  # ── 丘脑中继 ──────────────────────────────────────────
+  thalamus_relay:
+    default: standard
+    description: "丘脑感知中继"
+    variants:
+      standard:
+        class_name: Thalamus
+        path: common.L4_1_models.neural.brain_core
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: [sensory_context, audio_context, hidden]
+          requires_modules: []
+        note: "丘脑感知中继"
+
+  # ── 基底核 ────────────────────────────────────────────
+  basal_ganglia_action:
+    default: standard
+    description: "基底核动作选择"
+    variants:
+      standard:
+        class_name: BasalGanglia
+        path: common.L4_1_models.neural.brain_core
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: [state, values]
+          requires_modules: []
+        note: "基底核动作选择"
+
+  # ── 小脑 ──────────────────────────────────────────────
+  cerebellum_refine:
+    default: standard
+    description: "小脑运动精化"
+    variants:
+      standard:
+        class_name: Cerebellum
+        path: common.L4_1_models.neural.brain_core
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: [motor_output, sensory_feedback]
+          requires_modules: []
+        note: "小脑运动精化"
+
+  # ── 运动皮层 ──────────────────────────────────────────
+  motor_cortex_plan:
+    default: standard
+    description: "运动皮层规划"
+    variants:
+      standard:
+        class_name: MotorCortex
+        path: common.L4_1_models.neural.special.motor_cortex
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: [intention]
+          requires_modules: []
+        note: "运动皮层规划"
+
+  # ── 脑液系统 ──────────────────────────────────────────
+  brain_fluid_orchestrator:
+    default: standard
+    description: "脑液编排器"
+    variants:
+      standard:
+        class_name: BrainFluidOrchestrator
+        path: common.L4_1_models.snn.brain.fluid.orchestrator
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: []
+          requires_modules: []
+        note: "脑液编排器"
+
+  # ── 工作记忆 ──────────────────────────────────────────
+  working_memory_buffer:
+    default: standard
+    description: "工作记忆缓冲区"
+    variants:
+      standard:
+        class_name: WorkingMemoryBuffer
+        path: common.L4_0_engines.cognitive.enhancements.cognitive_enhancements
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: []
+          requires_modules: []
+        note: "工作记忆缓冲区"
+
+  # ── 脉冲CNN ──────────────────────────────────────────
+  spiking_cnn_encoder:
+    default: standard
+    description: "脉冲CNN编码器"
+    variants:
+      standard:
+        class_name: SpikingCNN
+        path: common.L4_1_models.snn.architectures.spiking_cnn
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: [frame]
+          requires_modules: []
+        note: "脉冲CNN编码器"
+
+  # ── STDP学习 ─────────────────────────────────────────
+  stdp_learning_rule:
+    default: standard
+    description: "STDP学习规则"
+    variants:
+      standard:
+        class_name: STDPLearning
+        path: common.L4_1_models.snn.component_set.variants.learning_systems
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: [input_size, output_size]
+          forward_params: [pre_spike, post_spike]
+          requires_modules: []
+        note: "STDP学习规则"
+
+  # ── 通用子空间 ────────────────────────────────────────
+  universal_subspace_projector:
+    default: standard
+    description: "通用子空间投影"
+    variants:
+      standard:
+        class_name: UniversalSubspace
+        path: common.L4_1_models.neural.subspace.universal
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: [x]
+          requires_modules: []
+        note: "通用子空间投影"
+
+  # ── 场域能量 ──────────────────────────────────────────
+  field_energy_model:
+    default: standard
+    description: "场域能量模型"
+    variants:
+      standard:
+        class_name: FieldEnergyModel
+        path: common.L4_0_engines.cognitive.field_energy.field.energy.model
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: []
+          requires_modules: []
+        note: "场域能量模型"
+
+  # ── 做梦时间模型 ──────────────────────────────────────
+  dream_time:
+    default: standard
+    description: "做梦时间模型"
+    variants:
+      standard:
+        class_name: DreamTimeModel
+        path: common.L4_0_engines.cognitive.dream.time.model
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: [memory, concepts]
+          requires_modules: [hippocampus]
+        note: "做梦时间模型"
+
+  # ── 环境传感器 ────────────────────────────────────────
+  env_sensor_device:
+    default: standard
+    description: "环境传感器"
+    variants:
+      standard:
+        class_name: EnvironmentSensor
+        path: common.L4_0_engines.world.environment.sensor
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: []
+          requires_modules: []
+        note: "环境传感器"
+
+  # ── 状态指纹器 ────────────────────────────────────────
+  state_fingerprinter_hash:
+    default: standard
+    description: "自状态指纹器"
+    variants:
+      standard:
+        class_name: SelfStateFingerprinter
+        path: common.L4_1_models.cognitive.fingerprint
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: [algorithm]
+          forward_params: []
+          requires_modules: []
+        note: "自状态指纹器"
+
+  # ── 反思引擎 ──────────────────────────────────────────
+  reflection_engine_loop:
+    default: standard
+    description: "反思引擎闭环"
+    variants:
+      standard:
+        class_name: TransformerReflectionEngine
+        path: common.L4_1_models.transformer.reflection.closed.loop
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: [current_output, expected_output]
+          requires_modules: []
+        note: "反思引擎L4版本"
+
+  # ── 认知矩阵 ──────────────────────────────────────────
+  cognitive_matrix_core:
+    default: standard
+    description: "认知矩阵核心"
+    variants:
+      standard:
+        class_name: CognitiveMatrixCore
+        path: common.L4_1_models.matrix.core
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: [visual_feat, text_feat]
+          requires_modules: []
+        note: "认知矩阵核心"
+
+  # ── 网络获取器 ────────────────────────────────────────
+  web_fetcher_real:
+    default: standard
+    description: "网络获取器"
+    variants:
+      standard:
+        class_name: RealWebFetcher
+        path: common.L3_0_base.models_cognitive.web_fetcher.real
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: []
+          requires_modules: []
+        note: "网络获取器"
+
+  # ── 知识图谱 ──────────────────────────────────────────
+  knowledge_graph_integrator:
+    default: standard
+    description: "知识图谱集成器"
+    variants:
+      standard:
+        class_name: KnowledgeGraphIntegrator
+        path: common.L4_0_engines.cognitive.curiosity.environment_learner
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: []
+          requires_modules: []
+        note: "知识图谱集成器"
+
+  # ── 音频编码器 ────────────────────────────────────────
+  audio_encoder_sensory:
+    default: standard
+    description: "音频编码器"
+    variants:
+      standard:
+        class_name: AudioEncoder
+        path: common.L4_0_engines.language.multimodal.transformer
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: []
+          requires_modules: []
+        note: "音频编码器"
+
+  # ── 触觉编码器 ────────────────────────────────────────
+  touch_encoder_sensory:
+    default: standard
+    description: "触觉编码器"
+    variants:
+      standard:
+        class_name: TouchEncoder
+        path: common.L4_1_models.perception.touch.encoder
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: []
+          forward_params: []
+          requires_modules: []
+        note: "触觉编码器"
+
+  # ── 能量模型变体族（2026-08-21 概念合并专项登记）────────────────
+  # torch 版为权威（接训练图）；numpy 版仅推理评估候选，不接训练图
+  energy_model:
+    default: torch
+    description: "能量基模型——评估状态与预测合理性（杨立昆能量模型）"
+    variants:
+      torch:
+        class_name: EnergyBasedModel
+        path: common.L4_1_models.cognitive.jepa.world_model.energy_model
+        base_class: nn.Module
+        status: active
+        generation: 2
+        wiring:
+          init_params: [state_dim, action_dim, hidden_dims, temperature]
+          forward_params: [state, action, next_state]
+          requires_modules: [jepa_world_model]
+        note: "torch 版（jepa_world_model），可训练进统一训练图——权威实现"
+      numpy_inference:
+        class_name: EnergyModel
+        path: common.L4_1_models.world_model.component_set.cognitive.energy.cognitive_energy_model
+        base_class: BaseCognitiveComponent
+        status: experimental
+        generation: 1
+        wiring:
+          init_params: [state_dim, action_dim, hidden_dim, energy_type]
+          forward_params: [state, action, next_state]
+          requires_modules: []
+        note: "numpy 版（归档孤岛），无梯度无更新不能训练；仅轻量推理评估 score=exp(-energy)，不接训练图"
+
+  # ── 概念矩阵存储变体族（2026-08-21 概念合并专项登记）────────────────
+  matrix_concept_storage:
+    default: core
+    description: "概念矩阵存储——概念子网络存储/检索（认知矩阵功能域）"
+    variants:
+      core:
+        class_name: ConceptStorageCore
+        path: common.L4_1_models.neural.unified.matrix.storage.concept.storage.core
+        base_class: BaseModule
+        status: active
+        generation: 1
+        wiring:
+          init_params: [input_dim, hidden_dim, concept_dim, num_concepts]
+          forward_params: [name, data]
+          requires_modules: [cognitive_matrix_core]
+        note: "torch 版（unified_matrix 参数），可训练概念存储——权威实现（归档孤岛接线候选）"
+
+  # ── 多模态融合变体族（2026-08-21 概念合并专项登记）────────────────
+  # torch 权威在 multimodal_association 脑区；numpy 版为旧变体仅推理候选
+  multimodal_fusion:
+    default: matrix
+    description: "多模态概念图融合——跨模态对齐 + 图融合"
+    variants:
+      matrix:
+        class_name: MultimodalCognitiveMatrix
+        path: common.L4_1_models.matrix.variants.multimodal
+        base_class: BaseModule
+        status: active
+        generation: 2
+        wiring:
+          init_params: [state_dim, action_dim, num_heads, use_intent]
+          forward_params: [state, spike]
+          requires_modules: [consciousness_bridge]
+        note: "torch 权威（multimodal_association 脑区），可训练进统一训练图"
+      numpy_cross_align:
+        class_name: CrossModalAlignment
+        path: common.L4_1_models.multimodal.concept.graph.fusion.cross.modal.alignment
+        base_class: BaseModule
+        status: experimental
+        generation: 1
+        wiring:
+          init_params: [embedding_dim, alignment_method]
+          forward_params: []
+          requires_modules: []
+        note: "numpy 版（归档孤岛），非 torch 不能训练；仅推理候选"
+      numpy_graph_fusion:
+        class_name: GraphFusionLayer
+        path: common.L4_1_models.multimodal.concept.graph.fusion.graph.fusion
+        base_class: nn.Module
+        status: active
+        generation: 2
+        wiring:
+          init_params: [embedding_dim, num_layers]
+          forward_params: [x, adjacency]
+          requires_modules: []
+        note: "nn.Module 版（[2026-08-27] numpy→torch 样板改造，Parameter 化可训练进统一训练图）"
+
+  # ── 图像解码器变体族（2026-08-21 全脑生图双轨·出口B）────────────────
+  # torch 版可训练进统一训练图（模型侧自持生图）；numpy 版 deprecated
+  image_decoder:
+    default: torch
+    description: "图像解码器——场景 latent → 图像（模型侧自持生图能力）"
+    variants:
+      torch:
+        class_name: ImageDecoder
+        path: common.L4_1_models.multimodal.image_decoder
+        base_class: BaseModule
+        status: active
+        generation: 2
+        wiring:
+          init_params: [latent_dim, hidden_dim, image_size, channels]
+          forward_params: [latent]
+          requires_modules: [multimodal_cognitive_matrix]
+        note: "torch 版（可训练，进统一训练图 brain_trainable_components）——权威实现"
+      numpy:
+        class_name: LightweightImageGenerator
+        path: common.L4_1_models.matrix.variants.multimodal
+        base_class: BaseModule
+        status: deprecated
+        generation: 1
+        wiring:
+          init_params: [latent_dim, image_size]
+          forward_params: [latent_code]
+          requires_modules: []
+        note: "numpy 版（随机权重解码器，伪生图）——deprecated 保留兼容，不接训练"
+
+
+

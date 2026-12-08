@@ -1,0 +1,39 @@
+# 四层融合世界模型配置
+
+unified_world_model:
+  # 模型维度配置
+  latent_dim: 256
+  hidden_dim: 512
+  state_dim: 128
+  
+  # 物理引擎参数
+  physics:
+    gravity: 9.8
+    friction: 0.1
+  
+  # 扩散模型参数
+  diffusion:
+    n_samples: 8
+    noise_level: 0.1
+  
+  # 循环网络参数
+  recurrent:
+    dropout: 0.1
+  
+  # 训练参数
+  training:
+    learning_rate: 0.001
+    batch_size: 32
+    epochs: 100
+
+# 输入配置
+input:
+  image_size:
+    - 64
+    - 64
+  channels: 1  # 1 for grayscale, 3 for RGB
+
+# 输出配置
+output:
+  flow_visualization: true
+  prediction_visualization: true

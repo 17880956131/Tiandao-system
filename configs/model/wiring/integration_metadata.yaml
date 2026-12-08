@@ -1,0 +1,66 @@
+# 集成元数据配置 — A4-A7降解产物
+# 将各模块中的硬编码元数据下沉至配置
+# 修改此文件即可调整系统行为，无需改动 Python 源码
+
+description: "集成元数据配置 — Action分类、矛盾检测模式、Checkpoint路径、源权重"
+
+# A4: SystemRouter action分类与参数定义
+system_router:
+  categories:
+    system_status: "系统"
+    cognitive_state: "认知"
+    memory_narrative: "认知"
+    web_search: "学习"
+    learn: "学习"
+    learn_batch: "学习"
+    kg_stats: "知识"
+    kg_query: "知识"
+    embody_once: "感知"
+    embody_continuous: "感知"
+    bridge_stats: "学习"
+    desktop_run: "桌面"
+    desktop_screenshot: "桌面"
+    agent_start: "自主代理"
+    agent_status: "自主代理"
+    agent_stop: "自主代理"
+    task_start: "任务管道"
+    task_stats: "任务管道"
+    task_stop: "任务管道"
+    task_config: "任务管道"
+    control_status: "控制仲裁"
+    control_mode: "控制仲裁"
+    control_resources: "控制仲裁"
+    capabilities: "系统"
+  params:
+    web_search: {"query": "搜索关键词"}
+    learn: {"goal": "学习目标", "source": "explore/deepen/verify"}
+    learn_batch: {"goals": ["目标1", "目标2"]}
+    kg_query: {"entity": "实体名称"}
+    embody_once: {"threshold": "新物体学习阈值(0~1)"}
+    embody_continuous: {"frames": "最大帧数", "interval": "帧间隔秒"}
+
+# A5: KG验证桥接矛盾检测模式
+kg_verify_bridge:
+  contradiction_patterns:
+    - [{"entity": "苹果", "attribute": "颜色", "wrong_value": "蓝色", "correct_value": "红色/青色/黄色"}]
+    - [{"entity": "太阳", "attribute": "颜色", "wrong_value": "蓝色", "correct_value": "黄色"}]
+    - [{"entity": "火", "attribute": "属性", "wrong_value": "冷", "correct_value": "热"}]
+
+# A6: 权重注入桥接checkpoint路径
+weight_injection:
+  checkpoint_paths:
+    - "data/checkpoints/latest.pt"
+    - "data/checkpoints/best_model.pt"
+  checkpoint_pattern: "checkpoint_e*.pt"
+
+# A7: 天书融合源权重
+knowledge_fusion:
+  source_weights:
+    user_correction: 1.0
+    user_instruction: 0.95
+    tianwang: 0.70
+    data_fetcher: 0.60
+    sensor: 0.50
+    system: 0.50
+  alpha: 0.7
+  decay_rate: 0.001

@@ -1,0 +1,35 @@
+_meta:
+  shard: '147'
+  key: common.L5_2_services.concept_label
+  page:
+  total: 3
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: concept_label_base
+  python_path: common.L5_2_services.concept_label.base
+  class_name: ConceptLabelBase
+  module_type: submodule
+  description: ConceptLabelBase 模块
+  layer: 5
+  aliases:
+  - ConceptLabelBase
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L5_2_services_concept_label_bridge_learner
+  python_path: common.L5_2_services.concept_label.bridge_learner
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: bridge_learner
+  layer: 5
+- module_id: common_L5_2_services_concept_label_bridge_registry
+  python_path: _UNAVAILABLE_bridge_registry
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: unavailable
+  deprecated: true
+  brain_region: association
+  class_name: bridge_registry
+  layer: 5

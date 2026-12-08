@@ -1,0 +1,59 @@
+# ═══════════════════════════════════════════════════════════
+#  天道系统 — 推理内核配置 (reasoner.yaml)
+#
+#  双轨热替换策略 (架构书 v1.2):
+#    验证期: backend=ollama  (外部模型跑通执行链)
+#    终局:   backend=local   (自研主模型达标后热替换)
+#
+#  切换只需改 backend 一行, agent 执行链零改动。
+#  首选后端不可用时按 fallback 链降级, 最终 stub 兜底。
+#
+#  加载: tiandao.L4_0_engines.agents.reasoners.get_reasoner()
+# ═══════════════════════════════════════════════════════════
+
+reasoner:
+  # 当前后端: stub | ollama | local
+  # 默认 stub(离线安全); 验证阶段改 ollama; 主模型达标后改 local
+  # 2026-08-11: 切回 ollama — 自研 local 模型未达标(训练产物乱码/444s 极慢),
+  #              ollama(granite4.1:8b) 实测 12.8s 正常中文回复。主模型达标后再切 local。
+  # 2026-08-15: 身份锚定修复 — granite4.1 被问"你是谁"自述"我是ChatGPT/GPT-3.5"
+  #             (模型微调数据身份幻觉)；OllamaReasoner 现注入默认天道身份 system
+  #             prompt(调用方未传时)，直接问身份已纠正；追问仍有残留(模型固着)。
+  #             如实登记：对话当前由外部模型(granite4.1:8b)驱动，非自研全脑。
+  # 2026-10-09 [P525 自研回切]: 切回 local — 自研推理链机制已通（训练→checkpoint→
+  #             对话→装配→消费全闭环，P520-524 实测）；质量未达标（乱码级）但机制
+  #             真实，长训后质量随世代提升。ollama 保留在 fallback 链（自研不可用时
+  #             自动降级，不再作为首选）。如实登记：对话由自研全脑驱动，质量待长训。
+  # 2026-10-12 [手机端对话优化·用户决策]: 自研模型输出仍为随机字符（长训未到位），
+  #             手机端对话不可读。切回 ollama（qwen3.5:latest，think=false 直出回复）
+  #             驱动对话，自研全脑继续后台长训（R0011），达标后再回切 local。
+  # 2026-10-12 [llama.cpp 接活·用户裁决]: llama.cpp 传统引擎已从 infra_sink 接活为
+  #             standard_language_inference（主进程 client + worker 子进程隔离，真实中文输出已验）。
+  #             LocalModelReasoner 现优先路由到该内部引擎链（engine_router.think→llama_cpp），
+  #             不再先依赖未达标的 SelfAssemblingModel。backend 翻回 local（内部引擎为主）；
+  #             ollama 不删除，降为兜底链（内部引擎不可用时自动降级到外部 ollama）。
+  backend: "local"
+
+  # 首选不可用时的降级链(按顺序尝试) — 内部引擎 local 首选；外部 ollama 兜底；stub 最终
+  fallback: ["ollama", "stub"]
+
+  # ── 各后端参数 ──
+  ollama:
+    # 2026-08-21: model 不再硬编码——"auto" 由扫描器从 ollama 库名单按 prefer 自动分配
+    #             （原 granite4.1:8b 已删 → 404 → Agent 工具调用恒 0 的根因；配置只声明偏好）。
+    #             timeout 120：qwen3.5 深度思考型长回复/冷加载可能超 30s（urllib 会中断）。
+    # 2026-10-12 [手机端对话优化]: 指定 qwen2.5:1.5b-instruct（非思考型）——
+    #             qwen3.5 系为思考型模型，新版 ollama 把回复写入 thinking、content 为空，
+    #             OllamaReasoner 拿到空串（须重启服务使 ollama_reasoner.py 的 think:false 生效）。
+    #             非思考模型 content 直接返回，热切换立即生效；1.5B 响应快、中文可读。
+    model: "qwen2.5:1.5b-instruct"
+    prefer: ["qwen2.5"]
+    host: "http://localhost:11434"
+    timeout_s: 120
+
+  local:
+    # 主模型参数 — 通过 WeightRegistry 按 key 加载权重
+    model_key: "self_assembling_model"
+    auto_load_weights: true
+
+  stub: {}

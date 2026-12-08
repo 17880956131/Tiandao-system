@@ -1,0 +1,27 @@
+_meta:
+  shard: '021'
+  key: common.L2_0_tools.compat
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.compat
+  python_path: common.L2_0_tools.compat
+  module_type: submodule
+  description: compat 模块
+  parent_id: tiandao.L2_0_tools
+  brain_region: association
+  class_name: compat
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.compat
+  status: infra_sink
+- module_id: common_L2_0_tools_compat
+  python_path: common.L2_0_tools.compat
+  module_type: wiring_node
+  description: 重复id归并(P576 dup组D2) — 转发至 common.L2_0_tools.compat (同python_path,真源=上方submodule条目)
+  status: forward
+  forward_to: common.L2_0_tools.compat
+  brain_region: association
+  class_name: compat
+  layer: 2

@@ -1,0 +1,104 @@
+# 全脑脑区专家切片（P893）配置
+# 目的：weight_hot_switch 从"整世代装载（15GB brain_fluid 全量驻留）"升级为
+#       "按脑区专家切片按需加载"——只加载当前任务模式（task_mode）激活脑区
+#       对应的组件分片文件，未激活脑区不加载（零内存驻留）。
+#
+# 设计依据（实证）：
+#   - 世代落盘：serve_train_coordinator_orchestrator_mixin._commit_generation
+#     （P879-13/P883）逐组件分片落盘，组件名 = orchestrator.registry.state_dict()
+#     顶层键（11 个逻辑组件；>500MB 自动切 part_*.pt 集合，如 brain_fluid 33 片）
+#   - task_modes 权威源：configs/model/cognitive/assembly/dynamic_activation.yaml
+#     （9 个任务模式，每个模式 baseline/core_regions/primary/secondary/dormant 脑区）
+#   - 组件→解剖区：configs/model/module_registry/common/*.yaml 的 brain_region 字段
+#
+# 用户指令（2026-10-26）：训练/推理循环内存保护必须启用——开启按脑区子集加载，
+# 避免整世代 15GB 驻留；关闭 = 整世代装载原行为（内存爆点）。
+brain_region_experts:
+  enabled: true             # 用户指令开启：按脑区子集加载（免载 15GB brain_fluid）
+  # 世代目录根（与 serve_train_coordinator_orchestrator_mixin 的 MODEL_KEY 一致）
+  generations_root: data/weights/generations/orchestrator_unified
+  # 组件文件 → 脑区（22 脑区架构，组件名=世代 manifest.components / registry 顶层键）
+  # 依据 module_registry brain_region 字段 + WHOLE_BRAIN §5 脑区清单
+  component_region_map:
+    brain_fluid.pt: brain_fluid_orchestrator        # 脑区11 跨层总线（15GB，33 片 part_*）
+    spiking_cnn.pt: sensory_input                    # 脑区2 枕叶 V2-V5 脉冲视觉
+    spiking_rnn.pt: liquid_state_system              # 脑区10 皮层微回路液态
+    jepa_encoder.pt: encoding_cortex                 # 脑区3 视觉抽象表示（JEPA）
+    freq_decoder.pt: encoding_cortex                 # 脑区3 频率解码（感知编码）
+    concept_graph.pt: knowledge_memory_system        # 脑区16 概念图（海马-新皮层）
+    consciousness_bridge.pt: metacognition_system    # 脑区17 前额叶-丘脑回路（意识调制）
+    ssm.pt: liquid_state_system                      # 脑区10 状态空间模型（液态）
+    moe.pt: executive_control                        # 脑区8 前额叶（MoE 专家混合）
+    model.pt: language_system                        # 脑区13 自组装语言模型（四头）
+    world_model.pt: world_model_system               # 脑区6 默认模式网络（世界模型）
+  # 任务模式 → 需加载脑区子集（继承 dynamic_activation.task_modes 语义；
+  # 此处只列"权重必须驻留"的脑区——推理路径实际用到权重的脑区）
+  # 说明：baseline 常驻脑区 + primary 主脑区必须加载；secondary 按需；
+  #       dormant 明确不加载。列表留空=继承 dynamic_activation 同模式全集。
+  task_mode_regions:
+    language_generation:
+      - language_system
+      - knowledge_memory_system
+      - decision_system
+      - world_model_system
+      - metacognition_system
+    language_understanding:
+      - language_system
+      - knowledge_memory_system
+      - attention_gating
+      - world_model_system
+      - multimodal_association
+    visual_understanding:
+      - sensory_input
+      - encoding_cortex
+      - knowledge_memory_system
+      - multimodal_association
+      - decision_system
+    reasoning_planning:
+      - decision_system
+      - knowledge_memory_system
+      - world_model_system
+      - language_system
+      - metacognition_system
+    action_execution:
+      - motor_system
+      - sensory_input
+      - encoding_cortex
+      - decision_system
+      - reinforcement_system
+      - attention_gating
+    learning_training:
+      - reinforcement_system
+      - neuron_foundation
+      - liquid_state_system
+      - knowledge_memory_system
+      - decision_system
+      - metacognition_system
+      - brain_fluid_orchestrator
+    rest_default:
+      - world_model_system
+      - knowledge_memory_system
+      - metacognition_system
+      - matrix_core
+      - brain_fluid_orchestrator
+    sleep_consolidation:
+      - knowledge_memory_system
+      - matrix_core
+      - brain_fluid_orchestrator
+      - liquid_state_system
+    full_brain:
+      - sensory_input
+      - encoding_cortex
+      - attention_gating
+      - multimodal_association
+      - language_system
+      - decision_system
+      - motor_system
+      - knowledge_memory_system
+      - world_model_system
+      - metacognition_system
+      - reinforcement_system
+      - liquid_state_system
+      - brain_fluid_orchestrator
+      - matrix_processors
+      - executive_control

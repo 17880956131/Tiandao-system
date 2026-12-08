@@ -1,0 +1,18 @@
+_meta:
+  shard: '036'
+  key: common.L2_0_tools.micro_utils
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.micro_utils
+  python_path: common.L2_0_tools.micro_utils
+  module_type: submodule
+  description: micro utils 模块
+  parent_id: tiandao.L2_0_tools
+  brain_region: association
+  class_name: micro_utils
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.micro_utils
+  status: infra_sink

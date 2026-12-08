@@ -1,0 +1,59 @@
+_meta:
+  shard: '203'
+  key: common.L4_1_models.neuro
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L4_1_models_neuro_cross_modal_flow
+  python_path: common.L4_1_models.neuro.cross.modal.flow
+  module_type: wiring_node
+  description: XFM 跨模态流匹配（视觉潜在→神经潜在可逆ODE流）。P608 接线：修正 class_name(原'flow'为模块叶子名)；method=encode 单张量入口；维度对齐靠 router get_latent_dim() 修（component_io_router.py P608 分支）。
+  status: implemented
+  brain_region: world_model_system
+  class_name: XFM
+  layer: 4
+  invoke:
+    method: encode
+    stage: association
+    input_key: fused
+    output_key: xfm_neural_latent
+  default_config:
+    config: null
+- module_id: common_L4_1_models_neuro_vae
+  python_path: common.L4_1_models.neuro.vae
+  module_type: wiring_node
+  description: NeuroVAE 神经活动变分自编码器（体素fMRI→隐空间重建）。P608 接线：修正 class_name(原'vae'为模块叶子名，类解析失败)；加 default_config 翻转 declaration_only；补 invoke 契约挂 association 阶段。
+  status: implemented
+  brain_region: world_model_system
+  class_name: NeuroVAE
+  layer: 4
+  # [P608] invoke 契约（照 199 四头 / vision_shared_vae 样板）：
+  # method=forward；input_key=fused → _prepare_component_input Path0 路由融合特征，
+  # 经 _align_to_expected_dim pad/crop 到 voxel_dim(默认32768)；output_key=neuro_vae_recon 写回 state。
+  invoke:
+    method: forward
+    stage: association
+    input_key: fused
+    output_key: neuro_vae_recon
+  # default_config 仅作"非空构造配置"标记翻转 declaration_only=False；
+  # NeuroVAE.__init__(config=None) → NeuroVAEConfig() 默认配置；
+  # 注册表 dict 无法构造 dataclass NeuroVAEConfig，故 config 传 None 走默认。
+  default_config:
+    config: null
+- module_id: neuro_vae
+  python_path: common.L4_1_models.neuro.vae
+  class_name: NeuroVAE
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=neuro_vae）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: sinusoidal_time_embedding
+  python_path: common.L4_1_models.neuro.cross.modal.flow
+  class_name: SinusoidalTimeEmbedding
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=sinusoidal_time_embedding）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

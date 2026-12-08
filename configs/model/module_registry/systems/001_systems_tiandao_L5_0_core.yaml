@@ -1,0 +1,15 @@
+_meta:
+  shard: '001'
+  key: systems.tiandao.L5_0_core
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: tiandao.L5_0_core
+  python_path: systems.tiandao.L5_0_core
+  module_type: core
+  description: 核心模块包
+  brain_region: association
+  class_name: L5_0_core
+  layer: 5
+  status: infra_sink

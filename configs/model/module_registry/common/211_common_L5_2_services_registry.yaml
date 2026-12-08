@@ -1,0 +1,32 @@
+_meta:
+  shard: '211'
+  key: common.L5_2_services.registry
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L5_2_services_registry_service_registry
+  python_path: common.L5_2_services.registry.service_registry
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: service_registry
+  layer: 5
+- module_id: common_L5_2_services_registry_system_registry
+  python_path: common.L5_2_services.registry.system_registry
+  module_type: wiring_node
+  description: 跨层归并(P576 dup组D2) — 薄壳re-export,真源=common_L3_0_base_base_module_system_registry
+  status: forward
+  forward_to: common_L3_0_base_base_module_system_registry
+  brain_region: association
+  class_name: system_registry
+  layer: 5
+- module_id: runtime_service_registry
+  python_path: common.L5_2_services.registry.service_registry
+  class_name: RuntimeServiceRegistry
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=runtime_service_registry）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

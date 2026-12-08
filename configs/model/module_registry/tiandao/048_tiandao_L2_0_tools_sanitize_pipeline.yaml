@@ -1,0 +1,17 @@
+_meta:
+  shard: 048
+  key: tiandao.L2_0_tools.sanitize_pipeline
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.sanitizer.pipeline
+  python_path: common.L2_0_tools.sanitizer.pipeline
+  module_type: submodule
+  description: sanitize pipeline 模块
+  parent_id: tiandao.L2_0_tools
+  brain_region: association
+  class_name: sanitize_pipeline
+  layer: 2
+  deprecated: true
+  status: infra_sink

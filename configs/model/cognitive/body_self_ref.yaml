@@ -1,0 +1,13 @@
+# 体态自指旁路配置（P70 感知融合自指修复）
+#
+# P68 D2 缺口：体态信号已进感知通道（touch 液态向量跨体态 pairwise 0.8294 显著），
+# 但三模态拼接后经 percept_proj（随机权重 Linear）融合时体态信号被淹没，
+# 语义级 fused=0.0——模型"感受不到自己的身体状态"。
+#
+# 本旁路：sem' = sem + bypass_weight * proj(body_vec)，
+# proj 近恒等初始化（diag=1）——体态差异原样进入语义层，参数可训练。
+# L8：enabled=false / body_vec 缺失 / 异常 → 原语义不变（零回归）。
+body_self_ref:
+  enabled: true        # 总开关（false=零回归：融合语义不加旁路）
+  body_dim: 64         # 体态通道向量维（= touch 液态向量 / PERCEPT_SPIKE_DIM）
+  bypass_weight: 1.0   # 旁路残差权重（初始 1.0 原样保留体态差异）

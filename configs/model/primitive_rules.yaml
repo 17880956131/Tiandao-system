@@ -1,0 +1,812 @@
+# -*- coding: utf-8 -*-
+# primitive_rules.yaml —— 计算原语归位规则表（可核查映射标准）
+#
+# 【口径】
+#   每条规则 = 算法关键词 -> 主原语 + 变体名 + 神经证据（一句话）+ 歧义标记。
+#   规则表是数据，不是散落正则；assign_primitives.py 读取本表做词边界匹配。
+#   匹配方式：关键词作为整词/整 token 出现在组件 id 或其 yaml 块文本中（词边界，不做裸子串）。
+#   歧义规则：ambiguous_with 列出真实候选；脚本命中时 primary 归主原语，同时在 csv 标 uncertain。
+#   真歧义不拍脑袋：双候选并列，留给人工裁决。
+#
+# 【六原语 id】
+#   prediction_error    ① 预测-误差（皮层预测编码/自由能）
+#   selection_competition ② 选择-竞争（WTA/达尔文选择/稀疏/集成投票）
+#   reward_shaping      ③ 奖赏-塑形（多巴胺 RPE/TD/RL）
+#   memory_consolidation ④ 记忆-巩固（海马-皮层/回放/蒸馏）
+#   temporal_spiking    ⑤ 时序-脉冲（LIF/SNN/STDP/振荡）
+#   fusion_encoding     ⑥ 融合-编码（多模态对齐/VLA/联合表征）
+
+rules:
+  # ================= ① prediction_error 预测-误差 =================
+  - keyword: world_model
+    primitive: prediction_error
+    variant: world_model
+    evidence: "世界模型=皮层预测编码的前向生成模型（用户定义①）"
+    ambiguous_with: []
+
+  - keyword: jepa
+    primitive: prediction_error
+    variant: jepa
+    evidence: "JEPA=联合嵌入预测架构，自监督预测表征（用户定义①）"
+    ambiguous_with: []
+
+  - keyword: predict
+    primitive: prediction_error
+    variant: prediction_head
+    evidence: "预测头/预测器=生成下一状态估计，最小化预测误差（预测编码核心）"
+    ambiguous_with: []
+
+  - keyword: prediction
+    primitive: prediction_error
+    variant: prediction_head
+    evidence: "预测信号=预测编码前向投影（用户定义①）"
+    ambiguous_with: []
+
+  - keyword: kalman
+    primitive: prediction_error
+    variant: kalman_filter
+    evidence: "卡尔曼滤波=线性二次高斯的预测-更新循环，预测编码经典形式（用户定义①）"
+    ambiguous_with: []
+
+  - keyword: free_energy
+    primitive: prediction_error
+    variant: free_energy
+    evidence: "自由能原理=主动推断/预测编码的统一数学目标（Friston）"
+    ambiguous_with: []
+
+  - keyword: diffusion
+    primitive: prediction_error
+    variant: diffusion
+    evidence: "扩散模型=迭代去噪=逐步预测反向过程，生成式预测（用户定义①）"
+    ambiguous_with: []
+
+  - keyword: calibrat
+    primitive: prediction_error
+    variant: calibration
+    evidence: "校准=预测置信度与真实分布对齐（用户定义① world_model_calibration）"
+    ambiguous_with: []
+
+  - keyword: pixel
+    primitive: prediction_error
+    variant: pixel_world_model
+    evidence: "像素世界模型=在像素空间做下一帧预测（用户定义①）"
+    ambiguous_with: []
+
+  - keyword: multi_hypothesis
+    primitive: prediction_error
+    variant: multi_hypothesis
+    evidence: "多假设世界模型=皮层对感觉输入维持多解释并行预测（用户定义①）"
+    ambiguous_with: []
+
+  - keyword: hypothesis
+    primitive: prediction_error
+    variant: multi_hypothesis
+    evidence: "假设维持=预测编码的多候选解释机制（用户定义①）"
+    ambiguous_with: []
+
+  - keyword: generative
+    primitive: prediction_error
+    variant: generative
+    evidence: "生成式模型=学习数据分布并采样，即内化世界模型（预测编码生成侧）"
+    ambiguous_with: []
+
+  - keyword: denoise
+    primitive: prediction_error
+    variant: denoising
+    evidence: "去噪=从被破坏观测重建干净信号=预测误差最小化（VAE/扩散共用）"
+    ambiguous_with: []
+
+  - keyword: reconstruction
+    primitive: prediction_error
+    variant: reconstruction
+    evidence: "重构=自监督重建输入=预测编码的误差信号"
+    ambiguous_with: []
+
+  - keyword: vae
+    primitive: prediction_error
+    variant: vae
+    evidence: "VAE=变分自编码器=潜变量预测+重构误差（自由能下界）"
+    ambiguous_with: []
+
+  - keyword: autoencoder
+    primitive: prediction_error
+    variant: autoencoder
+    evidence: "自编码器=压缩-重构，最小化重构预测误差"
+    ambiguous_with: []
+
+  - keyword: auto_encoder
+    primitive: prediction_error
+    variant: autoencoder
+    evidence: "自编码器=压缩-重构，最小化重构预测误差"
+    ambiguous_with: []
+
+  - keyword: residual
+    primitive: prediction_error
+    variant: residual
+    evidence: "残差=预测与观测之差=预测编码误差信号"
+    ambiguous_with: [selection_competition]
+
+  - keyword: model_predictive
+    primitive: prediction_error
+    variant: mpc
+    evidence: "MPC=模型预测控制=内模预测+滚动优化（用户定义①）"
+    ambiguous_with: []
+
+  - keyword: planning
+    primitive: prediction_error
+    variant: planning
+    evidence: "规划=在内部世界模型上展开想象轨迹（预测编码动作侧）"
+    ambiguous_with: [reward_shaping]
+
+  - keyword: annealing
+    primitive: prediction_error
+    variant: simulated_annealing
+    evidence: "模拟退火：虽属优化器，但其温度调度=探索-利用连续收缩，同构预测编码中先验精度逐步提升；按用户口径归①"
+    ambiguous_with: []
+
+  - keyword: simulated_annealing
+    primitive: prediction_error
+    variant: simulated_annealing
+    evidence: "模拟退火：温度调度=探索-利用收缩，同构预测编码先验精度提升；按用户口径归①"
+    ambiguous_with: []
+
+  # ================= ② selection_competition 选择-竞争 =================
+  - keyword: attention
+    primitive: selection_competition
+    variant: attention
+    evidence: "注意力=WTA竞争放大相关通道、抑制无关通道（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: attend
+    primitive: selection_competition
+    variant: attention
+    evidence: "注意力=竞争选择机制"
+    ambiguous_with: []
+
+  - keyword: genetic
+    primitive: selection_competition
+    variant: genetic_algorithm
+    evidence: "遗传算法=达尔文选择/交叉/变异，用户定义②"
+    ambiguous_with: []
+
+  - keyword: evolution
+    primitive: selection_competition
+    variant: evolutionary
+    evidence: "进化=达尔文选择压下的变异筛选（用户定义②）"
+    ambiguous_with: [fusion_encoding]
+    note: "本项目 evolution 大量指系统自演化引擎，非遗传算法；命中后需人工复核语义"
+
+  - keyword: evolutionary
+    primitive: selection_competition
+    variant: evolutionary
+    evidence: "进化策略=选择压下的变异筛选（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: ant_colony
+    primitive: selection_competition
+    variant: ant_colony
+    evidence: "蚁群算法=群体智能正反馈竞争（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: particle_swarm
+    primitive: selection_competition
+    variant: pso
+    evidence: "粒子群优化=群体智能竞争与协作（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: swarm
+    primitive: selection_competition
+    variant: swarm_intelligence
+    evidence: "群体智能=个体间竞争协作涌现（用户定义②）"
+    ambiguous_with: []
+    note: "本项目 swarm_http_node/swarm_protocol 多为服务网格语义，非PSO；命中需人工复核"
+
+  - keyword: pruning
+    primitive: selection_competition
+    variant: synaptic_pruning
+    evidence: "突触修剪=弱连接被竞争淘汰（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: sparse
+    primitive: selection_competition
+    variant: sparse_coding
+    evidence: "稀疏编码=群体竞争仅少数神经元激活（用户定义②）"
+    ambiguous_with: [fusion_encoding]
+
+  - keyword: sparsity
+    primitive: selection_competition
+    variant: sparse_coding
+    evidence: "稀疏正则=WTA竞争约束"
+    ambiguous_with: []
+
+  - keyword: ensemble
+    primitive: selection_competition
+    variant: ensemble_voting
+    evidence: "集成=多模型投票/平均=群体决策竞争（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: voting
+    primitive: selection_competition
+    variant: ensemble_voting
+    evidence: "投票=集成决策竞争（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: topk
+    primitive: selection_competition
+    variant: topk_selection
+    evidence: "Top-K=硬竞争选择"
+    ambiguous_with: []
+
+  - keyword: top_k
+    primitive: selection_competition
+    variant: topk_selection
+    evidence: "Top-K=硬竞争选择"
+    ambiguous_with: []
+
+  - keyword: competitive
+    primitive: selection_competition
+    variant: wta
+    evidence: "竞争学习=WTA赢家通吃（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: winner
+    primitive: selection_competition
+    variant: wta
+    evidence: "WTA=赢家通吃竞争（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: wta
+    primitive: selection_competition
+    variant: wta
+    evidence: "WTA=赢家通吃（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: tree
+    primitive: selection_competition
+    variant: decision_tree
+    evidence: "决策树=按特征分裂做选择路由（用户定义②集成树族）"
+    ambiguous_with: []
+    note: "concept_tree/learning_tree 可能是知识结构而非决策树；命中需人工复核"
+
+  - keyword: forest
+    primitive: selection_competition
+    variant: random_forest
+    evidence: "随机森林=决策树集成投票（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: random_forest
+    primitive: selection_competition
+    variant: random_forest
+    evidence: "随机森林=树集成投票（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: bagging
+    primitive: selection_competition
+    variant: bagging
+    evidence: "Bagging=自助采样集成投票（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: boosting
+    primitive: selection_competition
+    variant: boosting
+    evidence: "Boosting=序列弱学习器竞争加权（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: adaboost
+    primitive: selection_competition
+    variant: adaboost
+    evidence: "AdaBoost=自适应加权集成（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: xgboost
+    primitive: selection_competition
+    variant: xgboost
+    evidence: "XGBoost=梯度提升树集成（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: gbdt
+    primitive: selection_competition
+    variant: gbdt
+    evidence: "GBDT=梯度提升树（用户定义②）"
+    ambiguous_with: []
+
+  - keyword: gate
+    primitive: selection_competition
+    variant: gating
+    evidence: "门控=竞争路由选择（MoE门控即WTA）"
+    ambiguous_with: []
+
+  - keyword: gating
+    primitive: selection_competition
+    variant: gating
+    evidence: "门控=竞争路由选择"
+    ambiguous_with: []
+
+  - keyword: select
+    primitive: selection_competition
+    variant: selection
+    evidence: "选择=竞争机制"
+    ambiguous_with: []
+
+  # ================= ③ reward_shaping 奖赏-塑形 =================
+  - keyword: reward
+    primitive: reward_shaping
+    variant: reward
+    evidence: "奖赏信号=多巴胺RPE核心（用户定义③）"
+    ambiguous_with: []
+
+  - keyword: dopamine
+    primitive: reward_shaping
+    variant: dopamine
+    evidence: "多巴胺=奖赏预测误差神经递质（用户定义③）"
+    ambiguous_with: []
+
+  - keyword: td_learning
+    primitive: reward_shaping
+    variant: td_learning
+    evidence: "TD学习=时序差分RPE计算（用户定义③）"
+    ambiguous_with: []
+
+  - keyword: temporal_difference
+    primitive: reward_shaping
+    variant: td_learning
+    evidence: "TD=时序差分（用户定义③）"
+    ambiguous_with: []
+
+  - keyword: ppo
+    primitive: reward_shaping
+    variant: ppo
+    evidence: "PPO=近端策略优化RL（用户定义③）"
+    ambiguous_with: []
+
+  - keyword: reinforcement
+    primitive: reward_shaping
+    variant: rl
+    evidence: "强化学习=奖赏驱动策略优化（用户定义③）"
+    ambiguous_with: []
+
+  - keyword: dqn
+    primitive: reward_shaping
+    variant: dqn
+    evidence: "DQN=深度Q学习（用户定义③）"
+    ambiguous_with: []
+
+  - keyword: q_learning
+    primitive: reward_shaping
+    variant: q_learning
+    evidence: "Q-learning=时序差分值迭代（用户定义③）"
+    ambiguous_with: []
+
+  - keyword: policy_gradient
+    primitive: reward_shaping
+    variant: policy_gradient
+    evidence: "策略梯度=奖赏加权动作选择（用户定义③）"
+    ambiguous_with: []
+
+  - keyword: advantage
+    primitive: reward_shaping
+    variant: advantage
+    evidence: "优势函数=RPE的策略梯度形式（用户定义③）"
+    ambiguous_with: []
+
+  - keyword: hierarchical_rl
+    primitive: reward_shaping
+    variant: hierarchical_rl
+    evidence: "分层RL=选项框架下的奖赏塑形（用户定义③）"
+    ambiguous_with: []
+
+  - keyword: hrl
+    primitive: reward_shaping
+    variant: hierarchical_rl
+    evidence: "分层RL（用户定义③）"
+    ambiguous_with: []
+
+  - keyword: emotion
+    primitive: reward_shaping
+    variant: emotional_modulation
+    evidence: "情感调制=奖赏/内稳态信号调节皮层增益（用户定义③）"
+    ambiguous_with: []
+
+  - keyword: emotional
+    primitive: reward_shaping
+    variant: emotional_modulation
+    evidence: "情感调制=奖赏塑形（用户定义③）"
+    ambiguous_with: []
+
+  - keyword: curiosity
+    primitive: reward_shaping
+    variant: curiosity
+    evidence: "好奇心=内在奖赏驱动探索（用户定义③）"
+    ambiguous_with: []
+
+  - keyword: intrinsic_reward
+    primitive: reward_shaping
+    variant: intrinsic_reward
+    evidence: "内在奖赏=好奇心/信息增益（用户定义③）"
+    ambiguous_with: []
+
+  - keyword: rl
+    primitive: reward_shaping
+    variant: rl
+    evidence: "强化学习（用户定义③）"
+    ambiguous_with: []
+
+  # ================= ④ memory_consolidation 记忆-巩固 =================
+  - keyword: memory
+    primitive: memory_consolidation
+    variant: generic_memory
+    evidence: "记忆系统=海马-皮层巩固（用户定义④）"
+    ambiguous_with: []
+
+  - keyword: episodic
+    primitive: memory_consolidation
+    variant: episodic_memory
+    evidence: "情景记忆=海马编码的事件回放（用户定义④）"
+    ambiguous_with: []
+
+  - keyword: hippocamp
+    primitive: memory_consolidation
+    variant: hippocampus
+    evidence: "海马体=情景记忆编码与回放（用户定义④）"
+    ambiguous_with: []
+
+  - keyword: graph_memory
+    primitive: memory_consolidation
+    variant: graph_memory
+    evidence: "图记忆=结构化知识图谱存储（用户定义④）"
+    ambiguous_with: []
+
+  - keyword: sleep
+    primitive: memory_consolidation
+    variant: sleep_replay
+    evidence: "睡眠回放=海马-皮层巩固窗口（用户定义④）"
+    ambiguous_with: []
+
+  - keyword: replay
+    primitive: memory_consolidation
+    variant: experience_replay
+    evidence: "经验回放=训练时重放记忆样本（用户定义④）"
+    ambiguous_with: []
+
+  - keyword: knowledge_transfer
+    primitive: memory_consolidation
+    variant: knowledge_transfer
+    evidence: "知识迁移=旧模型表征向新任务巩固（用户定义④）"
+    ambiguous_with: []
+
+  - keyword: distill
+    primitive: memory_consolidation
+    variant: distillation
+    evidence: "知识蒸馏=大模型表征压缩迁移到小模型（用户定义④）"
+    ambiguous_with: []
+
+  - keyword: distillation
+    primitive: memory_consolidation
+    variant: distillation
+    evidence: "蒸馏=表征迁移巩固（用户定义④）"
+    ambiguous_with: []
+
+  - keyword: recall
+    primitive: memory_consolidation
+    variant: recall
+    evidence: "回忆=记忆提取（用户定义④）"
+    ambiguous_with: []
+
+  - keyword: consolidation
+    primitive: memory_consolidation
+    variant: consolidation
+    evidence: "巩固=海马→皮层长期固化（用户定义④）"
+    ambiguous_with: []
+
+  - keyword: experience_replay
+    primitive: memory_consolidation
+    variant: experience_replay
+    evidence: "经验回放缓冲（用户定义④）"
+    ambiguous_with: []
+
+  - keyword: ltm
+    primitive: memory_consolidation
+    variant: long_term_memory
+    evidence: "长期记忆=皮层固化存储（用户定义④）"
+    ambiguous_with: []
+
+  - keyword: long_term
+    primitive: memory_consolidation
+    variant: long_term_memory
+    evidence: "长期记忆（用户定义④）"
+    ambiguous_with: []
+
+  - keyword: cache
+    primitive: memory_consolidation
+    variant: cache
+    evidence: "缓存=短期记忆缓冲"
+    ambiguous_with: []
+
+  - keyword: buffer
+    primitive: memory_consolidation
+    variant: replay_buffer
+    evidence: "缓冲池=经验回放/记忆暂存"
+    ambiguous_with: []
+
+  # ================= ⑤ temporal_spiking 时序-脉冲 =================
+  - keyword: lif
+    primitive: temporal_spiking
+    variant: lif
+    evidence: "LIF=漏性积分发放神经元（用户定义⑤）"
+    ambiguous_with: []
+
+  - keyword: snn
+    primitive: temporal_spiking
+    variant: snn
+    evidence: "脉冲神经网络（用户定义⑤）"
+    ambiguous_with: []
+
+  - keyword: stdp
+    primitive: temporal_spiking
+    variant: stdp
+    evidence: "STDP=脉冲时序依赖可塑性（用户定义⑤）"
+    ambiguous_with: []
+
+  - keyword: liquid
+    primitive: temporal_spiking
+    variant: liquid_state
+    evidence: "液态网络=神经元池动态储层计算（用户定义⑤）"
+    ambiguous_with: []
+
+  - keyword: oscillation
+    primitive: temporal_spiking
+    variant: oscillation
+    evidence: "振荡=群体节律时序编码（用户定义⑤）"
+    ambiguous_with: []
+
+  - keyword: oscillatory
+    primitive: temporal_spiking
+    variant: oscillation
+    evidence: "振荡节律（用户定义⑤）"
+    ambiguous_with: []
+
+  - keyword: spike
+    primitive: temporal_spiking
+    variant: spiking
+    evidence: "脉冲编码（用户定义⑤）"
+    ambiguous_with: []
+
+  - keyword: spiking
+    primitive: temporal_spiking
+    variant: spiking
+    evidence: "脉冲神经元（用户定义⑤）"
+    ambiguous_with: []
+
+  - keyword: pulse
+    primitive: temporal_spiking
+    variant: pulse_encoding
+    evidence: "脉冲编码（用户定义⑤）"
+    ambiguous_with: []
+
+  - keyword: neuromorphic
+    primitive: temporal_spiking
+    variant: neuromorphic
+    evidence: "神经形态硬件=脉冲时序（用户定义⑤）"
+    ambiguous_with: []
+
+  - keyword: brainwave
+    primitive: temporal_spiking
+    variant: oscillation
+    evidence: "脑波=群体振荡（用户定义⑤）"
+    ambiguous_with: []
+
+  - keyword: rhythm
+    primitive: temporal_spiking
+    variant: oscillation
+    evidence: "节律=振荡时序（用户定义⑤）"
+    ambiguous_with: []
+
+  - keyword: firing
+    primitive: temporal_spiking
+    variant: spiking
+    evidence: "发放=脉冲产生（用户定义⑤）"
+    ambiguous_with: []
+
+  - keyword: membrane
+    primitive: temporal_spiking
+    variant: lif
+    evidence: "膜电位=LIF状态变量（用户定义⑤）"
+    ambiguous_with: []
+
+  # ================= ⑥ fusion_encoding 融合-编码 =================
+  - keyword: fusion
+    primitive: fusion_encoding
+    variant: multimodal_fusion
+    evidence: "多模态融合=联合区整合不同感官流（用户定义⑥）"
+    ambiguous_with: []
+
+  - keyword: multimodal
+    primitive: fusion_encoding
+    variant: multimodal_fusion
+    evidence: "多模态联合表征（用户定义⑥）"
+    ambiguous_with: []
+
+  - keyword: cross_modal
+    primitive: fusion_encoding
+    variant: cross_modal_alignment
+    evidence: "跨模态对齐（用户定义⑥）"
+    ambiguous_with: []
+
+  - keyword: crossmodal
+    primitive: fusion_encoding
+    variant: cross_modal_alignment
+    evidence: "跨模态对齐（用户定义⑥）"
+    ambiguous_with: []
+
+  - keyword: vla
+    primitive: fusion_encoding
+    variant: vla
+    evidence: "VLA=视觉-语言-动作联合模型（用户定义⑥）"
+    ambiguous_with: []
+
+  - keyword: align
+    primitive: fusion_encoding
+    variant: alignment
+    evidence: "对齐=跨模态表征一致性（用户定义⑥）"
+    ambiguous_with: []
+
+  - keyword: alignment
+    primitive: fusion_encoding
+    variant: alignment
+    evidence: "对齐（用户定义⑥）"
+    ambiguous_with: []
+
+  - keyword: self_supervised
+    primitive: fusion_encoding
+    variant: self_supervised
+    evidence: "自监督=跨模态/掩码对比对齐（用户定义⑥）"
+    ambiguous_with: [prediction_error]
+
+  - keyword: contrastive
+    primitive: fusion_encoding
+    variant: contrastive
+    evidence: "对比学习=跨模态拉近/推远（用户定义⑥）"
+    ambiguous_with: []
+
+  - keyword: joint_embedding
+    primitive: fusion_encoding
+    variant: joint_embedding
+    evidence: "联合嵌入空间（用户定义⑥）"
+    ambiguous_with: []
+
+  - keyword: bridge
+    primitive: fusion_encoding
+    variant: modality_bridge
+    evidence: "模态桥接=跨模态信息通路（用户定义⑥）"
+    ambiguous_with: []
+
+  - keyword: encoder
+    primitive: fusion_encoding
+    variant: encoder
+    evidence: "编码器=感觉信号到联合表征的映射（用户定义⑥）"
+    ambiguous_with: [prediction_error]
+
+  - keyword: embedding
+    primitive: fusion_encoding
+    variant: embedding
+    evidence: "嵌入=联合区表征（用户定义⑥）"
+    ambiguous_with: []
+
+  # ================= 歧义/边界类（真歧义，双候选，不拍脑袋）=================
+  - keyword: pca
+    primitive: fusion_encoding
+    variant: dim_reduction
+    evidence: "PCA=线性降维，把高维感觉压到低维主成分；归⑥编码侧，但稀疏主成分也可读作②竞争"
+    ambiguous_with: [selection_competition]
+    uncertain: true
+
+  - keyword: ica
+    primitive: fusion_encoding
+    variant: dim_reduction
+    evidence: "ICA=独立成分分析=盲源分离，神经上类似皮层去相关编码；可归⑥编码或②稀疏竞争"
+    ambiguous_with: [selection_competition]
+    uncertain: true
+
+  - keyword: tsne
+    primitive: fusion_encoding
+    variant: dim_reduction
+    evidence: "t-SNE=流形降维可视化，本质是非线性结构编码；可归⑥"
+    ambiguous_with: [selection_competition]
+    uncertain: true
+
+  - keyword: umap
+    primitive: fusion_encoding
+    variant: dim_reduction
+    evidence: "UMAP=流形降维；可归⑥结构编码"
+    ambiguous_with: [selection_competition]
+    uncertain: true
+
+  - keyword: isomap
+    primitive: fusion_encoding
+    variant: dim_reduction
+    evidence: "Isomap=测地距离降维；可归⑥"
+    ambiguous_with: [selection_competition]
+    uncertain: true
+
+  - keyword: cluster
+    primitive: selection_competition
+    variant: clustering
+    evidence: "聚类=数据点竞争簇归属=无监督分组；可归②竞争分组或⑥结构编码"
+    ambiguous_with: [fusion_encoding]
+    uncertain: true
+
+  - keyword: kmeans
+    primitive: selection_competition
+    variant: clustering
+    evidence: "K-Means=点与簇中心竞争分配；可归②或⑥"
+    ambiguous_with: [fusion_encoding]
+    uncertain: true
+
+  - keyword: dbscan
+    primitive: selection_competition
+    variant: clustering
+    evidence: "DBSCAN=密度连通分组；可归②或⑥"
+    ambiguous_with: [fusion_encoding]
+    uncertain: true
+
+  - keyword: gmm
+    primitive: selection_competition
+    variant: clustering
+    evidence: "高斯混合=软分配竞争；可归②或⑥"
+    ambiguous_with: [fusion_encoding]
+    uncertain: true
+
+  - keyword: lda
+    primitive: fusion_encoding
+    variant: lda_double_sense
+    evidence: "LDA双义：线性判别分析(判别→②/⑥) vs 隐狄利克雷分配(主题→⑥)；真歧义，uncertain"
+    ambiguous_with: [selection_competition]
+    uncertain: true
+
+  - keyword: svm
+    primitive: selection_competition
+    variant: discriminative
+    evidence: "SVM=最大间隔判别，读出层竞争分类；可归②判别或⑥编码读出"
+    ambiguous_with: [fusion_encoding]
+    uncertain: true
+
+  - keyword: knn
+    primitive: selection_competition
+    variant: discriminative
+    evidence: "KNN=近邻投票判别；可归②竞争或⑥"
+    ambiguous_with: [fusion_encoding]
+    uncertain: true
+
+  - keyword: naive_bayes
+    primitive: prediction_error
+    variant: bayesian
+    evidence: "朴素贝叶斯=贝叶斯推断=预测编码的概率形式（Friston自由能）；但分类读出也可归②"
+    ambiguous_with: [selection_competition]
+    uncertain: true
+
+  - keyword: bayesian
+    primitive: prediction_error
+    variant: bayesian
+    evidence: "贝叶斯推断=自由能/预测编码数学基础（Friston）"
+    ambiguous_with: []
+    note: "贝叶斯推断是预测编码的数学形式，归①"
+
+  - keyword: mcmc
+    primitive: prediction_error
+    variant: bayesian_sampling
+    evidence: "MCMC=后验采样=贝叶斯推断的计算方法，属预测编码推断侧"
+    ambiguous_with: []
+
+  - keyword: monte
+    primitive: prediction_error
+    variant: bayesian_sampling
+    evidence: "蒙特卡洛采样=后验近似推断（用户定义①概率推断侧）"
+    ambiguous_with: []
+
+  - keyword: particle
+    primitive: selection_competition
+    variant: pso_or_lagrangian
+    evidence: "Particle双义：粒子群优化(→②PSO) vs 拉格朗日粒子(物理模拟，非算法原语)；uncertain"
+    ambiguous_with: []
+    uncertain: true
+    note: "lagrangian_particle_system 是物理模拟，不归任何神经计算原语；需人工剔除"

@@ -1,0 +1,70 @@
+# P348 配置化训练流程引擎
+# 语言理解训练流程配置
+workflow:
+  name: language_understanding
+  description: 语言理解任务的标准训练流程
+  version: "1.0"
+
+  steps:
+    - step_id: system_data_collect
+      component: workflow.steps.system_data_collector
+      enabled: true
+      params:
+        collect_hardware: true
+        collect_software: true
+        interval: 1.0
+
+    - step_id: init_check
+      component: workflow.steps.init_check
+      enabled: true
+
+    - step_id: phase_select
+      component: workflow.steps.phase_selector
+      enabled: true
+      params:
+        phases_config: "phases.yaml"
+
+    - step_id: frequency_control
+      component: workflow.steps.frequency_controller
+      enabled: true
+      params:
+        sensor_interval: 1
+        checkpoint_interval: 10
+        concept_projection_interval: 3
+        godel_interval: 5
+
+    - step_id: text_preprocess
+      component: workflow.steps.text_preprocessor
+      enabled: true
+
+    - step_id: acquire_multimodal
+      component: workflow.steps.multimodal_acquirer
+      enabled: true
+
+    - step_id: forward_core
+      component: workflow.steps.core_forward
+      enabled: true
+
+    - step_id: deep_transformer
+      component: workflow.steps.deep_transformer_forward
+      enabled: true
+      params:
+        use_loop_iteration: false
+        max_iterations: 10
+
+    - step_id: compute_loss
+      component: workflow.steps.loss_computer
+      enabled: true
+
+    - step_id: backward
+      component: workflow.steps.backward_executor
+      enabled: true
+
+    - step_id: post_processing
+      component: workflow.steps.post_processor
+      enabled: true
+      params:
+        hilbert_evolve: true
+        concept_projection: true
+        godel_decide: true
+        checkpoint_save: true

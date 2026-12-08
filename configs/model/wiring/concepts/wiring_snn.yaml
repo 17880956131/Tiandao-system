@@ -1,0 +1,583 @@
+concept: SNN脉冲神经网络
+total_files: 31
+total_classes: 42
+duplicate_pairs:
+- class: BaseLIFNeuron
+  similarity: 1.0
+  file_a: common/L3_0_base/base/snn/lif_neuron.py
+  file_b: common/L3_0_base/models_snn/base/lif/neuron.py
+  layer_a: L3
+  layer_b: L3
+- class: SNNProcessor
+  similarity: 1.0
+  file_a: common/L3_0_base/models_snn/snn_processor.py
+  file_b: common/L4_1_models/snn/processor.py
+  layer_a: L3
+  layer_b: L4
+files:
+- file: common/L1_0_definitions/config/forgetting_config.py
+  module: common.L1_0_definitions.config.forgetting_config
+  layer: L1
+  classes:
+  - name: SNNDecayParams
+    bases: []
+    method_count: 0
+    methods: []
+  imports: []
+- file: common/L2_0_tools/communication/networking/oss_connector.py
+  module: common.L2_0_tools.communication.networking.oss_connector
+  layer: L2
+  classes:
+  - name: OSSSNNActionGenerator
+    bases:
+    - ToolBase
+    method_count: 7
+    methods:
+    - __init__
+    - forward
+    - decode_action
+    - decode
+    - decode_spikes
+    - generate
+    - learn_from_feedback
+  imports:
+  - common.L2_0_tools.tools_core.tool_base
+  - common.L1_0_definitions.constants.path_constants
+- file: common/L3_0_base/base/model/interface.py
+  module: common.L3_0_base.base.model.interface
+  layer: L3
+  classes:
+  - name: ISpikingNeuralNetwork
+    bases:
+    - IModel
+    method_count: 3
+    methods:
+    - spike
+    - learn_stdp
+    - get_spike_rates
+  imports: []
+- file: common/L3_0_base/base/snn/lif_neuron.py
+  module: common.L3_0_base.base.snn.lif_neuron
+  layer: L3
+  classes:
+  - name: BaseLIFNeuron
+    bases:
+    - BaseModule
+    method_count: 6
+    methods:
+    - __init__
+    - forward
+    - reset
+    - get_membrane_potential
+    - get_spike_count
+    - membrane_potential
+  imports:
+  - common.L3_0_base
+- file: common/L3_0_base/base/snn/snn.py
+  module: common.L3_0_base.base.snn.snn
+  layer: L3
+  classes:
+  - name: BaseSpikingNeuralNetwork
+    bases:
+    - Module
+    method_count: 3
+    methods:
+    - __init__
+    - lif_step
+    - reset_state
+  imports: []
+- file: common/L3_0_base/models_neural/base/liquid/neuron.py
+  module: common.L3_0_base.models_neural.base.liquid.neuron
+  layer: L3
+  classes:
+  - name: BaseLiquidNeuron
+    bases:
+    - BaseModule
+    method_count: 7
+    methods:
+    - __init__
+    - forward
+    - get_time_constant
+    - set_time_constant
+    - get_ode_solver
+    - reset
+    - time_constant
+  imports:
+  - common.L3_0_base
+- file: common/L3_0_base/models_snn/snn_processor.py
+  module: common.L3_0_base.models_snn.snn_processor
+  layer: L3
+  classes:
+  - name: SNNProcessor
+    bases:
+    - ISpikingNeuralNetwork
+    method_count: 22
+    methods:
+    - __init__
+    - _initialize_models
+    - forward
+    - encode_to_spikes
+    - process_vision_data
+    - process_temporal_data
+    - process_generic_data
+    - process
+  imports:
+  - common.L3_0_base.base.model.interface
+- file: common/L3_0_base/models_snn/base/lif/neuron.py
+  module: common.L3_0_base.models_snn.base.lif.neuron
+  layer: L3
+  classes:
+  - name: BaseLIFNeuron
+    bases:
+    - BaseModule
+    method_count: 6
+    methods:
+    - __init__
+    - forward
+    - reset
+    - get_membrane_potential
+    - get_spike_count
+    - membrane_potential
+  imports:
+  - common.L3_0_base
+- file: common/L4_1_models/liquid/variants/horizontal.py
+  module: common.L4_1_models.liquid.variants.horizontal
+  layer: L4
+  classes:
+  - name: HorizontalLiquidNeurons
+    bases:
+    - BaseModule
+    method_count: 5
+    methods:
+    - __init__
+    - process
+    - _extract_features
+    - _reduce_dimension
+    - _activate_neurons
+  imports:
+  - common.L3_0_base
+- file: common/L4_1_models/liquid/variants/neurons.py
+  module: common.L4_1_models.liquid.variants.neurons
+  layer: L4
+  classes:
+  - name: LiquidNeuronSystem
+    bases:
+    - BaseModule
+    method_count: 3
+    methods:
+    - __init__
+    - process
+    - reset
+  imports:
+  - common.L3_0_base
+- file: common/L4_1_models/liquid/variants/vertical.py
+  module: common.L4_1_models.liquid.variants.vertical
+  layer: L4
+  classes:
+  - name: VerticalLiquidNeurons
+    bases:
+    - BaseModule
+    method_count: 4
+    methods:
+    - __init__
+    - process
+    - _extract_features
+    - _generate_prediction
+  imports:
+  - common.L3_0_base
+- file: common/L4_1_models/neural/learning/stdp.py
+  module: common.L4_1_models.neural.learning.stdp
+  layer: L4
+  classes:
+  - name: STDPLearningRule
+    bases:
+    - Module
+    method_count: 4
+    methods:
+    - __init__
+    - update_traces
+    - update_weights
+    - forward
+  - name: STDPLayer
+    bases:
+    - Module
+    method_count: 2
+    methods:
+    - __init__
+    - forward
+  - name: STDPNetwork
+    bases:
+    - Module
+    method_count: 2
+    methods:
+    - __init__
+    - forward
+  imports: []
+- file: common/L4_1_models/neural/liquid/neuron/ode.py
+  module: common.L4_1_models.neural.liquid.neuron.ode
+  layer: L4
+  classes:
+  - name: LiquidNeuronODE
+    bases:
+    - BaseModule
+    method_count: 9
+    methods:
+    - __init__
+    - step
+    - forward_sequence
+    - forward_with_implicit
+    - predict_physical_params
+    - reset
+    - state
+    - avg_tau
+  imports:
+  - common.L3_0_base
+- file: common/L4_1_models/neural/resource/based/snn.py
+  module: common.L4_1_models.neural.resource.based.snn
+  layer: L4
+  classes:
+  - name: LIFNeuron
+    bases:
+    - Module
+    method_count: 2
+    methods:
+    - __init__
+    - forward
+  - name: ResourceBasedSNN
+    bases:
+    - Module
+    method_count: 2
+    methods:
+    - __init__
+    - forward
+  imports: []
+- file: common/L4_1_models/snn/processor.py
+  module: common.L4_1_models.snn.processor
+  layer: L4
+  classes:
+  - name: SNNProcessor
+    bases:
+    - ISpikingNeuralNetwork
+    method_count: 27
+    methods:
+    - __init__
+    - _initialize_models
+    - forward
+    - encode_to_spikes
+    - process_vision_data
+    - process_temporal_data
+    - process_generic_data
+    - process
+  imports:
+  - common.L3_0_base.base.model.interface
+- file: common/L4_1_models/snn/resource.py
+  module: common.L4_1_models.snn.resource
+  layer: L4
+  classes:
+  - name: ResourceSNN
+    bases:
+    - BaseModule
+    method_count: 4
+    methods:
+    - __init__
+    - monitor_and_optimize
+    - get_resource_status
+    - reset_all
+  imports:
+  - common.L3_0_base
+- file: common/L4_1_models/snn/brain/fluid/orchestrator.py
+  module: common.L4_1_models.snn.brain.fluid.orchestrator
+  layer: L4
+  classes:
+  - name: SNNEncoder
+    bases:
+    - BaseModule
+    method_count: 3
+    methods:
+    - __init__
+    - encode
+    - reset
+  - name: SNNDecoder
+    bases:
+    - BaseModule
+    method_count: 3
+    methods:
+    - __init__
+    - decode
+    - reset
+  - name: SNNInputEncoder
+    bases:
+    - BaseModule
+    method_count: 3
+    methods:
+    - __init__
+    - encode
+    - reset
+  - name: SNNOutputDecoder
+    bases:
+    - BaseModule
+    method_count: 3
+    methods:
+    - __init__
+    - decode
+    - reset
+  imports:
+  - common.L3_0_base
+  - common.L4_1_models.snn.lif_neuron
+  - common.L4_1_models.liquid.variants.cognitive_bridge
+- file: common/L4_1_models/snn/component_set/variants/integrated_systems.py
+  module: common.L4_1_models.snn.component_set.variants.integrated_systems
+  layer: L4
+  classes:
+  - name: LifecycleAwareSNN
+    bases:
+    - NumPySNN
+    method_count: 3
+    methods:
+    - __init__
+    - forward_with_cellular
+    - get_system_statistics
+  imports:
+  - common.L3_0_base
+- file: common/L4_1_models/snn/component_set/variants/learning_systems.py
+  module: common.L4_1_models.snn.component_set.variants.learning_systems
+  layer: L4
+  classes:
+  - name: STDPLearning
+    bases:
+    - BaseLearningSystem
+    method_count: 12
+    methods:
+    - __init__
+    - _learn
+    - _predict
+    - stdp_update
+    - hebbian_update
+    - learn_from_experience
+    - replay_learning
+    - get_stats
+  imports:
+  - common.L3_0_base
+- file: common/L4_1_models/snn/component_set/variants/lif_neurons.py
+  module: common.L4_1_models.snn.component_set.variants.lif_neurons
+  layer: L4
+  classes:
+  - name: LIFNeuronArray
+    bases:
+    - Module
+    method_count: 4
+    methods:
+    - __init__
+    - forward
+    - reset_state
+    - extra_repr
+  - name: AdaptiveLIFNeuron
+    bases:
+    - Module
+    method_count: 5
+    methods:
+    - __init__
+    - forward
+    - _adapt_threshold
+    - reset_state
+    - extra_repr
+  - name: LIFNeuron
+    bases:
+    - Module
+    method_count: 4
+    methods:
+    - __init__
+    - forward
+    - reset_state
+    - extra_repr
+  imports: []
+- file: common/L4_1_models/snn/component_set/variants/npu_vla.py
+  module: common.L4_1_models.snn.component_set.variants.npu_vla
+  layer: L4
+  classes:
+  - name: NPUSNNWrapper
+    bases:
+    - BaseModule
+    method_count: 4
+    methods:
+    - __init__
+    - _compile_to_npu
+    - forward
+    - get_available_devices
+  imports:
+  - common.L3_0_base
+- file: common/L4_1_models/snn/component_set/variants/numba_snn.py
+  module: common.L4_1_models.snn.component_set.variants.numba_snn
+  layer: L4
+  classes:
+  - name: NumbaAcceleratedSNN
+    bases:
+    - BaseModule
+    method_count: 3
+    methods:
+    - __init__
+    - forward
+    - reset
+  imports:
+  - common.L3_0_base
+- file: common/L4_1_models/snn/component_set/variants/numpy_snn.py
+  module: common.L4_1_models.snn.component_set.variants.numpy_snn
+  layer: L4
+  classes:
+  - name: NumPyLIFNeuron
+    bases:
+    - BaseModule
+    method_count: 3
+    methods:
+    - __init__
+    - step
+    - reset
+  - name: NumPySNN
+    bases:
+    - BaseModule
+    method_count: 3
+    methods:
+    - __init__
+    - forward
+    - reset
+  - name: NumPyTemporalFusionSNN
+    bases:
+    - BaseModule
+    method_count: 3
+    methods:
+    - __init__
+    - forward
+    - reset
+  imports:
+  - common.L3_0_base
+- file: common/L4_1_models/snn/learning/trainer.py
+  module: common.L4_1_models.snn.learning.trainer
+  layer: L4
+  classes:
+  - name: SNNTrainer
+    bases: []
+    method_count: 13
+    methods:
+    - __init__
+    - _get_output_size
+    - _forward_with_classifier
+    - train_epoch
+    - evaluate
+    - train
+    - get_trainable_params
+    - state_dict
+  imports:
+  - common.L2_0_tools.training.config_loader
+- file: common/L4_1_models/snn/spike/processing.py
+  module: common.L4_1_models.snn.spike.processing
+  layer: L4
+  classes:
+  - name: STDP
+    bases:
+    - BaseModule
+    method_count: 2
+    methods:
+    - __init__
+    - update
+  imports:
+  - common.L3_0_base
+- file: common/L4_1_models/snn/spiking/neural/network.py
+  module: common.L4_1_models.snn.spiking.neural.network
+  layer: L4
+  classes:
+  - name: SpikingNeuralNetwork
+    bases:
+    - Module
+    method_count: 5
+    methods:
+    - __init__
+    - reset_state
+    - forward
+    - simulate
+    - rate_coding
+  imports: []
+- file: systems/tiandao/L4_0_engines/hardware/snn/action/generator.py
+  module: systems.tiandao.L4_0_engines.hardware.snn.action.generator
+  layer: L4
+  classes:
+  - name: SNNActionGenerator
+    bases:
+    - BaseModule
+    method_count: 11
+    methods:
+    - __init__
+    - forward
+    - decode_action
+    - get_action_command
+    - process
+    - _resize_features
+    - _record_action
+    - get_action_statistics
+  imports:
+  - common.L3_0_base
+  - common.L4_1_models.snn
+- file: systems/tiandao/L4_0_engines/pipelines/infra/adapters.py
+  module: systems.tiandao.L4_0_engines.pipelines.infra.adapters
+  layer: L4
+  classes:
+  - name: SNNActionGeneratorAdapter
+    bases:
+    - BaseModule
+    method_count: 5
+    methods:
+    - __init__
+    - decode_action
+    - decode
+    - decode_spikes
+    - generate
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L4_0_engines/research/liquid/neuron.py
+  module: systems.tiandao.L4_0_engines.research.liquid.neuron
+  layer: L4
+  classes:
+  - name: LiquidTimeConstantNeuron
+    bases:
+    - BaseModule
+    method_count: 4
+    methods:
+    - __init__
+    - step
+    - forward_sequence
+    - reset
+  - name: LiquidNeuronPopulation
+    bases:
+    - BaseModule
+    method_count: 2
+    methods:
+    - __init__
+    - step
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L4_1_models/base/model_interface.py
+  module: systems.tiandao.L4_1_models.base.model_interface
+  layer: L4
+  classes:
+  - name: ISpikingNeuralNetwork
+    bases:
+    - IModel
+    method_count: 0
+    methods: []
+  imports: []
+- file: systems/tiandao/L4_1_models/cognitive/koopman/snn_readout.py
+  module: systems.tiandao.L4_1_models.cognitive.koopman.snn_readout
+  layer: L4
+  classes:
+  - name: KoopmanSNNReadout
+    bases:
+    - BaseModule
+    method_count: 6
+    methods:
+    - __init__
+    - extract_spike_features
+    - lift
+    - decode
+    - learn
+    - batch_dmd
+  imports:
+  - common.L3_0_base

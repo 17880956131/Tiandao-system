@@ -1,0 +1,17 @@
+_meta:
+  shard: 018
+  key: tiandao.L2_0_tools.agent_tool_registry
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.agent.tool.registry
+  python_path: common.L2_0_tools.agent.tool.registry
+  module_type: submodule
+  description: agent tool registry 模块
+  parent_id: tiandao.L2_0_tools
+  brain_region: association
+  class_name: agent_tool_registry
+  layer: 2
+  deprecated: true
+  status: infra_sink

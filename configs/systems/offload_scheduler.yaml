@@ -1,0 +1,82 @@
+# [P777] 核显磁盘 Offload 调度器配置（系统级第一层：内存资源管理）
+# 背景：UMA 统一内存架构下无独立显存二级空间，唯一真二级存储=NVMe 磁盘。
+# 职责：水位联动 → 主动换出冷组件权重（int8 落盘）→ 按需换入（反量化 float32）。
+# 挂载点：src/common/L5_2_services/orchestrators/system_orchestrator.py run_forever
+#         P484-3 水位块（每 50 tick，avail < 阈值时 empty_cache 之前）。
+#
+# ── 分片元数据格式（固定约定，运行值动态写盘）──
+# 落盘布局（复用 P748 WeightSharder nshard 格式，shard.py:52 HEADER_FMT="<4sIHHQ"）：
+#   data/offload/{component_id}/chunk_{idx:04d}.nshard   ← 权重分片（int8 q1 条目）
+#   data/offload/{component_id}/manifest.json            ← WeightSharder 原生分片索引
+#   data/offload/{component_id}.meta.json                ← 调度器侧车元数据：
+#       {component_id, brain_region, layer_range, total_param_bytes,
+#        quant: "q1:int8", shard_count, swapped_out_tick, last_access_tick,
+#        swap_in_count, status: offloaded|resident}
+# 已有分片不重复落盘：swap_out 前检测 manifest.json 存在 → 直接 unload 复用旧片。
+offload_scheduler:
+  enabled: true             # [P777] 运行期验证窗口开启（2026-10-18 09:0x，MainAgent）——静态验证/模拟 17 PASS 后手动开
+  tick_every_ticks: 50      # 对齐 P484-3 run_forever %50 水位块（1 tick=1s）
+  watermark_gb: 8.0         # 系统可用内存 < 此值 → 主动换出冷组件；口径=为 OS+其他软件预留
+                            #   （总量31.4GB×~25%：OS ~5GB + 其他软件 2-3GB + 安全余量；
+                            #    原 2.5GB 只保"本系统不OOM"、挤压其他软件流畅性，2026-10-18 MainAgent 修正）
+  swap_out_dir: "data/offload"   # 换出根目录（path_canon 规范化，已确认无同名占用）
+  max_chunk_mb: 256         # 单片大小（WeightSharder max_chunk_mb；P777 目标 100-500MB）
+  quantize: true            # int8 量化落盘（P748 q1 格式；仅低频推理组件走）
+  prefetch_depth: 1         # 预取队列深度（双缓冲：当前片算完→下一片预取；第一档 1）
+  hot_threshold_calls: 10   # 判热：窗口内 tick 调用次数 ≥ 此值 → 常驻不换出
+  max_swap_out_per_tick: 1  # 每水位 tick 最多换出组件数（防阻塞认知环 1s tick）
+  trainable_components_config: "trainable_components"  # 训练组件名单来源（P777 训练模式分级：
+                            #   训练组件并入永久 pinned 不换出；非训练组件训练期照常可换出）
+  trigger_on_run_end: true  # [P857] 训练 run 结束主动 drain_cold 换出冷组件（不等水位）
+  # [P1038-28] 冷层跨重启恢复：启动期扫描 swap_out_dir，回读侧车 meta 与分片索引
+  #   重建换出态登记（source="disk"）；false=纯进程内，重启后不扫描、不恢复。
+  #   孤儿/损坏条目只登记到对账报告，禁止删除任何磁盘文件（规则 X）。
+  recover_on_startup: true
+  pinned_components:        # pinned 白名单（配置化 P363）：训练中/活依赖/硬持有引擎级组件
+    # - language_core
+    # - consciousness_sync_engine
+    # - gwt_awakening_engine
+  # ── 自动 pinned 规则（代码内硬规则，不需配置）──
+  # 1. WeightHotSwitcher.is_training_mode()=True → 训练组件（trainable_names 名单）永久 pinned
+  #    不换出；非训练组件训练期照常 LRU/频率判热可换出（P777 训练模式分级；
+  #    trainable_names 名单加载失败时回退全局 skip 保守兜底）
+  # 2. registry.create_instance 需活依赖（required positional）的组件（component_registry.py:244）
+  # 3. 非 nn.Module 实例（无 named_parameters，无法安全 detach 抽取）
+  # 4. 已在 offload 态的组件（幂等跳过）
+  # 5. [P857] trigger_on_run_end: 训练 run 结束（is_training_mode True→False）时
+  #    主动 drain_cold 换出冷组件，不等水位 8GB；false=回退纯水位触发
+
+  # ── [P777 第十四章] HTTP 管理接口（配置化启用 P363）──
+  http_api:
+    enabled: true             # false → dashboard_offload.py import 时不注册任何路由（404）
+    prefix: "/api/offload"    # 路由前缀：{prefix}/swap_out/<c> {prefix}/swap_in/<c> {prefix}/status
+
+  # ── [P792] 硬件自适应四档（显式顶层字段优先；本档仅作"未显式配置时"默认）──
+  # 检测：_detect_offload_tier()（存储 8MB 小文件测速 / torch.cuda VRAM / psutil 总内存）
+  # 规则：顶层显式字段（上方 watermark_gb=8.0 等）> 档默认；uma_nvme 档须与 P777 基线一致=零回归。
+  hardware_tiers:
+    tier_default:
+      watermark_gb: 2.5
+      max_chunk_mb: 256
+      quantize: true
+      max_swap_out_per_tick: 1
+    uma_nvme:                   # 本机现状（Arc 130T UMA + NVMe）——与 P777 基线一致
+      watermark_gb: 8.0
+      max_chunk_mb: 256
+      quantize: true
+      max_swap_out_per_tick: 1
+    dgpu:                       # 独立 VRAM≥4GB：L1 VRAM→RAM 迁移优先，磁盘兜底保守
+      watermark_gb: 6.0
+      max_chunk_mb: 512
+      quantize: false
+      max_swap_out_per_tick: 1
+    hdd:                        # 落盘 IO<150MB/s：高水位/保守，避免拖垮 IO
+      watermark_gb: 4.0
+      max_chunk_mb: 128
+      quantize: true
+      max_swap_out_per_tick: 1
+    low_memory:                 # 总内存<16GB：低水位 + 强制量化
+      watermark_gb: 1.5
+      max_chunk_mb: 128
+      quantize: true
+      max_swap_out_per_tick: 2

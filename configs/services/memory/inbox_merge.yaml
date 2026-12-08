@@ -1,0 +1,19 @@
+# [P743] inbox 归并配置（P740 设计三·4——第二层 P372：系统↔模型级数据处理服务）
+# enabled：默认 false（零回归）→ 五场景实证通过后启用 true（P743 实证 2026-10-16）
+enabled: true
+# 触发：P734 AutonomousTrigger SCHEDULED_TASKS auto_inbox_merge（interval_h 小时）
+merge_interval_h: 24
+# 去重：语义相似度阈值（复用 P735 encode_semantic_hidden——cosine 相似度）
+dedup_semantic_threshold: 0.9
+# 冲突解决：优先级序（状态>感知>情感）+ 选择策略（priority=优先级胜出 | newest=最新胜出）
+conflict_priority_order:
+  - state_aggregator
+  - perception_batch
+  - emotion
+conflict_choose: priority
+# 淘汰：保留窗口（天）——超期移入 data/memory_archive/（可回滚——禁直接删）
+retention_days: 30
+# 消费端开关：训练批次 memory_entries 注入 / AgentStateAggregator 长期记忆读取
+consume:
+  training_batch: true
+  state_aggregator: true

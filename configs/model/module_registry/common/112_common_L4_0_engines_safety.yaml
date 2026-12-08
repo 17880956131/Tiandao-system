@@ -1,0 +1,447 @@
+_meta:
+  shard: '112'
+  key: common.L4_0_engines.safety
+  page:
+  total: 26
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: target_aligner
+  python_path: common.L4_0_engines.safety.alignment.target_aligner
+  class_name: TargetAligner
+  module_type: submodule
+  description: TargetAligner 模块
+  layer: 4
+  aliases:
+  - TargetAligner
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: checkpoint_guard
+  python_path: common.L4_0_engines.safety.guard.checkpoint
+  class_name: CheckpointGuard
+  module_type: submodule
+  description: CheckpointGuard 模块
+  layer: 4
+  aliases:
+  - CheckpointGuard
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: weight_guard
+  python_path: common.L4_0_engines.safety.guard.monitor
+  class_name: WeightGuard
+  module_type: submodule
+  description: WeightGuard 模块
+  layer: 4
+  aliases:
+  - WeightGuard
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: health_checker
+  python_path: common.L4_0_engines.safety.guard.recovery
+  class_name: HealthChecker
+  module_type: submodule
+  description: HealthChecker 模块
+  layer: 4
+  aliases:
+  - HealthChecker
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: webwright_verification_bridge
+  python_path: common.L4_0_engines.safety.integrations.webwright
+  class_name: WebwrightVerificationBridge
+  module_type: submodule
+  description: WebwrightVerificationBridge 模块
+  layer: 4
+  aliases:
+  - WebwrightVerificationBridge
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: zero_level_limits
+  python_path: common.L4_0_engines.safety.permissions.zero.level.users
+  class_name: ZeroLevelLimits
+  module_type: submodule
+  description: ZeroLevelLimits 模块
+  layer: 4
+  aliases:
+  - ZeroLevelLimits
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: real_time_entity_detector
+  python_path: common.L4_0_engines.safety.real.time.security
+  class_name: RealTimeEntityDetector
+  module_type: submodule
+  description: RealTimeEntityDetector 模块
+  layer: 4
+  aliases:
+  - RealTimeEntityDetector
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: recursive_safety_guard
+  python_path: common.L4_0_engines.safety.recursive.safety.guard
+  class_name: RecursiveSafetyGuard
+  module_type: submodule
+  description: RecursiveSafetyGuard 模块
+  layer: 4
+  aliases:
+  - RecursiveSafetyGuard
+  brain_region: association
+  auto_registered: true
+  status: active
+- module_id: norm_tracker
+  python_path: common.L4_0_engines.safety.guard.monitor
+  class_name: NormTracker
+  module_type: submodule
+  description: NormTracker 模块
+  layer: 4
+  aliases:
+  - NormTracker
+  brain_region: safety
+  auto_registered: true
+  status: pending_owner
+- module_id: recovery_orchestrator
+  python_path: common.L4_0_engines.safety.guard.recovery
+  class_name: RecoveryOrchestrator
+  module_type: submodule
+  description: RecoveryOrchestrator 模块
+  layer: 4
+  aliases:
+  - RecoveryOrchestrator
+  brain_region: safety
+  auto_registered: true
+  status: infra_sink
+- module_id: rate_limiter
+  python_path: common.L4_0_engines.safety.permissions.zero.level.users
+  class_name: RateLimiterShield
+  module_type: submodule
+  description: RateLimiter 模块
+  layer: 4
+  aliases:
+  - RateLimiter
+  brain_region: safety
+  auto_registered: true
+  status: pending_assembly
+- module_id: zero_level_user_manager
+  python_path: common.L4_0_engines.safety.permissions.zero.level.users
+  class_name: ZeroLevelUserManager
+  module_type: submodule
+  description: ZeroLevelUserManager 模块
+  layer: 4
+  aliases:
+  - ZeroLevelUserManager
+  brain_region: safety
+  auto_registered: true
+  status: infra_sink
+- module_id: zero_level_api_service
+  python_path: common.L4_0_engines.safety.permissions.zero.level.users
+  class_name: ZeroLevelAPIService
+  module_type: submodule
+  description: ZeroLevelAPIService 模块
+  layer: 4
+  aliases:
+  - ZeroLevelAPIService
+  brain_region: safety
+  auto_registered: true
+  status: pending_owner
+- module_id: zero_level_system
+  python_path: common.L4_0_engines.safety.permissions.zero.level.users
+  class_name: ZeroLevelSystem
+  module_type: submodule
+  description: ZeroLevelSystem 模块
+  layer: 4
+  aliases:
+  - ZeroLevelSystem
+  brain_region: safety
+  auto_registered: true
+  status: pending_owner
+- module_id: mock_cognitive_system
+  python_path: common.L4_0_engines.safety.permissions.zero.level.users
+  class_name: MockCognitiveSystem
+  module_type: submodule
+  description: MockCognitiveSystem 模块
+  layer: 4
+  aliases:
+  - MockCognitiveSystem
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: secure_session_manager
+  python_path: common.L4_0_engines.safety.real.time.security
+  class_name: SecureSessionManager
+  module_type: submodule
+  description: SecureSessionManager 模块
+  layer: 4
+  aliases:
+  - SecureSessionManager
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: secure_executor
+  python_path: common.L4_0_engines.safety.real.time.security
+  class_name: SecureExecutor
+  module_type: submodule
+  description: SecureExecutor 模块
+  layer: 4
+  aliases:
+  - SecureExecutor
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: complete_security_system
+  python_path: common.L4_0_engines.safety.real.time.security
+  class_name: CompleteSecuritySystem
+  module_type: submodule
+  description: CompleteSecuritySystem 模块
+  layer: 4
+  aliases:
+  - CompleteSecuritySystem
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: mock_executor
+  python_path: common.L4_0_engines.safety.real.time.security
+  class_name: MockExecutor
+  module_type: submodule
+  description: MockExecutor 模块
+  layer: 4
+  aliases:
+  - MockExecutor
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: cognitive_anomaly_detector
+  python_path: common.L4_0_engines.safety.security.ai.virus.defense
+  class_name: CognitiveAnomalyDetector
+  module_type: submodule
+  description: CognitiveAnomalyDetector 模块
+  layer: 4
+  aliases:
+  - CognitiveAnomalyDetector
+  brain_region: cognitive
+  auto_registered: true
+  status: active
+- module_id: ai_virus_defense_orchestrator
+  python_path: common.L4_0_engines.safety.security.ai.virus.defense
+  class_name: AIVirusDefenseOrchestrator
+  module_type: submodule
+  description: AIVirusDefenseOrchestrator 模块
+  layer: 4
+  aliases:
+  - AIVirusDefenseOrchestrator
+  brain_region: infra
+  auto_registered: true
+  status: active
+- module_id: common_L4_0_engines_safety_permissions_organization
+  python_path: common.L4_0_engines.safety.permissions.organization
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: safety
+  class_name: organization
+  layer: 4
+- module_id: common_L4_0_engines_safety_permissions_physical_key
+  python_path: common.L4_0_engines.safety.permissions.physical_key
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: safety
+  class_name: physical_key
+  layer: 4
+- module_id: common_L4_0_engines_safety_security_cognitive_immune_bridge
+  python_path: common.L4_0_engines.safety.security.cognitive.immune.bridge
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: bridge
+  layer: 4
+- module_id: security_sandbox_users
+  python_path: common.L4_0_engines.safety.permissions.zero.level.users
+  class_name: SecuritySandboxUsers
+  module_type: submodule
+  description: SecuritySandboxUsers 模块
+  layer: 4
+  aliases:
+  - SecuritySandboxUsers
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: rate_limiter_users
+  python_path: common.L4_0_engines.safety.permissions.zero.level.users
+  class_name: RateLimiterUsers
+  module_type: submodule
+  description: RateLimiterUsers 模块
+  layer: 4
+  aliases:
+  - RateLimiterUsers
+  brain_region: safety
+  auto_registered: true
+  status: pending_owner
+- module_id: materializer
+  python_path: common.L4_0_engines.safety.security.immune.gene.materializer
+  class_name: CognitiveMaterializer
+  module_type: submodule
+  description: CognitiveMaterializer 模块
+  layer: 4
+  aliases:
+  - CognitiveMaterializer
+  brain_region: unknown
+  auto_registered: true
+  status: pending_owner
+- module_id: verified_fact
+  python_path: common.L4_0_engines.safety.integrations.webwright
+  class_name: VerifiedFact
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=verified_fact）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: organization_structure
+  python_path: common.L4_0_engines.safety.permissions.organization
+  class_name: OrganizationStructure
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=organization_structure）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: physical_key_manager
+  python_path: common.L4_0_engines.safety.permissions.physical_key
+  class_name: PhysicalKeyManager
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=physical_key_manager）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: permission_validator
+  python_path: common.L4_0_engines.safety.permissions.validator
+  class_name: PermissionValidator
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=permission_validator）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: user_identity_l410
+  python_path: common.L4_0_engines.safety.permissions.user.identity
+  class_name: UserIdentityL410
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=user_identity_l410）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: user_manager
+  python_path: common.L4_0_engines.safety.permissions.user.manager
+  class_name: UserManager
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=user_manager）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: emergency_response_pipeline
+  python_path: common.L4_0_engines.safety.security.emergency_response
+  class_name: EmergencyResponsePipeline
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=emergency_response_pipeline）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: self_modification_detector
+  python_path: common.L4_0_engines.safety.security.safety
+  class_name: SelfModificationDetector
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=self_modification_detector）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: secure_channel
+  python_path: common.L4_0_engines.safety.security.secure_channel
+  class_name: SecureChannel
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=secure_channel）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: aes_cipher
+  python_path: common.L4_0_engines.safety.security.shield
+  class_name: AESCipher
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=aes_cipher）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: cognitive_anomaly
+  python_path: common.L4_0_engines.safety.security.ai.virus.defense
+  class_name: CognitiveAnomaly
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=cognitive_anomaly）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: kg_injection_gate
+  python_path: common.L4_0_engines.safety.security.attack.surface.defense
+  class_name: KGInjectionGate
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=kg_injection_gate）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: cognitive_immune_bridge
+  python_path: common.L4_0_engines.safety.security.cognitive.immune.bridge
+  class_name: CognitiveImmuneBridge
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=cognitive_immune_bridge）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: mutation_budget
+  python_path: common.L4_0_engines.safety.security.immune.gene.budget
+  class_name: MutationBudget
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=mutation_budget）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: activation_gate
+  python_path: common.L4_0_engines.safety.security.immune.gene.gate
+  class_name: ActivationGate
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=activation_gate）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: post_activation_immunity
+  python_path: common.L4_0_engines.safety.security.immune.gene.post_immunity
+  class_name: PostActivationImmunity
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=post_activation_immunity）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: epigenetic_silencer
+  python_path: common.L4_0_engines.safety.security.immune.gene.silencer
+  class_name: EpigeneticSilencer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=epigenetic_silencer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: stress_test_scheduler
+  python_path: common.L4_0_engines.safety.security.immune.gene.stress_scheduler
+  class_name: StressTestScheduler
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=stress_test_scheduler）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: dormant_gene_vault
+  python_path: common.L4_0_engines.safety.security.immune.gene.vault
+  class_name: DormantGeneVault
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=dormant_gene_vault）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

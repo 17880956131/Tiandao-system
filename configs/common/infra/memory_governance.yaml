@@ -1,0 +1,40 @@
+# 全脑模型内存治理配置（P498 阶段3，配置驱动）
+# 原则：配置驱动 + 预算/上限/降级链 + 峰值错峰 + P494 装载池联动
+# 位置：configs/common/infra/memory_governance.yaml（三层结构第二/三层）
+
+# ── 内存预算 / 上限 ─────────────────────────────────────
+memory_budget:
+  total_ram_ratio: 0.75          # 目标预算比例（31.4GB×0.75≈23.5GB；非硬限，硬限见下）
+  hard_limit_gb: 20.4            # [P1001] 对齐规则W：训练 WS 上限 65%（31.4×0.65≈20.4GB）
+  warn_ratio: 0.80               # [P1001] 预警=硬限×0.80≈16.3GB（原 0.70×24=16.8GB，语义未对齐）
+
+# ── 装配治理 ─────────────────────────────────────────────
+assembly:
+  single_instance: true          # 全脑装配全局单例（禁自建副本，P498 阶段1）
+  # [P1001] skip_unused_regions 已移除：原键 src 全树零消费点（死配置）。
+  #   同等职能由 assembly_budget.yaml 的 tiers.scope 承担（minimal 档=只装核心骨架）。
+
+# ── 优化器治理 ───────────────────────────────────────────
+optimizer:
+  dedup_params: true             # 优化器参数去重保护（unified_optimizer_mixin 已有）
+  state_offload: true            # 优化器状态（一/二阶矩）训练间隙 offload/释放
+
+# ── 训练峰值错峰 ─────────────────────────────────────────
+training:
+  peak_mitigation: true          # 训练峰值缓解（分时/分脑区，避免与推理感知同峰值）
+  offload_unused: true           # 推理相位训练组件 offload
+
+# ── P494 装载池联动（防池缓存驻留叠加峰值）────────────────
+pools:
+  max_entries_override:          # 装载池条目上限覆盖（max_entries，内存治理优先）
+    checkpoint: 4
+    third_party_weights: 2
+    distill_artifacts: 4
+
+# ── 超限降级链（顺序执行）────────────────────────────────
+degradation:
+  order: [warn, offload, skip_unused, reduce_batch]   # 超限降级链（先告警→offload→跳未用脑区→减批）
+  # warn        仅告警（超 warn_ratio）
+  # offload     优化器状态/未用组件 offload 释放
+  # skip_unused 装配期由 assembly_budget.tiers.scope 承担；运行期无可行动作（P1001 取证）
+  # reduce_batch 减少批大小降内存

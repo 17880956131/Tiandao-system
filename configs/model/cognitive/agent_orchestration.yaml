@@ -1,0 +1,45 @@
+# -*- coding: utf-8 -*-
+# [P465-Codex] 魄侧智能体编排职责表 — Codex AGENT SYSTEM 对照
+#
+# 背景：Codex AGENT SYSTEM 架构图（抖音转自 @delost）显示 main/architect/
+#       worker/explorer/researcher 角色分离 + 计划先行 + architect 只审查
+#       不写码（读 plan/diff/errors、done 前 review）。
+#       天道魄侧 C4 智能体有执行（天工/天兵）、探索（天眼）、研究（天书）、
+#       合规/扫描（天规/天劫）、隔离（天牢）、防御（天盾）、进攻（天猫），
+#       但缺"执行后质量审查闸门"（architect 式 done 前 review）→ 已登记。
+#
+# 规则：纯配置（P363 配置驱动），不建独立模块；智能体名对应 src/systems/ 目录。
+
+agent_orchestration:
+  version: '1.0'
+  description: 魄侧智能体编排职责表（Codex AGENT SYSTEM 对照）
+
+  # ── 角色映射（Codex 角色 → 天道 C4 智能体）──
+  role_mapping:
+    main:                 # 计划+写码主 agent
+      tiandao_agent: [brain_soul, model_system_bridge]
+    researcher:           # 拉文档/研究
+      tianshu: [knowledge_engine]
+    explorer:             # 探索/调整 effort
+      tianyan: [monitoring_layer]
+    worker:               # 执行编辑+跑测试
+      tiangong: [task_builder, manus_executor]
+      tianbing: [execution_agency]
+    defender:             # 防御/隔离
+      tiandun: [defense_chain]
+      tianlao: [isolation_layer]
+    guard:                # 合规/扫描
+      tiangui: [rule_engine]
+      tianjie: [cleansing_scanner]
+
+  # ── 审查闸门（Codex architect 对应，[P465-Codex] 核心缺口）──
+  # architect 职责：读 plan/diff/errors、只审查不写码、done 前 review
+  review_gate:
+    enabled: true
+    reviewer_agents: [tiangui, tianjie]        # 天规(合规)+天劫(扫描) 承担执行后审查
+    review_stages:
+      pre_execution: [tiangui]                 # 计划/行动前合规预检（对应 check_compliance）
+      post_execution: [tianjie, tianlao]       # 执行后质量/安全扫描（scan_and_clean / RecidivismDetector）
+    output: [review_report, verified_result]
+    stage: [action_execution]
+    consumers: [tiandao_agent]

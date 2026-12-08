@@ -1,0 +1,20 @@
+component:
+  module_id: acetylcholine_arousal
+  python_path: common.L4_1_models.neural.neurotransmitter_systems
+  class_name: AcetylcholineArousal
+  description: 乙酰胆碱唤醒系统 - 注意力门控
+  brain_region: acetylcholine
+  trainable: true
+  trainable_component: true
+params:
+  signal_dim: 32
+  ach_baseline: 0.3
+  attention_gain: 2.0
+wiring:
+  input_sources:
+  - cognitive_state
+  - attention_output
+  output_targets:
+  - arousal_signal
+training:
+  learning_rate: 0.0001

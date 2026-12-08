@@ -1,0 +1,522 @@
+# 孤岛归档登记（2026-08-21 存量孤岛三选一：归档）
+# 来源: data/cache/isolated_components_report.json (扫描 5248 文件 / 确凿孤立 177)
+# 处置语义: 归档 = 保留文件不删除、登记理由、审计重跑不再计为待整改孤立；
+#          接线项 3 个（mind_map_enhanced_fusion/unified_neural_layer/low_rank_kv_compression）已在 brain_trainable_components.yaml
+# 归档非删除：需删除须用户明确确认
+
+generated_at: 2026-08-21
+archive: true  # 归档项不参与'待整改孤立'统计，由 isolated_component_audit.py 读取排除
+groups:
+  - domain: L1_0_definitions/types
+    reason: 类型定义（纯数据类，无接线需求）
+    items:
+      - file: src/common/L1_0_definitions/types/adaptive/data_types.py
+        class: LoadPlan
+      - file: src/common/L1_0_definitions/types/adaptive/data_types.py
+        class: CorpusSchedule
+      - file: src/common/L1_0_definitions/types/cognitive/perception_loop/unified/perception/loop/types.py
+        class: TaskArtifact
+      - file: src/common/L1_0_definitions/types/cognitive/perception_loop/unified/perception/loop/types.py
+        class: LoopSession
+      - file: src/common/L1_0_definitions/types/research/liquid/_neuron.py
+        class: LiquidNeuronPopulationNeuron
+  - domain: L2_0_tools/communication
+    reason: 工具函数（按需引用，暂归档）
+    items:
+      - file: src/common/L2_0_tools/communication/networking/cross/wing/tunnel.py
+        class: CrossWingTunnel
+  - domain: L2_0_tools/connectors
+    reason: 工具函数（按需引用，暂归档）
+    items:
+      - file: src/common/L2_0_tools/connectors/base.py
+        class: PassthroughConnector
+  - domain: L2_0_tools/dependency
+    reason: 工具函数（按需引用，暂归档）
+    items:
+      - file: src/common/L2_0_tools/dependency/manager.py
+        class: L2DependencyManager
+  - domain: L2_0_tools/inference
+    reason: 工具函数（按需引用，暂归档）
+    items:
+      - file: src/common/L2_0_tools/inference/search/unified/search/adapter.py
+        class: UnifiedSearchAdapter
+  - domain: L2_0_tools/licensing
+    reason: 工具函数（按需引用，暂归档）
+    items:
+      - file: src/common/L2_0_tools/licensing/third_party_audit.py
+        class: ThirdPartyAuditor
+  - domain: L2_0_tools/memmap
+    reason: 工具函数（按需引用，暂归档）
+    items:
+      - file: src/common/L2_0_tools/memmap/data_loader.py
+        class: MemMapDataLoader
+  - domain: L2_0_tools/modeling
+    reason: 工具函数（按需引用，暂归档）
+    items:
+      - file: src/common/L2_0_tools/modeling/checkpoint/manager.py
+        class: ModelingCheckpointMgr
+  - domain: L2_0_tools/module_auto_base.py
+    reason: 工具函数（按需引用，暂归档）
+    items:
+      - file: src/common/L2_0_tools/module_auto_base.py
+        class: AutoHierarchyManager
+  - domain: L2_0_tools/multipack_adapter.py
+    reason: 工具函数（按需引用，暂归档）
+    items:
+      - file: src/common/L2_0_tools/multipack_adapter.py
+        class: MultipackDataLoaderAdapter
+  - domain: L2_0_tools/plugins
+    reason: 元特征插件（按需接线，暂归档）
+    items:
+      - file: src/common/L2_0_tools/plugins/packages/meta/cognition/adaptation.py
+        class: AdaptationMechanismAdaptationL2
+      - file: src/common/L2_0_tools/plugins/packages/meta/feature/accumulator.py
+        class: FeatureIntegralAccumulator
+      - file: src/common/L2_0_tools/plugins/packages/meta/feature/analyzer.py
+        class: SliceAnalyzer
+      - file: src/common/L2_0_tools/plugins/packages/meta/feature/expander.py
+        class: DynamicDimensionExpander
+      - file: src/common/L2_0_tools/plugins/packages/meta/feature/integrator.py
+        class: SlidingWindowDecayIntegrator
+      - file: src/common/L2_0_tools/plugins/packages/meta/feature/maturation.py
+        class: ConceptMaturationTracker
+      - file: src/common/L2_0_tools/plugins/packages/meta/feature/processor.py
+        class: SliceChainProcessor
+      - file: src/common/L2_0_tools/plugins/packages/meta/feature/temporal.py
+        class: TemporalNavigator
+      - file: src/common/L2_0_tools/plugins/packages/meta/feature/tracker.py
+        class: FeatureTemporalGradientTracker
+      - file: src/common/L2_0_tools/plugins/packages/meta/feature/visualizer.py
+        class: FeatureManifoldVisualizer
+      - file: src/common/L2_0_tools/plugins/sdk/client_sdk.py
+        class: TiandaoClient
+  - domain: L2_0_tools/tools_core
+    reason: 工具函数（按需引用，暂归档）
+    items:
+      - file: src/common/L2_0_tools/tools_core/cache_specialized.py
+        class: ToolCacheCacheSpecialized
+  - domain: L2_0_tools/training
+    reason: 训练工具（逻辑/流程类，非 nn.Module 无独立训练价值；数据加载类待训练接线时验证）
+    items:
+      - file: src/common/L2_0_tools/training/causal_rope.py
+        class: KVCacheCausalRope
+      - file: src/common/L2_0_tools/training/data_pipeline.py
+        class: MultimodalDataset
+      - file: src/common/L2_0_tools/training/exec_optimizer.py
+        class: SequenceBatch
+      - file: src/common/L2_0_tools/training/finetune_engine.py
+        class: FineTuneEngine
+      - file: src/common/L2_0_tools/training/pipeline_controller.py
+        class: TrainingPipelineController
+      # [P348-P2B 2026-09-20] 已移出：SensorySelfSupervisedComponent 已收编为 TrainableComponent，
+      # 经 component_registry.yaml 配置声明 + bootstrap_adapter 功能注册接通，
+      # 不再是"已知未接通"孤岛（审计经 config_names 门先行排除，不会回流确凿孤立）。
+      - file: src/common/L2_0_tools/training/trainer_core.py
+        class: TrainingIntegrationMgr
+      - file: src/common/L2_0_tools/training/kernel/optimization/pipeline.py
+        class: KernelOptimizationPipeline
+      - file: src/common/L2_0_tools/training/model/refinement/pipeline.py
+        class: ModelRefinementPipeline
+      - file: src/common/L2_0_tools/training/train_system/memory_monitor.py
+        class: MemoryUsageTracker
+      - file: src/common/L2_0_tools/training/train_system/tensor_pool.py
+        class: MemoryAlignedAllocator
+      - file: src/common/L2_0_tools/training/train_system/tests/test_data_prefetcher.py
+        class: TestDataCache
+      - file: src/common/L2_0_tools/training/train_system/tests/test_data_prefetcher.py
+        class: TestCachedDataset
+      - file: src/common/L2_0_tools/training/train_system/tests/test_data_prefetcher.py
+        class: TestAsyncDataPrefetcher
+      - file: src/common/L2_0_tools/training/train_system/tests/test_data_prefetcher.py
+        class: TestPrefetchDataLoader
+      - file: src/common/L2_0_tools/training/train_system/tests/test_gradient_checkpoint.py
+        class: TestCheckpointWrapper
+      - file: src/common/L2_0_tools/training/train_system/tests/test_gradient_checkpoint.py
+        class: TestGradientCheckpointManager
+      - file: src/common/L2_0_tools/training/train_system/tests/test_gradient_checkpoint.py
+        class: TestSequentialCheckpointWrapper
+      - file: src/common/L2_0_tools/training/train_system/tests/test_gradient_checkpoint.py
+        class: TestCheckpointedTransformerLayer
+      - file: src/common/L2_0_tools/training/train_system/tests/test_gradient_checkpoint.py
+        class: TestDeepTransformerStackIntegration
+      - file: src/common/L2_0_tools/training/train_system/tests/test_gradient_checkpoint.py
+        class: TestMemoryEstimation
+      - file: src/common/L2_0_tools/training/train_system/tests/test_kg_learning.py
+        class: TestKGIntegration
+      - file: src/common/L2_0_tools/training/train_system/tests/test_memory_optimization.py
+        class: TestTensorPool
+      - file: src/common/L2_0_tools/training/train_system/tests/test_memory_optimization.py
+        class: TestMemoryMonitor
+  - domain: L3_0_base/base
+    reason: 基类（归档保留）
+    items:
+      - file: src/common/L3_0_base/base/predictor/variants/tournament.py
+        class: BranchTargetBufferTournament
+      - file: src/common/L3_0_base/base/registry/dependency_manager.py
+        class: L3DependencyManager
+  - domain: L3_0_base/models_cognitive
+    reason: 基类（归档保留）
+    items:
+      - file: src/common/L3_0_base/models_cognitive/agent_core.py
+        class: AgentTaskScheduler
+      - file: src/common/L3_0_base/models_cognitive/reflection_engine.py
+        class: L3ReflectionEngine
+      - file: src/common/L3_0_base/models_cognitive/cognitive/execution_loop.py
+        class: L3ExecLoopNLDecoder
+      - file: src/common/L3_0_base/models_cognitive/embodied/execution.py
+        class: L3EmbodiedDrawingEnv
+  - domain: L4_0_engines/cognitive
+    reason: 认知引擎（逻辑/流程类，暂归档）
+    items:
+      - file: src/common/L4_0_engines/cognitive/npu_accel.py
+        class: NpuAccel
+      - file: src/common/L4_0_engines/cognitive/convergence/prototype_convergence.py
+        class: L4PrototypeConvergenceTracker
+      - file: src/common/L4_0_engines/cognitive/enhancements/cognitive_enhancements.py
+        class: DualHilbertMemory
+      - file: src/common/L4_0_engines/cognitive/integrations/bridges/tianlao/memory.py
+        class: TianLaoMemoryBridge
+      - file: src/common/L4_0_engines/cognitive/memory/__init__.py
+        class: CognitiveMemory
+      - file: src/common/L4_0_engines/cognitive/perception/base_perception.py
+        class: L4CognitivePerceptionBase
+      - file: src/common/L4_0_engines/cognitive/perception/sensory_cache.py
+        class: SensoryCache
+      - file: src/common/L4_0_engines/cognitive/pe_field/pe/field/cognitive/adapter.py
+        class: PEFieldCognitiveAdapter
+      - file: src/common/L4_0_engines/cognitive/pipeline/frequency/adapter.py
+        class: PipelineFrequencyAdapter
+      - file: src/common/L4_0_engines/cognitive/processor/__init__.py
+        class: CognitiveProcessor
+  - domain: L4_0_engines/desktop
+    reason: 桌面服务（暂归档）
+    items:
+      - file: src/common/L4_0_engines/desktop/services/cache.py
+        class: AsyncResourceManager
+      - file: src/common/L4_0_engines/desktop/services/os_shell.py
+        class: TiandaoShell
+      - file: src/common/L4_0_engines/desktop/services/security.py
+        class: L4DesktopSecuritySanitizer
+      - file: src/common/L4_0_engines/desktop/services/data/manager.py
+        class: DataManagerFactory
+  - domain: L4_0_engines/hardware
+    reason: 暂归档（待按需评估）
+    items:
+      - file: src/common/L4_0_engines/hardware/compute/orchestrator.py
+        class: MultiComputeOrchestrator
+  - domain: L4_0_engines/infra
+    reason: 基础设施（服务类，后续按需注册统一计算图）
+    items:
+      - file: src/common/L4_0_engines/infra/core_versioning.py
+        class: ExampleV1ToV2Adapter
+      - file: src/common/L4_0_engines/infra/permission_system.py
+        class: PermissionSystemL412
+      - file: src/common/L4_0_engines/infra/architecture/evolution.py
+        class: ArchitectureEvolutionEngine
+      - file: src/common/L4_0_engines/infra/extraction/manager.py
+        class: ExtractionIntegrationMgr
+      - file: src/common/L4_0_engines/infra/indexing/palace_indexer.py
+        class: PalaceIndexer
+      - file: src/common/L4_0_engines/infra/integration/manager.py
+        class: ModuleIntegrationMgr
+      - file: src/common/L4_0_engines/infra/quality/adaptive_quality.py
+        class: AdaptiveQualityController
+      - file: src/common/L4_0_engines/infra/stc/tool/registry.py
+        class: IntentRouterTool
+      - file: src/common/L4_0_engines/infra/training/infrastructure.py
+        class: TrainingCheckpointMgr
+      - file: src/common/L4_0_engines/infra/training/multi_module/orchestrator.py
+        class: L4MultiModuleWeightLoader
+      - file: src/common/L4_0_engines/infra/training/render/pipeline_core.py
+        class: L4TrainingRenderSnapshot
+      - file: src/common/L4_0_engines/infra/training/render/pipeline_core.py
+        class: MultiPassPipelinePipelineCoreL4
+      - file: src/common/L4_0_engines/infra/training/render/pipeline_core.py
+        class: L4RenderParallelEvaluator
+      - file: src/common/L4_0_engines/infra/updates/delta_updater.py
+        class: DeltaClient
+  - domain: L4_0_engines/knowledge
+    reason: 暂归档（待按需评估）
+    items:
+      - file: src/common/L4_0_engines/knowledge/distiller.py
+        class: GeneWeightDistiller
+  - domain: L4_0_engines/research
+    reason: 研究候选（Penrose/Turing/Goedel 等，候选不接线）
+    items:
+      - file: src/common/L4_0_engines/research/liquid/neuron.py
+        class: LiquidNeuronPopulationNeuronL4
+      - file: src/common/L4_0_engines/research/msa/adapter.py
+        class: MSAAdapter
+      - file: src/common/L4_0_engines/research/multimodal/uncertainty/gate.py
+        class: MultimodalUncertaintyGate
+      - file: src/common/L4_0_engines/research/rsi/time/budgeted/rsi.py
+        class: TimeBudgetedRSIRunner
+      - file: src/common/L4_0_engines/research/shannon/checkpoint/manager.py
+        class: ShannonCheckpointMgr
+      - file: src/common/L4_0_engines/research/shannon/output/validator.py
+        class: OutputValidatorOutput
+      - file: src/common/L4_0_engines/research/ttt/design/validator.py
+        class: TTTDesignValidator
+      - file: src/common/L4_0_engines/research/ttt/monitoring/probe.py
+        class: TTTMonitoringProbe
+  - domain: L4_0_engines/safety
+    reason: 暂归档（待按需评估）
+    items:
+      - file: src/common/L4_0_engines/safety/security/__init__.py
+        class: AuditLogger
+  - domain: L4_0_engines/tools
+    reason: 暂归档（待按需评估）
+    items:
+      - file: src/common/L4_0_engines/tools/tool_call_bridge.py
+        class: L4ToolCallBridge
+  - domain: L4_0_engines/vision
+    reason: 感知服务（NPU offload 候选，暂归档待接线）
+    items:
+      - file: src/common/L4_0_engines/vision/core/yolo/visual/encoder.py
+        class: CSPBlock
+      - file: src/common/L4_0_engines/vision/grid_color/grid/color/dynamics.py
+        class: LagrangianParticleSystem
+      - file: src/common/L4_0_engines/vision/pipeline/cognitive.py
+        class: VisualSpikeEncoderCognitive
+      - file: src/common/L4_0_engines/vision/pipeline/detection.py
+        class: YOLODetector
+      - file: src/common/L4_0_engines/vision/pipeline/feature.py
+        class: VisionFeatureEncoder
+      - file: src/common/L4_0_engines/vision/polygon/zone/gate.py
+        class: ZoneManager
+      - file: src/common/L4_0_engines/vision/registration/annotation_renderer.py
+        class: AnnotationRenderer
+      - file: src/common/L4_0_engines/vision/tracking/bytetrack_wrapper.py
+        class: ByteTrackWrapper
+      - file: src/common/L4_0_engines/vision/tracking/face_analyzer.py
+        class: FaceAnalyzer
+      - file: src/common/L4_0_engines/vision/tracking/model_evaluator.py
+        class: ModelEvaluator
+      - file: src/common/L4_0_engines/vision/video/pipeline.py
+        class: VideoPipeline
+      - file: src/common/L4_0_engines/vision/visualization/gene/sequence/visualizer.py
+        class: GeneSequenceVisualizerL413
+      - file: src/common/L4_0_engines/vision/visualization/target/matrix/visualizer/matplotlib/visualizer.py
+        class: MatplotlibVisualizer
+      - file: src/common/L4_0_engines/vision/visualization/target/matrix/visualizer/plotly/visualizer.py
+        class: PlotlyVisualizer
+  - domain: L4_0_engines/world
+    reason: 物理服务（暂归档）
+    items:
+      - file: src/common/L4_0_engines/world/model/calibration/bridge.py
+        class: WorldModelCalibrationBridge
+      - file: src/common/L4_0_engines/world/model/shape/aggregator/extended.py
+        class: ZOrderCompositor
+      - file: src/common/L4_0_engines/world/physics/joint/physical/inference.py
+        class: JointPhysicalInference
+      - file: src/common/L4_0_engines/world/simulation/engine/physics.py
+        class: PhysicsSimulator
+      - file: src/common/L4_0_engines/world/spacetime/aligner.py
+        class: SpaceTimeAligner
+  - domain: L4_1_models/base
+    reason: 暂归档（待按需评估）
+    items:
+      - file: src/common/L4_1_models/base/model_factory.py
+        class: ModelFactoryModelFactoryL4
+  - domain: L4_1_models/cognitive
+    reason: 认知模型组件（待评估接线/概念合并）
+    items:
+      - file: src/common/L4_1_models/cognitive/action_planner.py
+        class: L4CognitiveActionPlanner
+      - file: src/common/L4_1_models/cognitive/self_model.py
+        class: L4CognitiveSelfModel
+      - file: src/common/L4_1_models/cognitive/text_summarizer.py
+        class: AdvancedTextSummarizer
+      - file: src/common/L4_1_models/cognitive/avatar/evolution/trainer.py
+        class: AvatarEvolutionTrainer
+      - file: src/common/L4_1_models/cognitive/ds4/patterns/integration.py
+        class: ServiceManagerIntegration
+      - file: src/common/L4_1_models/cognitive/dual/agent/workspace.py
+        class: DualAgentWorkSpace
+      - file: src/common/L4_1_models/cognitive/integrated/architecture/with/physics.py
+        class: IntegratedArchitectureWithPhysics
+      - file: src/common/L4_1_models/cognitive/learner/backpropagation.py
+        class: BackpropagationLearner
+      - file: src/common/L4_1_models/cognitive/multi/agent/coordinator.py
+        class: MultiAgentCoordinator
+      - file: src/common/L4_1_models/cognitive/unified/vision/system.py
+        class: UnifiedVisionSystem
+  - domain: L4_1_models/hilbert
+    reason: 暂归档（待按需评估）
+    items:
+      - file: src/common/L4_1_models/hilbert/projection.py
+        class: ProjectionBridge
+  - domain: L4_1_models/multimodal
+    reason: 多模态组件（待评估接线/概念合并）
+    items:
+      - file: src/common/L4_1_models/multimodal/concept/graph/fusion/concept/encoder.py
+        class: ConceptFeatureEncoder
+      - file: src/common/L4_1_models/multimodal/concept/graph/fusion/cross/modal/alignment.py
+        class: CrossModalAlignment
+      - file: src/common/L4_1_models/multimodal/concept/graph/fusion/graph/fusion.py
+        class: GraphFusionLayer
+  - domain: L4_1_models/neural
+    reason: 神经组件（待评估接线/概念合并）
+    items:
+      - file: src/common/L4_1_models/neural/real/time/weight/integration.py
+        class: OnlineEnsemble
+      - file: src/common/L4_1_models/neural/resource/based/snn.py
+        class: AdaptiveResourceAllocator
+      - file: src/common/L4_1_models/neural/unified/matrix/storage/concept/storage/core.py
+        class: ConceptStorageCore
+      - file: src/common/L4_1_models/neural/unified/matrix/storage/concept/storage/io.py
+        class: ConceptStorageIO
+      - file: src/common/L4_1_models/neural/unified/neural/network.py
+        class: DynamicArchitecture
+  - domain: L4_1_models/transformer
+    reason: 变压器组件（待评估接线/概念合并）
+    items:
+      - file: src/common/L4_1_models/transformer/bidirectional/attention/verifier.py
+        class: BidirectionalAttentionVerifier
+      - file: src/common/L4_1_models/transformer/pe/field/3d.py
+        class: PEField3DEncoder
+      - file: src/common/L4_1_models/transformer/pe/field/view/synthesizer.py
+        class: PEFieldViewSynthesizer
+      - file: src/common/L4_1_models/transformer/ttt/visual/encoder.py
+        class: TTTVisualPerceptionEncoder
+      - file: src/common/L4_1_models/transformer/variants/deep_stack.py
+        class: TransformerStackAdapter
+      - file: src/common/L4_1_models/transformer/variants/sparse_attention.py
+        class: SparseAttentionPatterns
+  - domain: L4_1_models/world_model
+    reason: 世界模型（训练候选评估完成：energy 类已定——torch 版 EnergyBasedModel(jepa_world_model) 覆盖训练，numpy 版 EnergyModel 仅推理评估候选不接训练图；PE 场/因果推理为独立概念保留）
+    items:
+      - file: src/common/L4_1_models/components/cognitive/causal/reasoning.py
+        class: CausalWorldModel
+      - file: src/common/L4_1_models/components/cognitive/energy/cognitive_energy_model.py
+        class: ContrastiveEnergyLearning
+      - file: src/common/L4_1_models/components/cognitive/self/supervised/trainer.py
+        class: VideoContrastiveTrainer
+      - file: src/common/L4_1_models/components/cognitive/self/supervised/trainer.py
+        class: WorldModelPreTrainer
+      - file: src/common/L4_1_models/world_model/component_set/perception/flow/to/action.py
+        class: BrushAction
+      - file: src/common/L4_1_models/world_model/component_set/perception/vision/encoder.py
+        class: VisionEncoderVision
+      - file: src/common/L4_1_models/components/perception/visual/decoder.py
+        class: OptionalPixelDecoder
+      - file: src/common/L4_1_models/world_model/pe/field/world/model.py
+        class: PEFieldWorldModel
+  - domain: L4_1_models/components
+    reason: 纯 numpy 内在奖励候选（好奇心驱动探索/层级规划，D 类合理保留，登记不接线）
+    items:
+      - file: src/common/L4_1_models/components/cognitive/hierarchical/planner.py
+        class: CuriosityDrivenExploration
+  - domain: L5_0_core/cognitive
+    reason: 暂归档（待按需评估）
+    items:
+      - file: src/common/L5_0_core/cognitive/nlg/hybrid.py
+        class: CognitiveNLGHybrid
+  - domain: L5_0_core/prototype_convergence.py
+    reason: 暂归档（待按需评估）
+    items:
+      - file: src/common/L5_0_core/prototype_convergence.py
+        class: L5PrototypeConvergenceTracker
+  - domain: L5_1_system/core
+    reason: 系统核心（归档保留）
+    items:
+      - file: src/common/L5_1_system/core/decision/system.py
+        class: AdaptiveDecisionSystem
+      - file: src/common/L5_1_system/core/web/crawler.py
+        class: WebCrawlerSystem
+  - domain: L5_2_services/adaptive
+    reason: 服务（按需注册统一计算图，暂归档）
+    items:
+      - file: src/common/L5_2_services/adaptive/compute/pipeline/adaptive.py
+        class: RealTimeAdaptiveOrchestrator
+      - file: src/common/L5_2_services/adaptive/data_storage/loader/chunk/types.py
+        class: GlobalResourceMonitorChunk
+  - domain: L5_2_services/autonomous
+    reason: 服务（按需注册统一计算图，暂归档）
+    items:
+      - file: src/common/L5_2_services/autonomous/safety/protocol/monitor.py
+        class: ChatInjectionDetector
+  - domain: L5_2_services/block
+    reason: 服务（按需注册统一计算图，暂归档）
+    items:
+      - file: src/common/L5_2_services/block/guided/optical/flow.py
+        class: OpticalFlowColorBlock
+  - domain: L5_2_services/c4
+    reason: 服务（按需注册统一计算图，暂归档）
+    items:
+      - file: src/common/L5_2_services/c4/consciousness/loop.py
+        class: L5C4ConsciousnessLoop
+      - file: src/common/L5_2_services/c4/desktop/loop.py
+        class: DesktopMonitorLoop
+  - domain: L5_2_services/dynamic_topology
+    reason: 服务（按需注册统一计算图，暂归档）
+    items:
+      - file: src/common/L5_2_services/dynamic_topology/feedback.py
+        class: FeedbackCollectorFeedback
+  - domain: L5_2_services/language
+    reason: 服务（按需注册统一计算图，暂归档）
+    items:
+      - file: src/common/L5_2_services/language/plugin/interface.py
+        class: ILanguagePlugin
+  - domain: L5_2_services/loader
+    reason: 服务（按需注册统一计算图，暂归档）
+    items:
+      - file: src/common/L5_2_services/loader/module_loader.py
+        class: ModuleLoader
+  - domain: L5_2_services/log
+    reason: 服务（按需注册统一计算图，暂归档）
+    items:
+      - file: src/common/L5_2_services/log/refinery/parser.py
+        class: LogParser
+      - file: src/common/L5_2_services/log/refinery/parser.py
+        class: LogFileScanner
+      - file: src/common/L5_2_services/log/refinery/parser.py
+        class: LogCompressor
+      - file: src/common/L5_2_services/log/refinery/parser.py
+        class: SummarySaver
+      - file: src/common/L5_2_services/log/refinery/parser.py
+        class: HealthAnalyzer
+  - domain: L5_2_services/multi
+    reason: 服务（按需注册统一计算图，暂归档）
+    items:
+      - file: src/common/L5_2_services/multi/module_registry/training/orchestrator/trainer.py
+        class: TrainingOrchestratorTrainer
+  - domain: L5_2_services/multimodal
+    reason: 服务（按需注册统一计算图，暂归档）
+    items:
+      - file: src/common/L5_2_services/multimodal/decoder.py
+        class: DecoderPipeline
+  - domain: L5_2_services/orchestrators
+    reason: 服务（按需注册统一计算图，暂归档）
+    items:
+      - file: src/common/L5_2_services/orchestrators/action/planner.py
+        class: L5OrchestratorActionPlanner
+      - file: src/common/L5_2_services/orchestrators/federated/orchestrator/bridge.py
+        class: FederatedOrchestratorBridge
+  - domain: L5_2_services/spatialclaw
+    reason: 服务（按需注册统一计算图，暂归档）
+    items:
+      - file: src/common/L5_2_services/spatialclaw/agent/planner.py
+        class: PolicyPlanner
+      - file: src/common/L5_2_services/spatialclaw/kernel/primitives.py
+        class: SpatialClawPrimitives
+  - domain: L5_2_services/unified
+    reason: 服务（按需注册统一计算图，暂归档）
+    items:
+      - file: src/common/L5_2_services/unified/vocabulary/manager/trainer.py
+        class: VocabTrainerModelReg
+  - domain: L5_2_services/webwright
+    reason: 服务（按需注册统一计算图，暂归档）
+    items:
+      - file: src/common/L5_2_services/webwright/browser/adapter/navigation.py
+        class: WebwrightBrowserNavigation
+  - domain: src/systems/tianlao
+    reason: 暂归档（待按需评估）
+    items:
+      - file: src/systems/tianlao/analyzer.py
+        class: ViolationCluster
+  - domain: src/whole_brain/interfaces
+    reason: 暂归档（待按需评估）
+    items:
+      - file: src/whole_brain/interfaces/model_system_bridge.py
+        class: WholeBrainModelBridge

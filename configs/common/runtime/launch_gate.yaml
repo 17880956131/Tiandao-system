@@ -1,0 +1,149 @@
+# launch_gate.yaml — 上线前清理闸门配置（scripts/architecture_audit.py 的 GATE-* 规则）
+#
+# 配置驱动：扫描口径、排除目录、R 组降级桩白名单、静态/字体扩展名、字体授权
+# 登记表全部在此声明；代码不写死业务阈值与路径（规则 E / P363）。
+# 加载：config_router 自动扫描注册（load_yaml_config("launch_gate", required=False)）。
+# 闸门 verdict：任一 GATE CRITICAL 触发即 fail，否则 pass，写入 report.stats["gate_verdict"]。
+
+gate:
+  enabled: true
+
+  # ── 扫描排除目录（相对项目根的路径片段，命中即整支跳过）────────────────
+  # tests/ 与第三方/备份目录天然排除；构建产物与依赖目录不参与静态/后门比对。
+  exclude_dirs:
+    - tests
+    - backups
+    - services/third_party
+    - node_modules
+    - dist
+    - build
+    - .dart_tool
+    - vendor
+    - .idea
+    - example
+    - flutter
+    - __pycache__
+    - _backup
+    - _legacy
+    - _archive
+
+  # ── 后端入口口径（GATE-BACKEND-ORPHAN / GATE-DEBUG-BACKDOOR）──────────
+  backend:
+    # 精确路由路径白名单：已知业务端点，名字含 test/mock/debug 但非调试后门。
+    # reason 必须写明业务用途，避免无依据豁免。
+    route_whitelist:
+      - path: "/api/manager/test"
+        reason: "模型提供商连通性测试业务动作（配置端点探活），非调试后门"
+      - path: "/api/discovery/match"
+        reason: "系统间能力匹配入口（P144），消费方是同模块的 HTTP 客户端 http_discovery.py 对远端实例发起调用，天然属生产者文件内自消费，非孤儿"
+    # 精确 handler 函数名白名单
+    handler_whitelist: []
+    # R 组生产降级桩标记：路径或函数名命中任一标记即视为正常离线/降级机制，不误杀。
+    degraded_markers: ["degraded", "offline", "stub", "fallback", "placeholder"]
+    # 注册组件 kind 前缀白名单（前缀命中即 R 组降级实现）
+    degraded_kind_prefixes: ["degraded_", "offline_"]
+
+    # ── 运行期路由证据（GATE-BACKEND-ORPHAN 三分类对账）──────────────────
+    runtime_evidence:
+      enabled: true
+      # 应用启动后由既有 Flask 启动接缝 dump 的 url_map 快照（相对项目根，经 canonicalize）。
+      # 快照在场：与静态扫描对账；快照缺失/不可解析 → 降级为静态待确认，禁止误判 CRITICAL。
+      url_map_snapshot: "data/runtime/url_map_snapshot.json"
+      # 审计侧是否允许直接 import app 模块读 url_map（默认 false：避免导入触发前端
+      # 自动构建/线程等副作用；开启后逐 app 容错，单 app 失败不阻断其余）。
+      live_import: false
+      # live_import 目标：[{module: "common....server_core", attribute: "app"}]
+      apps: []
+      # 独立 Flask app（文件内自建实例，独立端口/进程）各自的 url_map 快照对账条目。
+      # 提交版默认空：空 = 完全维持现状（自建 app 路由安全跳过，不与主壳快照对账）；
+      # 只有显式配置的生产者才用其自身快照走同一套三分类对账。
+      # 元素: label=应用标签（与启动接缝 dump 时传入的标签匹配）;
+      #       producer=生产者 .py（相对项目根）; snapshot=快照路径（相对项目根）。
+      # 示例（取消注释并按实际路径填写后生效）:
+      # app_snapshots:
+      #   - label: "chat_app"
+      #     producer: "src/common/L5_2_services/api/servers/chat.py"
+      #     snapshot: "data/runtime/url_map_chat.json"
+      app_snapshots: []
+      traffic:
+        # 流量证据源：snapshot_hits=快照 hits 表（endpoint/路径→次数）；none=不判零流量。
+        # 源缺失或计数表无该端点记录 → 不得把「无数据」当成「零流量」造冗余 WARNING。
+        source: "snapshot_hits"
+        # 进程正常退出时，用已累积的进程内命中计数对同一路径再 dump 一次，使落盘证据
+        # 反映真实各端点命中。默认 true。
+        # 语义边界：计数仅为本进程观测生命周期口径，不是全局/跨实例结论；强杀/断电
+        # 不跑 atexit，退出证据丢失，由证据缺失守卫兜底，不会误判 CRITICAL。
+        refresh_on_exit: true
+      # 证据缺失口径：downgrade_pending=仅静态待确认 WARNING，不阻断。
+      on_missing: "downgrade_pending"
+
+  # ── 静态资源口径（GATE-ORPHAN-STATIC）─────────────────────────────────
+  static:
+    roots:
+      - client/web
+      - client/mobile/assets
+    # 静态比对时跳过的子目录（源码/依赖/构建产物不计入打包产物）
+    # avatar_design：角色设计档案（三视图/基准图/Blender 插件归档），消费方是 P1036 等
+    # 设计文档与人工，非运行时打包资产，不按运行时孤儿口径扫描。
+    exclude_dirs: ["dist", "node_modules", "vendor", "build", "src", "avatar_design"]
+    # 纳入「被引用」语料的文本扩展名
+    # .ts/.tsx/.jsx/.vue：client/web/src 为 React/TS 工程，前端调用全在该扩展名下
+    # .py：client/ 下原生控制台（native_console 等）属调用方，不纳入则整片误判孤儿
+    reference_extensions: [".html", ".js", ".css", ".dart", ".json", ".yaml", ".yml",
+                           ".ts", ".tsx", ".jsx", ".vue", ".py"]
+    # 参与未引用比对的静态资源扩展名
+    static_extensions:
+      - ".png"
+      - ".jpg"
+      - ".jpeg"
+      - ".gif"
+      - ".svg"
+      - ".webp"
+      - ".ico"
+      - ".glb"
+      - ".gltf"
+      - ".vrm"
+      - ".vrma"
+      - ".mp3"
+      - ".wav"
+      - ".woff"
+      - ".woff2"
+
+  # ── 字体授权口径（GATE-FONT-LICENSE）──────────────────────────────────
+  fonts:
+    roots: ["client/mobile/fonts", "client/web/fonts"]
+    extensions: [".ttf", ".otf", ".woff", ".woff2"]
+    # 已登记授权的字体：key=相对项目根的 posix 路径，value=license/source/notice。
+    # 缺登记的已引用字体按「待确认」上报，不自动删除；未引用且未登记的字体不进生产包。
+    registry:
+      client/mobile/fonts/Roboto-Regular.ttf:
+        license: "Apache-2.0"
+        source: "Google Roboto v2.137 (2017)，官方字体包子集化"
+        notice: "client/mobile/fonts/LICENSE-Roboto-Apache-2.0.txt"
+        modified: "subset 260 glyphs，轮廓未二次编辑"
+      client/mobile/fonts/Roboto-Bold.ttf:
+        license: "Apache-2.0"
+        source: "Google Roboto v2.137 (2017)，官方字体包子集化"
+        notice: "client/mobile/fonts/LICENSE-Roboto-Apache-2.0.txt"
+        modified: "subset 260 glyphs，轮廓未二次编辑"
+      client/mobile/fonts/Roboto-Italic.ttf:
+        license: "Apache-2.0"
+        source: "Google Roboto v2.137 (2017)，官方字体包子集化"
+        notice: "client/mobile/fonts/LICENSE-Roboto-Apache-2.0.txt"
+        modified: "subset 260 glyphs，轮廓未二次编辑"
+
+  # ── 分层装配闸门（重复装配静态硬拦，scripts/check_layer_gate.py）────────
+  # 背景：同名组件在多个 assembly 带完整 class_path/class_name 重复声明，
+  # 运行时靠 first-wins 去重兜底（不产生双实例），但属配置冗余；若两处实现不一致，
+  # first-wins 会静默选定最终实现，改了另一份不生效。本闸门把兜底前移为静态报错。
+  layer_gate:
+    enabled: true
+    assembly_roots:
+      - configs/model/cognitive/assembly
+      - configs/model/cognitive/cognitive_matrix_assembly.yaml
+    # 同名多份声明的裁决级别（按实现一致性分级）
+    severity:
+      class_path_mismatch: error     # class_path 不同：会实例化不同实现，first-wins 静默选择
+      class_name_mismatch: warning  # class_path 同但 class_name 不同
+      exact_duplicate: warning     # 完全一致：冗余声明，依赖 first-wins 兜底
+    block_on_error: true

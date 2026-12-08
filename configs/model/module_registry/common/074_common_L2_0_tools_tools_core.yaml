@@ -1,0 +1,161 @@
+_meta:
+  shard: '074'
+  key: common.L2_0_tools.tools_core
+  page:
+  total: 14
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.tools_core.cache_core
+  python_path: common.L2_0_tools.tools_core.cache_core
+  module_type: submodule
+  description: cache core 模块
+  parent_id: tiandao.L2_0_tools.tools_core
+  brain_region: association
+  class_name: cache_core
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.tools_core.cache_core
+  status: infra_sink
+- module_id: common.L2_0_tools.tools_core.cache_specialized
+  python_path: common.L2_0_tools.tools_core.cache_specialized
+  module_type: submodule
+  description: cache specialized 模块
+  parent_id: tiandao.L2_0_tools.tools_core
+  brain_region: association
+  class_name: cache_specialized
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.tools_core.cache_specialized
+  status: infra_sink
+- module_id: common.L2_0_tools.tools_core.code_runner
+  python_path: common.L2_0_tools.tools_core.code_runner
+  module_type: submodule
+  description: code runner 模块
+  parent_id: tiandao.L2_0_tools.tools_core
+  brain_region: association
+  class_name: code_runner
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.tools_core.code_runner
+  status: infra_sink
+- module_id: common.L2_0_tools.tools_core.factory_core
+  python_path: common.L2_0_tools.tools_core.factory_core
+  module_type: submodule
+  description: factory core 模块
+  parent_id: tiandao.L2_0_tools.tools_core
+  brain_region: association
+  class_name: factory_core
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.tools_core.factory_core
+  status: infra_sink
+- module_id: common.L2_0_tools.tools_core.function_tool
+  python_path: common.L2_0_tools.tools_core.function_tool
+  module_type: submodule
+  description: function tool 模块
+  parent_id: tiandao.L2_0_tools.tools_core
+  brain_region: association
+  class_name: function_tool
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.tools_core.function_tool
+  status: infra_sink
+- module_id: common.L2_0_tools.tools_core.game_tools
+  python_path: common.L2_0_tools.tools_core.game_tools
+  module_type: submodule
+  description: game tools 模块
+  parent_id: tiandao.L2_0_tools.tools_core
+  brain_region: association
+  class_name: game_tools
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.tools_core.game_tools
+  status: infra_sink
+- module_id: common.L2_0_tools.tools_core.process_executor
+  python_path: common.L2_0_tools.tools_core.process_executor
+  module_type: submodule
+  description: process executor 模块
+  parent_id: tiandao.L2_0_tools.tools_core
+  brain_region: association
+  class_name: process_executor
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.tools_core.process_executor
+  status: infra_sink
+- module_id: common.L2_0_tools.tools_core.tool_base
+  python_path: common.L2_0_tools.tools_core.tool_base
+  module_type: submodule
+  description: tool base 模块
+  parent_id: tiandao.L2_0_tools.tools_core
+  brain_region: association
+  class_name: tool_base
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.tools_core.tool_base
+  status: infra_sink
+- module_id: common.L2_0_tools.tools_core.tool_fileops
+  python_path: common.L2_0_tools.tools_core.tool_fileops
+  module_type: submodule
+  description: tool fileops 模块
+  parent_id: tiandao.L2_0_tools.tools_core
+  brain_region: association
+  class_name: tool_fileops
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.tools_core.tool_fileops
+  status: infra_sink
+- module_id: common.L2_0_tools.tools_core.tool_handlers
+  python_path: common.L2_0_tools.tools_core.tool_handlers
+  module_type: submodule
+  description: tool handlers 模块
+  parent_id: tiandao.L2_0_tools.tools_core
+  brain_region: association
+  class_name: tool_handlers
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.tools_core.tool_handlers
+  status: infra_sink
+- module_id: common.L2_0_tools.tools_core.tool_providers
+  python_path: common.L2_0_tools.tools_core.tool_providers
+  module_type: submodule
+  description: tool providers 模块
+  parent_id: tiandao.L2_0_tools.tools_core
+  brain_region: association
+  class_name: tool_providers
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.tools_core.tool_providers
+  status: infra_sink
+- module_id: common.L2_0_tools.tools_core.tool_runner
+  python_path: common.L2_0_tools.tools_core.tool_runner
+  module_type: submodule
+  description: tool runner 模块
+  parent_id: tiandao.L2_0_tools.tools_core
+  brain_region: association
+  class_name: tool_runner
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.tools_core.tool_runner
+  status: infra_sink
+- module_id: common.L2_0_tools.tools_core.tool_system
+  python_path: common.L2_0_tools.tools_core.tool_system
+  module_type: submodule
+  description: tool system 模块
+  parent_id: tiandao.L2_0_tools.tools_core
+  brain_region: association
+  class_name: tool_system
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.tools_core.tool_system
+  status: infra_sink
+- module_id: common.L2_0_tools.tools_core.tool_types
+  python_path: common.L2_0_tools.tools_core.tool_types
+  module_type: submodule
+  description: tool types 模块
+  parent_id: tiandao.L2_0_tools.tools_core
+  brain_region: association
+  class_name: tool_types
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.tools_core.tool_types
+  status: infra_sink

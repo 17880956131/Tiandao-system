@@ -1,0 +1,23 @@
+_meta:
+  shard: '197'
+  key: common.L3_0_base.models_snn
+  page: null
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L3_0_base_models_snn_base_lif_neuron
+  python_path: common.L3_0_base.models_snn.base.lif.neuron
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: neural
+  class_name: neuron
+  layer: 3
+- module_id: common_L3_0_base_models_snn_snn_processor
+  python_path: common.L3_0_base.models_snn.snn_processor
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: neural
+  class_name: snn_processor
+  layer: 3

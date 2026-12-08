@@ -1,0 +1,59 @@
+# 通用模型引擎组件注册
+# ============================================
+# 路径归位（P608 接活修复）：原 file 误写 src/common/L4_0_engines/engine/*.py，
+# 实际引擎文件直接位于 src/common/L4_0_engines/*.py（无 engine/ 子目录）。
+# 坏路径导致 importlib 动态导入 ModuleNotFoundError → 引擎注册被跳过（infra_sink）。
+
+model_engine_base:
+  file: "src/common/L4_0_engines/model_engine_base.py"
+  class: "ModelEngineBase"
+  provides: ["model_engine_base"]
+  requires: []
+  brain_region: engine
+  status: active
+  description: "通用模型引擎基类 - 统一 load/think/unload 接口"
+  created: "2026-10-04"
+
+llama_cpp_engine:
+  file: "src/common/L4_0_engines/llama_cpp_engine.py"
+  class: "LlamaCppEngine"
+  provides: ["llama_cpp_engine", "standard_language_inference"]
+  requires: ["model_engine_base"]
+  brain_region: engine
+  status: active
+  description: >-
+    LlamaCpp 引擎（主进程侧 client）- 加载 GGUF 格式模型。
+    提供 standard_language_inference 能力；主进程不实例化 Llama()，
+    推理走 worker 子进程（scripts/llama_inference_worker.py）；
+    黑盒权重不训练（is_trainable=false）。参数走 configs/model/standard_inference.yaml。
+  created: "2026-10-04"
+
+full_brain_engine:
+  file: "src/common/L4_0_engines/full_brain_engine.py"
+  class: "FullBrainEngine"
+  provides: ["full_brain_engine"]
+  requires: ["model_engine_base"]
+  brain_region: engine
+  status: active
+  description: "全脑模型引擎适配器 - 天道自己的 BrainSoul"
+  created: "2026-10-05"
+
+openvino_engine:
+  file: "src/common/L4_0_engines/openvino_engine.py"
+  class: "OpenVinoEngine"
+  provides: ["openvino_engine"]
+  requires: ["model_engine_base"]
+  brain_region: engine
+  status: active
+  description: "OpenVINO 硬件加速引擎 - Intel Arc GPU/NPU"
+  created: "2026-10-05"
+
+engine_router:
+  file: "src/common/L4_0_engines/engine_router.py"
+  class: "ModelEngineRouter"
+  provides: ["engine_router"]
+  requires: ["model_engine_base"]
+  brain_region: engine
+  status: active
+  description: "模型引擎路由 - 决定用哪个后端（llama_cpp/full_brain/api）"
+  created: "2026-10-04"

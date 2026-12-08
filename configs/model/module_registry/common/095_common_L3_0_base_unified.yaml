@@ -1,0 +1,44 @@
+_meta:
+  shard: 095
+  key: common.L3_0_base.unified
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: unified_modal_encoder
+  python_path: common.L3_0_base.unified.modal.encoder
+  class_name: UnifiedModalEncoder
+  module_type: submodule
+  description: >-
+    [P1057 路线一·实验] 单 Transformer 统一模态编码探索线。声明桩：未进训练装配清单、
+    未装配、无下游真实消费（P1056 七层链取证停在注册层）。已核实缺陷（P1055）：宿主
+    继承 BaseModule 非 nn.Module，子模块未挂父参数树；三投影为三套独立 Linear（假共享）；
+    nn.TransformerEncoder 经 deepcopy 致 _fusion_layer 脱轨双副本；无 modal-type embedding。
+    保留源码作回退，禁止以"无调用"为由删除（规则 V）。
+  layer: 3
+  aliases:
+  - UnifiedModalEncoder
+  brain_region: association
+  auto_registered: true
+  concept: unified_modal_encoding
+  route: route_one_experimental
+  role: experimental_exploration
+  status: experimental
+  consumers: []
+  fallback:
+    primary: unified_multimodal_encoder
+    note: 主干多模态入口为 integrations 层 UnifiedMultimodalEncoder（路线二）；本组件未入主干前向
+  evidence:
+  - P1055 参数共享真实性取证（三投影独立/脱轨双副本/非 nn.Module 宿主）
+  - P1056 视觉多模态接线取证（声明桩，未装配/未消费）
+- module_id: unified_training_loop
+  python_path: common.L3_0_base.unified.training.loop
+  class_name: UnifiedTrainingLoop
+  module_type: submodule
+  description: UnifiedTrainingLoop 模块
+  layer: 3
+  aliases:
+  - UnifiedTrainingLoop
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

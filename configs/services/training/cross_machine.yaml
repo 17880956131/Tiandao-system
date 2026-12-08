@@ -1,0 +1,16 @@
+# 跨机通信最小闭环接线配置（P751 C 档第一步；P753 C 档第二步负载均衡+弹性伸缩）
+# 接线对象：补丁37 TCP 协议层（DistributedComputeOrchestrator + ComputeDispatcher）
+# 默认关闭：enabled=false 时 boot 链路零生效（不加载编排器配置、不启心跳线程）
+# 启用前提（双门控，有意设计）：本文件 enabled=true 与
+#   configs/common/hardware/distributed_compute.yaml enabled=true 同时为 true；
+#   worker 端 L5DistributedComputeWorker 在目标地址监听。
+
+cross_machine:
+  enabled: false                # 硬约束默认关；显式开启才在 boot 启动链路
+  boot_ping: true               # boot 时立即探活一次（refresh alive 缓存）
+  heartbeat_interval_sec: 30.0  # 心跳探活 daemon 线程间隔（秒）；<=0 不启线程
+  dispatch_timeout_sec: 30.0    # 单次任务分发超时——透传覆盖编排器 timeout（C1 偏差①已消费）
+  local_fallback: true          # 无存活 worker 本地兜底——透传覆盖编排器 local_fallback（C1 偏差①已消费）
+  # ── C2 负载均衡 + 弹性伸缩 ──
+  evict_ttl_sec: 60.0           # 动态 worker 心跳 TTL：超期未心跳即自动出池（静态配置 worker 不剔除）
+  busy_smoothing: 1.0           # 忙判定系数：路由评分 = capacity×reputation ÷ (1+在途数×系数)，越大越倾向空闲 worker

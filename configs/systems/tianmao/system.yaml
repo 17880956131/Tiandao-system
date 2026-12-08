@@ -1,0 +1,67 @@
+# ============================================================
+#  tianmao — 天矛系统配置
+#  描述: 天矛 (Tianmao) — 反病毒/主动攻击探测业务系统
+#  基线: TianmaoSpear、CognitiveAnomalyDetector、AIVirusDefenseOrchestrator
+#  组件数: 3
+# ============================================================
+
+system:
+  name: tianmao
+  chinese_name: 天矛
+  version: "1.0.0"
+  description: 反病毒/主动攻击探测业务系统
+  layer: L6
+  type: c4_system
+  base_class: BaseBusinessSystem
+  entry_class: TianmaoSystem
+  entry_file: systems/tianmao/__init__.py
+  active: true
+  components: 3
+
+components:
+  spear:
+    name: spear
+    chinese_name: 主动探测矛
+    description: TianmaoSpear — 主动安全探测；威胁分析、漏洞扫描、攻击模拟
+    exports:
+      - TianmaoSpear
+    python_path: systems.tianmao.spear
+    enabled: true
+    order: 1
+
+  anomaly_detector:
+    name: anomaly_detector
+    chinese_name: 认知异常检测器
+    description: CognitiveAnomalyDetector — 认知异常检测；行为异常识别、威胁预警
+    exports:
+      - CognitiveAnomalyDetector
+      - CognitiveAnomaly
+    python_path: systems.tianmao.virus_defense
+    enabled: true
+    order: 2
+
+  virus_defense:
+    name: virus_defense
+    chinese_name: AI病毒防御
+    description: AIVirusDefenseOrchestrator — AI病毒防御编排器；病毒检测、防御响应、清除恢复
+    exports:
+      - AIVirusDefenseOrchestrator
+    python_path: systems.tianmao.virus_defense
+    enabled: true
+    order: 3
+    dependencies:
+      - anomaly_detector
+
+capabilities:
+  - threat_detection
+  - active_probing
+  - virus_defense
+  - anomaly_detection
+
+dependencies:
+  upstream:
+    - tiandao
+  downstream:
+    - tiandun
+
+init_order: 4

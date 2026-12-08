@@ -1,0 +1,8 @@
+# ConfigFTSIndexer 配置
+config_fts:
+  db_path: "data/indexes/config_fts.db"
+  index_root: "configs/"
+  file_glob: "*.yaml"
+  batch_size: 256
+  max_file_kb: 512
+  enabled: true

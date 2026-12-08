@@ -1,0 +1,16 @@
+_meta:
+  shard: '200'
+  key: common.L0_0_adapters.hardware
+  page: null
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+  backfilled_at: '2026-10-07T10:09:49.587485'
+modules:
+- module_id: common_L4_0_engines_modeling_weights_registry
+  python_path: common.L0_0_adapters.hardware.registry
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: hardware
+  class_name: registry
+  layer: 0

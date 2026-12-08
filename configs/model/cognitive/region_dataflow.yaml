@@ -1,0 +1,251 @@
+# -*- coding: utf-8 -*-
+# [P465] 脑区职责数据流表 — 把"分工后谁搬参数、谁做计算"显式化
+#
+# 背景：脑区分工靠 module_registry 登记，协作却靠 dormant+任务模式+invoke契约
+#       三个隐式条件叠加，导致部分脑区"挂名不干活、职责区域不明"。
+# 本表为每个参与脑区定义：输入(参数搬运来源) → 处理(计算) → 输出(搬运去向)
+#       → 调用阶段(时机) → 消费者(依赖方)，是协作的显式权威视图。
+#
+# 规则：纯配置（P363 配置驱动），不建独立模块；脑区名必须已在 registry.yaml
+#       cognitive_systems 登记；category 对齐 registry category。
+# 状态：enabled=true 表示参与信息流；role 对齐 dynamic_activation.yaml。
+
+region_dataflow:
+  version: '1.0'
+  description: 脑区职责数据流表（输入→处理→输出→阶段→消费者）
+
+  # ── core_regions（dynamic_activation.yaml，永远激活）──
+  matrix_core:
+    category: matrix
+    role: core
+    input: [sensory_input, encoding_cortex, multimodal_association]  # 感知/语义特征
+    process: [cognitive_matrix_core]          # 状态维持+多模态汇聚+意识开关（4D张量+波+吸引子）
+    output: [state_vector, consciousness, grounding_source]
+    # P465+加州理工: 职责=区分"外部感知驱动"(grounded) 与"内源梦境/白日梦"(ungrounded)
+    stage: [cognitive_upper, cognitive_lower]
+    consumers: [language_system, decision_system, world_model_system, metacognition_system]
+    enabled: true
+  attention_gating:
+    category: attention
+    role: core
+    input: [encoding_cortex, multimodal_association]  # 各模态特征
+    process: [attention_gate]                 # 凸显/聚焦权重分配
+    output: [attention_weights]
+    stage: [encoding, cognitive_upper]
+    consumers: [all_regions]                  # 注意力调制全局
+    enabled: true
+  neuron_foundation:
+    category: core
+    role: core
+    input: [encoding_cortex]                  # 编码信号
+    process: [lif_neuron_array, adaptive_lif_neuron, stdp_learning, pulse_encoder]
+    output: [spike_train, synapse_weights]
+    stage: [snn_encoder, liquid_bridge]
+    consumers: [liquid_state_system, brain_fluid_orchestrator]
+    enabled: true
+  amygdala_system:
+    category: emotion
+    role: core
+    input: [sensory_input, encoding_cortex]   # 情绪相关感知
+    process: [amygdala]                       # 情绪状态生成
+    output: [emotion_state]
+    stage: [cognitive_upper]
+    consumers: [decision_system, reinforcement_system]
+    enabled: true
+  cerebellum_system:
+    category: motor
+    role: core
+    input: [motor_system, world_model_system] # 运动指令+预测误差
+    process: [cerebellum_cmac_controller]     # 在线误差修正+前向模型
+    output: [motor_correction]
+    stage: [execution]
+    consumers: [motor_system]
+    enabled: true
+  sleep_system:
+    category: sleep
+    role: core
+    input: [knowledge_memory_system, matrix_processors]  # 记忆痕迹
+    process: [sleep_consolidation_system, session_snapshotter, dream_scheduler]
+    # 职责=训练期梦境重放海马记忆(memory_replay)+EWC保护+修剪（P465: 已验证梦境不复用感知编码）
+    output: [consolidated_weights]
+    stage: [sleep_consolidation]
+    consumers: [all_regions]
+    enabled: true
+
+  # ── baseline_regions（dynamic_activation.yaml，基线参与）──
+  world_model_system:
+    category: world_model
+    role: baseline
+    input: [sensory_input, encoding_cortex, decision_system]  # 观测+动作
+    process: [world_model, kalman_filter]     # 预测+观测校正
+    output: [world_prediction, prediction_error]
+    stage: [cognitive_upper, execution]
+    consumers: [decision_system, metacognition_system]
+    enabled: true
+  metacognition_system:
+    category: cognition
+    role: baseline
+    input: [matrix_core, decision_system, world_model_system]  # 各脑区置信度
+    process: [metacognition]                  # 自我监控/置信度评估
+    output: [confidence, self_state]
+    stage: [cognitive_lower]
+    consumers: [executive_control, reinforcement_system]
+    enabled: true
+
+  # ── 任务模式主参与脑区 ──
+  sensory_input:
+    category: perception
+    role: primary
+    input: [camera, audio, touch]             # 原始传感器（UnifiedSensorPool）
+    process: [vision_encoder, audio_encoder]  # 特征提取
+    output: [vision_features, audio_features]
+    stage: [perception]
+    consumers: [encoding_cortex, multimodal_association, amygdala_system]
+    enabled: true
+  encoding_cortex:
+    category: perception
+    role: primary
+    input: [sensory_input]
+    process: [snn_encoder, jepa_encoder, spiking_cnn, spiking_rnn]
+    output: [semantic_features, predictive_codes]
+    stage: [encoding]
+    consumers: [multimodal_association, language_system, matrix_core]
+    enabled: true
+  language_system:
+    category: language
+    role: primary
+    input: [encoding_cortex, knowledge_memory_system, matrix_core]
+    process: [language_model, four_head]
+    output: [language_output, concept_stream]
+    stage: [cognitive_lower, generation]
+    consumers: [motor_system, terminal_panel]
+    enabled: true
+  knowledge_memory_system:
+    category: memory
+    role: primary
+    input: [encoding_cortex, language_system]
+    process: [knowledge_base, vocab_growth]   # 知识检索+词表习得（P269 可配置）
+    output: [knowledge, retrieved_concepts]
+    stage: [cognitive_upper]
+    consumers: [language_system, decision_system, matrix_core]
+    enabled: true
+  decision_system:
+    category: decision
+    role: primary
+    input: [matrix_core, attention_gating, knowledge_memory_system]
+    process: [decision_engine]
+    output: [decision, intent]
+    stage: [cognitive_lower]
+    consumers: [motor_system, executive_control]
+    enabled: true
+  motor_system:
+    category: motor
+    role: primary
+    input: [decision_system, language_system, cerebellum_system]
+    process: [motor_controller]
+    output: [action_command]
+    stage: [execution]
+    consumers: [hardware_gateway, world_model_system]
+    enabled: true
+  reinforcement_system:
+    category: learning
+    role: primary
+    input: [amygdala_system, decision_system, world_model_system]
+    process: [reinforcement_learning]
+    output: [value, reward_signal]
+    stage: [cognitive_lower]
+    consumers: [decision_system, synapse_plasticity]
+    enabled: true
+  multimodal_association:
+    category: perception
+    role: primary
+    input: [encoding_cortex, sensory_input]
+    process: [multimodal_cognitive_matrix, universal_subspace]
+    output: [fused_representation]
+    stage: [association]
+    consumers: [matrix_core, decision_system, language_system]
+    enabled: true
+  matrix_processors:
+    category: matrix
+    role: secondary
+    input: [matrix_core, knowledge_memory_system]
+    process: [hilbert_consciousness, feedback_learning_system]
+    output: [processed_state, consolidated_memory]
+    stage: [cognitive_lower, sleep_consolidation]
+    consumers: [matrix_core, sleep_system]
+    enabled: true
+  liquid_state_system:
+    category: liquid
+    role: secondary
+    input: [encoding_cortex, neuron_foundation]
+    process: [horizontal_liquid, vertical_liquid, liquid_coordination]
+    output: [liquid_state]
+    stage: [liquid_bridge]
+    consumers: [brain_fluid_orchestrator, matrix_core]
+    enabled: true
+  executive_control:
+    category: cognition
+    role: secondary
+    input: [decision_system, metacognition_system]
+    process: [mixture_of_experts, mcp_gateway]
+    output: [expert_routing, tool_result]
+    stage: [execution]
+    consumers: [language_system, terminal_panel]
+    enabled: true
+  brain_fluid_orchestrator:
+    category: liquid
+    role: secondary
+    input: [matrix_core, neuron_foundation]
+    process: [brain_fluid_orchestrator]       # 全脑信息流总线（矩阵↔SNN↔液态闭环）
+    output: [frequency_spectrum, cognitive_delta]
+    stage: [cognitive_upper, snn_encoder, liquid_bridge, snn_decoder, cognitive_lower]
+    consumers: [matrix_core, liquid_state_system]
+    enabled: true
+
+  # ── 数据流动实时监控（[P465-细化] 粒度：脑区级 input→process→output）──
+  # 现状缺口：NeuroGuard 仅监控单流模型 XFM 轨迹（模型内部演化 cycle_mse/可逆性），
+  #           缺"脑区/模块间数据流动"的实时追踪 → 协作率低/部分脑区没干活无法被观测。
+  # 本段把监控粒度细化到"每个脑区 input→process→output 的实际搬运"：
+  #   方向(谁发谁收)、规模(张量/字节)、频率、活性、最近流动时间。
+  # 规则：纯配置（P363），不建独立模块；脑区名对齐本表；消费者为监控/可视化侧。
+  dataflow_monitor:
+    enabled: true
+    granularity: region_dataflow        # 监控粒度 = 本职责表每脑区的 input→process→output
+    dimensions: [direction, scale, frequency, activity, last_flow]
+    regions: 20                         # 参与监控的脑区数（本表全量）
+    quiet_alert_s: 30                   # 静默阈值：脑区超过 N 秒无流动 → 协作率告警
+    tracked_edges: [sensory_input-encoding_cortex, encoding_cortex-matrix_core,
+                    matrix_core-decision_system, decision_system-motor_system,
+                    encoding_cortex-language_system, knowledge_memory_system-matrix_core,
+                    liquid_state_system-brain_fluid_orchestrator]
+    output: [flow_topology, region_activity, quiet_regions]
+    consumers: [tianyan, monitoring_layer]
+
+  # ── 认知界面监控（[P465] 让系统"正在如何工作"可见）──
+  # 设计理念：把智能体的运行状态放进同一张认知界面，
+  #   从记忆处理、实时对话到心跳与行动日志——你看到的不只是回复，还有它正在如何工作。
+  # 本项目对应界面的四个面板：
+  #   flow_panel(脑区数据流动) + cognitive_panel(认知状态) + heartbeat_panel(心跳) + action_panel(行动日志)
+  # 规则：纯配置（P363 配置驱动），来源指向现有接口（get_cognitive_state / state_vector /
+  #       行动日志），不建独立模块；脑区名对齐本表。
+  cognitive_interface:
+    enabled: true
+    description: 认知界面 = 同一张视图整合全脑运行状态
+    refresh: realtime
+    # ⚠ 真实数据管线（P465，2026-10-03）：面板来源指向真实运行接口，
+    #   非示意。有真出真，没真报错（对齐 dashboard_helpers._get_cognitive_state P0-3 已删假值）。
+    panels:
+      flow_panel:
+        source: [dataflow_monitor, neuro_guard]                 # 脑区数据流动（真实追踪）
+        show: [flow_topology, region_activity, quiet_regions]
+      cognitive_panel:
+        source: [dashboard_helpers._get_cognitive_state, get_cognitive_state]
+        show: [energy, attention, entropy, eci, confidence]     # 真实读取 system.cognitive_state + 脑区激活
+      heartbeat_panel:
+        source: [topology_manager.update_heartbeat, execution_agency.heartbeat]  # 节点/agent 存活心跳
+        show: [uptime, last_activity, alive_nodes]
+      action_panel:
+        source: [tool_system.execute_tool, action_executor.execute_action, action_dispatcher]  # 真实执行
+        show: [tool_calls, action_events, intent]
+    output: [cognitive_interface_snapshot, active_panels, quiet_flow]
+    consumers: [tianyan, monitoring_layer, developer_view]

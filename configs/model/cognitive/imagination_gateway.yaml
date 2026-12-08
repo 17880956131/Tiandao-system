@@ -1,0 +1,12 @@
+# 想象力网关配置（Phase 10-补丁9 P0-2）
+# 心理模拟统一入口：system 迭代闭环（生成→模拟→反思→评分）/ pipeline 批量管道（过滤→模拟→排序）。
+# 审计背景：想象力机制完整但未接入系统运行时——本网关动态激活（L8 降级、L13 报告）。
+version: '1.0'
+description: 想象力统一入口 — system 迭代闭环 + pipeline 批量管道
+imagination_gateway:
+  enabled: true
+  seed: 42
+  default_mode: system      # system=迭代闭环 / pipeline=批量管道
+  max_iter: 3               # system 模式最大迭代轮数（生成→模拟→反思修正）
+  num_candidates: 10        # pipeline 模式候选生成数
+  top_k: 3                  # pipeline 模式最终排序输出数

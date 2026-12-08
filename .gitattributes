@@ -1,0 +1,17 @@
+# Windows 批处理换行符约束
+#
+# [2026-11-12 实测] scripts/start_tiandao_service.bat 以纯 LF 落盘（CR=0 LF=31），
+# CMD 按 LF 解析行边界时会吞掉每行 rem 前缀，把中文注释当命令执行，
+# 产生 'N_JOB_CLOSE）。' / 'TiandaoBackend' / '删除' is not recognized 一屏报错。
+#
+# 该缺陷在 git 侧不可见：core.autocrlf=true 会把 LF/CRLF 归一化后视为等价，
+# 所以 git status 显示干净、测试不报，只有计划任务真跑时才暴露。
+#
+# 约束：本项目自有批处理强制 CRLF。
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 第三方代码快照与构建产物保持入库原样，不做换行转换。
+/services/third_party/** -text
+/client/mobile/build/** -text

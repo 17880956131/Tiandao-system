@@ -1,0 +1,136 @@
+# =============================================================================
+# 规律沉淀闭环三角结构 —— 规律候选入库 schema + 沉淀三查判据（P991）
+# -----------------------------------------------------------------------------
+# 作者：天道系统专项子代理 | 生成日期：2026-11-02 | 模型版本不可见（规则U，禁止编造）
+# 层级：第三层 模型级（P372） | 机制：配置驱动（P363）
+# 三角定位：机械钢印层（固定规则）/ 景观学习层（动态规则）/ 记忆持久层（数据库）
+#   本配置登记的是「记忆持久层 -> 机械钢印层」回写通道的入库格式与判据；
+#   景观顶点内部实现复用 P910/P911 统一权重体系，不在此另起动态权重。
+# 零生产 .py 改动：config_router 模块加载时自动递归扫描 configs/ 下全部 .yaml
+#   （排除 _legacy/_archive/_generated/_draft/_deprecated 前缀与 module_registry/），
+#   本文件自动注册长名 model_pattern_sedimentation + 短名 pattern_sedimentation；
+#   不修改 routes.yaml（禁改清单）。
+# 消费方：并行子任务独占的探针/回写通道接线；本文件仅 schema 登记，生产未接线。
+# =============================================================================
+
+_meta:
+  schema_version: "1.0"
+  p_number: "P991"
+  p372_layer: "model"
+  status: "registered"            # registered=仅登记，生产默认零启用/零回归（镜像 P917 registered 模式）
+  channel: "memory_to_stamp_writeback"   # 三角闭环中唯一新增通道：记忆持久层 -> 机械钢印层回写
+  related: ["P916", "P917", "P910", "P911", "P912", "P155", "P877", "P883"]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 沉淀三查判据数值（冻结规格；改动须走专项评审，禁止随手调参）
+# ─────────────────────────────────────────────────────────────────────────────
+sedimentation_criteria:
+  # 判据1 复现计数下限：同一 content_hash 的规律候选累计复现 >= 此次数，才算"非偶然"
+  reproduction_count_min: 3
+  # 判据2 稳定窗口数：必须连续 >= 这么多个窗口稳定复现
+  #   （窗口粒度由消费方按 tick/世代约定，本配置只锁数值不锁粒度）
+  stable_window_min: 3
+  # 判据3 禁假强制：true = source 必须为真实来源标识；
+  #   禁止模拟/合成/randn/缓存回放冒充真实涌现规律（PROJECT_RULES v3.7 数据真实性前提）
+  anti_fake_required: true
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 规律候选入库 schema（每条候选 = 一个 dict，存于记忆持久层）
+# 字段：语义 / 类型与取值范围 / 示例
+# ─────────────────────────────────────────────────────────────────────────────
+pattern_schema:
+  pattern_id:
+    desc: "规律稳定标识（人类可读，跨世代不变；同一规律的多次复现共享同一 id）"
+    type: "str"
+    example: "mem_rule/memory_waterline_respect"
+  content_hash:
+    desc: "规律内容规范化文本后的 SHA256 十六进制摘要；复现判定的唯一键（规范化=去时间戳/去数值抖动后取语义骨架，规则文本不直接当训练数据，P916）"
+    type: "str(hex64)"
+    example: "9f2c4a71bd03e6c58d2fa1b7c09d4e56a8b1f302d7c6e5a94b208f1d3a6c5e71"
+  source:
+    desc: "真实来源标识：可回溯指针（generation_id / tick 区间 / 组件 id 组合）；anti_fake_required=true 时非真实来源禁止入库"
+    type: "str"
+    example: "gen_007/tick[1200,1260]/whole_brain_ae"
+  first_seen_time:
+    desc: "首次出现时间（ISO8601 本地时间戳）"
+    type: "str(iso8601)"
+    example: "2026-11-02T14:30:00+08:00"
+  reproduction_count:
+    desc: "该 content_hash 累计复现次数（每通过一次窗口核验 +1）"
+    type: "int >= 0"
+    example: 3
+  window_span:
+    desc: "截至当前连续稳定复现的窗口数（与 stable_window_min 比对）"
+    type: "int >= 0"
+    example: 3
+  anti_fake_marker:
+    desc: "禁假位：true=来源真实性核验通过；false/缺失=禁止进入三查与下游任何状态"
+    type: "bool"
+    example: true
+  status:
+    desc: "候选状态机（取值见 status_state_machine.states）"
+    type: "enum[candidate|three_check_passed|queued_for_stamp|stamped]"
+    example: "candidate"
+  check_records:
+    desc: "三查记录列表：每次窗口核验留痕一条，供审计回溯（规则X 世代真增量留痕精神复用）"
+    type: "list[dict]"
+    item_fields:
+      window_id: "窗口标识（如 gen_N 或 tick 区间）"
+      check_time: "核验时间 ISO8601"
+      result: "pass | fail"
+      note: "核验附注（复现偏差值、来源复核结论等）"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 候选状态机（status 字段的合法取值与迁移；全部迁移由消费方在三查后驱动）
+# ─────────────────────────────────────────────────────────────────────────────
+status_state_machine:
+  states:
+    - candidate: "刚入库候审。仅 anti_fake_marker=true 允许进入；等待复现累积"
+    - three_check_passed: "三查全过（reproduction_count>=3 且 window_span>=3 且 anti_fake=true）：进入蒸馏候审队列"
+    - queued_for_stamp: "已排入验证阶段隔离蒸馏/编译固化队列（P297 1.2.1：验证阶段隔离，产物权重隔离存放，不进 data/generations、不进 weight_registry）"
+    - stamped: "已固化进权重/钢印（蒸馏链 P392 参数扩散 / P518-P818 / P911 unified_latent 对齐落地）；此后该规律不再重复计算"
+  transitions:
+    - "candidate -> three_check_passed : 三查判据全部达标（sedimentation_criteria）"
+    - "three_check_passed -> queued_for_stamp : 验证阶段隔离蒸馏任务排定"
+    - "queued_for_stamp -> stamped : 蒸馏/编译固化完成并回验通过"
+  forbidden:
+    - "禁止跳过 three_check_passed 直接 stamped（防假规律固化进权重）"
+    - "禁止 anti_fake_marker=false 的候选进入任何下游状态"
+    - "禁止把候选 check_records 当作训练数据（规则Y：规律≠规则文本，走蒸馏链而非语料）"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 生产接线段（P992）——训练推理循环真实汇聚点的采集/状态机驱动/持久层写入
+# -----------------------------------------------------------------------------
+# 消费方：UnifiedTrainingOrchestrator（src/common/L5_2_services/orchestrators/
+#   unified/training/orchestrator.py train_step 尾，Mixin 扩展 pattern_sedimentation_mixin.py）。
+# 采集语义（禁假红线，规则X v3.7 / v3.8 活性链第七层）：
+#   - 每 window_steps 个真实（非跳过）训练步为一个窗口；
+#   - 窗口聚合的 loss/coherence 等真实运行标量 → 统计骨架 → 候选 content_hash；
+#   - 数据源不可用/窗口全跳过 → 如实留痕「无候选」，禁止合成/缓存回放/randn 填充；
+#   - 候选 source 必须填真实来源指针（orchestrator + 步号区间），否则 anti_fake 不过。
+# 状态机驱动：生产侧每窗口核验后迁移 candidate→three_check_passed→queued_for_stamp；
+#   queued→stamped 由蒸馏链（并行子任务）完成后显式登记，本线不自动假盖章。
+# 存储：sqlite（复用 GraphStorage 同模式：WAL + RLock + 相对路径解析到项目根），
+#   db_path 指向 data/patterns/patterns.db（.db，避开 .jsonl 禁改范围）。
+# ─────────────────────────────────────────────────────────────────────────────
+production:
+  enabled: true                 # P992 授权生产接线；轻量窗口+标量缓冲，规则W 内存红线内
+  window_steps: 20              # 一个窗口 = 多少个真实训练步
+  min_real_steps: 10            # 窗口内真实（非跳过）步数下限；不足则该窗口记「无候选」
+  storage:
+    engine: "sqlite"            # 复用 GraphStorage 同模式（非引入新引擎）
+    db_path: "data/patterns/patterns.db"   # 新 .db 文件，避开 data/ 下 .jsonl
+  detection:
+    # 规律候选检测器（仅从真实窗口统计量派生语义骨架，不写原始数值）
+    plateau_cv_threshold: 0.05   # total_loss 平稳台：变异系数 std/|mean| < 此值视为平稳
+    coherence_band_width: 0.10    # coherence 稳定带：窗口内 max-min < 此带宽
+    min_reals_for_detect: 10     # 参与检测的真实标量点数下限（与 min_real_steps 对齐）
+  # P993 蒸馏执行链最小接入（queued_for_stamp → stamped 的 loss 对齐侧）
+  # 诚实标注：生产当前 0 个 queued 候选 → 无锚，蒸馏 loss 恒 0、零开销降级；
+  #   锚向量为「语义骨架 SHA256→确定性归一化向量」（推断实现），真实规律行为模式向量留后续。
+  distill:
+    enabled: true                # P993 接线开关；无锚/无目标键时静默降级，不影响训练
+    anchor_dim: 128              # 锚向量维度；与目标表示维度不符则降级对齐
+    w_anchor: 0.1                # MSE 蒸馏辅助 loss 权重（P392 模式 ×0.1）
+    anchor_cache_ttl_steps: 50   # 锚缓存刷新步数（避免每步查 sqlite）
+    target_keys: ["unified_latent", "standard_hidden_states"]  # 目标表示键，存在才对齐

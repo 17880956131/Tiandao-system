@@ -1,0 +1,375 @@
+# 天道移动端组件注册表（Mobile PWA + Android WebView）
+# 与 desktop_monitor_components.yaml / hud_components.yaml / workstation_components.yaml 构成四端统一配置体系
+#
+# 组件类型:
+#   header_bar         - 顶部状态栏（Logo/状态指标/连接状态）
+#   wave_panel         - 波形面板（认知能量/注意力/熵/清晰度 四维可视化）
+#   module_chips       - 模块激活芯片条
+#   device_bar         - 双端设备配对栏
+#   chat_area          - 聊天消息区
+#   quick_actions      - 快捷操作按钮
+#   footer_input       - 底部输入区
+#   toast              - 吐司通知
+
+version: "1.0"
+interface_type: "mobile_pwa"
+interface_name: "天道移动端"
+page_title: "天道"
+config_reload_enabled: false
+
+theme:
+  name: "tiandao_mobile_dark"
+  colors:
+    bg: "#0a0a14"
+    surface: "#141428"
+    surface2: "#1e1e38"
+    border: "rgba(124,92,252,0.12)"
+    text: "#e0e0f0"
+    text_dim: "#8888b0"
+    accent: "#7c5cfc"
+    accent2: "#5b8def"
+    green: "#4ade80"
+    yellow: "#facc15"
+    orange: "#fb923c"
+    red: "#f87171"
+    pink: "#f472b6"
+  font:
+    family: "-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei"
+    title_size: 17
+    body_size: 14
+    small_size: 11
+    micro_size: 10
+  panel:
+    radius: 14
+    radius_sm: 8
+    transition: "0.25s cubic-bezier(0.4,0,0.2,1)"
+
+layout:
+  type: "single_column_sticky"
+  fullscreen: true
+  safe_areas: true
+  breakpoints:
+    tablet: 768
+    phone: 380
+  header:
+    sticky: true
+    height: 48
+  footer:
+    sticky: true
+    height: 56
+
+pwa:
+  name: "天道系统"
+  short_name: "天道"
+  description: "天道认知意识矩阵 - 移动交互界面"
+  display: "standalone"
+  background_color: "#0a0a14"
+  theme_color: "#7c5cfc"
+  orientation: "portrait-primary"
+  icons:
+    - { src: "icon-192.png", sizes: "192x192", type: "image/png" }
+    - { src: "icon-512.png", sizes: "512x512", type: "image/png" }
+
+components:
+  # ── 顶部状态栏 ──
+  - id: header
+    type: header_bar
+    position: header
+    enabled: true
+    logo: "天 道"
+    status_pills:
+      - { key: "energy", label: "能", color: "accent", unit: "%" }
+      - { key: "attention", label: "注", color: "accent2", unit: "%" }
+      - { key: "entropy", label: "熵", color: "yellow", unit: "%" }
+      - { key: "clarity", label: "清晰", color: "green", unit: "%" }
+    connection_indicator: true
+
+  # ── 波形面板（四维认知可视化）──
+  - id: wave_panel
+    type: wave_panel
+    position: { zone: body }
+    enabled: true
+    columns: 4
+    waves:
+      - { key: "energy", label: "认知能量", color: "accent", initial: 0.65 }
+      - { key: "attention", label: "注意力", color: "accent2", initial: 0.55 }
+      - { key: "entropy", label: "信息熵", color: "yellow", initial: 0.25 }
+      - { key: "clarity", label: "清晰度", color: "green", initial: 0.60 }
+    canvas_height: 36
+    history_length: 40
+
+  # ── 模块激活芯片 ──
+  - id: module_bar
+    type: module_chips
+    position: { zone: body }
+    enabled: true
+    default_label: "就绪"
+
+  # ── 设备配对栏 ──
+  - id: device_bar
+    type: device_bar
+    position: { zone: body }
+    enabled: true
+    paired_label: "已配对"
+    remote_commands:
+      - { label: "远程画图", command: "帮我画一个红苹果", color: "orange" }
+      - { label: "远程诊断", command: "我的认知状态怎么样", color: "accent2" }
+
+  # ── 聊天消息区 ──
+  - id: chat
+    type: chat_area
+    position: { zone: body }
+    enabled: true
+    welcome_message: "你好，我是天道系统。直接和我说就行——让我画图、思考、分析环境、优化认知状态，或者问任何事。"
+
+  # ── 快捷操作 ──
+  - id: quick_actions
+    type: quick_actions
+    position: { zone: chat_top }
+    enabled: true
+    items:
+      - { label: "画红苹果", command: "帮我画一个红苹果", icon: "🍎" }
+      - { label: "状态诊断", command: "我的认知状态怎么样", icon: "🧠" }
+      - { label: "优化思维", command: "让思维更清晰", icon: "✨" }
+      - { label: "环境感知", command: "分析环境里有什么", icon: "📷" }
+      - { label: "检查完成", command: "画完了吗", icon: "✅" }
+      - { label: "深度思考", command: "帮我制定画猫的计划", icon: "🐱" }
+      - { label: "安全状态", command: "安全规则", icon: "🛡️" }
+
+  # ── 底部输入区 ──
+  - id: footer
+    type: footer_input
+    position: footer
+    enabled: true
+    placeholder: "输入你想做的事情..."
+    bottom_quick:
+      enabled: false
+
+  # ── 吐司通知 ──
+  - id: toast
+    type: toast
+    position: toast
+    enabled: true
+
+global_settings:
+  base_url: ""
+  ws_sync: "ws://{host}:5051"
+  ws_sensors: "ws://{host}:5052"
+  refresh_cognitive_ms: 2000
+  connection_check_ms: 1500
+  send_timeout_ms: 8000
+
+# [P195] 具身认知配置 — 手机作为具身智能载体
+# 五层状态抽象 + 认知调度器 + Mobile Body API
+embodied_cognition:
+  enabled: true
+  version: "1.0"
+  platform: "android"  # android / ios(受限) / pc_mock
+
+  # ── 五层状态启用开关 ──
+  states:
+    sensor_state:
+      enabled: true
+      camera: true
+      microphone: true
+      imu: true
+      gps: false          # 默认关闭，需要时启用
+      light: true
+      proximity: true
+    device_state:
+      enabled: true
+      battery: true
+      temperature: true
+      cpu_load: true
+      memory: true
+      network: true
+      screen: true
+    os_state:
+      enabled: true       # Android需要Accessibility/Notification权限
+      foreground_app: true
+      notifications: true
+      clipboard: false    # Android 10+受限，默认关闭
+      ui_hierarchy: false # 需要Accessibility，默认关闭
+    environment_state:
+      enabled: true
+      object_detection: true
+      sound_classification: true
+      scene_description: true
+      world_model_prediction: true
+    action_state:
+      enabled: true
+      touch_actions: true
+      app_control: true
+      voice_output: true
+      vibration: true
+
+  # ── 认知调度器配置 ──
+  cognitive_scheduler:
+    enabled: true
+    initial_mode: "low_power"  # low_power / normal / active / high_load
+    min_mode_duration_seconds: 10
+    high_load_max_duration_seconds: 60
+
+    # 模式切换阈值
+    thresholds:
+      motion_wake_threshold: 1.5      # 加速度变化（m/s²）
+      motion_active_threshold: 5.0
+      audio_wake_threshold: 0.01      # RMS能量
+      audio_speech_threshold: 0.05
+      visual_motion_threshold: 0.1    # 帧间差异比例
+      overheating_threshold: 45.0     # ℃
+      thermal_throttle_threshold: 50.0
+      low_battery_threshold: 0.2      # 0-1
+      critical_battery_threshold: 0.1
+
+    # 各模式的模型配置（与自适应维度层数扩展机制对接）
+    modes:
+      low_power:
+        d_model: 128
+        num_layers: 1
+        num_heads: 4
+        quantization_bits: 8
+        train_precision: "fp16"
+        camera_enabled: false
+        camera_fps: 0
+        microphone_enabled: true
+        microphone_sample_rate: 8000
+        imu_enabled: true
+        imu_sample_rate: 5
+        gps_enabled: false
+        max_train_steps: 0
+        description: "低功耗：仅IMU+低功耗麦克风，模型最小化，不训练"
+      normal:
+        d_model: 256
+        num_layers: 2
+        num_heads: 4
+        quantization_bits: 8
+        train_precision: "fp16"
+        camera_enabled: true
+        camera_fps: 5
+        microphone_enabled: true
+        microphone_sample_rate: 16000
+        imu_enabled: true
+        imu_sample_rate: 50
+        gps_enabled: false
+        max_train_steps: 10
+        description: "正常：摄像头低帧率+麦克风+IMU，模型中等，少量训练"
+      active:
+        d_model: 512
+        num_layers: 4
+        num_heads: 8
+        quantization_bits: 8
+        train_precision: "fp16"
+        camera_enabled: true
+        camera_fps: 15
+        microphone_enabled: true
+        microphone_sample_rate: 22050
+        imu_enabled: true
+        imu_sample_rate: 100
+        gps_enabled: true
+        max_train_steps: 50
+        description: "活跃：全传感器+高采样率，模型较大，积极训练"
+      high_load:
+        d_model: 512
+        num_layers: 6
+        num_heads: 8
+        quantization_bits: 16
+        train_precision: "fp32"
+        camera_enabled: true
+        camera_fps: 30
+        microphone_enabled: true
+        microphone_sample_rate: 44100
+        imu_enabled: true
+        imu_sample_rate: 200
+        gps_enabled: true
+        max_train_steps: 100
+        description: "高负载：临时提升维度/层数/精度，全功率运行"
+
+    # 训练窗口配置
+    training_window:
+      enabled: true
+      require_charging: true       # 必须充电时才训练
+      require_screen_off: false    # 屏幕熄灭时训练（可选）
+      max_temperature: 40.0        # 训练时温度上限
+      min_interval_seconds: 300    # 两次训练最小间隔
+      max_steps_per_session: 50
+
+  # ── 与22脑区的映射关系 ──
+  brain_region_mapping:
+    sensor_state:
+      camera: ["visual_v1", "visual_v2"]
+      microphone: ["auditory_a1"]
+      imu: ["vestibular", "somatosensory_s1"]
+      gps: ["hippocampus_spatial"]
+      light: ["visual_v1"]
+      proximity: ["somatosensory_s1"]
+    device_state:
+      battery: ["insula_interoceptive"]
+      temperature: ["insula_interoceptive", "hypothalamus"]
+      cpu_load: ["prefrontal_pfc"]
+      memory: ["prefrontal_pfc", "hippocampus"]
+      network: ["parietal"]
+      screen: ["visual_v1"]
+    os_state:
+      foreground_app: ["prefrontal_pfc", "cingulate"]
+      notifications: ["cingulate", "prefrontal_pfc"]
+      clipboard: ["prefrontal_pfc"]
+      ui_hierarchy: ["prefrontal_pfc", "parietal"]
+    environment_state:
+      object_detection: ["visual_it", "inferotemporal"]
+      sound_classification: ["auditory_association"]
+      scene_description: ["hippocampus", "world_model"]
+      world_model_prediction: ["world_model", "prefrontal_pfc"]
+    action_state:
+      touch_actions: ["motor_m1", "premotor", "cerebellum"]
+      app_control: ["premotor", "prefrontal_pfc"]
+      voice_output: ["motor_m1", "broca"]
+      vibration: ["motor_m1"]
+
+  # ── Self Model 配置 ──
+  self_model:
+    enabled: true
+    update_frequency_hz: 1
+    fields:
+      spatial_self: true       # 位置/姿态/朝向
+      capability_self: true    # 可用传感器/执行器/权限
+      state_self: true         # 能量/计算资源/温度
+      temporal_self: true      # 当前任务/注意力/动作历史/预测
+    storage:
+      short_term_steps: 100    # 短期记忆保留步数
+      episodic_entries: 50     # 情景记忆条目数
+      save_to_generation: true # 保存到世代进化
+
+  # ── 权限声明（Android） ──
+  android_permissions:
+    required:
+      - "android.permission.CAMERA"
+      - "android.permission.RECORD_AUDIO"
+    optional:
+      - "android.permission.ACCESS_FINE_LOCATION"
+      - "android.permission.ACCESS_COARSE_LOCATION"
+      - "android.permission.BODY_SENSORS"
+      - "android.permission.POST_NOTIFICATIONS"
+      - "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+      - "android.permission.BIND_ACCESSIBILITY_SERVICE"
+      - "android.permission.READ_CLIPBOARD_IN_BACKGROUND"
+      - "android.permission.WAKE_LOCK"
+      - "android.permission.FOREGROUND_SERVICE"
+      - "android.permission.RECEIVE_BOOT_COMPLETED"
+
+  # ── 第一代最小闭环范围 ──
+  first_gen_scope:
+    description: "第一代只做最小闭环，避免范围膨胀"
+    platform: "android"
+    core_interfaces: 5       # Body API + Sensor State + World State + Cognitive Matrix + Action
+    core_brain_regions: 4    # 视觉 + 听觉 + 运动 + 认知
+    modalities: 3             # 视觉 + 听觉 + 运动(IMU)
+    model_d_model: 256        # 正常模式维度
+    model_layers: 2
+    trainable_params_m: 10    # 目标可训练参数（百万）
+    excluded:
+      - "ios"
+      - "full_22_brain_regions"
+      - "internet_learning"
+      - "large_scale_pretraining"
+      - "federated_learning"

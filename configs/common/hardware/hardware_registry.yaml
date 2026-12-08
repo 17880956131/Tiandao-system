@@ -1,0 +1,173 @@
+# ════════════════════════════════════════════════════════════════
+# 硬件注册表配置 — YAML驱动, 非硬编码
+# 版本: 1.0 | 日期: 2026-07-07
+# ════════════════════════════════════════════════════════════════
+
+meta:
+  version: "1.0"
+  last_scan: ""
+  description: "天道系统硬件设备注册表"
+
+# ─── 驱动定义 ──────────────────────────────────────────────────
+drivers:
+  camera_opencv:
+    description: "OpenCV摄像头驱动"
+    category: "camera"
+    module: "common.L0_0_adapters.hardware.backend.variants.adb"
+    class_: "ADBDeviceBackend"
+    init_args: []
+    methods:
+      capture: "capture_frame"
+      release: "release"
+    default_params:
+      resolution: [640, 480]
+      fps: 30
+      exposure: -1
+      gain: 1.0
+
+  camera_dshow:
+    description: "DirectShow摄像头驱动"
+    category: "camera"
+    module: "common.L0_0_adapters.hardware.backend.variants.physical"
+    class_: "PhysicalDeviceBackend"
+    init_args: []
+    methods:
+      capture: "capture_frame"
+      release: "release"
+    default_params:
+      resolution: [1280, 720]
+      fps: 30
+
+  microphone_pyaudio:
+    description: "PyAudio麦克风驱动"
+    category: "microphone"
+    module: "common.L0_0_adapters.hardware.backend.variants.physical"
+    class_: "PhysicalDeviceBackend"
+    init_args: []
+    methods:
+      record: "record_audio"
+      stop: "stop_recording"
+    default_params:
+      sample_rate: 44100
+      channels: 1
+      format: "float32"
+
+  speaker_pyaudio:
+    description: "PyAudio扬声器驱动"
+    category: "speaker"
+    module: "common.L0_0_adapters.hardware.backend.variants.physical"
+    class_: "PhysicalDeviceBackend"
+    init_args: []
+    methods:
+      play: "play_audio"
+      stop: "stop_playback"
+    default_params:
+      sample_rate: 44100
+      channels: 2
+
+# ─── 探测规则 ──────────────────────────────────────────────────
+probes:
+  - device_id: "camera_front"
+    probe_module: "common.L0_0_adapters.hardware.backend.variants.adb"
+    probe_call: "is_available"
+    probe_args: []
+    on_found:
+      driver: "camera_opencv"
+    on_not_found:
+      fallback: "camera_dshow"
+      optional: false
+
+  - device_id: "camera_back"
+    probe_module: "common.L0_0_adapters.hardware.backend.variants.physical"
+    probe_call: "is_available"
+    probe_args: []
+    on_found:
+      driver: "camera_dshow"
+    on_not_found:
+      optional: true
+
+  - device_id: "microphone"
+    probe_module: "common.L0_0_adapters.hardware.backend.variants.physical"
+    probe_call: "is_available"
+    probe_args: []
+    on_found:
+      driver: "microphone_pyaudio"
+    on_not_found:
+      optional: false
+
+  - device_id: "speaker"
+    probe_module: "common.L0_0_adapters.hardware.backend.variants.physical"
+    probe_call: "is_available"
+    probe_args: []
+    on_found:
+      driver: "speaker_pyaudio"
+    on_not_found:
+      optional: false
+
+# ─── 环境配置 ──────────────────────────────────────────────────
+profiles:
+  daytime:
+    description: "日间模式"
+    conditions:
+      hour_range: [6, 20]
+    adjustments:
+      camera:
+        gain: 1.0
+        exposure: -1
+      microphone:
+        gain: 1.0
+        noise_suppression: false
+      speaker:
+        volume: 1.0
+
+  nighttime:
+    description: "夜间模式"
+    conditions:
+      hour_range: [20, 6]
+    adjustments:
+      camera:
+        gain: 2.0
+        exposure: 0.5
+      microphone:
+        gain: 1.5
+        noise_suppression: true
+      speaker:
+        volume: 0.65
+
+# ─── 已注册设备 ────────────────────────────────────────────────
+devices:
+  - device_id: "camera_front"
+    category: "camera"
+    driver: "camera_opencv"
+    status: "unknown"
+    index: 0
+    params:
+      resolution: [640, 480]
+      fps: 30
+    capabilities: ["video", "photo"]
+    hotplug: false
+    metadata:
+      label: "前置摄像头"
+
+  - device_id: "microphone"
+    category: "microphone"
+    driver: "microphone_pyaudio"
+    status: "unknown"
+    index: 0
+    params:
+      sample_rate: 44100
+    capabilities: ["audio"]
+    hotplug: false
+    metadata:
+      label: "内置麦克风"
+
+  - device_id: "speaker"
+    category: "speaker"
+    driver: "speaker_pyaudio"
+    status: "unknown"
+    index: 0
+    params: {}
+    capabilities: ["audio_output"]
+    hotplug: false
+    metadata:
+      label: "内置扬声器"

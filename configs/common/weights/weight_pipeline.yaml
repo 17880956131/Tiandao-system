@@ -1,0 +1,18 @@
+# -*- coding: utf-8 -*-
+# 全脑权重管道启用开关（设计 docs/design/全脑权重管道实现设计.md §3.3/§3.8）
+#
+# 模式说明（两级开关，逐级试点开启，均默认关 → 零回归）：
+#   enabled: false → 装配加载保持现态，不做任何决策干预（基线）
+#   enabled: true  → 统一决策钩子开始记账（每组件决策进 self._pipeline_report / 日志）
+#   enforce: true  → 决策开始约束加载：cold_start 决策阻止该组件注入（逐脑区试点后再开）
+# 脑区签名域按组件/脑区登记（与 weight_registry.yaml cross_refs 的组件命名同口径，中性命名）。
+enabled: false
+meta_version: 1
+enforce: false
+
+brain_regions:
+  language_standard:
+    signature_fields: [d_model, d_k, num_heads, num_layers, entity_dim, relation_dim, state_dim]
+    attr_paths:
+      num_layers: _four_head.num_layers
+    algorithm_version: 0.1.0

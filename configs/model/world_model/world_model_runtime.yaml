@@ -1,0 +1,7 @@
+# 世界模型运行时桥配置（Phase 10-补丁10 P0-1）
+world_model_runtime:
+  enabled: true
+  # 预测节流间隔（秒）— 对齐 world_model_simulation 管道 5Hz
+  interval_s: 0.2
+  # 世界模型状态向量维度（与 WorldModelGateway state_dim 一致）
+  state_dim: 8

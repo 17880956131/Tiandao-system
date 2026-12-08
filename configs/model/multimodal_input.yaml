@@ -1,0 +1,27 @@
+# [P427] 多源输入组装器配置（脑区 → 认知意识矩阵的维度契约）
+# 解决：_SOURCE_DIMS 硬编码（P426 登记应配置化）+ 维度不匹配只能跳过（9 源空转缺口）
+# 语义：
+#   source_dims: 认知意识矩阵门控声明维度（CognitiveAwarenessMatrix._source_dims）
+#   adapter.mode: 维度适配模式
+#     - skip: 不匹配则跳过（对齐训练前的零回归行为）
+#     - pad_truncate: 尾维中心截断/右补零到门控维度（P406 同款形状对齐，信息稀疏但可接）
+#     - project: 线性投影（需可训练参数，属对齐训练阶段，登记待接）
+# [P556 维度契约 2026-10-06] 已改为 pad_truncate（验证通过：128→256 右补零、
+#   256→128 中心截断，注入链路 multi_source_proj 打通）。消除"静默跳过"
+#   （skip 模式维度不匹配时组装器跳过且门控低，注入"假生效"隐患）。
+#   当前全部 language_branch 仍 disabled（bridge 未装配），配置改动零运行时影响；
+#   uls 分支启用前置 = ①bridge 装配（pretrained.enabled: true）②adapter.mode 已就绪。
+source_dims:
+  uls: 256
+  world_model: 8
+  vision: 256
+  auditory: 256
+  memory: 256
+  emotion: 256
+  decision: 256
+  reasoning: 256
+  attention: 256
+
+adapter:
+  mode: pad_truncate
+  # mode: skip   # 历史零回归模式（维度不匹配静默跳过，不再默认使用）

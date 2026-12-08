@@ -1,0 +1,47 @@
+# ============================================================
+#  tiandun — 天盾系统配置
+#  描述: 天盾 (Tiandun) — 防御/加密业务系统
+#  基线: TiandunShield 防御保护、输入验证、限流、加密
+#  组件数: 1
+# ============================================================
+
+system:
+  name: tiandun
+  chinese_name: 天盾
+  version: "1.0.0"
+  description: 防御/加密业务系统
+  layer: L6
+  type: c4_system
+  base_class: BaseBusinessSystem
+  entry_class: TiandunSystem
+  entry_file: systems/tiandun/__init__.py
+  active: true
+  components: 1
+
+components:
+  shield:
+    name: shield
+    chinese_name: 防御盾牌
+    description: TiandunShield — 防御保护统一编排器；输入验证、IP白名单、请求频率限制、可选加密
+    exports:
+      - TiandunShield
+    python_path: systems.tiandun.shield
+    enabled: true
+    config:
+      input_validation: true
+      rate_limit: true
+      encryption: false
+
+capabilities:
+  - input_validation
+  - rate_limiting
+  - data_encryption
+  - access_control
+
+dependencies:
+  upstream:
+    - tiandao
+  downstream:
+    - tiangui
+
+init_order: 8

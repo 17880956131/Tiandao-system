@@ -1,0 +1,26 @@
+_meta:
+  shard: '169'
+  key: common.L5_2_services.search
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: search_intent_router
+  python_path: common.L5_2_services.search.intent.router
+  class_name: SearchIntentRouter
+  module_type: submodule
+  description: SearchIntentRouter 模块
+  layer: 5
+  aliases:
+  - SearchIntentRouter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L5_2_services_routers_search_intent_router
+  python_path: common.L5_2_services.search.intent.router
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: SearchIntentRouter
+  layer: 5

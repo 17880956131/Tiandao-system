@@ -1,0 +1,26 @@
+_meta:
+  shard: 098
+  key: common.L4_0_engines.bridge
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: model_system_bridge
+  python_path: common.L4_0_engines.bridge.model_system_bridge
+  class_name: L4ModelSystemBridge
+  module_type: submodule
+  description: ModelSystemBridge 模块
+  layer: 4
+  aliases:
+  - ModelSystemBridge
+  brain_region: association
+  auto_registered: true
+  status: active
+- module_id: bridge_metrics
+  python_path: common.L4_0_engines.bridge.model_system_bridge
+  class_name: BridgeMetrics
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=bridge_metrics）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

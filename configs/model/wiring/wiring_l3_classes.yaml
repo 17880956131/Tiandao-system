@@ -1,0 +1,28 @@
+version: '1.3'
+description: L3 基类层接线 — 基类/混入/接口
+pyramid_layer: 3
+generated_at: '2026-07-15T09:40:07.218883'
+class_groups:
+  base_classes:
+    name: 基类组
+    pyramid_layer: 3
+    class_type: base
+    members:
+    - common.L3_0_base.base_module
+    - common.L3_0_base.base_stage
+    - common.L3_0_base.base_ensemble
+    default_operator: registry
+  mixins:
+    name: 混入类组
+    pyramid_layer: 4
+    class_type: mixin
+    members:
+    - common.L4_1_models.cognitive.meta_cognition.variants
+    default_operator: invoke
+  interfaces:
+    name: 接口类组
+    pyramid_layer: 3
+    class_type: interface
+    members:
+    - common.L3_0_base.interfaces
+    default_operator: registry

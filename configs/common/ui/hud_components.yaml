@@ -1,0 +1,341 @@
+# 天道后台监控面板组件注册表（HUD Backend Monitor）
+# 联动: system_config.yaml (启用/禁用) + weight_registry.yaml (模型组件)
+# 修改此文件即可增删改 HUD 后台监控面板组件，无需改 HTML
+#
+# 注意: 此面板仅供开发/运维使用，面向终端用户的交互界面见 workstation_components.yaml
+#
+# 网格布局: 4列 x 5行 (自动适应)
+#  col1         col2         col3         col4
+#  [camera]     [virtual_screen ×2]      [fps]
+#  [log]        [virtual_screen ×2]      [model_status]
+#  [audio_perc] [acoustic_perc]          [touchpad]
+#  [demand]     [control_buttons ×3]
+#  [hardware    ..........]
+#
+# 组件类型:
+#   camera        - 摄像头实时画面 + YOLO检测
+#   virtual_screen - 虚拟屏画布
+#   status_line   - 状态文本行
+#   button_group  - 按钮组
+#   panel_overlay - 浮层面板(指令/概念澄清)
+#   toast         - 浮动提示
+#   log_area      - 日志/API输出区
+#   audio         - 音频波形/频谱
+#   touchpad      - 触屏板(触摸点+轨迹+压力热力图+手势)
+
+version: "2.0"
+interface_type: "backend_monitor"
+interface_name: "HUD后台监控"
+page_title: "天道 HUD 后台监控"
+config_reload_enabled: false
+
+grid:
+  columns: 4
+  rows: 5
+  gap: 6
+  min_column_width: 260
+  min_row_height: 90
+
+components:
+  # ── 顶部左侧: 摄像头 ──
+  - id: camera_panel
+    type: camera
+    title: "摄像头视角"
+    position: { row: 1, col: 1, row_span: 1, col_span: 1 }
+    enabled: true
+    poll_ms: 1200
+    api: "/api/camera/status"  # 包含 injection 和 consciousness 状态
+    min_width: 280
+    min_height: 200
+    depends_on:
+      - config: "system_config.yaml"
+        key: "startup.parallel_init"
+      - weight: "yolo"
+        model_key: "models.yolo.scan_order"
+
+  # ── 右侧顶部: FPS/连接状态 ──
+  - id: fps_status
+    type: status_line
+    title: ""
+    position: { row: 1, col: 4, row_span: 1, col_span: 1 }
+    enabled: true
+    inline: true
+    display_fields: []
+
+  - id: model_status
+    type: status_line
+    title: "模型状态"
+    position: { row: 2, col: 4, row_span: 1, col_span: 1 }
+    enabled: true
+    poll_ms: 5000
+    api: "/api/system/status"
+    display_fields:
+      - { key: "cognitive", label: "认知" }
+      - { key: "knowledge_graph", label: "KG" }
+      - { key: "learn_orchestrator", label: "编排" }
+
+  - id: hardware_status
+    type: status_line
+    title: "硬件/系统"
+    position: { row: 5, col: 1, row_span: 1, col_span: 2 }
+    enabled: true
+    poll_ms: 8000
+    api: "/api/system/ping"
+    display_fields:
+      - { key: "ws_ready", label: "WS" }
+      - { key: "vs_ready", label: "虚拟屏" }
+      - { key: "loop_ready", label: "闭环" }
+      - { key: "uptime", label: "运行", format: "%.0fs" }
+
+  # ── 日志面板 ──
+  - id: log_panel
+    type: log_area
+    title: "日志"
+    position: { row: 2, col: 1, row_span: 1, col_span: 1 }
+    enabled: true
+    max_lines: 60
+
+  # ── 听觉感知 ──
+  - id: audio_perception
+    type: audio
+    title: "听觉感知"
+    subtitle: "语音→文本→认知模型处理"
+    position: { row: 3, col: 1, row_span: 1, col_span: 1 }
+    enabled: true
+    poll_ms: 800
+    api: "/api/audio/perception"
+    depends_on:
+      - config: "system_config.yaml"
+        key: "runtime.tick_interval_ms"
+
+  # ── 声觉感知 ──
+  - id: acoustic_perception
+    type: audio
+    title: "声觉感知"
+    subtitle: "频谱→特征→语言模块TTS输出"
+    position: { row: 3, col: 2, row_span: 1, col_span: 1 }
+    enabled: true
+    poll_ms: 600
+    api: "/api/audio/acoustic"
+    depends_on:
+      - config: "system_config.yaml"
+        key: "runtime.tick_interval_ms"
+
+  # ── 触屏板 ──
+  - id: touch_panel
+    type: touchpad
+    title: "触屏板"
+    subtitle: "触摸点·轨迹·压力·手势检测"
+    position: { row: 3, col: 3, row_span: 1, col_span: 2 }
+    enabled: true
+    poll_ms: 500
+    api: "/api/touch/perception"
+    canvas_width: 240
+    canvas_height: 160
+    show_trail: true
+    show_pressure_grid: true
+    show_gesture: true
+    trail_length: 40
+
+  # ── 意识状态 ──
+  - id: demand_status
+    type: status_line
+    title: "意识状态"
+    position: { row: 4, col: 1, row_span: 1, col_span: 1 }
+    enabled: true
+    poll_ms: 6000
+    api: "/api/demand/goals"
+    display_fields:
+      - { key: "state.energy", label: "能量", format: "%.3f" }
+      - { key: "state.entropy", label: "熵", format: "%.3f" }
+      - { key: "state.stats.total_demands_generated", label: "需求" }
+      - { key: "goals[0]", label: "最新" }
+    depends_on:
+      - config: "system_config.yaml"
+        key: "runtime.tick_interval_ms"
+
+  # ── 感知状态（新）─ 展示全脑模型是否真正感知到物理环境（主模型 = WB-CCM）
+  - id: perception_status
+    type: status_line
+    title: "感知状态"
+    position: { row: 4, col: 2, row_span: 1, col_span: 1 }
+    enabled: true
+    poll_ms: 3000
+    api: "/api/perception/status"
+    display_fields:
+      - { key: "injection_summary.perception_working", label: "感知", format: "bool" }
+      - { key: "sensors.camera.injection.success", label: "摄像头注入", format: "bool" }
+      - { key: "sensors.camera.consciousness.energy", label: "能量", format: "%.3f" }
+      - { key: "sensors.camera.consciousness.coherence", label: "一致性", format: "%.2f" }
+      - { key: "injection_summary.total_perception_injections", label: "总注入" }
+
+  # ── 订阅管理器状态（新）
+  - id: subscription_manager
+    type: status_line
+    title: "订阅管理"
+    position: { row: 4, col: 3, row_span: 1, col_span: 1 }
+    enabled: true
+    poll_ms: 10000
+    api: "/api/perception/status"
+    display_fields:
+      - { key: "subscription_manager.running", label: "管理器", format: "bool" }
+      - { key: "subscription_manager.active_subscribers", label: "活跃订阅者" }
+      - { key: "subscription_manager.active_subscriptions", label: "活跃订阅" }
+      - { key: "subscription_manager.stats.injection_success_rate", label: "成功率", format: "%.1f%%" }
+
+  # ── 中间: 虚拟屏 ──
+  - id: virtual_screen
+    type: virtual_screen
+    title: "虚拟屏"
+    position: { row: 1, col: 2, row_span: 2, col_span: 2 }
+    enabled: true
+    poll_ms: 2000
+    api: "/api/desktop/screenshot"
+    min_width: 520
+    min_height: 280
+    depends_on:
+      - config: "system_config.yaml"
+        key: "runtime.tick_interval_ms"
+
+  # ── 控制按钮组 ──
+  - id: control_buttons
+    type: button_group
+    title: "控制"
+    position: { row: 4, col: 2, row_span: 1, col_span: 3 }
+    enabled: true
+    buttons:
+      # 页面导航
+      - { id: "btn_nav_workstation", label: "工作间", action: "navigate", payload: "/workstation", style: "blue", title: "返回终端工作间" }
+      - { id: "btn_nav_chat", label: "聊天", action: "navigate", payload: "/chat", title: "打开聊天页面" }
+      - { id: "btn_nav_camera", label: "摄像头", action: "navigate", payload: "/camera_viewer.html", title: "打开摄像头查看器" }
+      # 认知闭环
+      - { id: "btn_apple", label: "苹果", action: "cognitive", payload: "画一个苹果", title: "认知闭环: 画一个苹果" }
+      - { id: "btn_analyze", label: "分析", action: "cognitive", payload: "分析当前画面", title: "分析当前虚拟屏" }
+      - { id: "btn_cat", label: "猫", action: "cognitive", payload: "draw a cat", title: "认知闭环: 画猫" }
+      # 系统查询
+      - { id: "btn_status", label: "状态", action: "system_call", payload: "system_status", title: "查询系统状态" }
+      - { id: "btn_cognitive", label: "认知", action: "system_call", payload: "cognitive_state", title: "查询认知矩阵状态" }
+      - { id: "btn_kg", label: "KG", action: "system_call", payload: "kg_stats", title: "知识图谱统计" }
+      - { id: "btn_screen", label: "连接屏", action: "connect_screen", title: "连接虚拟屏" }
+      # 桌面控制
+      - { id: "btn_notepad", label: "记事本", action: "desktop", payload: "打开记事本", style: "warm", title: "桌面控制: 打开记事本" }
+      - { id: "btn_calc", label: "计算器", action: "desktop", payload: "打开计算器", style: "warm", title: "桌面控制: 打开计算器" }
+      # 自主代理
+      - { id: "btn_agent", label: "自主", action: "agent_start", style: "cyan", title: "模型自主截屏分析决策执行学习" }
+      - { id: "btn_agent_stop", label: "停止", action: "agent_stop", style: "red", hidden: true, title: "停止自主代理" }
+      # 任务管道
+      - { id: "btn_task", label: "管道", action: "task_start", style: "purple", title: "YAML配置驱动全模块联动学习训练" }
+      - { id: "btn_task_stop", label: "停管", action: "task_stop", style: "red", hidden: true, title: "停止任务管道" }
+      # 控制模式
+      - { id: "btn_user_pri", label: "用户优先", action: "control_mode", payload: "user_priority", title: "你操作时模型退到第二桌面" }
+      - { id: "btn_model_desk", label: "二屏", action: "control_mode", payload: "model_desktop", title: "模型只用内置第二桌面" }
+      - { id: "btn_win_desk", label: "桌面", action: "control_mode", payload: "windows_desktop", title: "模型切换Windows虚拟桌面执行" }
+      - { id: "btn_agent_ctrl", label: "接管", action: "control_mode", payload: "agent_control", title: "模型接管真实桌面" }
+      # 联网学习 + 指令终端
+      - { id: "btn_learn", label: "澄清", action: "show_learn_panel", style: "blue", title: "联网澄清概念" }
+      - { id: "btn_cmd", label: "指令", action: "show_cmd_panel", title: "打开指令终端" }
+    depends_on:
+      - config: "system_config.yaml"
+        key: "startup.parallel_init"
+
+  # ── 指令终端浮层 ──
+  - id: cmd_panel
+    type: panel_overlay
+    title: "终端指令"
+    position: { row: 1, col: 1, row_span: 3, col_span: 4 }
+    overlay: true
+    enabled: true
+    visible_default: false
+    z_index: 200
+    inputs:
+      - { id: "cmdInput", placeholder: "输入认知指令...", autofocus: true }
+    examples:
+      - "画一个苹果 | 分析当前画面 | draw a tree"
+    key_bindings:
+      - { key: "Enter", action: "send_cognitive" }
+      - { key: "Escape", action: "hide" }
+    theme: "green"
+    depends_on:
+      - config: "system_config.yaml"
+        key: "runtime.tick_interval_ms"
+
+  # ── 概念澄清浮层 ──
+  - id: learn_panel
+    type: panel_overlay
+    title: "概念澄清"
+    subtitle: "联网搜索+注入知识图谱"
+    position: { row: 1, col: 1, row_span: 3, col_span: 4 }
+    overlay: true
+    enabled: true
+    visible_default: false
+    z_index: 200
+    width: 380
+    inputs:
+      - { id: "learnInput", placeholder: "输入你想澄清的概念..." }
+    quick_buttons:
+      - "人工智能"
+      - "神经网络"
+      - "强化学习"
+      - "Transformer"
+      - "知识图谱"
+    result_area: "learnResult"
+    key_bindings:
+      - { key: "Enter", action: "learn_clarify" }
+      - { key: "Escape", action: "hide" }
+    theme: "blue"
+    depends_on:
+      - config: "system_config.yaml"
+        key: "runtime.tick_interval_ms"
+      - weight: "yolo"
+        model_key: "models.yolo.scan_order"
+
+  # ── Toast 浮动提示 ──
+  - id: toast
+    type: toast
+    title: ""
+    position: { row: 3, col: 1, row_span: 1, col_span: 4 }
+    enabled: true
+    duration_ms: 3000
+
+  # ── WebSocket 重连 ──
+  - id: ws_reconnect
+    type: status_line
+    title: ""
+    position: { row: 1, col: 4, row_span: 1, col_span: 1 }
+    enabled: true
+    inline: true
+    hidden: true
+    id_suffix: "reconnect"
+
+  # ── [P449 B5] 认知负载仪表（消费 /api/neural/load） ──
+  - id: cognitive_load
+    type: status_line
+    title: "认知负载"
+    position: { row: 5, col: 3, row_span: 1, col_span: 1 }
+    enabled: true
+    poll_ms: 3000
+    api: "/api/neural/load"
+    display_fields:
+      - { key: "cognitive_load", label: "负载", format: "%.3f" }
+      - { key: "emergence", label: "涌现", format: "%.3f" }
+      - { key: "confidence", label: "置信", format: "%.3f" }
+
+  # ── [P449 B6] 训练动态监视（消费 /api/training/monitor） ──
+  - id: training_monitor
+    type: status_line
+    title: "训练健康"
+    position: { row: 5, col: 4, row_span: 1, col_span: 1 }
+    enabled: true
+    poll_ms: 5000
+    api: "/api/training/monitor"
+    display_fields:
+      - { key: "rollback_count", label: "回滚" }
+      - { key: "replay_count", label: "回放" }
+
+# 全局设置
+global_settings:
+  default_poll_ms: 2000
+  max_log_lines: 100
+  fps_sample_window_ms: 1000
+  ws_reconnect_delay_ms: 3000
+  toast_duration_ms: 3000

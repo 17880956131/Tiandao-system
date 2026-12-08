@@ -1,0 +1,13 @@
+# 内感受（interoception）— 只读呼吸（风扇转速）采集（2026-09-11）
+# 定位：P231 §5.1/§5.2-3（D3/D4 采集侧）——补齐"整机硬件即具身基础"里最朴素的一路内感受。
+# 读方：src/common/L4_0_engines/hardware/sensors/sensor/pool/fan_probe.py（fan_rpm 探测）
+#       消费：本体通道 _ProprioChannel.set_fan_norm()（proprio[7]）
+#             EmbodiedSelfAwareness._body["fan"]（与 temp/stress 并列）
+# 只读：仅查询 OS 暴露的风扇转速接口（Windows WMI / Linux hwmon），绝不下发任何控制写操作。
+# 诚实边界：拿不到转速 → None，不伪造（笔记本无独立风扇接口时恒为 None 是正确行为）。
+# L8：enabled=false / 异常 → 不接入呼吸维度，旧向量/旧行为逐位不变（零回归，Rule E）
+version: '1.0'
+description: 内感受（只读呼吸）— 风扇转速采集 → 本体向量 [7] 与 ESA._body['fan']
+interoception:
+  enabled: false            # 默认关零回归（启用时机由用户拍板，Rule E）
+  fan_norm_max_rpm: 6000.0  # rpm 归一化满量程：rpm/max → [0,1]（超出截断）

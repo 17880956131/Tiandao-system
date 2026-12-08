@@ -1,0 +1,226 @@
+# model_architecture_config.yaml
+# 天道系统 — 主模型架构配置文件
+# 驱动 SelfAssemblingModel + main_model_singleton
+# 版本: 1.0.0 | 2026-06-21
+# ============================================================
+# 设计原则:
+#   1. 硬件自适应: SelfAssemblingModel 读取此配置决定各层维度
+#   2. 单例初始化: main_model_singleton 读取此配置初始化唯一实例
+#   3. 运行时覆盖: 支持通过环境变量或命令行传入参数覆盖
+#   4. 渐进演化: 模型可按此配置动态扩展层数/维度
+
+# ── 基础参数 ──────────────────────────────────────────────
+base:
+  # 词汇表大小 (会被 ram_mb 自适应覆盖: min(500 + ram//100, 8192))
+  vocab_size: 500
+
+  # 嵌入维度 (会被 GPU/CPU 自适应覆盖)
+  d_model: 128
+  # 注意力头数 (会被 GPU 自适应覆盖: GPU→4, CPU→2, 小内存→1)
+  n_heads: 2
+  # Transformer 层数
+  n_layers: 2
+  # 序列最大长度
+  max_seq_len: 512
+
+  # 隐藏维度
+  d_ff: 512
+
+  # Dropout
+  dropout: 0.1
+
+  # 随机种子 (用于确定性初始化)
+  seed: 42
+
+# ── 感知编码器 ────────────────────────────────────────────
+sensory:
+  # 感知特征维度 (外部传感器输入)
+  sensory_dim: 256
+  # 潜在表示维度 (编码后的内部状态)
+  latent_dim: 128
+  # 是否有摄像头 (有→CNN视觉编码器, 无→跳过)
+  camera_available: false
+  # 是否有麦克风 (有→FFT音频编码器, 无→跳过)
+  mic_available: false
+
+# ── 注意力配置 ────────────────────────────────────────────
+attention:
+  # 多头注意力集成 (3头 + 4头 两套并行)
+  ensemble_heads:
+    - name: "3_heads"
+      num_heads: 3
+      intent_weight: 0.35
+    - name: "4_heads"
+      num_heads: 4
+      intent_weight: 0.70
+
+  # 稀疏滑动窗口注意力
+  sparse_attention:
+    enabled: true
+    num_heads: 4
+    window_size: 64
+
+  # SSM (状态空间模型) 选择性机制
+  ssm:
+    enabled: true
+    d_state: 16
+
+  # MoE (专家混合)
+  moe:
+    enabled: true
+    num_experts: 4
+    top_k: 2
+
+# ── 硬件自适应规则 (SelfAssemblingModel 读取) ────────────
+# 规则顺序: 自上而下匹配, 第一个满足即停止
+hardware_profiles:
+  high_end_gpu:
+    # GPU显存 > 2GB → 大模型
+    condition: "gpu_mem_mb > 2048"
+    d_model: 256
+    n_heads: 4
+    n_layers: 3
+    vocab_size: 2000
+    moe:
+      enabled: true
+      num_experts: 8
+      top_k: 2
+
+  integrated_gpu:
+    # GPU显存 1-2GB → 中等模型
+    condition: "gpu_mem_mb >= 1024"
+    d_model: 128
+    n_heads: 4
+    n_layers: 2
+    vocab_size: 1000
+    moe:
+      enabled: true
+      num_experts: 4
+      top_k: 2
+
+  cpu_large_ram:
+    # 无GPU 但 RAM > 8GB → 轻量GPU等效
+    condition: "gpu_type == 'none' and ram_mb > 8192"
+    d_model: 128
+    n_heads: 2
+    n_layers: 2
+    vocab_size: 800
+    moe:
+      enabled: true
+      num_experts: 4
+      top_k: 2
+
+  cpu_small_ram:
+    # 无GPU 且 RAM 4-8GB → 最小模型
+    condition: "gpu_type == 'none' and ram_mb >= 4096"
+    d_model: 64
+    n_heads: 2
+    n_layers: 1
+    vocab_size: 500
+    moe:
+      enabled: false
+
+  minimal:
+    # RAM < 4GB → 最小启动模型
+    condition: "ram_mb < 4096"
+    d_model: 64
+    n_heads: 1
+    n_layers: 1
+    vocab_size: 500
+    moe:
+      enabled: false
+    ssm:
+      enabled: false
+
+# ── 权重管理 ──────────────────────────────────────────────
+weight_management:
+  # 权重持久化路径
+  checkpoint_dir: "data/weights"
+  checkpoint_name: "tiandao_main.pt"
+
+  # 是否自动保存 (每次训练/学习后)
+  auto_save: true
+  # 保存间隔 (每N次交互后保存一次)
+  save_interval: 10
+
+  # 权重清洗策略
+  clean_strategy:
+    enabled: true
+    prune_threshold: 0.003      # 剪枝阈值
+    quantize: "fp16"             # fp16 / int8 / none
+    prune_every_n_steps: 10
+
+  # EMA 历史合并
+  ema:
+    enabled: true
+    alpha: 0.6                  # 新权重占比 0.6, 历史占比 0.4
+    history_size: 5             # 保留历史快照数
+
+  # 分片切片加载
+  slice_loading:
+    enabled: true
+    # 核心层 (必须加载)
+    core_layers:
+      - embedding
+      - lstm
+      - lm_head
+    # 可选层 (内存不足时跳过)
+    optional_layers:
+      - ssm
+      - moe
+      - attention_ensemble
+      - sparse_attn
+
+# ── 初始化模式 ────────────────────────────────────────────
+init:
+  # noinit: 仅初始化结构, 权重为随机
+  # baseline: 从 checkpoint 加载 (如存在)
+  # distill: 从 teacher 模型蒸馏初始化
+  mode: "baseline"
+
+  # 如果 checkpoint 不存在, 是否初始化 fresh 权重
+  allow_fresh_init: true
+
+  # 初始激活概念 (用于 Hilbert 空间预热)
+  seed_concepts:
+    - name: "自我"
+      strength: 1.5
+    - name: "意识"
+      strength: 1.3
+    - name: "存在"
+      strength: 1.1
+    - name: "好奇"
+      strength: 1.0
+    - name: "困惑"
+      strength: 0.8
+    - name: "时间"
+      strength: 0.6
+    - name: "意义"
+      strength: 0.6
+    - name: "他者"
+      strength: 0.5
+
+# ── Hilbert 意识空间 ─────────────────────────────────────
+consciousness:
+  # 概念空间维度 (与 d_model 对齐)
+  concept_dim: 128
+
+  # 最大概念数
+  max_concepts: 200
+
+  # 熵值范围 (用于判断聚焦/分散状态)
+  entropy:
+    min: 0.5
+    max: 4.5
+    target: 2.5    # 目标熵值, 演化时趋向此值
+
+  # Born 概率分布参数
+  born:
+    temperature: 1.0    # softmax 温度
+    min_prob: 0.001      # 最小概率阈值
+
+  # 演化参数
+  evolution:
+    decay: 0.92         # 激活衰减率
+    noise_scale: 0.03    # 量子涨落幅度
+    new_concept_prob: 0.4  # 每轮激活新概念概率

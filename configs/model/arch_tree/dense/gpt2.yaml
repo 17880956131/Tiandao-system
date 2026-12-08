@@ -1,0 +1,115 @@
+# GPT-2 架构族配置
+# ============================================
+# 包含：GPT-2 / GPT-2 Medium / GPT-2 Large / GPT-2 XL
+# ============================================
+
+meta:
+  family: "gpt2"
+  version: "1.0"
+  confidence: 0.96
+  created: "2026-09-23"
+  description: "OpenAI GPT-2 系列，经典 Decoder-only Transformer"
+
+# ============================================
+# 架构指纹识别规则
+# ============================================
+fingerprint:
+  gguf_arch_prefix:
+    - "gpt2"
+  
+  weight_name_keywords:
+    - "transformer.h"
+    - "attn.c_attn"
+  
+  special_features:
+    - "fused_qkv"       # GPT-2 把 Q/K/V 融合成一个大矩阵
+    - "gelu"
+    - "absolute_position"  # 绝对位置编码，不是 RoPE
+
+# ============================================
+# 默认结构参数
+# ============================================
+default_config:
+  hidden_dim: 768
+  num_layers: 12
+  num_heads: 12
+  num_kv_heads: 12
+  vocab_size: 50257
+  context_length: 1024
+  attention_mechanism: "mha"
+
+# ============================================
+# 权重映射规则
+# 注意：GPT-2 用的是 transformer.h.N.* 命名，和 LLaMA 族不一样
+# ============================================
+weight_mapping:
+
+  # ─── Embedding + Position Embedding ───
+  - source: "transformer.wte.weight"
+    target: "embedding.weight"
+    transpose: false
+  - source: "transformer.wpe.weight"
+    target: "position_embedding.weight"
+    transpose: false
+
+  # ─── 每层 Attention ───
+  # 注意：c_attn 是 fused QKV！一个矩阵包含 Q+K+V
+  - source: "transformer.h.{i}.attn.c_attn.weight"
+    target: "layers.{i}.attention.c_attn.weight"
+    transpose: true
+  - source: "transformer.h.{i}.attn.c_attn.bias"
+    target: "layers.{i}.attention.c_attn.bias"
+    transpose: false
+  - source: "transformer.h.{i}.attn.c_proj.weight"
+    target: "layers.{i}.attention.out_proj.weight"
+    transpose: true
+  - source: "transformer.h.{i}.attn.c_proj.bias"
+    target: "layers.{i}.attention.out_proj.bias"
+    transpose: false
+
+  # ─── 每层 Norm ───
+  - source: "transformer.h.{i}.ln_1.weight"
+    target: "layers.{i}.norm1.weight"
+    transpose: false
+  - source: "transformer.h.{i}.ln_1.bias"
+    target: "layers.{i}.norm1.bias"
+    transpose: false
+  - source: "transformer.h.{i}.ln_2.weight"
+    target: "layers.{i}.norm2.weight"
+    transpose: false
+  - source: "transformer.h.{i}.ln_2.bias"
+    target: "layers.{i}.norm2.bias"
+    transpose: false
+
+  # ─── 每层 MLP ───
+  - source: "transformer.h.{i}.mlp.c_fc.weight"
+    target: "layers.{i}.mlp.fc1.weight"
+    transpose: true
+  - source: "transformer.h.{i}.mlp.c_fc.bias"
+    target: "layers.{i}.mlp.fc1.bias"
+    transpose: false
+  - source: "transformer.h.{i}.mlp.c_proj.weight"
+    target: "layers.{i}.mlp.fc2.weight"
+    transpose: true
+  - source: "transformer.h.{i}.mlp.c_proj.bias"
+    target: "layers.{i}.mlp.fc2.bias"
+    transpose: false
+
+  # ─── 最终 Norm + LM Head ───
+  - source: "transformer.ln_f.weight"
+    target: "output_norm.weight"
+    transpose: false
+  - source: "transformer.ln_f.bias"
+    target: "output_norm.bias"
+    transpose: false
+  - source: "lm_head.weight"
+    target: "lm_head.weight"
+    transpose: true
+
+# ============================================
+# 层数裁剪
+# ============================================
+layer_cropping:
+  enabled: true
+  max_layers: 6
+  strategy: "first_n"

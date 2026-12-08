@@ -1,0 +1,30 @@
+# BPTT Warmup Ramp 配置（P589 HRM-Text 增量点）
+# ============================================================
+# 设计思想：循环/递归深度早期只反传最后 N 步，随训练步数拉长到全深度。
+# 缓解有限显存（16GB Arc）上 recurrent_wrapper 反传显存压力。
+# 参考来源：HRM-Text 参考池（P211：只参考设计思想，不抄源码）。
+#
+# 使用方式：
+#   from common.L3_0_base.config.config_router import load_yaml_config
+#   cfg = load_yaml_config("transformer/recurrent_bptt_warmup")
+#   wrapper = RecurrentTransformerWrapper(..., bptt_warmup=cfg)
+#
+# 训练引擎每个 step 前调用：
+#   wrapper.set_global_step(global_step)
+# ============================================================
+
+# 是否启用 BPTT warmup ramp
+# 默认 false：行为与原有完全一致（整链反传，无截断）
+enabled: false
+
+# 起始只反传最后 N 个循环步
+# 训练第 0 步时，只对最后 start_steps 个循环做反传
+start_steps: 1
+
+# 每多少个训练步，反传深度拉长 1 步
+# global_step // step_increment 加到 start_steps 上
+step_increment: 100
+
+# 反传深度上限（null = 自动 = num_loops，即全深度）
+# 达到此值后不再继续拉长
+max_steps: null

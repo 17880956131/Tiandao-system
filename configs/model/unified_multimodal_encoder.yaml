@@ -1,0 +1,31 @@
+# [P1057-A1] UnifiedMultimodalEncoder 模态类型标记（modal-type embedding）配置
+#
+# 背景（P1057 裁决）：本组件是路线二权威主干（active）。各模态分支先各自投影到
+# 同一 latent_dim，再进入对比对齐 / 门控融合。改造前模态身份只靠 token 内容隐含区分，
+# 易发生跨模态混淆。本开关在各模态 latent 进入统一投影/融合之前，叠加一个可学习的
+# 模态标记向量（nn.Embedding，按模态查表），把模态身份显式编码进 latent。
+#
+# 向后兼容（规则 W/L1）：
+#   - enabled 默认 false；关闭时不创建标记参数，前向张量与改造前逐元素一致（零回归）。
+#   - 开关 / 模态表 / 维度 / 系数全部在此配置读取，代码不硬编码任何模态表或超参。
+#   - embed_dim 必须等于本组件 latent_dim（标记与 latent 同维可直接相加）；配置不一致
+#     时组件显式降级关闭并告警，不做补零 / 投影冒充。
+
+unified_multimodal_encoder:
+  modal_type_embedding:
+    # 总开关：false = 基线行为（不注入标记、不新增参数）；true = 注入可学习模态标记
+    enabled: false
+
+    # 参与标记的模态表（顺序即 Embedding 行号；未登记模态不注入标记，保持基线）
+    modalities:
+      - vision
+      - audio
+      - touch
+      - text
+
+    # 标记向量维度；null = 对齐本组件 latent_dim（推荐）。
+    # 显式填值时必须等于 latent_dim，否则降级关闭并告警。
+    embed_dim: null
+
+    # 标记叠加系数：latent = latent + scale * marker；0.0 等同关闭；1.0 整向量相加。
+    scale: 1.0

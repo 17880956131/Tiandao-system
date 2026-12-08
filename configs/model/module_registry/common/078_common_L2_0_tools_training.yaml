@@ -1,0 +1,198 @@
+_meta:
+  shard: 078
+  key: common.L2_0_tools.training
+  page:
+  total: 22
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: sensory_self_supervised
+  python_path: common.L2_0_tools.training.sensory_self_supervised
+  module_type: submodule
+  description: C类下沉(P585 S0) — 脑区无关自监督训练设施,薄壳re-export,真源=common.L3_0_base.train.sensory_self_supervised
+  parent_id: tiandao.L2_0_tools.training
+  brain_region: learning
+  class_name: SensorySelfSupervisedComponent
+  layer: 2
+  status: forward
+  forward_to: common.L3_0_base.train.sensory_self_supervised
+- module_id: common.L2_0_tools.training.distill_trainer
+  python_path: common.L2_0_tools.training.distill_trainer
+  module_type: submodule
+  description: distill trainer 模块
+  parent_id: tiandao.L2_0_tools.training
+  brain_region: learning
+  class_name: distill_trainer
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.training.distill_trainer
+  status: infra_sink
+- module_id: sensory_mixin
+  python_path: common.L2_0_tools.training.learn.orchestrator.sensory
+  class_name: SensoryMixin
+  module_type: submodule
+  description: SensoryMixin 模块
+  layer: 2
+  aliases:
+  - SensoryMixin
+  brain_region: sensorimotor
+  auto_registered: true
+  status: infra_sink
+- module_id: teacher_consciousness_injector
+  python_path: common.L2_0_tools.training.teaching.consciousness_injector
+  class_name: TeacherConsciousnessInjector
+  module_type: submodule
+  description: 教师意识注入器—配置驱动管道（P40）
+  layer: 2
+  aliases:
+  - TeacherConsciousnessInjector
+  brain_region: prefrontal_cortex
+  auto_registered: true
+  status: infra_sink
+- module_id: teacher_round_table_bridge
+  python_path: common.L2_0_tools.training.teaching.round_table_bridge
+  class_name: TeacherRoundTableBridge
+  module_type: submodule
+  description: 教师圆桌桥接器—Ollama↔圆桌协议↔意识注入（P40）
+  layer: 2
+  aliases:
+  - TeacherRoundTableBridge
+  brain_region: prefrontal_cortex
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L2_0_tools_training_data_pipeline
+  python_path: common.L2_0_tools.training.data_pipeline
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: data_pipeline
+  layer: 2
+- module_id: common_L2_0_tools_training_e2e_pipeline_loader
+  python_path: common.L2_0_tools.training.e2e.pipeline.loader
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: loader
+  layer: 2
+- module_id: common_L2_0_tools_training_end_to_end_training_pipeline
+  python_path: common.L2_0_tools.training.evaluation.moore.eval.pipeline
+  module_type: wiring_node
+  description: 误指归并(P576 dup组D2) — module_id名(end_to_end)与python_path(moore.eval)不符,系重复注册;转发至common_L2_0_tools_training_evaluation_moore_eval_pipeline
+  status: forward
+  forward_to: common_L2_0_tools_training_evaluation_moore_eval_pipeline
+  brain_region: learning
+  class_name: pipeline
+  layer: 2
+- module_id: common_L2_0_tools_training_evaluation_moore_eval_pipeline
+  python_path: common.L2_0_tools.training.evaluation.moore.eval.pipeline
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: pipeline
+  layer: 2
+- module_id: common_L2_0_tools_training_kernel_optimization_pipeline
+  python_path: common.L2_0_tools.training.kernel.optimization.pipeline
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: pipeline
+  layer: 2
+- module_id: common_L2_0_tools_training_learn_orchestrator
+  python_path: common.L2_0_tools.training.learn_orchestrator
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: learn_orchestrator
+  layer: 2
+- module_id: common_L2_0_tools_training_model_refinement_pipeline
+  python_path: common.L2_0_tools.training.model.refinement.pipeline
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: pipeline
+  layer: 2
+- module_id: common_L2_0_tools_training_optimization_engine
+  python_path: common.L2_0_tools.training.optimization.engine
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: engine
+  layer: 2
+- module_id: common_L2_0_tools_training_pipeline_controller
+  python_path: common.L2_0_tools.training.pipeline_controller
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: pipeline_controller
+  layer: 2
+- module_id: common_L2_0_tools_training_render_pipeline_core
+  python_path: common.L2_0_tools.training.render.pipeline_core
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: pipeline_core
+  layer: 2
+- module_id: common_L2_0_tools_training_render_pipeline
+  python_path: common.L2_0_tools.training.render_pipeline
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: render_pipeline
+  layer: 2
+- module_id: common_L2_0_tools_training_teaching_multi_teacher_manager
+  python_path: common.L2_0_tools.training.teaching.multi.teacher.manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: manager
+  layer: 2
+- module_id: common_L2_0_tools_training_teaching_ollama_teacher_adapter
+  python_path: common.L2_0_tools.training.teaching.ollama.teacher.adapter
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: adapter
+  layer: 2
+- module_id: common_L2_0_tools_training_train_system_data_manager
+  python_path: common.L2_0_tools.training.train_system.data_manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: data_manager
+  layer: 2
+- module_id: common_L2_0_tools_training_trainer_data_pipeline
+  python_path: common.L2_0_tools.training.trainer.data_pipeline
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: data_pipeline
+  layer: 2
+- module_id: common_L2_0_tools_training_trunk_data_loader
+  python_path: common.L2_0_tools.training.trunk.data_loader
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: data_loader
+  layer: 2
+- module_id: common_L2_0_tools_training_trunk_pipeline
+  python_path: common.L2_0_tools.training.trunk_pipeline
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: trunk_pipeline
+  layer: 2

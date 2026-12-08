@@ -1,0 +1,52 @@
+# Evolution 集成配置 — A1降解产物
+# 将 evolution/integration.py 中的 monkey-patch 声明与 ToolSpec 元数据下沉至配置
+# 修改此文件即可调整集成目标、工具参数，无需改动 Python 源码
+
+description: "Evolution 集成配置 — monkey-patch声明 + ToolSpec元数据配置驱动"
+
+monkey_patches:
+  - id: optimization_engine
+    target_class: common.L4_0_engines.evolution.optimization_engine.CognitiveMatrixOptimizer
+    target_method: should_update
+    wrapper_factory: common.L4_0_engines.evolution.integration:_evolutionary_should_update_wrapper
+    description: "将 EvolutionEngine 与 CognitiveMatrixOptimizer 连接"
+  - id: cognitive_optimizer
+    target_class: common.L4_1_models.cognitive.state.optimizer.CognitiveStateOptimizer
+    target_method: optimize
+    wrapper_factory: common.L4_0_engines.evolution.integration:_evolutionary_optimize_wrapper
+    description: "将进化策略连接到 CognitiveStateOptimizer"
+  - id: convergence_monitor
+    target_class: common.L4_1_models.cognitive.painting.convergence.monitor.ConvergenceMonitor
+    target_method: track
+    wrapper_factory: common.L4_0_engines.evolution.integration:_evolutionary_track_wrapper
+    description: "将 MultiFitness + 策略自适应连接到 ConvergenceMonitor"
+
+tools:
+  - name: evolve_step
+    description: "执行一步进化迭代 (Collect→Signals→Select→Mutate→Dispatch)"
+    permission: WORKSPACE
+    category: evolution
+    parameters:
+      gap: {type: float, default: 0.5}
+      energy: {type: float, default: 0.5}
+      entropy: {type: float, default: 0.3}
+      attention: {type: float, default: 0.5}
+      iterations: {type: int, default: 1}
+    handler_factory: common.L4_0_engines.evolution.integration:_make_evolve_step_handler
+  - name: show_genes
+    description: "查看所有进化基因及表观遗传状态"
+    permission: READ_ONLY
+    category: evolution
+    handler_factory: common.L4_0_engines.evolution.integration:_make_show_genes_handler
+  - name: evolve_strategy
+    description: "查询/切换进化策略"
+    permission: WORKSPACE
+    category: evolution
+    parameters:
+      strategy: {type: string, description: "balanced|innovate|harden|repair_only|explore"}
+    handler_factory: common.L4_0_engines.evolution.integration:_make_evolve_strategy_handler
+  - name: evolve_signals
+    description: "提取当前进化信号"
+    permission: READ_ONLY
+    category: evolution
+    handler_factory: common.L4_0_engines.evolution.integration:_make_evolve_signals_handler

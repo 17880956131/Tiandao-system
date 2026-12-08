@@ -1,0 +1,590 @@
+# wiring 概念节点注册表
+# 用途: 注册 wiring 配置中使用的概念节点名(source/target),映射到实际 module_id
+# 创建: 2026-07-31 (P0-F 修复)
+# 说明: 概念节点是抽象的功能系统名(如 consciousness_system),不直接对应 Python 模块,
+#       而是映射到 module_registry 中的一个或多个 module_id
+
+_meta:
+  version: '1.0'
+  description: wiring 概念节点注册表 — 注册 source/target 概念名并映射到 module_id
+  created_at: '2026-07-31'
+  p0f_fixed: true
+  total_concepts: 112
+
+concepts:
+  # ── 脑区系统 ──
+  - concept: amygdala_system
+    name: 杏仁核系统
+    module_type: brain_region
+    maps_to: [common.L4_1_models.cognitive.amygdala]
+    layer: 4
+  - concept: cerebellum_system
+    name: 小脑系统
+    module_type: brain_region
+    maps_to: [common.L4_1_models.cognitive.cerebellum]
+    layer: 4
+  - concept: consciousness_system
+    name: 意识系统
+    module_type: brain_region
+    maps_to: [common.L5_0_core.core.consciousness]
+    layer: 5
+  - concept: emotion_system
+    name: 情绪系统
+    module_type: brain_region
+    maps_to: [common.L4_1_models.cognitive.emotion]
+    layer: 4
+  - concept: emotional_system
+    name: 情感系统
+    module_type: brain_region
+    maps_to: [common.L4_1_models.cognitive.emotion]
+    layer: 4
+    aliases: [emotion_system]
+  - concept: language_system
+    name: 语言系统
+    module_type: brain_region
+    maps_to: [common.L5_0_core.core.language_center]
+    layer: 5
+  - concept: motor_system
+    name: 运动系统
+    module_type: brain_region
+    maps_to: [common.L5_0_core.core.motor_cortex]
+    layer: 5
+  - concept: sensory_system
+    name: 感觉系统
+    module_type: brain_region
+    maps_to: [common.L5_0_core.core.sensory_cortex]
+    layer: 5
+  - concept: sleep_system
+    name: 睡眠系统
+    module_type: brain_region
+    maps_to: [common.L5_0_core.core.sleep_center]
+    layer: 5
+  - concept: memory_system
+    name: 记忆系统
+    module_type: brain_region
+    maps_to: [common.L5_0_core.core.memory_hall]
+    layer: 5
+  - concept: learning_system
+    name: 学习系统
+    module_type: brain_region
+    maps_to: [common.L5_0_core.core.learning_center]
+    layer: 5
+
+  # ── 认知功能 ──
+  - concept: attention_gating
+    name: 注意力门控
+    module_type: cognitive_function
+    maps_to: [common.L4_1_models.cognitive.attention]
+    layer: 4
+  - concept: cognitive_capability
+    name: 认知能力
+    module_type: cognitive_function
+    maps_to: [common.L5_0_core.core.cognition]
+    layer: 5
+  - concept: cognitive_protocol
+    name: 认知协议
+    module_type: cognitive_function
+    maps_to: [common.L5_2_services.api.cognitive_protocol]
+    layer: 5
+  - concept: cognitive_retrieval
+    name: 认知检索
+    module_type: cognitive_function
+    maps_to: [common.L4_0_engines.knowledge.retrieval]
+    layer: 4
+  - concept: consciousness_bridge
+    name: 意识桥接
+    module_type: cognitive_function
+    maps_to: [common.L5_0_core.core.consciousness_bridge]
+    layer: 5
+  - concept: curiosity_sampler
+    name: 好奇心采样器
+    module_type: cognitive_function
+    maps_to: [common.L4_0_engines.cognitive.curiosity]
+    layer: 4
+  - concept: decision_system
+    name: 决策系统
+    module_type: cognitive_function
+    maps_to: [common.L5_0_core.core.decision_engine]
+    layer: 5
+  - concept: embedding_space
+    name: 嵌入空间
+    module_type: cognitive_function
+    maps_to: [common.L4_1_models.cognitive.embedding]
+    layer: 4
+  - concept: encoding_cortex
+    name: 编码皮层
+    module_type: cognitive_function
+    maps_to: [common.L5_0_core.core.encoding_cortex]
+    layer: 5
+  - concept: entity_extractor
+    name: 实体提取器
+    module_type: cognitive_function
+    maps_to: [common.L4_0_engines.knowledge.entity_extractor]
+    layer: 4
+  - concept: field_energy
+    name: 场能量
+    module_type: cognitive_function
+    maps_to: [common.L4_1_models.cognitive.field_energy]
+    layer: 4
+  - concept: fusion_weight
+    name: 融合权重
+    module_type: cognitive_function
+    maps_to: [common.L4_1_models.core.fusion_weight]
+    layer: 4
+  - concept: kg_verify_bridge
+    name: 知识图谱验证桥接
+    module_type: cognitive_function
+    maps_to: [common.L4_0_engines.knowledge.verify_bridge]
+    layer: 4
+  - concept: knowledge_memory_system
+    name: 知识记忆系统
+    module_type: cognitive_function
+    maps_to: [common.L5_0_core.core.knowledge_memory]
+    layer: 5
+  - concept: knowledge_query
+    name: 知识查询
+    module_type: cognitive_function
+    maps_to: [common.L5_2_services.api.knowledge_query]
+    layer: 5
+  - concept: knowledge_service
+    name: 知识服务
+    module_type: cognitive_function
+    maps_to: [common.L5_2_services.api.knowledge_service]
+    layer: 5
+  - concept: multimodal_association
+    name: 多模态联想
+    module_type: cognitive_function
+    maps_to: [common.L4_1_models.multimodal.association]
+    layer: 4
+  - concept: relation_extractor
+    name: 关系提取器
+    module_type: cognitive_function
+    maps_to: [common.L4_0_engines.knowledge.relation_extractor]
+    layer: 4
+  - concept: reinforcement_system
+    name: 强化学习系统
+    module_type: cognitive_function
+    maps_to: [common.L4_1_models.reinforcement_learning]
+    layer: 4
+  - concept: verification_system
+    name: 验证系统
+    module_type: cognitive_function
+    maps_to: [common.L5_2_services.verification]
+    layer: 5
+  - concept: wave_diff_analyzer
+    name: 波差分析器
+    module_type: cognitive_function
+    maps_to: [common.L4_1_models.cognitive.wave_diff]
+    layer: 4
+
+  # ── 感知编码 ──
+  - concept: audio_encoder
+    name: 音频编码器
+    module_type: sensory_encoder
+    maps_to: [common.L5_0_core.core.audio_encoder]
+    layer: 5
+  - concept: hardware_sensors
+    name: 硬件传感器
+    module_type: sensory_encoder
+    maps_to: [common.L0_0_adapters.sensors]
+    layer: 0
+  - concept: sensor_packets
+    name: 传感器数据包
+    module_type: sensory_encoder
+    maps_to: [common.L0_0_adapters.sensors.packet]
+    layer: 0
+  - concept: multimodal_system
+    name: 多模态系统
+    module_type: sensory_encoder
+    maps_to: [common.L4_1_models.multimodal]
+    layer: 4
+
+  # ── 模型组件 ──
+  - concept: align_fc
+    name: 对齐全连接层
+    module_type: model_component
+    maps_to: [common.L4_1_models.core.align_fc]
+    layer: 4
+  - concept: deep_transformer
+    name: 深度Transformer
+    module_type: model_component
+    maps_to: [common.L4_1_models.transformer.deep]
+    layer: 4
+  - concept: matrix_core
+    name: 矩阵核心
+    module_type: model_component
+    maps_to: [common.L4_1_models.matrix.core]
+    layer: 4
+  - concept: matrix_processors
+    name: 矩阵处理器
+    module_type: model_component
+    maps_to: [common.L4_1_models.matrix.processors]
+    layer: 4
+  - concept: model_fusion
+    name: 模型融合
+    module_type: model_component
+    maps_to: [common.L4_0_engines.modeling.fusion]
+    layer: 4
+  - concept: model_weights
+    name: 模型权重
+    module_type: model_component
+    maps_to: [common.L2_0_tools.modeling.weights]
+    layer: 2
+  - concept: pretrained_injector
+    name: 预训练注入器
+    module_type: model_component
+    maps_to: [common.L2_0_tools.modeling.pretrained_injector]
+    layer: 2
+  - concept: quant_optimizer
+    name: 量化优化器
+    module_type: model_component
+    maps_to: [common.L4_0_engines.modeling.quant_optimizer]
+    layer: 4
+  - concept: self_assembling_model
+    name: 自组装模型
+    module_type: model_component
+    maps_to: [whole_brain.assembler.model]
+    layer: 5
+  - concept: seed_model
+    name: 种子模型
+    module_type: model_component
+    maps_to: [common.L2_0_tools.seeds]
+    layer: 2
+  - concept: weight_export_bridge
+    name: 权重导出桥接
+    module_type: model_component
+    maps_to: [common.L5_2_services.weight.export_bridge]
+    layer: 5
+  - concept: weight_management
+    name: 权重管理
+    module_type: model_component
+    maps_to: [common.L2_0_tools.modeling.weights.manager]
+    layer: 2
+  - concept: world_model_system
+    name: 世界模型系统
+    module_type: model_component
+    maps_to: [common.L4_1_models.world_model]
+    layer: 4
+  - concept: loss_functions
+    name: 损失函数
+    module_type: model_component
+    maps_to: [common.L4_1_models.core.loss_functions]
+    layer: 4
+
+  # ── 训练管道 ──
+  - concept: data_pipeline
+    name: 数据管道
+    module_type: training_pipeline
+    maps_to: [common.L2_0_tools.training.data_pipeline]
+    layer: 2
+  - concept: self_evolving_orchestrator
+    name: 自进化编排器
+    module_type: training_pipeline
+    maps_to: [common.L4_0_engines.evolution.self_evolving]
+    layer: 4
+  - concept: trainer_config
+    name: 训练器配置
+    module_type: training_pipeline
+    maps_to: [common.L2_0_tools.training.config]
+    layer: 2
+  - concept: trainer_core
+    name: 训练器核心
+    module_type: training_pipeline
+    maps_to: [common.L2_0_tools.training.core]
+    layer: 2
+  - concept: training_pipeline
+    name: 训练管道
+    module_type: training_pipeline
+    maps_to: [common.L2_0_tools.training.pipeline]
+    layer: 2
+  - concept: training_tools
+    name: 训练工具
+    module_type: training_pipeline
+    maps_to: [common.L2_0_tools.training]
+    layer: 2
+
+  # ── 系统服务 ──
+  - concept: claw_integration
+    name: 爪子集成
+    module_type: system_service
+    maps_to: [common.L5_2_services.claw_tool]
+    layer: 5
+  - concept: claw_system
+    name: 爪子系统
+    module_type: system_service
+    maps_to: [common.L5_2_services.claw_tool]
+    layer: 5
+  - concept: codegraph_engine
+    name: 代码图谱引擎
+    module_type: system_service
+    maps_to: [common.L4_0_engines.research.codegraph]
+    layer: 4
+  - concept: config_integrator
+    name: 配置集成器
+    module_type: system_service
+    maps_to: [common.L5_2_services.loader.config_integrator]
+    layer: 5
+  - concept: external_tools
+    name: 外部工具
+    module_type: system_service
+    maps_to: [common.L4_0_engines.agents.tools]
+    layer: 4
+  - concept: godel_agent
+    name: 哥德尔代理
+    module_type: system_service
+    maps_to: [common.L4_0_engines.research.godel]
+    layer: 4
+  - concept: health_monitor
+    name: 健康监控
+    module_type: system_service
+    maps_to: [common.L5_1_system.monitoring.health]
+    layer: 5
+  - concept: infra_support
+    name: 基础设施支持
+    module_type: system_service
+    maps_to: [common.L4_0_engines.infra]
+    layer: 4
+  - concept: knowledge_stream_server
+    name: 知识流服务器
+    module_type: system_service
+    maps_to: [common.L5_2_services.api.knowledge_stream]
+    layer: 5
+  - concept: monitoring_service
+    name: 监控服务
+    module_type: system_service
+    maps_to: [common.L5_1_system.monitoring]
+    layer: 5
+  - concept: mcp_protocol
+    name: MCP协议
+    module_type: system_service
+    maps_to: [common.L5_2_services.api.mcp]
+    layer: 5
+  - concept: multi_system
+    name: 多系统
+    module_type: system_service
+    maps_to: [common.L5_0_core.core.multi_system]
+    layer: 5
+  - concept: omni_pipeline
+    name: 全能管道
+    module_type: system_service
+    maps_to: [common.L3_0_base.omni]
+    layer: 3
+  - concept: opencli_engine
+    name: OpenCLI引擎
+    module_type: system_service
+    maps_to: [common.L5_2_services.opencli]
+    layer: 5
+  - concept: optimization_core
+    name: 优化核心
+    module_type: system_service
+    maps_to: [common.L4_0_engines.evolution.optimization_engine]
+    layer: 4
+  - concept: ownthink_kg
+    name: Ownthink知识图谱
+    module_type: system_service
+    maps_to: [common.L4_0_engines.knowledge.ownthink]
+    layer: 4
+  - concept: real_tools_integrator
+    name: 真实工具集成器
+    module_type: system_service
+    maps_to: [common.L4_0_engines.agents.tools.real_tools]
+    layer: 4
+  - concept: research_toolkit
+    name: 研究工具包
+    module_type: system_service
+    maps_to: [common.L4_0_engines.research]
+    layer: 4
+  - concept: safety_system
+    name: 安全系统
+    module_type: system_service
+    maps_to: [common.L4_0_engines.safety]
+    layer: 4
+  - concept: shannon_engine
+    name: 香农引擎
+    module_type: system_service
+    maps_to: [common.L2_0_tools.research.shannon]
+    layer: 2
+  - concept: tiangong_system
+    name: 天工系统
+    module_type: system_service
+    maps_to: [systems.tiangong]
+    layer: 4
+  - concept: tool_registry
+    name: 工具注册表
+    module_type: system_service
+    maps_to: [common.L2_0_tools.agent_tool_registry]
+    layer: 2
+  - concept: topology_executor
+    name: 拓扑执行器
+    module_type: system_service
+    maps_to: [common.L5_2_services.dynamic_topology]
+    layer: 5
+  - concept: tts_system
+    name: TTS系统
+    module_type: system_service
+    maps_to: [common.L4_1_models.tts]
+    layer: 4
+  - concept: worldview_orchestrator
+    name: 世界观编排器
+    module_type: system_service
+    maps_to: [common.L5_0_core.core.worldview]
+    layer: 5
+
+  # ── 能力层 ──
+  - concept: evolution_capability
+    name: 进化能力
+    module_type: capability
+    maps_to: [common.L4_0_engines.evolution]
+    layer: 4
+  - concept: execution_capability
+    name: 执行能力
+    module_type: capability
+    maps_to: [systems.tianbing]
+    layer: 5
+  - concept: env_curiosity_learner
+    name: 环境好奇心学习器
+    module_type: capability
+    maps_to: [common.L4_0_engines.cognitive.curiosity.env_learner]
+    layer: 4
+
+  # ── P0-F 补充: wiring 中引用的其余概念节点 ──
+  - concept: L3_reflection_engine
+    name: L3 反射引擎
+    module_type: system_service
+    maps_to: [common.L3_0_base.reflection]
+    layer: 3
+  - concept: L4_reflection_engine
+    name: L4 反射引擎
+    module_type: system_service
+    maps_to: [common.L4_0_engines.reflection]
+    layer: 4
+  - concept: brain_fluid
+    name: 脑液编排
+    module_type: model_component
+    maps_to: [common.L4_1_models.liquid]
+    layer: 4
+  - concept: cognitive_immune
+    name: 认知免疫
+    module_type: cognitive_function
+    maps_to: [common.L5_0_core.core.cognitive_immune]
+    layer: 5
+  - concept: distillation_engine
+    name: 蒸馏引擎
+    module_type: training_pipeline
+    maps_to: [common.L4_0_engines.evolution.distillation]
+    layer: 4
+  - concept: event_bus
+    name: 事件总线
+    module_type: system_service
+    maps_to: [common.L5_1_system.event_bus]
+    layer: 5
+  - concept: fact_consistency_checker
+    name: 事实一致性检查器
+    module_type: cognitive_function
+    maps_to: [common.L4_0_engines.knowledge.fact_checker]
+    layer: 4
+  - concept: glyph_encoder
+    name: 字形编码器
+    module_type: sensory_encoder
+    maps_to: [common.L4_1_models.cognitive.glyph]
+    layer: 4
+  - concept: joint_accelerator
+    name: 关节加速器
+    module_type: model_component
+    maps_to: [common.L4_1_models.motor.joint]
+    layer: 4
+  - concept: kg_query_service
+    name: 知识图谱查询服务
+    module_type: system_service
+    maps_to: [common.L5_2_services.api.kg_query]
+    layer: 5
+  - concept: knowledge_base
+    name: 知识库
+    module_type: cognitive_function
+    maps_to: [common.L4_0_engines.knowledge.base]
+    layer: 4
+  - concept: knowledge_queries
+    name: 知识查询接口
+    module_type: system_service
+    maps_to: [common.L5_2_services.api.knowledge_queries]
+    layer: 5
+  - concept: manus_executor
+    name: Manus执行器
+    module_type: system_service
+    maps_to: [common.L5_2_services.executor.manus]
+    layer: 5
+  - concept: meta_cognition
+    name: 元认知
+    module_type: cognitive_function
+    maps_to: [common.L5_0_core.core.meta_cognition]
+    layer: 5
+  - concept: ollama_provider
+    name: Ollama提供者
+    module_type: system_service
+    maps_to: [common.L4_0_engines.agents.ollama]
+    layer: 4
+  - concept: orchestrator
+    name: 编排器
+    module_type: system_service
+    maps_to: [common.L5_0_core.core.orchestrator]
+    layer: 5
+  - concept: ponytail_filter
+    name: 马尾滤波器
+    module_type: model_component
+    maps_to: [common.L4_1_models.cognitive.ponytail_filter]
+    layer: 4
+  - concept: real_code_tools
+    name: 真实代码工具
+    module_type: system_service
+    maps_to: [common.L4_0_engines.agents.tools.real_code]
+    layer: 4
+  - concept: real_file_tools
+    name: 真实文件工具
+    module_type: system_service
+    maps_to: [common.L4_0_engines.agents.tools.real_file]
+    layer: 4
+  - concept: real_knowledge_tools
+    name: 真实知识工具
+    module_type: system_service
+    maps_to: [common.L4_0_engines.agents.tools.real_knowledge]
+    layer: 4
+  - concept: replay_logger
+    name: 回放日志器
+    module_type: system_service
+    maps_to: [common.L5_1_system.monitoring.replay]
+    layer: 5
+  - concept: semantic_encoder
+    name: 语义编码器
+    module_type: sensory_encoder
+    maps_to: [common.L4_1_models.cognitive.semantic_encoder]
+    layer: 4
+  - concept: touch_sensor
+    name: 触觉传感器
+    module_type: sensory_encoder
+    maps_to: [common.L0_0_adapters.sensors.touch]
+    layer: 0
+  - concept: training_signals
+    name: 训练信号
+    module_type: training_pipeline
+    maps_to: [common.L2_0_tools.training.signals]
+    layer: 2
+  - concept: turboquant_optimizer
+    name: TurboQuant优化器
+    module_type: model_component
+    maps_to: [common.L4_0_engines.modeling.turboquant]
+    layer: 4
+  - concept: weight_registry
+    name: 权重注册表
+    module_type: model_component
+    maps_to: [common.L2_0_tools.modeling.weights.weight_registry]
+    layer: 2
+  - concept: weight_stack
+    name: 权重栈
+    module_type: model_component
+    maps_to: [common.L2_0_tools.modeling.weights.cognitive_stack]
+    layer: 2
+  - concept: work_monitor
+    name: 工作监控
+    module_type: system_service
+    maps_to: [common.L5_1_system.monitoring.work_monitor]
+    layer: 5

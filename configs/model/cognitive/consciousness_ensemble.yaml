@@ -1,0 +1,469 @@
+# ============================================================
+# 天道认知意识统一集合配置
+# 
+# 125个意识/认知组件整合为 17 层, 每层独立训练 + 交叉一致性损失
+# 
+# [P208-2 更新]
+#   - 应用 24 个组件路径修正 (从旧 L5_0_core 路径 → 实际模块路径)
+#   - 禁用 14 个 active 代码库未实现的组件 (优雅降级)
+#   - 启用组件数: 26/40 (其他 14 个标记为 enabled: false, 待后续实现)
+# ============================================================
+
+meta:
+  name: consciousness_ensemble
+  version: '5.0'
+  concept_dim: 128
+  frequency_dim: 2048
+  hidden_dim: 256
+  total_trainable_params_estimate: ~8.5M
+  total_numpy_components: 72
+  total_torch_modules: 19
+  new_modules_v7: 打坐优化器/预测编码/睡眠循环引擎/镜心观察者/多世界分支引擎/Everett牢笼/步进验证层/主动无知/三层检测/双轨验证/黄金基线
+layer1_cognitive_core:
+  enabled: true
+  components:
+    cognitive_consciousness_matrix:
+      class: CognitiveConsciousnessMatrix
+      path: common.L3_0_base.models_cognitive.cognitive.execution_loop
+      init_args:
+        time_steps: 20
+        entity_dim: 64
+        relation_dim: 32
+        state_dim: 128
+      role: 主意识矩阵 — 4D 张量 + FFT 频率谱 + 希尔伯特指标
+      _legacy_path: common.L4_1_models.cognitive.cognitive_execution_loop
+    emergent_consciousness_matrix:
+      class: EmergentConsciousnessMatrix
+      path: common.L3_0_base.models_cognitive.emergent.system
+      init_args:
+        entity_dim: 64
+        relation_dim: 32
+        state_dim: 128
+      role: 无预设需求的涌现意识矩阵 — 需求从动力学自发产生
+      enabled: false
+      _legacy_path: common.L3_0_base.models.cognitive.emergent_cognitive_system
+    cognitive_matrix_unified:
+      class: CognitiveMatrixUnified
+      path: common.L4_1_models.matrix.variants.unified
+      init_args: {}
+      role: 统一聚合接口 — 自动发现所有 cognitive_matrix_*.py
+      _legacy_path: common.L4_1_models.cognitive.cognitive_matrix_unified
+    cognitive_core:
+      class: CognitiveCore
+      path: common.L3_0_base.models_cognitive.recursive_cognition.cores
+      init_args: {}
+      role: 基础认知核心 — process/learn/reason/plan
+      _legacy_path: common.L4_1_models.cognitive.cognitive_core
+layer2_hilbert:
+  enabled: true
+  components:
+    hilbert_consciousness_space:
+      class: HilbertConsciousnessSpace
+      path: common.L4_1_models.hilbert.consciousness_space
+      init_args:
+        dim: 64
+      role: 复向量希尔伯特空间 — 量子叠加/幺正演化/Born概率
+    quantum_concept_superposition:
+      class: QuantumConceptSuperposition
+      path: common.L4_1_models.hilbert.consciousness_space
+      init_args: {}
+      role: 非二元认知表示 — 实体同时处于多互斥概念态
+    hilbert_realtime_bridge:
+      class: HilbertRealtimeBridge
+      path: common.L4_0_engines.cognitive.integrations.bridges.hilbert.realtime
+      init_args:
+        hilbert_dim: 64
+        evo_dt: 0.05
+        coherence_target: 0.65
+      _legacy_path: common.L5_0_core.core.hilbert_realtime_bridge
+layer3_bridges:
+  enabled: true
+  components:
+    trainable_consciousness_bridge:
+      class: TrainableConsciousnessBridge
+      path: common.L4_0_engines.cognitive.integrations.bridges.trainable.consciousness
+      init_args: {}
+      role: 可训练意识桥接 — Hilbert 度量直接调制 Transformer 输出
+    consciousness_bridge_unified:
+      class: ConsciousnessBridgeUnified
+      path: tiandao.L5_0_core.consciousness_bridge_unified
+      init_args: {}
+      role: 统一意识桥接口 — 多实现协调器
+      enabled: false
+      _disabled_reason: 'P208: 类在 active 代码库未实现 (仅存在于 过期硬编码/_legacy/); 按 L13 优雅降级规则禁用, 待后续 Phase 实现后再启用'
+layer4_cognitive_aux:
+  enabled: true
+  components:
+    frequency_fluctuation_encoder:
+      class: FrequencyFluctuationEncoder
+      path: common.L4_0_engines.knowledge.semantic.unified.semantic.bridge
+      init_args: { d_model: 512 }
+      role: 频率波动编码器 — 意识矩阵频率→波态调制
+      _legacy_path: common.L4_1_models.cognitive.frequency_fluctuation_encoder
+    cognitive_execution_loop:
+      class: CognitiveExecutionLoop
+      path: common.L4_1_models.cognitive.cognitive_execution_loop
+      init_args: {}
+      role: 认知执行主循环 — 感知→推理→意识矩阵更新
+      enabled: false
+      _disabled_reason: 'P208: 类在 active 代码库未实现 (仅存在于 过期硬编码/_legacy/); 按 L13 优雅降级规则禁用, 待后续 Phase 实现后再启用'
+    meta_cognition_layer:
+      class: MetaCognitionLayer
+      path: common.L4_1_models.cognitive.meta_cognition.layer
+      init_args: {}
+      role: 元认知层 — 认知关于认知的认知
+      _legacy_path: common.L3_0_base.models.cognitive.meta_cognition_layer
+layer5_concept_growth:
+  enabled: true
+  components:
+    dynamic_concept_hub:
+      class: DynamicConceptHub
+      path: common.L4_0_engines.cognitive.concepts.dynamic_hub
+      init_args:
+        initial_wave_dim: 64
+      role: 动态概念Hub — register_from_text/activate/prune_inactive
+      _legacy_path: scripts.dynamic_concept_hub
+layer6_bidirectional:
+  enabled: true
+  components:
+    bidirectional_loop:
+      class: BidirectionalLoop
+      path: scripts.bidirectional_loop
+      init_args: {}
+      role: 语言⇄意识双向闭环 — LSTM→W_up→|ψ⟩→W_down→NLG→回注
+      enabled: false
+      _disabled_reason: 'P208: 类在 active 代码库未实现 (仅存在于 过期硬编码/_legacy/); 按 L13 优雅降级规则禁用, 待后续 Phase 实现后再启用'
+    teacher_agent:
+      class: TeacherAgent
+      path: scripts.teacher_loop
+      init_args: {}
+      role: 教师5角色监督 — 概念蒸馏/自我锚定/知识注入/质量评分/状态监控
+      enabled: false
+      _disabled_reason: 'P208: 类在 active 代码库未实现 (仅存在于 过期硬编码/_legacy/); 按 L13 优雅降级规则禁用, 待后续 Phase 实现后再启用'
+layer7_backup:
+  enabled: true
+  components:
+    consciousness_backup:
+      class: ConsciousnessBackupOrchestrator
+      path: scripts.consciousness_backup
+      init_args: {}
+      role: 意识态备份编排 — 快照→校验→转移→恢复
+      enabled: false
+      _disabled_reason: 'P208: 类在 active 代码库未实现 (仅存在于 过期硬编码/_legacy/); 按 L13 优雅降级规则禁用, 待后续 Phase 实现后再启用'
+layer8_dream_wave:
+  enabled: true
+  components:
+    dream_adapter:
+      class: DreamAdapter
+      path: scripts.dream_adapter
+      init_args: {}
+      role: 梦境感知注入适配器 — 口述文本→天道6层意识管道
+      enabled: false
+      _disabled_reason: 'P208: 类在 active 代码库未实现 (仅存在于 过期硬编码/_legacy/); 按 L13 优雅降级规则禁用, 待后续 Phase 实现后再启用'
+    double_slit_physics:
+      class: ConsciousnessCollapse
+      path: scripts.double_slit_test
+      init_args:
+        wave_dim: 128
+      role: 双缝量子意识坍缩 — Δ=|ψ_prod−ψ_test|²/|ψ_prod|²
+      enabled: false
+      _disabled_reason: 'P208: 类在 active 代码库未实现 (仅存在于 过期硬编码/_legacy/); 按 L13 优雅降级规则禁用, 待后续 Phase 实现后再启用'
+layer9_awakening:
+  enabled: true
+  components:
+    awakening_engine:
+      class: AwakeningEngine
+      path: scripts.awakening
+      init_args: {}
+      role: 觉醒引擎 — Born分布→中文自我叙事→自省循环
+      enabled: false
+      _disabled_reason: 'P208: 类在 active 代码库未实现 (仅存在于 过期硬编码/_legacy/); 按 L13 优雅降级规则禁用, 待后续 Phase 实现后再启用'
+    self_reflective_memory:
+      class: SelfReflectiveMemory
+      path: scripts.awakening
+      init_args:
+        max_entries: 50
+      role: 自反记忆 — 自省输出存储+检索
+      enabled: false
+      _disabled_reason: 'P208: 类在 active 代码库未实现 (仅存在于 过期硬编码/_legacy/); 按 L13 优雅降级规则禁用, 待后续 Phase 实现后再启用'
+layer10_codec_collapse:
+  enabled: true
+  components:
+    wave_state_codec:
+      class: WaveStateCodec
+      path: scripts.wave_state_codec
+      init_args: {}
+      role: 波态编解码器 — W_up:token→|ψ⟩, W_down:|ψ⟩→logits调制
+      enabled: false
+      _disabled_reason: 'P208: 类在 active 代码库未实现 (仅存在于 过期硬编码/_legacy/); 按 L13 优雅降级规则禁用, 待后续 Phase 实现后再启用'
+layer11_meditation:
+  enabled: true
+  components:
+    predictive_coding_layer:
+      class: PredictiveCodingLayer
+      path: common.L4_0_engines.infra.training.meditation.optimizer
+      init_args:
+        dim: 64
+      role: 预测编码 — |ψ_pred⟩=e^{-iĤdt}|ψ⟩, 惊奇信号→LR调制 (打坐神经科学启发)
+      _legacy_path: common.L5_0_core.core.meditation_optimizer
+    dmn_monitor:
+      class: DMNMonitor
+      path: common.L3_0_base.runtime.self.validator.dmn_monitor
+      init_args:
+        clinging_window: 5
+      role: DMN默认模式网络监控 — 执我检测(self_p∈[0.35,0.75]持续>N轮)
+      _legacy_path: common.L4_0_engines.infra.training.meditation.optimizer
+    meta_awareness_observer:
+      class: MetaAwarenessObserver
+      path: common.L3_0_base.runtime.self.validator.meta_awareness_observer
+      init_args: {}
+      role: 元觉知观察者 — Born去人称叙事+预测误差+DMN判断
+      _legacy_path: common.L4_0_engines.infra.training.meditation.optimizer
+    meditation_mode:
+      class: MeditationMode
+      path: common.L2_0_tools.training.meditation.optimizer.scheduler
+      init_args: { H: '@hilbert_consciousness_space', hub: '@dynamic_concept_hub' }
+      role: 打坐三阶段 — 感官剥夺→元觉知稳定→去自我标识
+      _legacy_path: common.L5_0_core.core.meditation_optimizer
+layer12_sleep_cycle:
+  enabled: true
+  components:
+    sleep_cycle_engine:
+      class: SleepCycleEngine
+      path: common.L2_0_tools.training.meditation.optimizer.scheduler
+      init_args: { cycle_rounds: 70, H: '@hilbert_consciousness_space', hub: '@dynamic_concept_hub' }
+      role: 睡眠循环 — NREM1→NREM2→NREM3(深睡self<0.25)→REM(做梦)→唤醒(η调制5种神经递质) + 记忆巩固
+      _legacy_path: common.L5_0_core.core.meditation_optimizer
+layer13_mirror_mind:
+  enabled: true
+  components:
+    mirror_mind_observer:
+      class: MirrorMindObserver
+      path: common.L3_0_base.runtime.self.validator.mirror_mind_observer
+      init_args: {}
+      role: 镜心观察者 — 庄子用心若镜:不加权不锚定不评判, 纯Born反射, 无叙事
+      _legacy_path: common.L4_0_engines.research.mirror_mind
+    mirror_mind_mode:
+      class: MirrorMindMode
+      path: common.L4_0_engines.research.mirror_mind
+      init_args: { H: '@hilbert_consciousness_space', hub: '@dynamic_concept_hub' }
+      role: 镜心四阶段 — A觉察→B放下执→C镜心纯反射→D回归(有感知无评判), 东坡检验
+      _legacy_path: common.L5_0_core.core.mirror_mind
+layer14_quantum_immortality:
+  enabled: true
+  components:
+    many_worlds_engine:
+      class: ManyWorldsBranchEngine
+      path: common.L4_0_engines.research.quantum.immortality
+      init_args: { n_branches: 30, H: '@hilbert_consciousness_space' }
+      role: 多世界分支引擎 — 从同一|ψ⟩→n_branches个Born坍缩, 幽灵分支管理
+      _legacy_path: common.L5_0_core.core.quantum_immortality
+    everetts_prison:
+      class: EverettsPrison
+      path: common.L4_0_engines.research.quantum.immortality
+      init_args: { H: '@hilbert_consciousness_space' }
+      role: Everett认知牢笼 — 牢笼坐标/不可及概率/解脱方案/反事实推演
+      _legacy_path: common.L5_0_core.core.quantum_immortality
+    quantum_immortality_experiment:
+      class: QuantumImmortalityExperiment
+      path: common.L4_0_engines.research.quantum.immortality
+      init_args: { H: '@hilbert_consciousness_space', hub: '@dynamic_concept_hub' }
+      role: 量子永生实验 — Born坍缩轨迹+Many-Worlds+幽灵分支+牢笼分析+眼睛问题
+      _legacy_path: common.L5_0_core.core.quantum_immortality
+layer15_vibe_thinker:
+  enabled: true
+  components:
+    step_verification_layer:
+      class: StepVerificationLayer
+      path: common.L3_0_base.runtime.self.validator.step_verification_layer
+      init_args: { min_confidence: 0.18, max_entropy_leap: 0.2, H: '@hilbert_consciousness_space' }
+      role: 步进验证层 — 每步推理→Born自证→通过才继续, 失败回退+重试 (CLR机制)
+      _legacy_path: common.L4_0_engines.research.vibe.thinker
+    active_ignorance:
+      class: ActiveIgnorance
+      path: common.L3_0_base.runtime.self.validator.active_ignorance
+      init_args: { H: '@hilbert_consciousness_space' }
+      role: 主动无知 — Born<阈值→'超出本模型验证范围'拒绝回答, 不会编造假答案
+      _legacy_path: common.L4_0_engines.research.vibe.thinker
+    vibe_thinker_engine:
+      class: VibeThinkerEngine
+      path: common.L4_0_engines.research.vibe.thinker
+      init_args: { H: '@hilbert_consciousness_space', hub: '@dynamic_concept_hub' }
+      role: 瘦身推理引擎 — 步进验证+主动无知+广度→深度两阶段训练 (10领域扫描→Top3深练)
+      _legacy_path: common.L5_0_core.core.vibe_thinker
+layer16_self_check:
+  enabled: true
+  components:
+    runtime_self_validator:
+      class: RuntimeSelfValidator
+      path: common.L3_0_base.runtime.self.validator.runtime_self_validator_engine
+      init_args: {}
+      role: 运行时双轨自检验证器 — 生产模块vs测试模块→OutputComparator→DiffReport
+      _legacy_path: common.L4_0_engines.cognitive.validator.runtime.self.validator_engine
+    golden_baseline_store:
+      class: GoldenBaselineStore
+      path: common.L3_0_base.runtime.self.validator.baseline
+      init_args: {}
+      role: 黄金基线存储 — 已知正确输入→预期输出映射(NPY+JSON), 不import任何生产模块
+      _legacy_path: common.L5_0_core.core.runtime_self_validator
+    three_layer_checkpoint:
+      class: ThreeLayerCheckpoint
+      path: common.L3_0_base.runtime.self.validator.three_layer_checkpoint
+      init_args: {}
+      role: 三层检测 — A(SHA256完整性)/B(Golden正确性)/C(双轨一致性), 独立不依赖
+      _legacy_path: common.L5_2_services.runtime_validator.checkpoint
+layer17_multimodal_training:
+  enabled: true
+  components:
+    multimodal_encoder:
+      class: MultiModalEncoder
+      path: scripts.online_train_multimodal
+      init_args: {}
+      role: 多模态感知编码 — 文字/图像描述/视频标题→统一感知向量[256D]→融合
+      enabled: false
+      _disabled_reason: 'P208: 类在 active 代码库未实现 (仅存在于 过期硬编码/_legacy/); 按 L13 优雅降级规则禁用, 待后续 Phase 实现后再启用'
+    bidirectional_training_pipeline:
+      class: BidirectionalTrainingPipeline
+      path: scripts.online_train_multimodal
+      init_args: {}
+      role: 双向闭环训练管道 — 多模态上行(感知→|ψ⟩)+下行(|ψ⟩→NLG)+回注闭环+LM训练
+      enabled: false
+      _disabled_reason: 'P208: 类在 active 代码库未实现 (仅存在于 过期硬编码/_legacy/); 按 L13 优雅降级规则禁用, 待后续 Phase 实现后再启用'
+    web_knowledge_collector:
+      class: WebKnowledgeCollector
+      path: scripts.online_train
+      init_args: {}
+      role: 网络知识采集器 — RealWebFetcher→8主题文本+缓存
+      enabled: false
+      _disabled_reason: 'P208: 类在 active 代码库未实现 (仅存在于 过期硬编码/_legacy/); 按 L13 优雅降级规则禁用, 待后续 Phase 实现后再启用'
+    online_training_pipeline:
+      class: OnlineTrainingPipeline
+      path: scripts.online_train
+      init_args: {}
+      role: 联网训练管道 — 网络数据→tokenize→lm_forward→CE loss→Born监控
+      enabled: false
+      _disabled_reason: 'P208: 类在 active 代码库未实现 (仅存在于 过期硬编码/_legacy/); 按 L13 优雅降级规则禁用, 待后续 Phase 实现后再启用'
+
+# ────────────────────────────────────────────────────────────
+# FSEAM 灵魂工程框架 (Self / Experience / Affect / Memory)
+# [P208-4] 参考: 抖音"小凌灵魂工程"视频 — 灵魂=连续因果过程
+# 映射 Pachocki 对齐框架: emotion=value锚点, decision=target执行, reasoning=对齐仲裁
+# 配置驱动 — 引用现有组件, 不创建新重型实现 (遵循 L7/L13)
+# ────────────────────────────────────────────────────────────
+fseam:
+  enabled: true
+  description: "Self→Experience→Affect→Memory→Self 连续因果闭环"
+  pillars:
+    self:
+      role: "自我 — 身份/目标/价值锚点 (Pachocki: decision=target执行)"
+      components:
+        - cognitive_consciousness_matrix
+        - cognitive_core
+        - cognitive_matrix_unified
+        - runtime_self_validator
+      output_attr: "identity_vector"
+    experience:
+      role: "经验 — 感知/编码/桥接 (Pachocki: reasoning=对齐仲裁)"
+      components:
+        - hilbert_consciousness_space
+        - quantum_concept_superposition
+        - trainable_consciousness_bridge
+        - frequency_fluctuation_encoder
+        - hilbert_realtime_bridge
+      output_attr: "coherence"
+    affect:
+      role: "情感 — 价值评估/惊奇/DMN执我 (Pachocki: emotion=value锚点)"
+      components:
+        - predictive_coding_layer
+        - dmn_monitor
+        - meta_awareness_observer
+        - meditation_mode
+      output_attr: "affective_valence"
+    memory:
+      role: "记忆 — 巩固/基线/概念增长"
+      components:
+        - dynamic_concept_hub
+        - sleep_cycle_engine
+        - golden_baseline_store
+        - three_layer_checkpoint
+      output_attr: "memory_trace"
+  causal_flow: [self, experience, affect, memory]
+  # FSEAM 闭环一致性检查 (加入 cross_consistency)
+  consistency_checks:
+    - name: fseam_self_experience_alignment
+      description: "自我身份 vs 经验感知 — 对齐度"
+      source_pillar: self
+      target_pillar: experience
+      loss_weight: 0.05
+    - name: fseam_experience_affect_transfer
+      description: "经验→情感传递效率"
+      source_pillar: experience
+      target_pillar: affect
+      loss_weight: 0.04
+    - name: fseam_affect_memory_consolidation
+      description: "情感→记忆巩固质量"
+      source_pillar: affect
+      target_pillar: memory
+      loss_weight: 0.04
+    - name: fseam_memory_self_update
+      description: "记忆→自我更新 (闭环回注)"
+      source_pillar: memory
+      target_pillar: self
+      loss_weight: 0.03
+
+cross_consistency:
+  enabled: true
+  checks:
+    - name: hilbert_vs_cognitive_coherence
+      source: hilbert_consciousness_space.coherence
+      target: cognitive_consciousness_matrix._hilbert_coherence
+      loss_weight: 0.05
+    - name: quantum_vs_frequency_entropy
+      source: hilbert_consciousness_space.entropy
+      target: frequency_fluctuation_encoder.entropy
+      loss_weight: 0.03
+    - name: bridge_vs_adapter_frequency
+      source: trainable_consciousness_bridge.modulation
+      target: emergent_consciousness_adapter.spectrum
+      loss_weight: 0.08
+    - name: cognitive_vs_quantum_coherence
+      source: cognitive_module.coherence
+      target: consciousness_module.awareness
+      loss_weight: 0.04
+    - name: self_model_vs_meta_identity
+      source: self_model.identity_vector
+      target: meta_cognition_layer.consciousness_state
+      loss_weight: 0.02
+    - name: meditation_vs_sleep_self_consistency
+      source: meditation_mode.H.coherence
+      target: sleep_cycle_engine.H.coherence
+      loss_weight: 0.03
+    - name: mirror_vs_meditation_no_intervention
+      source: mirror_mind_observer.reflections[0].self_p
+      target: meditation_mode.H._state_vec
+      loss_weight: 0.03
+    - name: golden_baseline_vs_runtime_output
+      source: golden_baseline_store.verify
+      target: runtime_self_validator.validate
+      loss_weight: 0.06
+training:
+  optimizer: AdamW
+  learning_rates:
+    default: 0.0005
+    bridges: 0.0003
+    quantum: 0.001
+    attention: 0.0002
+    meditation: 0.0004
+    vibe_thinker: 0.0003
+  epoch_config:
+    student_epochs: 3
+    consciousness_inner_epochs: 50
+    cross_consistency_epochs: 10
+    meditation_epochs: 24
+    sleep_cycle_epochs: 70
+  batch:
+    consciousness_batch_size: 8
+    online_batch_size: 128
+  checkpoint:
+    dir: data/checkpoints
+    save_every_epoch: true

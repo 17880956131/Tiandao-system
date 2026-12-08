@@ -1,0 +1,37 @@
+# 天道系统 - reinforcement_learning脑区训练/推理配置
+# 本文件 <= 1000行，每行 <= 100字符
+
+component:
+  module_id: unified_rl
+  python_path: common.L4_1_models.reinforcement_learning.unified_rl
+  class_name: UnifiedRL
+  description: 统一强化学习（基底节奖励系统），策略梯度+价值函数+奖励塑形
+  brain_region: reinforcement_learning
+  trainable: true
+  trainable_component: true
+
+params:
+  state_dim: 256
+  n_actions: 10
+  hidden_dim: 128
+
+wiring:
+  input_sources:
+    - cognitive_state
+    - emotion_vad
+    - action_outcome
+  output_targets:
+    - policy
+    - value
+    - reward_signal
+
+training:
+  loss_type: policy_gradient+value_mse+entropy
+  learning_rate: 0.0003
+  optimizer: adamw
+  loss_weight: 0.2
+
+inference:
+  device: xpu
+  batch_size: 2
+  real_time_enabled: true

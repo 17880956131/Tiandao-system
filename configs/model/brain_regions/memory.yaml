@@ -1,0 +1,45 @@
+component:
+  module_id: hippocampus_memory
+  python_path: common.L4_1_models.memory.hippocampus_module
+  class_name: HippocampusModule
+  description: 海马体记忆模块
+  brain_region: memory
+  trainable: true
+  trainable_component: true
+params:
+  input_dim: 256
+  episodic_buffer_size: 20
+  consolidate_every: 5
+  working_memory_size: 8
+  # [P85x] 时序记忆历史（P363 配置化）：取代-失效语义——概念被显著更新时
+  # 旧值入 consolidated_history 存档而非直接覆盖（对齐 Graphiti 有效性窗口；
+  # 对齐"经历不可篡改"哲学）。关闭则回到纯 EMA 覆盖行为。
+  temporal_history_enabled: true
+  history_capacity: 64
+  supersede_threshold: 0.05
+wiring:
+  input_sources:
+  - vision_latent
+  - auditory_latent
+  - consolidated_memory
+  output_targets:
+  - memory_state
+  fusion: vision+auditory
+# P690 维度契约（配置化输入适配 P363）：
+#   train_step_unified 经 Mixin._hp_input_proj=Linear(64->input_dim=256) 自适应投影，
+#   统一图/电池喂 batch["state"][B,64] 即可，投影后喂 forward(brain_state)[B,256]。
+#   首层 encoder=Linear(256->128)，故直接 forward([B,64]) 会报 8x64 vs 256x128（电池工件）。
+feed_contract:
+  train_step_key: state          # 统一图喂 batch["state"] [B,64]
+  projected_dim: 256             # _hp_input_proj(64->256) -> forward(brain_state)
+  forward_expects: brain_state    # (B, input_dim=256)
+training:
+  loss_type: reconstruction+contrastive
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.05
+inference:
+  device: xpu
+  batch_size: 2
+  retrieval_mode: semantic_similarity
+  consolidation_enabled: true

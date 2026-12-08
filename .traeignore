@@ -1,0 +1,99 @@
+# ============================================================
+# Trae 上下文加载排除配置（.traeignore）
+# 用途：阻止 Trae 把超大目录加载进 AI 上下文 → 降低 API token 消耗
+# 创建：2026-09-09 | 依据：项目目录大小实测（data 57GB / .venv 7GB / services 5.7GB...）
+# 注意：与 .gitignore 互补，Trae 优先读此文件
+# ============================================================
+
+# ─── 数据目录（57GB，绝不可进上下文）───
+data/
+data/**
+
+# ─── 虚拟环境 / 依赖 ───
+.venv/
+venv/
+env/
+node_modules/
+.pub-cache/
+.gradle-home/
+.gradle/
+
+# ─── 大体积业务目录：只排除构建产物/备份/临时快照，源码保留可见 ───
+services/third_party/
+client/desktop-pet.bak/
+**/build/
+**/dist/
+**/node_modules/
+**/.dart_tool/
+**/.gradle/
+**/__pycache__/
+checkpoints/
+logs/
+tmp/
+20260821/
+
+# ─── 权重/模型/数据集 ───
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.h5
+*.npy
+*.npz
+*.wav
+*.mp3
+*.mp4
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.zip
+*.7z
+*.rar
+*.tar
+*.gz
+
+# ─── 构建/缓存产物 ───
+__pycache__/
+*.py[cod]
+dist/
+build/
+*.egg-info/
+*.so
+*.dll
+*.exe
+.coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+configs/_generated/
+
+# ─── 环境与密钥（绝不可进上下文）───
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# ─── 版本库内部 ───
+.git/
+.gitignore
+.svn/
+
+# ─── 显式放行：以下必须能被加载 ───
+!src/**/*.py
+!src/**/*.md
+!configs/**/*.yaml
+!configs/**/*.json
+!docs/**/*.md
+!*.md
+!*.yaml
+!*.yml
+!*.json
+!*.toml
+!*.ini
+!*.cfg
+!*.txt

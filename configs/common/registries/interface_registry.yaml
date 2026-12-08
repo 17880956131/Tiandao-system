@@ -1,0 +1,676 @@
+# 天道系统 统一接口注册表
+# ================================
+# 版本: v1.0.0 | 日期: 2026-06-21
+# 唯一权威接口配置。未来所有接口必须在此注册。
+#
+# 规范: docs/INTERFACE_SPEC.md
+# 管理器: src/common/L5_0_core/interface_registry.py
+#
+# 使用说明:
+#   - 历史别名通过 aliases 映射到规范名（不修改历史代码）
+#   - 未来新增接口: 必须先在此注册 → 再实现 → 再验证
+#   - version 规范: 1.0=稳定, 0.x=实验, 2.0=破坏性变更
+
+_version: "1.0.0"
+_date: "2026-06-21"
+
+# ═══════════════════════════════════════════════════════════════
+# 一、生命周期接口（所有模块必须实现）
+# ═══════════════════════════════════════════════════════════════
+
+interfaces:
+
+  # ─── 初始化/引导 ────────────────────────────────────────────
+  init:
+    version: "1.0"
+    category: orchestrator
+    description: "初始化或引导模块。所有 orchestrator 必须实现。"
+    parameters:
+      - name: from_seed
+        type: int
+        required: false
+        default: null
+        description: "随机种子，用于可重现训练"
+    returns: dict
+    aliases:
+      - bootstrap    # SelfEvolvingOrchestrator
+      - boot        # UnifiedTrainingSystem
+    implements:
+      - module: SelfEvolvingOrchestrator
+        method: bootstrap
+        notes: "参数: from_seed=None → dict"
+      - module: UnifiedTrainingSystem
+        method: boot
+        notes: "参数: existing_modules=None → int(组件数)"
+
+  # ─── 查询状态 ────────────────────────────────────────────────
+  query:
+    version: "1.0"
+    category: orchestrator
+    description: "查询模块当前状态。所有模块必须实现。"
+    parameters:
+      - name: verbose
+        type: bool
+        required: false
+        default: false
+    returns: dict
+    aliases:
+      - get_state    # UnifiedTrainingSystem
+      - health       # TiandaoSystem
+      - get_status   # TiandaoSystem, WebCrawlerSystem
+      - report       # ConceptProjector, ConfigIntegrator, CuriosityEngine
+      - get_stats    # SelfEvolvingSystem, WeightStackPipeline, DreamTimeModel
+      - summary      # ChipEnergyState
+    implements:
+      - module: UnifiedTrainingSystem
+        method: get_state
+        notes: "返回: {step, epoch, avg_loss_20, best_loss, running}"
+      - module: TiandaoSystem
+        method: health
+        notes: "返回: {status, modules, uptime, memory}"
+      - module: ConceptProjector
+        method: report
+        notes: "返回: {n_projected, n_temporal, n_graph_edges}"
+      - module: CuriosityEngine
+        method: report
+        notes: "返回: str"
+      - module: DreamTimeModel
+        method: get_stats
+        notes: "返回: {exploration_count, avg_dream_time_ratio, ...}"
+      - module: SelfEvolvingOrchestrator
+        method: verify_all
+        notes: "返回: {checks: {...}}"
+
+  # ─── 持久化 ─────────────────────────────────────────────────
+  persist:
+    version: "1.0"
+    category: orchestrator
+    description: "保存模块状态到磁盘。"
+    parameters:
+      - name: path
+        type: str
+        required: false
+        default: null
+    returns: bool
+    aliases:
+      - save_checkpoint    # SelfEvolvingOrchestrator
+      - backup             # TiandaoSystem
+    implements:
+      - module: SelfEvolvingOrchestrator
+        method: save_checkpoint
+        notes: "参数: path=None → bool"
+
+  # ─── 加载 ──────────────────────────────────────────────────
+  load:
+    version: "1.0"
+    category: orchestrator
+    description: "从磁盘加载模块状态。"
+    parameters:
+      - name: path
+        type: str
+        required: false
+        default: null
+    returns: bool
+    aliases:
+      - restore
+      - load_checkpoint
+    implements:
+      - module: SelfEvolvingOrchestrator
+        method: _load_checkpoint
+        notes: "内部方法，不公开"
+
+  # ─── 销毁 ──────────────────────────────────────────────────
+  destroy:
+    version: "1.0"
+    category: system
+    description: "关闭/销毁模块，释放资源。"
+    parameters: []
+    returns: null
+    aliases:
+      - shutdown      # TiandaoSystem
+      - stop          # UnifiedTrainingSystem
+      - cleanup       # EnvironmentSensor
+      - close         # 通用
+    implements:
+      - module: UnifiedTrainingSystem
+        method: stop
+      - module: EnvironmentSensor
+        method: cleanup
+
+# ═══════════════════════════════════════════════════════════════
+# 二、训练相关接口
+# ═══════════════════════════════════════════════════════════════
+
+  train_step:
+    version: "1.0"
+    category: orchestrator
+    description: "执行一步训练（单步反向传播）。"
+    parameters:
+      - name: text
+        type: str
+        required: true
+        description: "训练文本输入"
+      - name: optimizer
+        type: object
+        required: false
+        default: null
+        description: "指定优化器（若为 null 则使用内置）"
+    returns: dict
+    aliases:
+      - unified_train_step    # UnifiedTrainingSystem
+    implements:
+      - module: SelfEvolvingOrchestrator
+        method: train_step
+        notes: "返回: {loss, phase, sub_losses, coherence, entropy}"
+      - module: UnifiedTrainingSystem
+        method: unified_train_step
+        notes: "委托给 SelfEvolvingOrchestrator.train_step()"
+
+  auto_train:
+    version: "1.0"
+    category: orchestrator
+    description: "启动自动循环训练（后台线程）。"
+    parameters:
+      - name: interval_s
+        type: float
+        required: false
+        default: 5.0
+        description: "训练间隔（秒）"
+    returns: null
+    aliases:
+      - start_auto_train    # UnifiedTrainingSystem
+    implements:
+      - module: UnifiedTrainingSystem
+        method: start_auto_train
+
+  stop_train:
+    version: "1.0"
+    category: orchestrator
+    description: "停止自动循环训练。"
+    parameters: []
+    returns: null
+    aliases:
+      - stop      # UnifiedTrainingSystem.stop() → destroy
+    implements:
+      - module: UnifiedTrainingSystem
+        method: stop
+
+  is_learning:
+    version: "1.0"
+    category: orchestrator
+    description: "判断模块是否正在学习（loss 下降中）。"
+    parameters: []
+    returns: bool
+    aliases: []
+    implements:
+      - module: UnifiedTrainingSystem
+        method: is_learning
+
+# ═══════════════════════════════════════════════════════════════
+# 三、意识空间接口（consciousness 类别）
+# ═══════════════════════════════════════════════════════════════
+
+  evolve:
+    version: "1.0"
+    category: consciousness
+    description: "演化意识空间（Hilbert 幺正演化）。"
+    parameters:
+      - name: dt
+        type: float
+        required: false
+        default: 0.1
+        description: "演化时间步长"
+    returns: null
+    aliases: []
+    implements:
+      - module: HilbertConsciousnessSpace
+        method: evolve
+      - module: TrainableConsciousnessBridge
+        method: evolve_and_measure
+        notes: "变体: 演化+测量"
+
+  encode:
+    version: "1.0"
+    category: consciousness
+    description: "将单个概念编码到意识空间。"
+    parameters:
+      - name: name
+        type: str
+        required: true
+        description: "概念名称"
+      - name: amplitude
+        type: float
+        required: false
+        default: 1.0
+    returns: np.ndarray
+    aliases:
+      - encode_concept    # HilbertConsciousnessSpace
+    implements:
+      - module: HilbertConsciousnessSpace
+        method: encode_concept
+
+  superpose:
+    version: "1.0"
+    category: consciousness
+    description: "将多个概念叠加编码到意识空间（叠加态）。"
+    parameters:
+      - name: weights
+        type: dict
+        required: true
+        description: "{concept_name: weight} 映射"
+    returns: np.ndarray
+    aliases:
+      - encode_superposition    # HilbertConsciousnessSpace
+      - register_concept       # HilbertConsciousnessSpace
+    implements:
+      - module: HilbertConsciousnessSpace
+        method: encode_superposition
+      - module: HilbertConsciousnessSpace
+        method: register_concept
+
+  measure:
+    version: "1.0"
+    category: consciousness
+    description: "测量意识空间中的可观测量（返回塌缩结果）。"
+    parameters:
+      - name: observable
+        type: str
+        required: true
+        description: "可观测量名称"
+    returns: tuple
+    aliases:
+      - compute_hilbert_state    # TrainableConsciousnessBridge
+      - measure_concept         # HilbertConsciousnessSpace
+    implements:
+      - module: HilbertConsciousnessSpace
+        method: measure
+      - module: HilbertConsciousnessSpace
+        method: measure_concept
+
+  born_probs:
+    version: "1.0"
+    category: consciousness
+    description: "计算 Born 概率分布（每个概念的测量概率）。"
+    parameters:
+      - name: state
+        type: np.ndarray
+        required: false
+        default: null
+        description: "指定态矢（若为 null 则使用当前态矢）"
+    returns: dict
+    aliases:
+      - born_probabilities    # 历史名（非 snake_case）
+    implements:
+      - module: HilbertConsciousnessSpace
+        method: born_probabilities
+
+  coherence:
+    version: "1.0"
+    category: consciousness
+    description: "计算意识空间相干性（衡量叠加态质量）。"
+    parameters: []
+    returns: float
+    aliases: []
+    implements:
+      - module: HilbertConsciousnessSpace
+        method: coherence
+
+  entropy:
+    version: "1.0"
+    category: consciousness
+    description: "计算意识空间冯诺依曼熵（衡量不确定性）。"
+    parameters: []
+    returns: float
+    aliases: []
+    implements:
+      - module: HilbertConsciousnessSpace
+        method: entropy
+
+  purity:
+    version: "1.0"
+    category: consciousness
+    description: "计算意识空间纯度（衡量态的纯度）。"
+    parameters: []
+    returns: float
+    aliases: []
+    implements:
+      - module: HilbertConsciousnessSpace
+        method: purity
+
+  snapshot:
+    version: "1.0"
+    category: consciousness
+    description: "获取意识空间状态的完整快照。"
+    parameters: []
+    returns: dict
+    aliases:
+      - get_state_snapshot    # 历史名
+    implements:
+      - module: HilbertConsciousnessSpace
+        method: get_state_snapshot
+
+  compute:
+    version: "1.0"
+    category: consciousness
+    description: "计算好奇心/新颖性状态（CuriosityEngine）。"
+    parameters:
+      - name: concepts
+        type: dict
+        required: true
+        description: "{concept_name: activation}"
+      - name: entropy
+        type: float
+        required: false
+        default: null
+    returns: CuriosityState
+    aliases:
+      - generate_curiosity_concepts    # CuriosityEngine
+    implements:
+      - module: CuriosityEngine
+        method: compute
+      - module: CuriosityEngine
+        method: generate_curiosity_concepts
+        notes: "变体: 直接生成好奇心概念"
+
+  explore:
+    version: "1.0"
+    category: consciousness
+    description: "执行一次梦境探索（DreamTimeModel）。"
+    parameters:
+      - name: curiosity_signal
+        type: float
+        required: true
+        description: "好奇心信号 0~1"
+      - name: hilbert
+        type: object
+        required: true
+        description: "HilbertConsciousnessSpace 实例"
+      - name: real_seconds
+        type: float
+        required: false
+        default: 1.0
+    returns: DreamState
+    aliases: []
+    implements:
+      - module: DreamTimeModel
+        method: explore
+
+# ═══════════════════════════════════════════════════════════════
+# 四、传感器接口（sensor 类别）
+# ═══════════════════════════════════════════════════════════════
+
+  sense:
+    version: "1.0"
+    category: sensor
+    description: "感知物理信号（摄像头+麦克风）。"
+    parameters:
+      - name: hint
+        type: str
+        required: false
+        default: ""
+        description: "文本提示（引导感知方向）"
+    returns: dict
+    aliases: []
+    implements:
+      - module: EnvironmentSensor
+        method: sense
+
+# ═══════════════════════════════════════════════════════════════
+# 五、投影器接口（projector 类别）
+# ═══════════════════════════════════════════════════════════════
+
+  project:
+    version: "1.0"
+    category: projector
+    description: "将意识概念投影到世界模型。"
+    parameters:
+      - name: hilbert
+        type: object
+        required: true
+        description: "HilbertConsciousnessSpace 实例"
+    returns: dict
+    aliases:
+      - run_projection_cycle    # ConceptProjector（变体：完整循环）
+    implements:
+      - module: ConceptProjector
+        method: recognize_from_hilbert
+        notes: "识别阶段"
+      - module: ConceptProjector
+        method: project_to_world_model
+        notes: "投影阶段"
+      - module: ConceptProjector
+        method: run_projection_cycle
+        notes: "完整循环"
+
+  analyze:
+    version: "1.0"
+    category: projector
+    description: "分析意识场态能量分布。"
+    parameters:
+      - name: hilbert
+        type: object
+        required: true
+        description: "HilbertConsciousnessSpace 实例"
+    returns: dict
+    aliases: []
+    implements:
+      - module: FieldEnergyModel
+        method: analyze
+
+  describe:
+    version: "1.0"
+    category: projector
+    description: "描述投影结果（概念/场态）。"
+    parameters:
+      - name: name
+        type: str
+        required: true
+        description: "概念名称"
+    returns: str
+    aliases: []
+    implements:
+      - module: ConceptProjector
+        method: describe_projection
+
+# ═══════════════════════════════════════════════════════════════
+# 六、系统辅助接口（system 类别）
+# ═══════════════════════════════════════════════════════════════
+
+  heartbeat:
+    version: "1.0"
+    category: system
+    description: "自组织管道心跳（保持管道活跃）。"
+    parameters: []
+    returns: null
+    aliases: []
+    implements:
+      - module: SelfOrganizingSystem
+        method: heartbeat
+
+  organize:
+    version: "1.0"
+    category: system
+    description: "执行自组织编排（根据硬件和概率动态调整管道）。"
+    parameters: []
+    returns: dict
+    aliases: []
+    implements:
+      - module: SelfOrganizingSystem
+        method: organize
+
+  reset:
+    version: "1.0"
+    category: system
+    description: "重置模块状态到初始状态。"
+    parameters: []
+    returns: null
+    aliases:
+      - reset_stats        # DreamTimeModel
+      - reset_instance    # TiandaoSystem
+    implements:
+      - module: DreamTimeModel
+        method: reset_stats
+
+# ═══════════════════════════════════════════════════════════════
+# 七、训练辅助接口
+# ═══════════════════════════════════════════════════════════════
+# 注：主模型 = 全脑认知意识模型(WB-CCM)，主前向入口 = BrainSoul.think()
+#     SelfAssemblingModel 是脑区13(language_system)的组件，下面的 forward/lm_forward
+#     只是该语言组件的内部前向，不是"主模型前向"。
+
+  forward:
+    version: "1.0"
+    category: orchestrator
+    description: "语言模型组件前向（脑区13组件内部，不建议外部调用）。全脑主前向请使用 think 接口。"
+    parameters:
+      - name: x
+        type: object
+        required: true
+      - name: sensory_context
+        type: object
+        required: false
+      - name: return_hidden
+        type: bool
+        required: false
+        default: false
+    returns: object
+    aliases: []
+    implements:
+      - module: SelfAssemblingModel
+        method: forward
+
+  lm_forward:
+    version: "1.0"
+    category: orchestrator
+    description: "语言模型组件前向（脑区13组件内部）。"
+    parameters:
+      - name: x
+        type: object
+        required: true
+      - name: consciousness_state
+        type: object
+        required: false
+      - name: return_hidden
+        type: bool
+        required: false
+        default: false
+    returns: object
+    aliases: []
+    implements:
+      - module: SelfAssemblingModel
+        method: lm_forward
+
+  think:
+    version: "1.0"
+    category: orchestrator
+    description: "全脑主前向（魂的思考入口）— 由 BrainSoul 提供，贯穿11阶段全脑信息流。"
+    parameters:
+      - name: perception
+        type: object
+        required: true
+        description: "感知输入（多模态融合后）"
+      - name: context
+        type: object
+        required: false
+        description: "上下文/会话状态"
+    returns: object
+    aliases: [whole_brain_forward, wb_forward]
+    implements:
+      - module: BrainSoul
+        path: whole_brain.interfaces.brain_soul.BrainSoul
+        method: think
+        status: planned
+
+# ═══════════════════════════════════════════════════════════════
+# 八、模型接口注册（IModel 体系）
+# ═══════════════════════════════════════════════════════════════
+# 说明: 以下注册已实现 IModel 接口的组件
+# 接口定义: src/common/L3_0_base/base_model_interface.py
+
+model_interfaces:
+
+  # ─── 脉冲神经网络 ─────────────────────────────────────────
+  ISpikingNeuralNetwork:
+    description: "脉冲神经网络统一接口"
+    methods:
+      - spike: "处理脉冲输入"
+      - learn_stdp: "STDP学习"
+      - get_spike_rates: "获取脉冲率"
+    implements:
+      - module: SNNProcessor
+        path: tiandao.L4_1_models.snn.snn_processor.SNNProcessor
+        notes: "脉冲神经网络处理器，支持 vision/temporal/generic 多模态"
+        status: stable
+
+  # ─── 认知模型 ─────────────────────────────────────────────
+  ICognitiveModel:
+    description: "认知模型统一接口"
+    methods:
+      - learn: "学习新知识"
+      - reason: "进行推理"
+      - recall: "回忆相关信息"
+    implements:
+      - module: BaseCognitiveCore
+        path: foundation.L3_0_base.cognitive_core.BaseCognitiveCore
+        notes: "认知核心基类，所有认知模块的父类"
+        status: stable
+      - module: CognitiveCore
+        path: tiandao.L4_1_models.cognitive.cognitive_core.CognitiveCore
+        notes: "重导出 BaseCognitiveCore"
+        status: stable
+      - module: RecursiveCognitiveCore
+        path: tiandao.L4_1_models.cognitive.recursive_cognition_cores.CognitiveCore
+        notes: "递归认知核心，继承 BaseCognitiveCore"
+        status: stable
+
+  # ─── 神经网络模型 ─────────────────────────────────────────
+  INeuralModel:
+    description: "神经网络模型统一接口"
+    methods:
+      - train_model: "训练模型"
+      - evaluate: "评估模型"
+      - save_model: "保存模型"
+      - load_model: "加载模型"
+    implements:
+      - module: CNN
+        path: tiandao.L4_1_models.neural.architectures.cnn.CNN
+        status: stable
+      - module: MLP
+        path: tiandao.L4_1_models.neural.mlp.MLP
+        status: stable
+      - module: RNN
+        path: tiandao.L4_1_models.neural.architectures.rnn.RNN
+        status: stable
+      - module: Transformer
+        path: tiandao.L4_1_models.neural.transformer.Transformer
+        status: stable
+      - module: GPT
+        path: tiandao.L4_1_models.neural.architectures.gpt.GPT
+        status: stable
+
+  # ─── 世界模型 ─────────────────────────────────────────────
+  IWorldModel:
+    description: "世界模型统一接口"
+    methods:
+      - predict: "预测未来状态"
+      - simulate: "模拟一系列动作"
+      - get_prediction_horizon: "获取预测时间范围"
+    implements:
+      - module: BaseWorldModel
+        path: foundation.L3_0_base.base_world_model.BaseWorldModel
+        notes: "世界模型基类"
+        status: stable
+
+  # ─── 记忆模型 ─────────────────────────────────────────────
+  IMemoryModel:
+    description: "记忆模型统一接口"
+    methods:
+      - store: "存储记忆"
+      - retrieve: "检索记忆"
+      - forget: "遗忘记忆"
+      - get_memory_size: "获取记忆大小"
+    implements:
+      - module: BaseMemorySystem
+        path: foundation.L3_0_base.memory_system.BaseMemorySystem
+        notes: "记忆系统基类"
+        status: stable

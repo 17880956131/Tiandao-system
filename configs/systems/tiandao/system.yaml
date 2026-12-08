@@ -1,0 +1,60 @@
+# ============================================================
+#  tiandao — 天道系统配置
+#  描述: 天道 (Tiandao) — 主认知系统
+#  特殊核心，单例架构，非 BaseBusinessSystem
+#  组件数: N/A (主系统)
+# ============================================================
+
+system:
+  name: tiandao
+  chinese_name: 天道
+  version: "1.0.0"
+  description: 主认知系统（特殊核心，单例架构，非 BaseBusinessSystem）
+  layer: L6
+  type: c4_system
+  base_class: TiandaoSystem (singleton)
+  entry_class: TiandaoSystem
+  entry_file: systems/tiandao/L5_1_system/tiandao_system.py
+  active: true
+  is_core: true
+  components: 11
+
+architecture:
+  layers:
+    - L4_0_engines
+    - L4_1_models
+    - L5_0_core
+    - L5_1_system
+    - L5_2_services
+  shared_components:
+    - cognitive_matrix
+    - world_model
+    - knowledge_graph
+    - snn_processor
+    - consciousness_engine
+
+capabilities:
+  - cognitive_reasoning
+  - perception_processing
+  - memory_management
+  - learning_adaptation
+  - consciousness_generation
+  - multi-modal_integration
+  - autonomous_learning
+  - self_evolution
+
+dependencies:
+  upstream:
+    - tianwang
+    - tianshu
+  downstream:
+    - tianbing
+    - tiangong
+    - tiandun
+    - tianmao
+    - tiangui
+    - tianlao
+    - tianjie
+    - tianyan
+
+init_order: 1

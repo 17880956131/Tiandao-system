@@ -1,0 +1,29 @@
+_meta:
+  shard: '172'
+  key: common.L5_2_services.spatialclaw
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: policy_planner
+  python_path: common.L5_2_services.spatialclaw.agent.planner
+  class_name: PolicyPlanner
+  module_type: submodule
+  description: PolicyPlanner 模块
+  layer: 5
+  aliases:
+  - PolicyPlanner
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: spatial_claw_primitives
+  python_path: common.L5_2_services.spatialclaw.kernel.primitives
+  class_name: SpatialClawPrimitives
+  module_type: submodule
+  description: SpatialClawPrimitives 模块
+  layer: 5
+  aliases:
+  - SpatialClawPrimitives
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

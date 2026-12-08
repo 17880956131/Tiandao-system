@@ -1,0 +1,157 @@
+# 第三方模型权重完整性校验白名单（P434）
+# 用途：加载第三方权重进全脑前做 sha256 校验，防供应链投毒（文件被替换/篡改无法识别）
+# 接入：UnifiedWeightLoader.verify_weight_integrity() 在 load_language_weights / load_model_by_region 加载前调用
+# 配置名（config_router 自动注册）：model_weight_integrity
+# 生成：tmp/compute_weight_sha256.py（可复跑；目录型权重跳过）
+
+description: 第三方模型权重完整性校验白名单（P434 供应链防护）
+
+weight_integrity:
+  enabled: true
+  # strict: 白名单内文件哈希不匹配 → 拒绝加载；warn: 不匹配只告警不阻断
+  # 未登记文件：一律告警（unknown），不阻断（避免未登记文件全部被挡）
+  mode: strict
+
+  allowlist:
+    # --- 语言模型（language_model_tree） ---
+    - path: "data/models/gguf/qwen/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf"
+      sha256: "fa4d41b65761ed565cac6b5f62e35135d050408b033114a128ab308c02b2e83a"
+    - path: "data/models/gguf/qwen/Qwen3-0.6B-Q4_K_M.gguf"
+      sha256: "cd47557a67d7e8f2891d98b5e1dbf2988544569fdf4f1bdb30e92b71aa61b548"
+    - path: "data/models/gguf/qwen/Qwen_Qwen3.5-0.8B-Q3_K_M.gguf"
+      sha256: "b481a9cf9c3c3e5094b2b939c0d934d1bb6791cdaa29d5bfccc344842c53ec67"
+    - path: "data/models/gguf/deepseek/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf"
+      sha256: "c3db87e9a0985c61896a03734ecce62b2eff21358da66753f840b0d287b57811"
+    # --- 嵌入模型 ---
+    - path: "data/models/embedding/embeddinggemma-300m-Q4_0.gguf"
+      sha256: "edc6015cb15694c27be7d1d33f1bc015db9a358ff51ed524628c027504907ba9"
+    # --- Laya 决策模型（双系统门控快路径） ---
+    - path: "data/models/hf/hub/models--convaiinnovations--laya-multilingual/model.safetensors"
+      sha256: "9d628fd971b700382ac6f65920a86f149777b2e748e0c955fb3b19695aa8f204"
+    - path: "data/models/hub/laya-typed-decisions/model.safetensors"
+      sha256: "4fa56de72383a9d3efa9cfa78955733c81b9fc8067a587ca4beb82c78107a24e"
+    # --- TTS 桥（third_party_tts） ---
+    - path: "data/models/piper/zh_CN-huayan-medium.onnx"
+      sha256: "9929917bf8cabb26fd528ea44d3a6699c11e87317a14765312420be230be0f3d"
+    # --- 说明 ---
+    # MiniMax-H3-ref2va-Q2_K.gguf：主文件缺失（仅有 smallpart001-013 分片），文件不存在时加载自然跳过
+    # 目录型权重（PP-VCtrl-5B / stable-diffusion-v1-5 / yolo/weights）：目录不校验，后续专项按目录内文件递归登记
+    # MiniMax-H3-ref2va-Q2_K.gguf：主文件缺失（仅有 smallpart001-013 分片），文件不存在时加载自然跳过
+    # 目录型权重（PP-VCtrl-5B / stable-diffusion-v1-5 / yolo/weights）：目录不校验，后续专项按目录内文件递归登记
+
+  # [P439 O6] 关键段行为探针（动态探针：细粒度抽查，比全文件 sha256 更精准定位被替换段）
+  # 说明：probes 表有条目才生效（_verify_or_skip 中任一 rejected 即拒绝加载）；无条目放行，零回归
+  # 段位：offset 为绝对偏移，负值表示距文件末尾（tail）；length 为抽查字节数
+  probes:
+    - path: "data/models/gguf/qwen/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf"
+      segments:
+        - name: head
+          offset: 0
+          length: 1024
+          sha256: "31cac17ed6c12b487ce6ec6c6cbb31aa14c9a4515a34d108d6790bebfb1f198b"
+        - name: mid
+          offset: 198903456
+          length: 1024
+          sha256: "6b4e85df86ef336572c4ad1ca053212299c0d49de65f4f83bbf292ecd7048b99"
+        - name: tail
+          offset: -1024
+          length: 1024
+          sha256: "b4b6b4dcacf7d5ecbf2466e9429cceee7a4687b79fb4cd4162cdd9e7395636bf"
+    - path: "data/models/gguf/qwen/Qwen3-0.6B-Q4_K_M.gguf"
+      segments:
+        - name: head
+          offset: 0
+          length: 1024
+          sha256: "6d9f14e40d073bf54b67f49c908838229c1d46281fd7ca1863889d955f39f930"
+        - name: mid
+          offset: 242109904
+          length: 1024
+          sha256: "93b5d47c311bda6bf465b442f4ac55197edaa1f159856d2616f4992c5396565e"
+        - name: tail
+          offset: -1024
+          length: 1024
+          sha256: "0d2f3bceaf660a98a3f01849905137b8d419d7065c8127105ee25dffc2ededbf"
+    - path: "data/models/gguf/qwen/Qwen_Qwen3.5-0.8B-Q3_K_M.gguf"
+      segments:
+        - name: head
+          offset: 0
+          length: 1024
+          sha256: "c4c803ff701c9328726b878ee734f57fd955371d98c1c54747b63c57b9ad0b36"
+        - name: mid
+          offset: 259006000
+          length: 1024
+          sha256: "e3220068f48b476dea06f46d94db65fe5ccc405f34db73ad7ac82815d9aca106"
+        - name: tail
+          offset: -1024
+          length: 1024
+          sha256: "d4a77ce048198ecc4da56a669f910a99227f891d7304c7fdc13bd6a261ee3045"
+    - path: "data/models/gguf/deepseek/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf"
+      segments:
+        - name: head
+          offset: 0
+          length: 1024
+          sha256: "bd1f37e7e90c929a319d54721c14e0d8a072b27acb0c4baf6d1e84d3e1f3e15e"
+        - name: mid
+          offset: 558660256
+          length: 1024
+          sha256: "b08c91632827cff09b4b3898e1ed5db979257fd0078df2f4c31d56e1fd74c446"
+        - name: tail
+          offset: -1024
+          length: 1024
+          sha256: "b4c4311e4994f90e1139265fae14edbe8e22c5e4d4b58c8dabfa2e11a6db71d2"
+    - path: "data/models/embedding/embeddinggemma-300m-Q4_0.gguf"
+      segments:
+        - name: head
+          offset: 0
+          length: 1024
+          sha256: "9f2894d013cf3504d61ec2a00e7ab7d5b8dc4e91f48d25b1d0cf1c9f128f7a26"
+        - name: mid
+          offset: 138926096
+          length: 1024
+          sha256: "33aad52987cf3e1c64443c2f948a5086d04f4dfad088a03443ef6929a8b1724b"
+        - name: tail
+          offset: -1024
+          length: 1024
+          sha256: "7fd4a88cd3a6eeaa61c177c94c9ef405c18025d0ec3910a1f0231aac6b9b0c01"
+    - path: "data/models/hf/hub/models--convaiinnovations--laya-multilingual/model.safetensors"
+      segments:
+        - name: head
+          offset: 0
+          length: 1024
+          sha256: "85df3e1a100cf5a10ca4b9ba3a229dd1566f2da9785d2a42fc176806cdf3b0d5"
+        - name: mid
+          offset: 321917757
+          length: 1024
+          sha256: "32db94b57bd6a3eae67ec6218daa92e3a24b7e26e8ec914fd0846e86f36a514e"
+        - name: tail
+          offset: -1024
+          length: 1024
+          sha256: "df2bcf0280b710ef281617b79e026c9c2a5e5fd08bfd4ebfb7a4a2aaa764776b"
+    - path: "data/models/hub/laya-typed-decisions/model.safetensors"
+      segments:
+        - name: head
+          offset: 0
+          length: 1024
+          sha256: "25bea168e008e6388b6fc65f59c2366550ed72b990a96b802f463f98afb0c7de"
+        - name: mid
+          offset: 421304610
+          length: 1024
+          sha256: "1fc3ef15ceb6bc5829d9ef6efdf3f4f598c0ad56f82546720876a93010064342"
+        - name: tail
+          offset: -1024
+          length: 1024
+          sha256: "15eeb09da806ab25e2de99e63d1a8088e69b303535366a15b6784ec94761e98b"
+    - path: "data/models/piper/zh_CN-huayan-medium.onnx"
+      segments:
+        - name: head
+          offset: 0
+          length: 1024
+          sha256: "8c40c9015de385f7cd57b58bf9237f06f0ccf908d7b8ad6e403dc2d546ea110e"
+        - name: mid
+          offset: 31600647
+          length: 1024
+          sha256: "1f34a569b73a6d5a309d54348e31afca900bd3c79294ca5be960668179f0781a"
+        - name: tail
+          offset: -1024
+          length: 1024
+          sha256: "645bd7aeaaf55ada4103f75c16ee292f93f47e7723f2a4fa5e4701e8c638df00"

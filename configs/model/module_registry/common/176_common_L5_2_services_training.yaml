@@ -1,0 +1,18 @@
+_meta:
+  shard: '176'
+  key: common.L5_2_services.training
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: multipack_distributed_batch_sampler
+  python_path: common.L5_2_services.training.sampling.multipack_sampler
+  class_name: MultipackDistributedBatchSampler
+  module_type: submodule
+  description: MultipackDistributedBatchSampler 模块
+  layer: 5
+  aliases:
+  - MultipackDistributedBatchSampler
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

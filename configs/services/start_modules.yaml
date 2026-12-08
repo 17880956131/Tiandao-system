@@ -1,0 +1,64 @@
+# 启动模块配置（P359）
+# 配置化接口：每个模块的行为由这里控制，不硬编码
+
+start_modules:
+  # ── 核心启动 ──
+  core:
+    enabled: true
+    osal_enabled: true
+    hardware_scan: true
+    pid_lock: true
+    logging: true
+
+  # ── 训练模块 ──
+  training:
+    enabled: true
+    default_steps: 100
+    device: "auto"
+    no_camera: false
+    no_mic: false
+    unified_mode: true  # 使用 WholeBrainSystem.unified_train_step
+
+  # ── 推理服务 ──
+  inference:
+    enabled: true
+    flask_port: 7860
+    udp_port: 7861
+    continuous_batching: true
+    realtime_inference: true
+
+  # ── 诊断模块 ──
+  diagnose:
+    enabled: true
+    auto_fix: false
+    json_report: false
+
+  # ── 移动端模式 ──
+  mobile:
+    enabled: false
+    lightweight: true
+    no_brain: true  # 不装配全脑，只起 Flask
+
+  # ── 训练变体 ──
+  pretrain:
+    enabled: false
+    no_camera: true
+    no_mic: true
+
+  adaptive:
+    enabled: false
+    no_camera: true
+    no_mic: true
+
+  audio:
+    enabled: false
+    no_camera: true
+    no_mic: false  # 音频训练启用麦克风
+
+  multimodal:
+    enabled: false
+    no_camera: false
+    no_mic: false
+
+  paradigms:
+    enabled: false

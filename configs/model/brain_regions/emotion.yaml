@@ -1,0 +1,37 @@
+# 天道系统 - emotion脑区训练/推理配置
+# 本文件 <= 1000行，每行 <= 100字符
+
+component:
+  module_id: amygdala_emotion
+  python_path: common.L4_1_models.emotion.amygdala
+  class_name: AmygdalaEmotionModule
+  description: 杏仁核情绪模块VAD预测
+  brain_region: emotion
+  trainable: true
+  trainable_component: true
+
+params:
+  emotion_dim: 64
+  fast_path_enabled: True
+  td_alpha: 0.1
+  td_gamma: 0.9
+
+wiring:
+  input_sources:
+    - vision_latent
+    - auditory_latent
+    - serotonin_signal
+  output_targets:
+    - emotion_vad
+    - emotion_label
+
+training:
+  loss_type: vad_mse+consistency
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.1
+
+inference:
+  device: xpu
+  batch_size: 2
+  real_time_enabled: True

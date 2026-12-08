@@ -1,0 +1,22 @@
+detection:
+  confidence_threshold: 0.5
+  max_bbox_size: 1000
+  min_bbox_size: 10
+  nms_threshold: 0.3
+performance:
+  enable_performance_monitoring: true
+  max_processing_time: 0.1
+  target_fps: 10
+rendering:
+  bbox_color:
+  - 0
+  - 255
+  - 0
+  bbox_thickness: 2
+  font_size: 0.5
+  font_thickness: 2
+tracking:
+  history_size: 20
+  jitter_reduction: 0.8
+  max_track_age: 5
+  stability_threshold: 0.7

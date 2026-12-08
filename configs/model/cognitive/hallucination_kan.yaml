@@ -1,0 +1,17 @@
+# 可解释幻觉判定函数（Phase 10-补丁24-落点2-KAN 框架先行）配置
+# 特征维度 → 幻觉概率（KAN 样条可解释判定）：KG 命中率/记忆命中率/自洽性/句式复杂度
+# 框架先行：构造标注样本训练，与语言生成质量解耦；真实幻觉率测试留待语言质量达标接入
+# L8：未训练/特征缺失/输入异常 → 规则基线判定不 crash；L13：get_activation_report
+hallucination_kan:
+  enabled: true
+  # 判定阈值：幻觉概率 >= threshold → hallucination
+  audit_threshold: 0.5
+  # 特征维度数（顺序：kg_hit_rate/memory_hit_rate/self_consistency/syntactic_complexity）
+  feature_dims: 4
+  # 未训练时规则基线判定阈值（L8 降级，不随机判定）
+  fallback_threshold: 0.6
+  # KAN 可解释判定内核（复用脑干专项 KANLayer，每特征一条样条贡献曲线）
+  kan:
+    enabled: true
+    grid: 8
+    seed: 42

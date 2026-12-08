@@ -1,0 +1,39 @@
+version: '1.3'
+description: L6 业务层接线 — 系统组
+pyramid_layer: 6
+generated_at: '2026-07-15T09:40:07.229628'
+system_groups:
+  tianwang_system:
+    name: 天网系统组
+    pyramid_layer: 6
+    system: tianwang
+    members:
+    - systems.tianwang.neuro
+    - systems.tianwang.mcp_gateway
+    default_operator: transform
+  tianshu_system:
+    name: 天书系统组
+    pyramid_layer: 6
+    system: tianshu
+    members:
+    - systems.tianshu.collector
+    - systems.tianshu.fusion
+    - systems.tianshu.reasoning
+    - systems.tianshu.storage
+    default_operator: invoke
+  security_alliance:
+    name: 安全联盟组
+    pyramid_layer: 6
+    systems:
+    - tiandun
+    - tianmao
+    - tiangui
+    - tianlao
+    - tianjie
+    members:
+    - systems.tiandun.shield
+    - systems.tianmao.spear
+    - systems.tiangui.recursive_safety
+    - systems.tianlao.prison
+    - systems.tianjie.scanner
+    default_operator: invoke

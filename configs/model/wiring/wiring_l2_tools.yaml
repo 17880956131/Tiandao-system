@@ -1,0 +1,39 @@
+version: '1.3'
+description: L2 工具层接线 — 连接器/加载器/转换器
+pyramid_layer: 2
+generated_at: '2026-07-15T09:40:07.216296'
+tool_groups:
+  connectors:
+    name: 连接器工具组
+    pyramid_layer: 2
+    tool_type: connector
+    members:
+    - common.L2_0_tools.connectors
+    default_operator: invoke
+  loaders:
+    name: 加载器工具组
+    pyramid_layer: 2
+    tool_type: loader
+    members:
+    - common.L2_0_tools.loader
+    - common.L2_0_tools.importer
+    default_operator: registry
+  converters:
+    name: 转换器工具组
+    pyramid_layer: 2
+    tool_type: converter
+    members:
+    - common.L2_0_tools.converters
+    default_operator: transform
+  numerics:
+    name: 精确数值计算工具组
+    pyramid_layer: 2
+    tool_type: numerics
+    members:
+    - common.L2_0_tools.numerics
+    default_operator: compute
+    algorithms:
+    - exact_decimal
+    - benford_law
+    - cross_validation
+    - ratio_verification

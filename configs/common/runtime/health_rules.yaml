@@ -1,0 +1,71 @@
+# health_rules.yaml — 系统级健康监测诊断规则（[P437B-优化点4]）
+# 配置驱动：阈值/处置动作/冷却期全部在此声明，不写死在代码里。
+# 加载：config_router（configs/ 自动扫描注册，load_yaml_config("health_rules")）
+# 处置动作：alert（告警）/ degrade（降级）/ hot_switch（权重热切换 P274）/ heal（模块自愈）
+
+sampling:
+  enabled: true
+  interval_s: 5          # 采样周期（秒）
+  window_size: 60        # 环形缓冲窗口（条）
+  sample_resources: true # CPU/内存/显存水位
+  sample_latency: true   # 接口延迟/错误率（SystemMonitor）
+  sample_component: true # 组件错误统计（ModuleHealthReporter）
+
+# 资源水位阈值（0-100 百分比）
+resource_rules:
+  cpu:
+    warn: 80.0
+    critical: 95.0
+    action: alert
+  memory:
+    warn: 85.0
+    critical: 95.0
+    action: alert
+  gpu_memory:
+    warn: 85.0
+    critical: 95.0
+    action: alert
+
+# 接口异常率（0-1）
+latency_rules:
+  error_rate:
+    warn: 0.05
+    critical: 0.2
+    action: alert
+  latency_p99_ms:
+    warn: 2000
+    critical: 5000
+    action: alert
+
+# 组件错误（ModuleHealthReporter 静默错误累积）
+component_rules:
+  silent_errors:
+    warn: 10
+    critical: 30
+    action: heal
+
+# 周期巡检探测指标（health_inspector 采集 → 本服务判定，[P1053] 接通）
+# 数据源：inspector 快照 targets[*].metrics（track_probe_latency / track_failure_streak）
+probe_rules:
+  consecutive_failures:   # 单目标跨探测最大连续失败次数
+    warn: 3
+    critical: 6
+    action: alert
+  probe_latency_ms:       # 单目标最差探测延迟（毫秒）
+    warn: 2000
+    critical: 5000
+    action: alert
+
+# 处置动作冷却期（秒，防频繁触发；借鉴 DimensionalEvolution cool_down_steps）
+cooldown_s:
+  alert: 30
+  degrade: 120
+  hot_switch: 300
+  heal: 60
+
+# 处置动作开关（false = 只记录不执行，安全默认）
+actions_enabled:
+  alert: true
+  degrade: false      # 降级需人工确认，默认关闭
+  hot_switch: false   # 权重热切换需人工确认，默认关闭
+  heal: true          # 模块自愈默认开启（低风险）

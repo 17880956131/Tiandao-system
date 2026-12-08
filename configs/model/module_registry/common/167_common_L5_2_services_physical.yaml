@@ -1,0 +1,18 @@
+_meta:
+  shard: '167'
+  key: common.L5_2_services.physical
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: physical_key_security_base
+  python_path: common.L5_2_services.physical.key_security.base
+  class_name: PhysicalKeySecurityBase
+  module_type: submodule
+  description: PhysicalKeySecurityBase 模块
+  layer: 5
+  aliases:
+  - PhysicalKeySecurityBase
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

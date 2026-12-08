@@ -1,0 +1,135 @@
+# DeepSeek MoE 架构配置
+# ============================================
+# 包含：DeepSeek-V2 / DeepSeek-V3
+# ============================================
+
+meta:
+  family: "deepseek_moe"
+  version: "1.0"
+  confidence: 0.93
+  created: "2026-09-23"
+  description: "DeepSeek MoE 系列，细粒度专家 + 共享专家"
+
+# ============================================
+# 架构指纹识别规则
+# ============================================
+fingerprint:
+  gguf_arch_prefix:
+    - "deepseek"
+    - "deepseek2"
+    - "deepseek3"
+  
+  weight_name_keywords:
+    - "model.layers"
+    - "mlp"
+    - "experts"
+  
+  special_features:
+    - "gqa"
+    - "swiglue"
+    - "rope"
+    - "moe"
+    - "shared_experts"      # DeepSeek 特有：共享专家
+
+# ============================================
+# 默认结构参数
+# ============================================
+default_config:
+  hidden_dim: 2048
+  num_layers: 28
+  num_heads: 16
+  num_kv_heads: 16
+  num_experts: 64
+  num_active_experts: 6
+  num_shared_experts: 2
+  vocab_size: 102400
+  context_length: 4096
+  attention_mechanism: "gqa"
+  architecture_type: "moe"
+
+# ============================================
+# 权重映射规则
+# ============================================
+weight_mapping:
+
+  # ─── Embedding ───
+  - source: "model.embed_tokens.weight"
+    target: "embedding.weight"
+    transpose: false
+
+  # ─── 每层 Attention（和 dense 一样） ───
+  - source: "model.layers.{i}.self_attn.q_proj.weight"
+    target: "layers.{i}.attention.W_Q.weight"
+    transpose: true
+  - source: "model.layers.{i}.self_attn.k_proj.weight"
+    target: "layers.{i}.attention.W_K.weight"
+    transpose: true
+  - source: "model.layers.{i}.self_attn.v_proj.weight"
+    target: "layers.{i}.attention.W_V.weight"
+    transpose: true
+  - source: "model.layers.{i}.self_attn.o_proj.weight"
+    target: "layers.{i}.attention.W_O.weight"
+    transpose: true
+
+  # ─── 每层 Norm ───
+  - source: "model.layers.{i}.input_layernorm.weight"
+    target: "layers.{i}.norm1.weight"
+    transpose: false
+  - source: "model.layers.{i}.post_attention_layernorm.weight"
+    target: "layers.{i}.norm2.weight"
+    transpose: false
+
+  # ─── MoE 层 ───
+  # Router / Gate
+  - source: "model.layers.{i}.mlp.gate.weight"
+    target: "layers.{i}.moe.router.weight"
+    transpose: true
+
+  # 路由专家（细粒度）
+  - source: "model.layers.{i}.mlp.experts.{e}.gate_proj.weight"
+    target: "layers.{i}.moe.experts.{e}.W_gate.weight"
+    transpose: true
+  - source: "model.layers.{i}.mlp.experts.{e}.up_proj.weight"
+    target: "layers.{i}.moe.experts.{e}.W_up.weight"
+    transpose: true
+  - source: "model.layers.{i}.mlp.experts.{e}.down_proj.weight"
+    target: "layers.{i}.moe.experts.{e}.W_down.weight"
+    transpose: true
+
+  # 共享专家（DeepSeek 特有！）
+  - source: "model.layers.{i}.mlp.shared_experts.gate_proj.weight"
+    target: "layers.{i}.moe.shared_experts.W_gate.weight"
+    transpose: true
+  - source: "model.layers.{i}.mlp.shared_experts.up_proj.weight"
+    target: "layers.{i}.moe.shared_experts.W_up.weight"
+    transpose: true
+  - source: "model.layers.{i}.mlp.shared_experts.down_proj.weight"
+    target: "layers.{i}.moe.shared_experts.W_down.weight"
+    transpose: true
+
+  # ─── 最终 Norm + LM Head ───
+  - source: "model.norm.weight"
+    target: "output_norm.weight"
+    transpose: false
+  - source: "lm_head.weight"
+    target: "lm_head.weight"
+    transpose: true
+
+# ============================================
+# 层数裁剪
+# ============================================
+layer_cropping:
+  enabled: true
+  max_layers: 6
+  strategy: "first_n"
+
+# ============================================
+# MoE 特殊配置
+# ============================================
+moe_config:
+  num_experts: 64
+  num_active_experts: 6
+  num_shared_experts: 2
+  router_type: "softmax"
+  load_balancing_loss_weight: 0.01
+  shared_experts_type: "dense"  # 共享专家是 dense 的，不是稀疏的

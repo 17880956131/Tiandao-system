@@ -1,0 +1,237 @@
+motor_system:
+  brain_function: 运动皮层 + 基底神经节 + 小脑 — 动作规划与执行
+  brain_region: motor_cortex
+  components:
+  - brain_function: 前运动皮层 — 统一VLA模型（视觉-语言-动作）
+    brain_region: premotor_cortex
+    capabilities:
+    - vision_language_action
+    - motor_planning
+    class_name: UnifiedVLAModel
+    class_path: common.L4_1_models.cognitive.vla.core
+    default_config: null
+    enabled: true
+    name: unified_vla_model
+    priority: 110
+    role: decoder
+  - brain_function: 运动皮层 — VLA系统（端到端视觉语言动作）
+    brain_region: motor_cortex
+    capabilities:
+    - action_generation
+    - embodied_control
+    class_name: VLASystem
+    class_path: common.L4_1_models.cognitive.vla.system
+    default_config: null
+    enabled: true
+    name: vla_system
+    priority: 111
+    role: core
+  - brain_function: 运动皮层 — 混合VLA（云端视觉+NPU SNN动作生成）
+    brain_region: motor_cortex
+    capabilities:
+    - hybrid_execution
+    - edge_computing
+    class_name: HybridVLASystemGenerator
+    class_path: common.L4_1_models.snn.component_set.variants.npu_vla
+    default_config: null
+    enabled: false
+    name: hybrid_vla_system
+    priority: 112
+    role: auxiliary
+  - brain_function: 初级运动皮层 — 动作执行器
+    brain_region: primary_motor_cortex
+    capabilities:
+    - motor_execution
+    - action_sequence
+    class_name: ActionExecutor
+    class_path: common.L4_1_models.neural.special.motor_cortex
+    default_config: null
+    enabled: true
+    # [P583统一验证修复] S2 原 invoke 写在 module_registry/common/124（first-wins 失效层），
+    # 胜出层为本 assembly 脑区 yaml（component_registry.py:740 先于 :847 注册）。契约移植至此使其生效。
+    invoke:
+      input_key: motor_command
+      method: forward
+      output_key: action_result
+      stage: output
+    name: action_executor
+    priority: 113
+    role: decoder
+  - brain_function: 前额叶-运动回路 — Mano-P Think-Act-Verify 循环
+    brain_region: prefrontal_motor
+    capabilities:
+    - think_act_verify
+    - desktop_automation
+    class_name: ManoPatternsEngine
+    class_path: common.L4_0_engines.desktop.mano.engine
+    default_config: null
+    enabled: true
+    name: mano_patterns_engine
+    priority: 114
+    role: auxiliary
+  - brain_function: 基底神经节 — 动作选择与策略学习
+    brain_region: basal_ganglia
+    capabilities:
+    - action_selection
+    - policy_learning
+    - reinforcement
+    class_name: BasalGanglia
+    class_path: common.L4_1_models.neural.brain_core
+    default_config: {}
+    enabled: true
+    # [P583统一验证修复] decision 阶段价值/动作选择；S2 契约移植自 module_registry/common/124（失效层）。
+    invoke:
+      input_key: decision_state
+      method: forward_tensor
+      output_key: basal_ganglia_value
+      stage: decision
+    name: basal_ganglia
+    priority: 60
+    role: auxiliary
+  - brain_function: 小脑 — 时序预测与运动协调
+    brain_region: cerebellum
+    capabilities:
+    - timing_prediction
+    - motor_coordination
+    class_name: Cerebellum
+    class_path: common.L4_1_models.neural.brain_core
+    default_config: {}
+    enabled: true
+    # [P583统一验证修复] cerebellum 阶段运动命令内模预测；S2 契约移植自 module_registry/common/124（失效层）。
+    invoke:
+      input_key: motor_cmd
+      method: forward
+      output_key: cerebellum_prediction
+      stage: cerebellum
+    name: cerebellum
+    priority: 65
+    role: auxiliary
+  - brain_function: 运动皮层 — 运动规划与执行
+    brain_region: motor_cortex
+    capabilities:
+    - motor_planning
+    - action_execution
+    class_name: MotorCortex
+    class_path: common.L4_1_models.neural.special.motor_cortex
+    default_config: {}
+    enabled: true
+    # [P583统一验证修复] output 阶段决策向量→运动命令（下游 ActionExecutor 消费 motor_command）；S2 契约移植自 124（失效层）。
+    invoke:
+      input_key: decision_output
+      method: forward
+      output_key: motor_command
+      stage: output
+    name: motor_cortex
+    priority: 55
+    role: auxiliary
+  - brain_function: 前额叶运动规划区 — 任务监控与进度跟踪
+    brain_region: prefrontal_motor_planning
+    capabilities:
+    - task_monitoring
+    - progress_tracking
+    - subtask_management
+    class_name: WorkMonitor
+    class_path: systems.tiangong.work_monitor
+    enabled: true
+    invoke:
+      input_key: task_spec
+      method: assign_task
+      output_key: task_id
+      stage: motor_planning
+    name: tiangong_work_monitor
+    priority: 115
+    role: auxiliary
+    trainable: false
+  - brain_function: 前运动皮层执行区 — Manus 任务规划与执行追踪
+    brain_region: premotor_cortex_exec
+    capabilities:
+    - task_execution
+    - plan_generation
+    - execution_trace
+    class_name: ManusTiangongExecutor
+    class_path: systems.tiangong.manus_executor
+    enabled: true
+    invoke:
+      input_key: task_plan
+      method: execute_plan
+      output_key: execution_result
+      stage: motor_execution
+    name: tiangong_executor
+    priority: 116
+    role: decoder
+    trainable: false
+  - brain_function: 小脑优化区 — 代码精简与优化协调（Ponytail算法）
+    brain_region: cerebellar_optimization
+    capabilities:
+    - code_simplification
+    - optimization_filter
+    - intensity_control
+    class_name: TiangongPonytailFilter
+    class_path: systems.tiangong.ponytail_filter
+    enabled: true
+    invoke:
+      input_key: raw_code
+      method: filter_code
+      output_key: simplified_code
+      stage: motor_refinement
+    name: tiangong_ponytail
+    priority: 117
+    role: auxiliary
+    trainable: false
+  - brain_function: 辅助运动区 — 多代理部署与并发执行管理
+    brain_region: supplementary_motor_area
+    capabilities:
+    - agent_deployment
+    - concurrent_execution
+    - task_assignment
+    class_name: TianbingArmy
+    class_path: systems.tianbing.army
+    enabled: true
+    invoke:
+      input_key: task
+      method: deploy
+      output_key: agent_result
+      stage: motor_execution
+    name: tianbing_army
+    priority: 118
+    role: executor
+    trainable: false
+  - brain_function: 前辅助运动区 — 多级反馈队列调度与负载感知
+    brain_region: presupplementary_motor
+    capabilities:
+    - task_scheduling
+    - priority_queue
+    - load_balancing
+    class_name: TianbingScheduler
+    class_path: systems.tianbing.scheduler
+    enabled: true
+    invoke:
+      input_key: task
+      method: enqueue
+      output_key: task_id
+      stage: motor_planning
+    name: tianbing_scheduler
+    priority: 119
+    role: auxiliary
+    trainable: false
+  - brain_function: NPU加速 VLA — 运动指令→5维动作logits（Intel NPU 13TOPS变体）
+    brain_region: vla_action_head
+    capabilities:
+    - vision_language_action
+    - npu_acceleration
+    - action_prediction
+    class_name: HybridVLASystemNpuVla
+    class_path: common.L4_1_models.snn.component_set.variants.npu_vla
+    default_config: {}
+    enabled: true
+    # [P600-线2续] nn.Module 实证 forward(torch.randn(2,512))→Tensor(2,5) finite（CPU前向验证，NPU编译失败时静默降级）；
+    # 首层 Linear(512,256)，input_key=motor_command 经 _align_to_expected_dim 对齐到512
+    invoke:
+      method: forward
+      stage: output
+      input_key: motor_command
+      output_key: npu_vla_action
+    modality: motor
+    name: hybrid_vla_system_npu_vla
+    priority: 120
+    role: decoder

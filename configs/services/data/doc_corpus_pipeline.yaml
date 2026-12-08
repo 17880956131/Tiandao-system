@@ -1,0 +1,110 @@
+# =============================================================================
+# P451 文档→训练语料统一转换管线配置
+# 第二层配置（P372：系统↔模型级，数据管线/调度）。
+# 代码侧唯一读取入口：load_yaml_config("doc_corpus_pipeline")
+#   （路由见 configs/services/routes.yaml）。
+# 路径纪律（P363/P382）：本文件只写 data/ 开头的规范相对路径；
+#   运行时代码一律经 path_canon.canonicalize() / path_constants.resolve()
+#   锚定项目根，禁止在 Python 里再写裸路径字符串。
+# 产物契约：双产物 = 结构化 jsonl 数据集 + 训练直喂 txt。
+#   jsonl schema 与 data/cache/self_generated_corpus.jsonl 向后兼容（text/time/
+#   source/id/context 同名同义），扩展字段附加，读取端只消费 text/context。
+# =============================================================================
+
+# ── 数据源：扫描 docs/ 下哪些 markdown 进入管线 ──────────────────────────────
+sources:
+  root: docs                 # 源文档根（相对项目根；代码经 path_canon 解析）
+  include:                   # glob 白名单（相对 root）
+    - "**/*.md"
+  exclude:                   # glob 黑名单（相对 root，先于 include 命中即跳过）
+    - "**/_P系列*/**"        # P 系列专项登记表/索引类元文档，不入训练语料
+    - "**/build/**"          # 构建产物目录（若 docs 内存在）
+    - "**/node_modules/**"
+    - "**/tmp/**"
+    - "**/ARCHITECTURE*.md"  # 纯架构导航文档（按需增删，全部配置化）
+  follow_symlinks: false     # 不跟随符号链接，避免环与越权目录
+
+# ── 编码探测：读源文件时的解码策略 ──────────────────────────────────────────
+encoding:
+  preferred: utf-8           # 首选 UTF-8
+  fallback: gb18030          # UTF-8 解码失败回退（兼容 Windows 历史中文文档）
+  errors: strict             # 两次都失败 → 跳过该文件并记日志（不静默吞错）
+
+# ── 清洗：原始 markdown → 纯文本 ────────────────────────────────────────────
+clean:
+  strip_frontmatter: true    # 剥离文件头 YAML frontmatter（--- ... --- 块）
+  strip_markdown_syntax: true # 去 markdown 语法符号（保留正文文字）
+  keep_code_block: true      # 保留 fenced code block 的正文文本
+  # 链接/图片/表格的折叠规则（strip_markdown_syntax=true 时生效）：
+  link_to_text: true          # [text](url) → text
+  image_to_alt: true          # ![alt](url) → alt
+  table_row_to_space: true    # |a|b| → "a b"
+  strip_heading_marks: true   # 去行首 # 号，保留标题文字
+  strip_list_marks: true      # 去行首 - / * / 1. 列表符号，保留文字
+  normalize_whitespace: true  # 去控制字符、多空白折叠为单空格、行尾 trim
+
+# ── 分块：纯文本 → 语料行（字符为单位）─────────────────────────────────────
+chunk:
+  min_chunk_len: 16          # 最短块长（字符）；短于此丢弃
+  max_chunk_len: 128         # 最长块长（字符）；对齐四头模型 max_seq_len=128
+  overlap: 0                 # 块间重叠字符数（默认 0，不重叠）
+  split_by: paragraph_then_sentence  # 先段落边界，再句子边界；超长再按字符硬切
+  sentence_endings: "。！？!?；;…"   # 句子切分标点（split_by 命中用）
+
+# ── 质量门：每个候选块是否放行（全配置化阈值）───────────────────────────────
+filter:
+  min_len: 16                # 与 chunk.min_chunk_len 对齐的二次保险
+  max_len: 128              # 与 chunk.max_chunk_len 对齐（进入 _clean_text 前先控长）
+  min_printable_ratio: 0.85  # 可打印字符占比阈值（低于此判为乱码/二进制残留，丢弃）
+  min_cjk_ratio: 0.10        # CJK 字符占比下限。初版 0.30 在真实 docs 上实测
+                             #   丢弃率≈50%（主要误杀表格/代码/混合片段），
+                             #   与"所有文档都是语料"诉求冲突，已校准为 0.10；
+                             #   仍保留可打印占比/长度/占位符等质量门兜底。
+  skip_pure_symbol: true     # 纯符号/占位符行（如 "---"、"***"、"==="）直接丢
+  placeholder_patterns:      # 命中即丢的占位/模板文本（正则，大小写不敏感）
+    - "lorem ipsum"
+    - "TODO|FIXME|XXX"
+    - "占位|待补充|待填写"
+
+# ── 去重：跨次幂等键 ────────────────────────────────────────────────────────
+dedup:
+  by: content                # 去重依据：content = 归一化后的文本内容
+  id_hash: md5               # id 键 = md5(text)[:12]（对齐自生成池 schema）
+  id_prefix: 12              # id 取前 12 位十六进制
+  source_file_hash: sha256   # 源文件指纹 = sha256(文件字节)（manifest 增量判定）
+  cross_run_in_memory: true  # 跨次运行：读既有输出 jsonl 的 id 集合到内存 set 去重
+
+# ── 产物输出（data/ 规范相对路径；运行时经 path_canon）──────────────────────
+outputs:
+  jsonl: data/datasets/document_corpus/document_corpus.jsonl  # 结构化双产物之一
+  manifest: data/datasets/document_corpus/manifest.json        # 增量账本
+  txt: data/datasets/text/corpus_docs.txt                     # 训练直喂双产物之二
+  ensure_parent_dirs: true   # 写盘前自动建父目录
+  jsonl_ensure_ascii: false   # json.dumps 保留中文（对齐自生成池写法）
+  jsonl_append: true         # jsonl 追加写（增量单调累积）
+  txt_append: true           # txt 追加写（与 corpus_path 幂等登记配套）
+
+# ── 训练对接：txt 产物如何进训练主链 ────────────────────────────────────────
+training_docking:
+  # 主通道：把 txt 相对路径幂等追加进 realtime_training_data.yaml 的 corpus_path。
+  # 注意：_load_corpus 逐行 open().read() 当纯文本，不 json.loads；
+  #       因此只有 txt 可进 corpus_path，jsonl 绝不可进（侦察A§3.2/§四）。
+  register_corpus_path: true
+  corpus_path_target_file: configs/services/training/unified/realtime_training_data.yaml
+  corpus_filename: data/datasets/text/corpus_docs.txt  # 追加进 corpus_path 的那一条
+  idempotent_check: true     # 已存在则不重复追加（文本级幂等）
+  # 次通道（仅文档说明，runner 默认不执行，避免副作用）：
+  # 运行期可调用 RealtimeTrainingData.add_corpus_lines(lines, source="document")
+  # 做不重启注入；本开关为预留位，runner 不默认触发。
+  runtime_inject: false
+
+# ── 增量 / 可恢复协议 ──────────────────────────────────────────────────────
+incremental:
+  enabled: true              # 只处理新增/变更文件（按 manifest 里 sha256 对比）
+  atomic_per_file: true      # 每文件：内存转换 → 一次 append jsonl/txt → tmp+rename manifest
+  manifest_atomic: true      # manifest 写 tmp 文件再 os.replace 原子替换
+  stale_rows_policy: accept  # 文件变更后旧行残留策略：append-only 单调累积，
+                             #   陈旧行可接受（语料为知识素材，重复/过时片段噪声可控）；
+                             #   需彻底重建用 --full。
+  full_wipes_outputs: true  # --full：先清空 jsonl/txt/manifest 再全量重转
+  dry_run_scan_only: true    # --dry-run：只扫描统计，不写盘

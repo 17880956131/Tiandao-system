@@ -1,0 +1,1373 @@
+_meta:
+  shard: 057_p1
+  key: common.L4_0_engines.infra
+  page: 1
+  total: 100
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: computation_graph
+  python_path: common.L4_0_engines.infra.architecture.decoder
+  class_name: ComputationGraph
+  module_type: submodule
+  description: ComputationGraph 模块
+  layer: 4
+  aliases:
+  - ComputationGraph
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: architecture_decoder
+  python_path: common.L4_0_engines.infra.architecture.decoder
+  class_name: ArchitectureDecoder
+  module_type: submodule
+  description: ArchitectureDecoder 模块
+  layer: 4
+  aliases:
+  - ArchitectureDecoder
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: architecture_evolution_engine
+  python_path: common.L4_0_engines.infra.architecture.evolution
+  class_name: ArchitectureEvolutionEngine
+  module_type: submodule
+  description: ArchitectureEvolutionEngine 模块
+  layer: 4
+  aliases:
+  - ArchitectureEvolutionEngine
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: architecture_evolver
+  python_path: common.L4_0_engines.infra.architecture.evolver
+  class_name: ArchitectureEvolver
+  module_type: submodule
+  description: ArchitectureEvolver 模块
+  layer: 4
+  aliases:
+  - ArchitectureEvolver
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: cognitive_mo_e_router
+  python_path: common.L4_0_engines.infra.architecture.grafts
+  class_name: CognitiveMoERouter
+  module_type: submodule
+  description: CognitiveMoERouter 模块
+  layer: 4
+  aliases:
+  - CognitiveMoERouter
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: sparse_activation_gate
+  python_path: common.L4_0_engines.infra.architecture.grafts
+  class_name: SparseActivationGate
+  module_type: submodule
+  description: SparseActivationGate 模块
+  layer: 4
+  aliases:
+  - SparseActivationGate
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: task_vector_ops
+  python_path: common.L4_0_engines.infra.architecture.grafts
+  class_name: TaskVectorOps
+  module_type: submodule
+  description: TaskVectorOps 模块
+  layer: 4
+  aliases:
+  - TaskVectorOps
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: syscall_filter
+  python_path: common.L4_0_engines.infra.code.execution.sandbox
+  class_name: SyscallFilter
+  module_type: submodule
+  description: SyscallFilter 模块
+  layer: 4
+  aliases:
+  - SyscallFilter
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: resource_isolator
+  python_path: common.L4_0_engines.infra.code.execution.sandbox
+  class_name: ResourceIsolator
+  module_type: submodule
+  description: ResourceIsolator 模块
+  layer: 4
+  aliases:
+  - ResourceIsolator
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: side_effect_tracker
+  python_path: common.L4_0_engines.infra.code.execution.sandbox
+  class_name: SideEffectTracker
+  module_type: submodule
+  description: SideEffectTracker 模块
+  layer: 4
+  aliases:
+  - SideEffectTracker
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: code_capability_decay
+  python_path: common.L4_0_engines.infra.code.execution.sandbox
+  class_name: CodeCapabilityDecay
+  module_type: submodule
+  description: CodeCapabilityDecay 模块
+  layer: 4
+  aliases:
+  - CodeCapabilityDecay
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: code_execution_sandbox
+  python_path: common.L4_0_engines.infra.code.execution.sandbox
+  class_name: CodeExecutionSandbox
+  module_type: submodule
+  description: CodeExecutionSandbox 模块
+  layer: 4
+  aliases:
+  - CodeExecutionSandbox
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: code_generator
+  python_path: common.L4_0_engines.infra.code.generator
+  class_name: CodeGenerator
+  module_type: submodule
+  description: CodeGenerator 模块
+  layer: 4
+  aliases:
+  - CodeGenerator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: code_learner_memory
+  python_path: common.L4_0_engines.infra.code.learner.memory
+  class_name: CodeLearnerMemory
+  module_type: submodule
+  description: CodeLearnerMemory 模块
+  layer: 4
+  aliases:
+  - CodeLearnerMemory
+  brain_region: memory
+  auto_registered: true
+  status: pending_owner
+- module_id: programming_learner
+  python_path: common.L4_0_engines.infra.code.programming.learner.core
+  class_name: ProgrammingLearner
+  module_type: submodule
+  description: ProgrammingLearner 模块
+  layer: 4
+  aliases:
+  - ProgrammingLearner
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: code_verifier
+  python_path: common.L4_0_engines.infra.code.verifier
+  class_name: CodeVerifier
+  module_type: submodule
+  description: CodeVerifier 模块
+  layer: 4
+  aliases:
+  - CodeVerifier
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: front_back_command_bus
+  python_path: common.L4_0_engines.infra.command.frontback.command.bus
+  class_name: FrontBackCommandBus
+  module_type: submodule
+  description: FrontBackCommandBus 模块
+  layer: 4
+  aliases:
+  - FrontBackCommandBus
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: common.L4_0_engines.infra.component_set.component_registry
+  python_path: common.L4_0_engines.infra.component_set.component_registry
+  status: forward
+  forward_to: common.L3_0_base.base.registry.component_registry
+  module_type: submodule
+  description: component registry 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: AutoWireBootstrapper
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.components.component_registry
+- module_id: windows_virtual_desktop_controller
+  python_path: common.L4_0_engines.infra.control.arbiter
+  class_name: WindowsVirtualDesktopController
+  module_type: submodule
+  description: WindowsVirtualDesktopController 模块
+  layer: 4
+  aliases:
+  - WindowsVirtualDesktopController
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: control_arbiter
+  python_path: common.L4_0_engines.infra.control.arbiter
+  class_name: ControlArbiter
+  module_type: submodule
+  description: ControlArbiter 模块
+  layer: 4
+  aliases:
+  - ControlArbiter
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: common.L4_0_engines.infra.core_versioning
+  python_path: common.L4_0_engines.infra.core_versioning
+  module_type: submodule
+  description: core versioning 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: CoreVersion
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.core_modules.core_versioning
+  auto_registered: true
+  status: pending_owner
+- module_id: i_plugin_adapter
+  python_path: common.L4_0_engines.infra.core_versioning
+  class_name: IPluginAdapter
+  module_type: submodule
+  description: IPluginAdapter 模块
+  layer: 4
+  aliases:
+  - IPluginAdapter
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: adapter_registry
+  python_path: common.L5_2_services.orchestrators.unified.training.adapter_registry
+  class_name: L5TrainingAdapterRegistry
+  module_type: submodule
+  description: AdapterRegistry 模块（[D1归并] 纠正误指：infra.core_versioning 实为 L4VersioningAdapterRegistry，真源=L5_2_services adapter_registry）
+  layer: 4
+  aliases:
+  - AdapterRegistry
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: l4_versioning_adapter_registry
+  python_path: common.L4_0_engines.infra.core_versioning
+  class_name: L4VersioningAdapterRegistry
+  module_type: submodule
+  description: L4VersioningAdapterRegistry 模块
+  layer: 4
+  aliases:
+  - L4VersioningAdapterRegistry
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: dependency_healer
+  python_path: common.L4_0_engines.infra.dependency.healer
+  class_name: DependencyHealer
+  module_type: submodule
+  description: DependencyHealer 模块
+  layer: 4
+  aliases:
+  - DependencyHealer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: minimal_kernel
+  python_path: common.L4_0_engines.infra.deployment.tier
+  class_name: MinimalKernel
+  module_type: submodule
+  description: MinimalKernel 模块
+  layer: 4
+  aliases:
+  - MinimalKernel
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: deployment_tier_selector
+  python_path: common.L4_0_engines.infra.deployment.tier
+  class_name: DeploymentTierSelector
+  module_type: submodule
+  description: DeploymentTierSelector 模块
+  layer: 4
+  aliases:
+  - DeploymentTierSelector
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: cross_device_bridge
+  python_path: common.L4_0_engines.infra.deployment.tier
+  class_name: CrossDeviceBridge
+  module_type: submodule
+  description: CrossDeviceBridge 模块
+  layer: 4
+  aliases:
+  - CrossDeviceBridge
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: deployment_orchestrator
+  python_path: common.L4_0_engines.infra.deployment.tier
+  class_name: DeploymentOrchestrator
+  module_type: submodule
+  description: DeploymentOrchestrator 模块
+  layer: 4
+  aliases:
+  - DeploymentOrchestrator
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.desktop.ai_desktop
+  python_path: common.L4_0_engines.infra.desktop.ai_desktop
+  status: forward
+  forward_to: common.L3_0_base.os_abstraction.ai_desktop
+  module_type: submodule
+  description: ai desktop 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: WindowManager
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.desktop.ai_desktop
+- module_id: clipboard_manager
+  python_path: common.L4_0_engines.infra.desktop.ai_desktop
+  class_name: ClipboardManager
+  module_type: submodule
+  description: ClipboardManager 模块
+  layer: 4
+  aliases:
+  - ClipboardManager
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: action_verifier
+  python_path: common.L4_0_engines.infra.desktop.ai_desktop
+  class_name: ActionVerifier
+  module_type: submodule
+  description: ActionVerifier 模块
+  layer: 4
+  aliases:
+  - ActionVerifier
+  brain_region: infra
+  auto_registered: true
+  status: pending_assembly
+- module_id: auto_start_manager
+  python_path: common.L4_0_engines.infra.desktop.ai_desktop
+  class_name: AutoStartManager
+  module_type: submodule
+  description: AutoStartManager 模块
+  layer: 4
+  aliases:
+  - AutoStartManager
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: ai_desktop_brain
+  python_path: common.L4_0_engines.infra.desktop.ai_desktop
+  class_name: AIDesktopBrain
+  module_type: submodule
+  description: AIDesktopBrain 模块
+  layer: 4
+  aliases:
+  - AIDesktopBrain
+  brain_region: infra
+  auto_registered: true
+  status: pending_assembly
+- module_id: desktop_backend
+  python_path: common.L4_0_engines.infra.desktop.loop
+  class_name: DesktopBackend
+  module_type: submodule
+  description: DesktopBackend 模块
+  layer: 4
+  aliases:
+  - DesktopBackend
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: desktop_action_mapper
+  python_path: common.L4_0_engines.infra.desktop.loop
+  class_name: DesktopActionMapper
+  module_type: submodule
+  description: DesktopActionMapper 模块
+  layer: 4
+  aliases:
+  - DesktopActionMapper
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: desktop_loop
+  python_path: common.L4_0_engines.infra.desktop.loop
+  class_name: DesktopLoop
+  module_type: submodule
+  description: DesktopLoop 模块
+  layer: 4
+  aliases:
+  - DesktopLoop
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: yolo_backend
+  python_path: common.L4_0_engines.infra.detect.backend
+  class_name: YOLOBackend
+  module_type: submodule
+  description: YOLOBackend 模块
+  layer: 4
+  aliases:
+  - YOLOBackend
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_0_engines_infra_detect_bridge
+  python_path: common.L4_0_engines.infra.detect.bridge
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: infra
+  class_name: DetectionBridge
+  layer: 4
+- module_id: detect_weight_manager
+  python_path: common.L4_0_engines.infra.detect.weights
+  class_name: DetectWeightManager
+  module_type: submodule
+  description: DetectWeightManager 模块
+  layer: 4
+  aliases:
+  - DetectWeightManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: proof_of_contribution
+  python_path: common.L4_0_engines.infra.distributed.global_compute
+  class_name: ProofOfContribution
+  module_type: submodule
+  description: ProofOfContribution 模块
+  layer: 4
+  aliases:
+  - ProofOfContribution
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: gossip_peer_discovery
+  python_path: common.L4_0_engines.infra.distributed.global_compute
+  class_name: GossipPeerDiscovery
+  module_type: submodule
+  description: GossipPeerDiscovery 模块
+  layer: 4
+  aliases:
+  - GossipPeerDiscovery
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: wasm_task_packager
+  python_path: common.L4_0_engines.infra.distributed.global_compute
+  class_name: WasmTaskPackager
+  module_type: submodule
+  description: WasmTaskPackager 模块
+  layer: 4
+  aliases:
+  - WasmTaskPackager
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: global_compute_orchestrator
+  python_path: common.L4_0_engines.infra.distributed.global_compute
+  class_name: GlobalComputeOrchestrator
+  module_type: submodule
+  description: GlobalComputeOrchestrator 模块
+  layer: 4
+  aliases:
+  - GlobalComputeOrchestrator
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: environment_health_monitor
+  python_path: common.L4_0_engines.infra.environment.health.monitor
+  class_name: EnvironmentHealthMonitor
+  module_type: submodule
+  description: EnvironmentHealthMonitor 模块
+  layer: 4
+  aliases:
+  - EnvironmentHealthMonitor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: model_detector
+  python_path: common.L4_0_engines.infra.extraction.detector
+  class_name: ModelDetector
+  module_type: submodule
+  description: ModelDetector 模块
+  layer: 4
+  aliases:
+  - ModelDetector
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: common.L4_0_engines.infra.extraction.extraction
+  python_path: common.L4_0_engines.infra.extraction.extraction
+  module_type: submodule
+  description: extraction 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: extraction
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.extraction.extraction
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.extraction.extraction_detector
+  python_path: common.L4_0_engines.infra.extraction.extraction_detector
+  module_type: submodule
+  description: extraction detector 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: extraction_detector
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.extraction.extraction_detector
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.extraction.extraction_factory
+  python_path: common.L4_0_engines.infra.extraction.extraction_factory
+  module_type: submodule
+  description: extraction factory 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: extraction_factory
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.extraction.extraction_factory
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.extraction.extraction_manager
+  python_path: common.L4_0_engines.infra.extraction.extraction_manager
+  module_type: submodule
+  description: extraction manager 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: extraction_manager
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.extraction.extraction_manager
+  status: infra_sink
+- module_id: extractor_factory
+  python_path: common.L4_0_engines.infra.extraction.factory
+  class_name: ExtractorFactory
+  module_type: submodule
+  description: ExtractorFactory 模块
+  layer: 4
+  aliases:
+  - ExtractorFactory
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_0_engines_infra_extraction_manager
+  python_path: common.L4_0_engines.infra.extraction.manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: infra
+  class_name: ExtractionIntegrationMgr
+  layer: 4
+- module_id: extraction_integration_mgr
+  python_path: common.L4_0_engines.infra.extraction.manager
+  class_name: ExtractionIntegrationMgr
+  module_type: submodule
+  description: ExtractionIntegrationMgr 模块
+  layer: 4
+  aliases:
+  - ExtractionIntegrationMgr
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: common.L4_0_engines.infra.harness
+  python_path: common.L4_0_engines.infra.harness
+  module_type: submodule
+  description: harness 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: harness
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.core_modules.harness
+  status: pending_assembly
+- module_id: agent_hooks
+  python_path: common.L4_0_engines.infra.harness
+  class_name: AgentHooks
+  module_type: submodule
+  description: AgentHooks 模块
+  layer: 4
+  aliases:
+  - AgentHooks
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: project_rules
+  python_path: common.L4_0_engines.infra.harness
+  class_name: ProjectRules
+  module_type: submodule
+  description: ProjectRules 模块
+  layer: 4
+  aliases:
+  - ProjectRules
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: observability_stack
+  python_path: common.L4_0_engines.infra.harness
+  class_name: ObservabilityStack
+  module_type: submodule
+  description: ObservabilityStack 模块
+  layer: 4
+  aliases:
+  - ObservabilityStack
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: harness_runtime
+  python_path: common.L4_0_engines.infra.harness
+  class_name: HarnessRuntime
+  module_type: submodule
+  description: HarnessRuntime 模块
+  layer: 4
+  aliases:
+  - HarnessRuntime
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: common.L4_0_engines.infra.health.boot_health
+  python_path: common.L4_0_engines.infra.health.boot_health
+  module_type: submodule
+  description: boot health 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: boot_health
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.health.boot_health
+  status: pending_assembly
+- module_id: heartbeat_engine
+  python_path: common.L4_0_engines.infra.heartbeat.engine
+  class_name: HeartbeatEngine
+  module_type: submodule
+  description: HeartbeatEngine 模块
+  layer: 4
+  aliases:
+  - HeartbeatEngine
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: hot_reload_bridge
+  python_path: common.L4_0_engines.infra.hot_reload.hot.reload.integration
+  class_name: HotReloadBridge
+  module_type: submodule
+  description: HotReloadBridge 模块
+  layer: 4
+  aliases:
+  - HotReloadBridge
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: loadable_module
+  python_path: common.L4_0_engines.infra.hot_reload.hot.reload.integration
+  class_name: LoadableModule
+  module_type: submodule
+  description: LoadableModule 模块
+  layer: 4
+  aliases:
+  - LoadableModule
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: hot_swap_registry
+  python_path: common.L4_0_engines.infra.hot_reload.hot.swap.registry
+  class_name: HotSwapRegistry
+  module_type: submodule
+  description: HotSwapRegistry 模块
+  layer: 4
+  aliases:
+  - HotSwapRegistry
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: hot_update_api_service
+  python_path: common.L4_0_engines.infra.hot_reload.hot.update.api
+  class_name: HotUpdateAPIService
+  module_type: submodule
+  description: HotUpdateAPIService 模块
+  layer: 4
+  aliases:
+  - HotUpdateAPIService
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: common.L4_0_engines.infra.indexing.palace_indexer
+  python_path: common.L4_0_engines.infra.indexing.palace_indexer
+  status: forward
+  forward_to: common.L3_0_base.base.retriever.palace_indexer
+  module_type: submodule
+  description: palace indexer 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: PalaceIndexer
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.indexing.palace_indexer
+- module_id: parallel_init_sorter
+  python_path: common.L4_0_engines.infra.initialization.parallel.init.sorter
+  class_name: ParallelInitSorter
+  module_type: submodule
+  description: ParallelInitSorter 模块
+  layer: 4
+  aliases:
+  - ParallelInitSorter
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: integration_manager
+  python_path: common.L4_0_engines.infra.integration.manager
+  class_name: ModuleIntegrationMgr
+  module_type: submodule
+  description: IntegrationManager 模块
+  layer: 4
+  aliases:
+  - IntegrationManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: lightweight_incremental_backup
+  python_path: common.L4_0_engines.infra.lightweight.incremental.backup
+  class_name: LightweightIncrementalBackup
+  module_type: submodule
+  description: LightweightIncrementalBackup 模块
+  layer: 4
+  aliases:
+  - LightweightIncrementalBackup
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: common.L4_0_engines.infra.logging.experiment_logger
+  python_path: common.L4_0_engines.infra.logging.experiment_logger
+  status: forward
+  forward_to: common.L3_0_base.base.monitor.experiment_logger
+  module_type: submodule
+  description: experiment logger 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: ExperimentLogger
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.logging.experiment_logger
+- module_id: common.L4_0_engines.infra.logging.log_refinery
+  python_path: common.L4_0_engines.infra.logging.log_refinery
+  status: forward
+  forward_to: common.L3_0_base.base.monitor.log_refinery
+  module_type: submodule
+  description: log refinery 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: LogRefinery
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.logging.log_refinery
+- module_id: log_health_checker
+  python_path: common.L4_0_engines.infra.logging.log_refinery
+  class_name: LogHealthChecker
+  module_type: submodule
+  description: LogHealthChecker 模块
+  layer: 4
+  aliases:
+  - LogHealthChecker
+  brain_region: infra
+  auto_registered: true
+  status: pending_assembly
+- module_id: global_lyapunov_potential
+  python_path: common.L4_0_engines.infra.math.foundation
+  class_name: GlobalLyapunovPotential
+  module_type: submodule
+  description: GlobalLyapunovPotential 模块
+  layer: 4
+  aliases:
+  - GlobalLyapunovPotential
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: energy_homeostasis
+  python_path: common.L4_0_engines.infra.math.foundation
+  class_name: EnergyHomeostasis
+  module_type: submodule
+  description: EnergyHomeostasis 模块
+  layer: 4
+  aliases:
+  - EnergyHomeostasis
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: chaos_edge_controller
+  python_path: common.L4_0_engines.infra.math.foundation
+  class_name: ChaosEdgeController
+  module_type: submodule
+  description: ChaosEdgeController 模块
+  layer: 4
+  aliases:
+  - ChaosEdgeController
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: common.L4_0_engines.infra.math.foundation
+  python_path: common.L4_0_engines.infra.math.foundation
+  class_name: TiandaoMathematicalFoundation
+  module_type: submodule
+  description: TiandaoMathematicalFoundation 模块
+  layer: 4
+  aliases:
+  - TiandaoMathematicalFoundation
+  - tiandao_mathematical_foundation
+  brain_region: infra
+  auto_registered: true
+  status: pending_assembly
+- module_id: module_auto_scanner
+  python_path: common.L4_0_engines.infra.module_collection.module_registry.auto.scanner
+  class_name: ModuleAutoScanner
+  module_type: submodule
+  description: ModuleAutoScanner 模块
+  layer: 4
+  aliases:
+  - ModuleAutoScanner
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: module_health_reporter
+  python_path: common.L4_0_engines.infra.module_collection.module_registry.health.reporter
+  class_name: ModuleHealthReporter
+  module_type: submodule
+  description: ModuleHealthReporter 模块
+  layer: 4
+  aliases:
+  - ModuleHealthReporter
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.module_id
+  python_path: common.L4_0_engines.infra.module_id
+  status: forward
+  forward_to: common.L3_0_base.base.registry.module_id
+  module_type: submodule
+  description: module id 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: MID
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.core_modules.module_id
+- module_id: module_registry
+  python_path: common.L4_0_engines.infra.module_id
+  class_name: ModuleIdRegistry
+  module_type: submodule
+  description: ModuleRegistry 模块
+  layer: 4
+  aliases:
+  - ModuleRegistry
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: module_id_path_finder
+  python_path: common.L4_0_engines.infra.module_id
+  class_name: ModuleIDPathFinder
+  module_type: submodule
+  description: ModuleIDPathFinder 模块
+  layer: 4
+  aliases:
+  - ModuleIDPathFinder
+  brain_region: infra
+  auto_registered: true
+  status: pending_assembly
+- module_id: common_L4_0_engines_infra_monitoring
+  python_path: common.L4_0_engines.infra.monitoring
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: infra
+  class_name: monitoring
+  layer: 4
+- module_id: monitor
+  python_path: common.L4_0_engines.infra.monitoring
+  class_name: Monitor
+  module_type: submodule
+  description: Monitor 模块
+  layer: 4
+  aliases:
+  - Monitor
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: self_growing_neural_core
+  python_path: common.L4_0_engines.infra.neural.self.growing.neural.core
+  class_name: SelfGrowingNeuralCore
+  module_type: submodule
+  description: SelfGrowingNeuralCore 模块
+  layer: 4
+  aliases:
+  - SelfGrowingNeuralCore
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: text_output_adapter
+  python_path: common.L4_0_engines.infra.output.unified.output.pipeline
+  class_name: TextOutputAdapter
+  module_type: submodule
+  description: TextOutputAdapter 模块
+  layer: 4
+  aliases:
+  - TextOutputAdapter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: speech_output_adapter
+  python_path: common.L4_0_engines.infra.output.unified.output.pipeline
+  class_name: SpeechOutputAdapter
+  module_type: submodule
+  description: SpeechOutputAdapter 模块
+  layer: 4
+  aliases:
+  - SpeechOutputAdapter
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: action_output_adapter
+  python_path: common.L4_0_engines.infra.output.unified.output.pipeline
+  class_name: ActionOutputAdapter
+  module_type: submodule
+  description: ActionOutputAdapter 模块
+  layer: 4
+  aliases:
+  - ActionOutputAdapter
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: embody_output_adapter
+  python_path: common.L4_0_engines.infra.output.unified.output.pipeline
+  class_name: EmbodyOutputAdapter
+  module_type: submodule
+  description: EmbodyOutputAdapter 模块
+  layer: 4
+  aliases:
+  - EmbodyOutputAdapter
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: network_output_adapter
+  python_path: common.L4_0_engines.infra.output.unified.output.pipeline
+  class_name: NetworkOutputAdapter
+  module_type: submodule
+  description: NetworkOutputAdapter 模块
+  layer: 4
+  aliases:
+  - NetworkOutputAdapter
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: unified_output_pipeline
+  python_path: common.L4_0_engines.infra.output.unified.output.pipeline
+  class_name: UnifiedOutputPipeline
+  module_type: submodule
+  description: UnifiedOutputPipeline 模块
+  layer: 4
+  aliases:
+  - UnifiedOutputPipeline
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.patching.patch_manager
+  python_path: common.L4_0_engines.infra.patching.patch_manager
+  status: forward
+  forward_to: common.L3_0_base.base.lifecycle.patch_manager
+  module_type: submodule
+  description: patch manager 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: PatchManager
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.patching.patch_manager
+- module_id: common.L4_0_engines.infra.permission_system
+  python_path: common.L4_0_engines.infra.permission_system
+  module_type: submodule
+  description: permission system 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: permission_system
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.core_modules.permission_system
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.quality.adaptive_quality
+  python_path: common.L4_0_engines.infra.quality.adaptive_quality
+  module_type: submodule
+  description: adaptive quality 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: adaptive_quality
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.quality.adaptive_quality
+  status: pending_assembly
+- module_id: adaptive_quality_controller
+  python_path: common.L4_0_engines.infra.quality.adaptive_quality
+  class_name: AdaptiveQualityController
+  module_type: submodule
+  description: AdaptiveQualityController 模块
+  layer: 4
+  aliases:
+  - AdaptiveQualityController
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: failure_rescue_buffer
+  python_path: common.L4_0_engines.infra.recovery.failure.rescue.buffer
+  class_name: FailureRescueBuffer
+  module_type: submodule
+  description: FailureRescueBuffer 模块
+  layer: 4
+  aliases:
+  - FailureRescueBuffer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: progressive_chunk_loader
+  python_path: common.L4_0_engines.infra.refine.chunk.loader
+  class_name: ProgressiveChunkLoader
+  module_type: submodule
+  description: ProgressiveChunkLoader 模块
+  layer: 4
+  aliases:
+  - ProgressiveChunkLoader
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: refine_pipeline
+  python_path: common.L4_0_engines.infra.refine.pipeline
+  class_name: RefinePipeline
+  module_type: submodule
+  description: RefinePipeline 模块
+  layer: 4
+  aliases:
+  - RefinePipeline
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: remote_ingest
+  python_path: common.L4_0_engines.infra.refine.remote_ingest
+  class_name: RemoteIngest
+  module_type: submodule
+  description: 远端产出归集器（跨设备算力池 V2 数据回流主线）
+  layer: 4
+  aliases:
+  - RemoteIngest
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: weight_sharder
+  python_path: common.L4_0_engines.infra.refine.shard
+  class_name: WeightSharder
+  module_type: submodule
+  description: WeightSharder 模块
+  layer: 4
+  aliases:
+  - WeightSharder
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: time_window_manager
+  python_path: common.L4_0_engines.infra.refine.time.window
+  class_name: TimeWindowManager
+  module_type: submodule
+  description: TimeWindowManager 模块
+  layer: 4
+  aliases:
+  - TimeWindowManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: auto_register_service
+  python_path: common.L4_0_engines.infra.registry.auto.register.service
+  class_name: AutoRegisterService
+  module_type: submodule
+  description: AutoRegisterService 模块
+  layer: 4
+  aliases:
+  - AutoRegisterService
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: common.L4_0_engines.infra.resilience.system_resilience
+  python_path: common.L4_0_engines.infra.resilience.system_resilience
+  module_type: submodule
+  description: system resilience 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: system_resilience
+  layer: 4
+  aliases:
+  - tiandao.L2_0_tools.infra.resilience.system_resilience
+  status: pending_assembly
+- module_id: result
+  python_path: common.L4_0_engines.infra.detect.result
+  class_name: DetectionResultL431
+  module_type: submodule
+  description: DetectionResultL431 模块
+  layer: 4
+  aliases:
+  - DetectionResultL431
+  brain_region: unknown
+  auto_registered: true
+  status: pending_owner
+- module_id: memory_link_coordinator
+  python_path: common.L4_0_engines.infra.memory_link.memory_link_coordinator
+  class_name: MemoryLinkCoordinator
+  module_type: submodule
+  description: 记忆联通协调器（P500 引擎层单例，跨进程记忆状态同步/版本协商/冲突裁决，配置驱动默认关）
+  layer: 4
+  aliases:
+  - MemoryLinkCoordinator
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: data_recovery_chain
+  python_path: common.L4_0_engines.infra.memory_link.data_recovery_chain
+  class_name: DataRecoveryChain
+  module_type: submodule
+  description: 数据回收链（P500 引擎层，分散推理数据回收-清洗-沉淀：ledger/history/hygiene/compact，配置驱动默认关）
+  layer: 4
+  aliases:
+  - DataRecoveryChain
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: goal_frontier
+  python_path: common.L4_0_engines.infra.goal_frontier
+  class_name: GoalFrontier
+  module_type: submodule
+  description: 目标前沿（P500 引擎层，多目标前沿+自主重规划规则：登记/推进/停滞检测/重规划决策，配置驱动默认关）
+  layer: 4
+  aliases:
+  - GoalFrontier
+  brain_region: infra
+  auto_registered: true
+  status: pending_owner
+- module_id: scheduler_arbitration
+  python_path: common.L4_0_engines.infra.scheduler_arbitration
+  class_name: SchedulerArbitration
+  module_type: submodule
+  description: 调度仲裁+状态转移规则（P500 引擎层，候选环节按优先级仲裁 winner+调度状态机校验，配置驱动默认关）
+  layer: 4
+  aliases:
+  - SchedulerArbitration
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: core_version
+  python_path: common.L4_0_engines.infra.core_versioning
+  class_name: CoreVersion
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=core_version）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: mid
+  python_path: common.L4_0_engines.infra.module_id
+  class_name: MID
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=mid）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: permission_system_l412
+  python_path: common.L4_0_engines.infra.permission_system
+  class_name: PermissionSystemL412
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=permission_system_l412）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: resource_quota
+  python_path: common.L4_0_engines.infra.code.execution.sandbox
+  class_name: ResourceQuota
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=resource_quota）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: component_registry
+  python_path: common.L4_0_engines.infra.component_set.component_registry
+  class_name: ComponentRegistry
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=component_registry）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: window_manager
+  python_path: common.L4_0_engines.infra.desktop.ai_desktop
+  class_name: WindowManager
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=window_manager）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: distributed_compute_orchestrator
+  python_path: common.L4_0_engines.infra.distributed.compute.orchestrator
+  class_name: DistributedComputeOrchestrator
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=distributed_compute_orchestrator）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: task_type
+  python_path: common.L4_0_engines.infra.distributed.compute.protocol
+  class_name: TaskType
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=task_type）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: hf_extractor
+  python_path: common.L4_0_engines.infra.extraction.hf
+  class_name: HFExtractor
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=hf_extractor）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: wing
+  python_path: common.L4_0_engines.infra.indexing.palace_indexer
+  class_name: Wing
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=wing）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: module_integration_mgr
+  python_path: common.L4_0_engines.infra.integration.manager
+  class_name: ModuleIntegrationMgr
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=module_integration_mgr）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: experiment_record
+  python_path: common.L4_0_engines.infra.logging.experiment_logger
+  class_name: ExperimentRecord
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=experiment_record）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: log_refinery
+  python_path: common.L4_0_engines.infra.logging.log_refinery
+  class_name: LogRefinery
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=log_refinery）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: growing_neuron_layer
+  python_path: common.L4_0_engines.infra.neural.self.growing.neural.core
+  class_name: GrowingNeuronLayer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=growing_neuron_layer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: patch_manager
+  python_path: common.L4_0_engines.infra.patching.patch_manager
+  class_name: PatchManager
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=patch_manager）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: shard_index
+  python_path: common.L4_0_engines.infra.refine.shard
+  class_name: ShardIndex
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=shard_index）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: algo_gene
+  python_path: common.L4_0_engines.infra.sandbox.generator
+  class_name: AlgoGene
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=algo_gene）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: ast_auditor
+  python_path: common.L4_0_engines.infra.sandbox.sandbox
+  class_name: ASTAuditor
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=ast_auditor）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: verification_report
+  python_path: common.L4_0_engines.infra.sandbox.verifier
+  class_name: VerificationReport
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=verification_report）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: architecture_fingerprint
+  python_path: common.L4_0_engines.infra.schema.versioned.serializer
+  class_name: ArchitectureFingerprint
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=architecture_fingerprint）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: stc_tool_registry
+  python_path: common.L4_0_engines.infra.stc.tool.registry
+  class_name: StcToolRegistry
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=stc_tool_registry）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: painting_frame_adapter
+  python_path: common.L4_0_engines.infra.training.render.pipeline_core
+  class_name: PaintingFrameAdapter
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=painting_frame_adapter）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: delta_package_delta_updater
+  python_path: common.L4_0_engines.infra.updates.delta_updater
+  class_name: DeltaPackageDeltaUpdater
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=delta_package_delta_updater）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: fact_consistency_checker
+  python_path: common.L4_0_engines.infra.validation.output_validator
+  class_name: FactConsistencyChecker
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=fact_consistency_checker）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: value_imprint
+  python_path: common.L4_0_engines.infra.values.value_imprint
+  class_name: ValueImprint
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=value_imprint）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

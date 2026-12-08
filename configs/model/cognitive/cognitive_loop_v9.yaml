@@ -1,0 +1,213 @@
+# 认知闭环流程配置（P399）
+# 天道系统 v9.0
+# 目的：把散乱的认知算法串成清晰的闭环流程
+
+version: "9.0"
+description: "认知闭环流程配置 — 清晰的认知闭环！"
+
+# ============================================================
+# 认知闭环流程（从输入到输出，再回到输入）
+# ============================================================
+
+cognitive_loop:
+  name: "认知闭环"
+  description: "完整的认知流程：感知→注意力→认知→记忆→决策→行动→反馈"
+  steps:
+    # 第一步：输入
+    - step: 1
+      name: "输入感知"
+      description: "接收视觉/听觉/语言输入"
+      components:
+        - vision_encoder
+        - audio_encoder
+        - language_encoder
+      input: raw_data
+      output: encoded_features
+
+    # 第二步：注意力选择
+    - step: 2
+      name: "注意力选择"
+      description: "选择重要的信息"
+      components:
+        - attention_mechanism
+      input: encoded_features
+      output: attended_features
+
+    # 第三步：认知处理
+    - step: 3
+      name: "认知处理"
+      description: "用认知矩阵处理信息"
+      components:
+        - cognitive_matrix_core
+        - world_model
+      input: attended_features
+      output: cognitive_state
+
+    # 第四步：记忆检索
+    - step: 4
+      name: "记忆检索"
+      description: "从记忆里检索相关信息"
+      components:
+        - memory_system
+        - knowledge_graph
+      input: cognitive_state
+      output: augmented_state
+
+    # 第五步：决策
+    - step: 5
+      name: "决策"
+      description: "基底神经节做决策"
+      components:
+        - basal_ganglia
+      input: augmented_state
+      output: decision_result
+
+    # 第六步：行动输出
+    - step: 6
+      name: "行动输出"
+      description: "输出决策结果"
+      components:
+        - motor_cortex
+        - language_generator
+      input: decision_result
+      output: action
+
+    # 第七步：反馈
+    - step: 7
+      name: "反馈更新"
+      description: "结果反馈回来，更新记忆和权重"
+      components:
+        - memory_updater
+        - weight_updater
+      input: action + feedback
+      output: updated_memory + updated_weights
+
+# ============================================================
+# 各步骤的组件配置
+# ============================================================
+
+components:
+  # 感知层
+  vision_encoder:
+    class: VisionEncoder
+    enabled: true
+    priority: 10
+
+  audio_encoder:
+    class: AudioEncoder
+    enabled: true
+    priority: 10
+
+  language_encoder:
+    class: LanguageEncoder
+    enabled: true
+    priority: 10
+
+  # 注意力层
+  attention_mechanism:
+    class: AttentionMechanism
+    enabled: true
+    priority: 20
+
+  # 认知层
+  cognitive_matrix_core:
+    class: CognitiveMatrixCore
+    enabled: true
+    priority: 30
+
+  world_model:
+    class: JEPAWorldModel
+    enabled: true
+    priority: 30
+
+  # 记忆层
+  memory_system:
+    class: MemorySystem
+    enabled: true
+    priority: 40
+
+  knowledge_graph:
+    class: KnowledgeGraph
+    enabled: true
+    priority: 40
+
+  # 决策层
+  basal_ganglia:
+    class: BasalGanglia
+    enabled: true
+    priority: 50
+
+  # 行动层
+  motor_cortex:
+    class: MotorCortex
+    enabled: true
+    priority: 60
+
+  language_generator:
+    class: LanguageGenerator
+    enabled: true
+    priority: 60
+
+  # 反馈层
+  memory_updater:
+    class: MemoryUpdater
+    enabled: true
+    priority: 70
+
+  weight_updater:
+    class: WeightUpdater
+    enabled: true
+    priority: 70
+
+# ============================================================
+# 去重说明（P399）
+# ============================================================
+
+dedup_notes:
+  description: "以下认知算法是重复的，已合并到上面的核心组件里"
+  
+  merged_away:
+    - old_name: "RecursiveConsciousnessCore"
+      merged_into: "cognitive_matrix_core"
+      reason: "递归认知核心，合并到认知矩阵核心"
+    
+    - old_name: "MetaCore"
+      merged_into: "cognitive_matrix_core"
+      reason: "元认知核心，合并到认知矩阵核心"
+    
+    - old_name: "CognitiveCore"
+      merged_into: "cognitive_matrix_core"
+      reason: "认知核心，合并到认知矩阵核心"
+    
+    - old_name: "DriveCore"
+      merged_into: "basal_ganglia"
+      reason: "驱动核心，合并到基底神经节决策"
+    
+    - old_name: "EmbodiedCore"
+      merged_into: "motor_cortex"
+      reason: "具身核心，合并到运动皮层行动"
+    
+    - old_name: "AttentionMechanism1"
+      merged_into: "attention_mechanism"
+      reason: "注意力机制1，合并到统一注意力"
+    
+    - old_name: "AttentionMechanism2"
+      merged_into: "attention_mechanism"
+      reason: "注意力机制2，合并到统一注意力"
+    
+    - old_name: "MemorySystem1"
+      merged_into: "memory_system"
+      reason: "记忆系统1，合并到统一记忆"
+    
+    - old_name: "MemorySystem2"
+      merged_into: "memory_system"
+      reason: "记忆系统2，合并到统一记忆"
+
+# ============================================================
+# 闭环验证
+# ============================================================
+
+verification:
+  loop_iterations: 100
+  convergence_threshold: 0.01
+  loss_monitoring: true

@@ -1,0 +1,299 @@
+training_features:
+  pipeline_steps:
+  - name: acquire_training_lock
+    priority: 1
+    enabled: true
+    method: acquire_training_lock
+  - name: zero_grad_and_prepare
+    priority: 5
+    enabled: true
+    method: _zero_grad_and_prepare
+  - name: unified_forward
+    priority: 10
+    enabled: true
+    method: unified_forward
+  # [VISION-WIRE] 视觉自监督重建损失分支（真实像素帧 → GenerativeVisionEncoder
+  # encode/重建 MSE，并入统一 total_loss，随同一次 zero_grad/backward/step 更新；
+  # 无真实帧时静默跳过，不造假帧、不冒充学习。method=_compute_vision_recon_loss。
+  - name: vision_recon_loss
+    priority: 15
+    enabled: true
+    method: _compute_vision_recon_loss
+  - name: consciousness_loss
+    priority: 20
+    enabled: true
+    method: _compute_consciousness_loss
+  - name: thalamus_loss
+    priority: 25
+    enabled: true
+    method: _compute_thalamus_loss
+  - name: auxiliary_losses
+    priority: 30
+    enabled: true
+    method: _compute_auxiliary_losses
+  - name: ewc_loss
+    priority: 35
+    enabled: true
+    method: _compute_ewc_loss
+  - name: controller_loss
+    priority: 40
+    enabled: true
+    method: _compute_controller_loss
+  - name: quality_gate_check
+    priority: 50
+    enabled: true
+    method: _check_quality_gate
+  - name: adaptive_skip_check
+    priority: 55
+    enabled: true
+    method: _should_skip_training
+  - name: backward_and_step
+    priority: 60
+    enabled: true
+    method: _backward_and_step
+  - name: checkpoint_and_rollback
+    priority: 70
+    enabled: true
+    method: _checkpoint_and_rollback
+  - name: update_metrics
+    priority: 80
+    enabled: true
+    method: _update_training_metrics
+  - name: adapt_learning_rate
+    priority: 85
+    enabled: true
+    method: _adapt_learning_rate
+  - name: fast_adapt_update
+    priority: 90
+    enabled: true
+    method: _update_fast_adapt
+  - name: detect_task_boundary
+    priority: 95
+    enabled: true
+    method: _detect_task_boundary
+  - name: update_modality_weights
+    priority: 100
+    enabled: true
+    method: _update_modality_weights
+  - name: collect_ewc_fisher
+    priority: 105
+    enabled: true
+    method: _collect_ewc_fisher
+    condition: step % ewc_sample_interval == 0 and ewc_samples_collected == 0
+  - name: store_experience
+    priority: 110
+    enabled: true
+    method: store_experience
+  - name: self_supervised_pretrain
+    priority: 25
+    enabled: false
+    method: _compute_self_supervised_loss
+    condition: step % self_supervised_interval == 0
+  - name: cold_start_adapt
+    priority: 15
+    enabled: false
+    method: _cold_start_adapt
+    condition: cold_start_active == true
+  - name: compute_replay_loss
+    priority: 115
+    enabled: true
+    method: _compute_replay_loss
+    condition: step % replay_interval == 0
+  - name: release_training_lock
+    priority: 999
+    enabled: true
+    method: release_training_lock
+  quality_gate:
+    enabled: true
+    warmup_steps: 5
+    window_size: 10
+    threshold_ratio: 1.5
+    consecutive_limit: 3
+  checkpoint_rollback:
+    enabled: true
+    max_checkpoints: 5
+    auto_interval: 50
+    rollback_patience: 5
+    first_checkpoint_at_step: 10
+  training_metrics:
+    enabled: true
+    window: 50
+    improving_ratio: 0.95
+    degrading_ratio: 1.05
+  fast_adapt:
+    enabled: true
+    lr_multiplier: 3.0
+    steps: 20
+    trigger_loss_ratio: 1.3
+    trigger_min_steps: 20
+    trigger_window: 15
+  training_lock:
+    enabled: true
+    max_wait_s: 0.5
+  adaptive_learning:
+    enabled: true
+    lr_boost_factor: 2.0
+    lr_reduce_factor: 0.5
+    boost_threshold: 0.95
+    degrade_threshold: 1.1
+    skip_threshold: 0.01
+    skip_max: 5
+    scheduler_T0_min: 50
+    scheduler_T0_max: 800
+    scheduler_T0_step: 10
+    scheduler_T0_recover: 20
+  ewc:
+    enabled: true
+    lambda: 0.1
+    sample_interval: 5
+    fisher_clamp_min: 1.0e-08
+  replay:
+    enabled: true
+    capacity: 200
+    batch_size: 4
+    interval: 5
+    weight: 0.05
+    high_loss_ratio: 0.7
+  incremental_learning:
+    enabled: true
+    task_boundary_threshold: 2.0
+    distribution_window: 100
+  multimodal:
+    enabled: true
+    modality_weights:
+      language: 1.0
+      vision: 0.3
+      audio: 0.3
+      touch: 0.2
+    weight_window: 20
+    consistency_weight: 0.05
+    balance_target: 0.25
+  auxiliary_loss:
+    weight: 0.01
+    components_to_skip:
+    - model
+    - knowledge_graph
+    - consciousness_bridge
+    - cognitive_system
+    - cog_matrix
+    - spiking_cnn
+    - spiking_rnn
+    component_input_dims:
+      jepa_encoder:
+      - 4
+      - 512
+      spiking_cnn:
+      - 4
+      - 3
+      - 32
+      - 32
+      - 10
+      spiking_rnn:
+      - 4
+      - 16
+      - 10
+      hierarchical_jepa:
+      - 2
+      - 3
+      - 64
+      - 64
+      ssm:
+      - 4
+      - 16
+      - 128
+      moe:
+      - 8
+      - 128
+      freq_decoder:
+      - 4
+      - 8
+      - 512
+      concept_graph:
+      - 4
+      - 100
+      - 256
+      brain_fluid_orchestrator:
+      - 4
+      - 64
+      complete_trainer:
+      - 4
+      - 128
+  # [P879-12] 编排器 consciousness_loss 分支（pipeline priority 20，_compute_consciousness_loss）
+  # 真实装配规格。背景：P879-8 仅放行分支可达；生产 _ensure_language_model 只注册
+  # model，registry["consciousness_bridge"] 缺失 → 分支内 bridge_comp=None 静默退出 →
+  # tick c 分量恒 0。此处声明真实 TrainableConsciousnessBridge（wave_delta_loss 真可训练
+  # MSE-to-target + L2 正则，非 randn/占位），由 serve_train_coordinator_orchestrator_mixin
+  # ._ensure_consciousness_bridge 经 config_router 读本段装配进编排器 registry。
+  consciousness_bridge:
+    enabled: true
+    module_path: common.L4_0_engines.cognitive.integrations.bridges.trainable.consciousness
+    class_name: TrainableConsciousnessBridge
+    init_kwargs:
+      d_model: 128
+      hilbert_dim: 64
+    lr: 1.0e-3
+    priority: 40
+  # [P1043 批次八 B1 第二批] 编排器 thalamus_loss 分支（pipeline priority 25，
+  # _compute_thalamus_loss）真实装配规格。规则 Y 判定：丘脑投影/门控/中继为
+  # 可学映射（景观），arousal/novelty 标量派生为机械残留。背景：register_brain_
+  # components  specs 在生产无调用点，registry["thalamus"] 缺失 → 分支静默退出；
+  # 本段由 serve_train_coordinator_orchestrator_mixin._ensure_thalamus 经
+  # config_router 读入装配进编排器 registry。隔离态合成批验证，非真实训练验效。
+  thalamus:
+    enabled: true
+    module_path: common.L4_1_models.neural.brain_core
+    class_name: Thalamus
+    init_kwargs:
+      input_dim: 64
+    lr: 1.0e-3
+    priority: 60
+  # [VISION-WIRE] 生成式视觉编码器真实装配规格。由
+  # serve_train_coordinator_orchestrator_mixin._ensure_vision_encoder 经
+  # config_router 读入注册进编排器 registry["vision_encoder"]；参数随
+  # collect_param_groups 进统一 AdamW（trainable_groups 已列入 vision_encoder）。
+  # 仅吃真实像素帧；无帧时分支静默退出，不造假。
+  vision_encoder:
+    enabled: true
+    module_path: common.L4_1_models.vision.generative.vision.encoder
+    class_name: GenerativeVisionEncoder
+    init_kwargs:
+      latent_dim: 64
+      image_size: 64
+      mask_ratio: 0.0
+    lr: 5.0e-4
+    priority: 20
+  loss_weights:
+    consciousness: 0.1
+    brain_fluid: 0.1
+    coherence_delta: 0.1
+  general:
+    loss_history_max_size: 500
+    grad_clip_max_norm: 0.25
+    best_loss_initial: 10000000000.0
+    # [P1-5] 训练链路选择：legacy = 旧 WholeBrainTrainer 占位路径（原默认，零回归）；
+    # orchestrator = 经常驻协调器 coordinator._train_step() 走 coordinator→orchestrator
+    # 真训练链（真实帧进可学习损失，统一 backward/step）。协调器未在岗/异常自动回落 legacy。
+    train_route: orchestrator
+  # [P866] 统一优化器参数组治理（配置驱动，P363/P340——名单只在本配置声明，
+  # Python 代码不写死组件名）。
+  # trainable_groups: 唯一允许进入统一 AdamW 的组件白名单；键缺失/空 = 回退收全部（现状）。
+  # freeze_components: 仅冻结无自有 train_step 的被动组件（requires_grad=False）。
+  #   world_model/jepa_encoder/spiking_cnn 走 _train_brain_components 局部 Adam 回路，
+  #   只出统一优化器、绝不列入本名单（冻结会清空其局部优化器参数）。
+  optimizer:
+    trainable_groups:
+    - model
+    - consciousness_bridge
+    - thalamus
+    - vision_encoder
+    freeze_components:
+    - brain_fluid
+    - concept_graph
+    - moe
+    - ssm
+    - spiking_rnn
+    # [P907§十二] 冻结组件 offload：冻结后释放大组件参数内存到空张量 + registry.disable。
+    # 训练态不 forward 的冻结组件（brain_fluid 530M≈2.1GB）零常驻；世代提交从磁盘复制
+    # （P883），检查点跳过 disabled 组件。false=回退现状（冻结但参数驻留）。
+    offload_frozen: true
+    offload_min_params: 50000000  # >=50M 参数才 offload（concept_graph/moe 等小冻结组件不释放）

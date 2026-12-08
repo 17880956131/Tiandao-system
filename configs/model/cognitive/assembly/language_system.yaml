@@ -1,0 +1,191 @@
+language_system:
+  brain_function: 布洛卡区(表达) + 韦尼克区(理解) + 角回 — 语言生成与理解
+  brain_region: broca_wernicke
+  components:
+  - brain_function: 韦尼克区+布洛卡区 — 自组装语言模型（脑区13 language_system 组件，全脑WB-CCM的组成部分）
+    brain_region: broca_wernicke
+    capabilities:
+    - language_encoding
+    - language_generation
+    - lm_forward
+    - embedding
+    class_name: SelfAssemblingModel
+    class_path: common.L4_0_engines.modeling.self.assembling.model
+    default_config:
+      auto_load_weights: true
+      weight_path: data/checkpoints/self_assembling_model/latest.pt
+    enabled: true
+    invoke:
+      input_key: tokens
+      method: lm_forward
+      output_key: logits
+      stage: encoding
+    modality: language
+    name: self_assembling_model
+    priority: 99
+    role: encoder
+    weight_source: self_assembling_model
+  - brain_function: 韦尼克区 — Hermes Transformer 语言理解核心（GQA + 指令感知）
+    brain_region: wernicke_area
+    capabilities:
+    - language_understanding
+    - instruction_following
+    class_name: HermesTransformer
+    class_path: common.L4_1_models.transformer.variants.hermes
+    default_config:
+      dim: 768
+      dropout: 0.1
+      max_seq_len: 4096
+      n_heads: 12
+      n_layers: 6
+      num_tokens: 32000
+    enabled: true
+    # [P583-S3 接线] 韦尼克区 Hermes 语言核心挂 output 阶段；输入由 IO 路由按期望维度自动喂参
+    invoke:
+      method: forward
+      stage: output
+      output_key: hermes_lm_logits
+    modality: language
+    name: hermes_transformer
+    priority: 100
+    role: auxiliary
+    tags:
+    - transformer_variants
+  - brain_function: 韦尼克区 — 多语言理解中枢
+    brain_region: wernicke_area
+    capabilities:
+    - multilingual_understanding
+    - semantic_parsing
+    class_name: LanguageUnderstandingHub
+    class_path: common.L4_1_models.transformer.variants.language_hub
+    default_config: null
+    enabled: true
+    # [P583-S3 接线] 多语言理解中枢挂 output 阶段；输入由 IO 路由自动喂参，输出 language_hub_repr
+    invoke:
+      method: forward
+      stage: output
+      output_key: language_hub_repr
+    name: language_understanding_hub
+    priority: 101
+    role: decoder
+    tags:
+    - transformer_variants
+    weight_source: language_hub_init
+  - brain_function: 角回 — 语言↔认知矩阵双向桥接
+    brain_region: angular_gyrus
+    capabilities:
+    - language_to_state
+    - state_to_language
+    class_name: LanguageCognitionBridge
+    class_path: common.L4_0_engines.cognitive.nlg.engine
+    default_config: null
+    enabled: true
+    invoke:
+      input_key: state
+      method: generate
+      output_key: language_output
+      stage: output
+    name: language_cognition_bridge
+    priority: 102
+    role: core
+  - brain_function: 布洛卡区 — 认知驱动的语言生成器
+    brain_region: broca_area
+    capabilities:
+    - language_generation
+    - controlled_production
+    class_name: CognitiveLanguageGenerator
+    class_path: common.L4_1_models.cognitive.language.generator
+    default_config: null
+    enabled: true
+    invoke:
+      input_key: state
+      method: generate
+      output_key: language_output
+      stage: output
+    name: cognitive_language_generator
+    priority: 103
+    role: decoder
+  - brain_function: 布洛卡区 — 认知条件解码器（从矩阵状态生成文本）
+    brain_region: broca_area
+    capabilities:
+    - text_generation
+    - conditioned_decoding
+    class_name: CognitiveConditionedDecoder
+    class_path: common.L4_0_engines.cognitive.nlg.cognitive.transformer.nlg
+    default_config: null
+    enabled: true
+    invoke:
+      input_key: cognitive_signal
+      method: decode
+      output_key: conditioned_output
+      stage: output
+    name: cognitive_conditioned_decoder
+    priority: 104
+    role: decoder
+  - brain_function: 角回 — 中文音+形+意+象 多模态语义融合
+    brain_region: angular_gyrus
+    capabilities:
+    - chinese_semantics
+    - multimodal_fusion
+    class_name: ChineseSemanticFusion
+    class_path: common.L4_0_engines.language.chinese.semantic.fusion
+    default_config: null
+    enabled: true
+    name: chinese_semantic_fusion
+    priority: 105
+    role: auxiliary
+  - brain_function: 韦尼克区/布洛卡区 — 场景条件化拼音语义编码（[P439 O3/O4] 缩写消歧+多音字定音+带调标注 → 矩阵语义特征）
+    brain_region: broca_wernicke
+    capabilities:
+    - pinyin_encoding
+    - scene_disambiguation
+    - tone_annotation
+    - semantic_feature
+    class_name: PinyinSceneEncoder
+    class_path: common.L4_0_engines.language.pinyin
+    default_config:
+      embed_dim: 128
+    enabled: true
+    name: pinyin_scene_encoder
+    priority: 98
+    role: encoder
+    modality: language
+  - brain_function: 角回区 — 推理期 OOV/生僻词向量生成（[P439 O1] 液态突触双路兜底，矩阵消费）
+    brain_region: angular_gyrus
+    capabilities:
+    - oov_generation
+    - vector_generation
+    - liquid_modulation
+    class_name: LiquidOovGenerator
+    class_path: common.L4_1_models.liquid.oov_generator
+    default_config:
+      embed_dim: 128
+    enabled: true
+    # [P583-S1] 不可接：所在脑区 angular_gyrus 未激活(active=False)；forward 需(seed_vector, context_vector)双输入，fused 64 != embed_dim 128 回退 None；未挂 invoke 契约
+    name: oov_liquid_generator
+    priority: 18
+    role: encoder
+    modality: language
+  - brain_function: 韦尼克区 — 四头语言模型（GQA+认知回路，250k词表）
+    brain_region: wernicke_area
+    capabilities:
+    - language_generation
+    - gqa
+    - four_head
+    class_name: FourHeadLanguageModel
+    class_path: common.L4_0_engines.language.four_head_model
+    default_config: {}
+    enabled: true
+    # [P600-线4] nn.Module 实证 forward(LongTensor(2,16))→logits(2,16,250000) finite + 认知dict全 finite；
+    # 两 id(common_L4_0_engines_language_four_head_transformer/four_head_language_model)指向同类，去重挂一次；
+    # 仿 HermesTransformer 先例挂 output 阶段，无 input_key 由 IO 路由自动喂参，运行时不匹配静默 skip
+    invoke:
+      method: forward
+      stage: output
+      # [P770] 由 fourhead_lm_logits 迁移为 language_latent：双注册合并（199 长 id 已
+      # enabled=false）后，语言 latent 输出由本 id 承担，与 _decode_language_latent 消费键对齐。
+      output_key: language_latent
+    modality: language
+    name: four_head_language_model
+    priority: 106
+    role: auxiliary

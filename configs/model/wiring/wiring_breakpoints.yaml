@@ -1,0 +1,422 @@
+total_imports: 2328
+broken_imports: 108
+broken_files: 63
+breakpoint_rate: 4.6%
+by_layer:
+  L2: 5
+  L4: 32
+  L5: 26
+breakpoints:
+- file: systems/tiandao/L5_2_services/trunk/pipeline.py
+  module: systems.tiandao.L5_2_services.trunk.pipeline
+  layer: L5
+  type: pipeline
+  broken:
+  - systems.tiandao.L5_0_core.trunk.gradient_mixin
+  - systems.tiandao.L5_0_core.trunk_utils
+  - systems.tiandao.L5_0_core.trunk_types
+  - systems.tiandao.L5_0_core.trunk_exporter_mixin
+  - systems.tiandao.L5_0_core.trunk.forward_mixin
+  - systems.tiandao.L5_0_core.trunk_data_loader
+- file: systems/tiandao/L5_2_services/orchestrators/self/evolving/orchestrator/bootstrap.py
+  module: systems.tiandao.L5_2_services.orchestrators.self.evolving.orchestrator.bootstrap
+  layer: L5
+  type: bootstrap
+  broken:
+  - systems.tiandao.L4_1_models.cognitive.real_web_fetcher
+  - systems.tiandao.L4_0_engines.cognitive.curiosity.curiosity_engine
+  - systems.tiandao.L4_1_models.multimodal.multimodal_integration
+  - systems.tiandao.L4_0_engines.world.environment.environment_sensor
+- file: systems/tiandao/L5_2_services/tianlao/dream/bridge.py
+  module: systems.tiandao.L5_2_services.isolation_layer.dream.bridge
+  layer: L5
+  type: bridge
+  broken:
+  - common.L4_1_models.dream_reality_anchoring
+  - common.L4_1_models.dream_creativity_booster
+  - common.L4_1_models.dream_consolidation_pipeline
+  - common.L4_1_models.dream_diary_generator
+- file: systems/tiandao/L4_0_engines/infra/extraction/manager.py
+  module: systems.tiandao.L4_0_engines.infra.extraction.manager
+  layer: L4
+  type: manager
+  broken:
+  - systems.tiandao.L4_0_engines.infra.extraction.extraction_factory
+  - systems.tiandao.L4_0_engines.infra.extraction.extraction_detector
+  - common.L2_0_tools.sanitizer.base.pipeline
+- file: systems/tiandao/L4_0_engines/pipelines/spatial/orchestrator.py
+  module: systems.tiandao.L4_0_engines.pipelines.spatial.orchestrator
+  layer: L4
+  type: orchestrator
+  broken:
+  - systems.tiandao.L4_1_models.cognitive.spatial_axis
+  - systems.tiandao.L4_0_engines.infra.components.component_registry
+  - systems.tiandao.L4_0_engines.infra.modules.module.health.reporter
+- file: systems/tiandao/L5_2_services/chinese/semantic/fusion.py
+  module: systems.tiandao.L5_2_services.chinese.semantic.fusion
+  layer: L5
+  type: fusion
+  broken:
+  - systems.tiandao.L4_0_engines.language.chinese.glyph.encoder
+  - systems.tiandao.utils.dynamic_importer
+  - systems.tiandao.L4_0_engines.language.chinese.semantic.encoder
+- file: common/L2_0_tools/training/pipeline_controller.py
+  module: common.L2_0_tools.training.pipeline_controller
+  layer: L2
+  type: pipeline
+  broken:
+  - systems.tiandao.L4_0_engines.toolkit.core_modules.mathematical_foundation
+  - systems.tiandao.L4_0_engines.research.integrated.modules.bridge
+- file: systems/tiandao/L4_0_engines/cognitive/introspection/introspect_integration.py
+  module: systems.tiandao.L4_0_engines.cognitive.introspection.introspect_integration
+  layer: L4
+  type: integration
+  broken:
+  - systems.tiandao.L4_0_engines.toolkit.core_modules.code_introspector_ast
+  - systems.tiandao.L4_0_engines.toolkit.core_modules.code_introspector_resolver
+- file: systems/tiandao/L4_0_engines/cognitive/orchestrators/rsi_orchestrator.py
+  module: systems.tiandao.L4_0_engines.cognitive.orchestrators.rsi_orchestrator
+  layer: L4
+  type: orchestrator
+  broken:
+  - systems.tiandao.L4_0_engines.infra.sandbox.module.validator
+  - systems.tiandao.L4_0_engines.infra.architecture.architecture_evolver
+- file: systems/tiandao/L4_0_engines/infra/unified/backup_storage/orchestrator.py
+  module: systems.tiandao.L4_0_engines.infra.unified.backup_storage.orchestrator
+  layer: L4
+  type: orchestrator
+  broken:
+  - systems.tiandao.L4_1_models.cognitive.kg_slice_manager
+  - systems.tiandao.L4_1_models.cognitive.weight_snapshot_manager
+- file: systems/tiandao/L4_0_engines/knowledge/system_router.py
+  module: systems.tiandao.L4_0_engines.knowledge.system_router
+  layer: L4
+  type: router
+  broken:
+  - systems.tiandao.L4_0_engines.infra.desktop.desktop_loop
+  - systems.tiandao.L4_0_engines.infra.control.control_arbiter
+- file: systems/tiandao/L4_0_engines/language/chinese/semantic/fusion.py
+  module: systems.tiandao.L4_0_engines.language.chinese.semantic.fusion
+  layer: L4
+  type: fusion
+  broken:
+  - systems.tiandao.L4_0_engines.language.chinese.glyph.encoder
+  - systems.tiandao.L4_0_engines.language.chinese.semantic.encoder
+- file: systems/tiandao/L4_0_engines/pipelines/neuroflow/orchestrator.py
+  module: systems.tiandao.L4_0_engines.pipelines.neuroflow.orchestrator
+  layer: L4
+  type: orchestrator
+  broken:
+  - systems.tiandao.L4_0_engines.infra.components.component_registry
+  - systems.tiandao.L4_0_engines.infra.modules.module.health.reporter
+- file: systems/tiandao/L4_0_engines/research/spatialclaw/tiandao/adapter.py
+  module: systems.tiandao.L4_0_engines.research.spatialclaw.whole_brain_system.adapter
+  layer: L4
+  type: adapter
+  broken:
+  - systems.tiandao.L4_0_engines.research.spatialclaw.spatialclaw_kernel
+  - systems.tiandao.L4_0_engines.research.spatialclaw.spatialclaw_agent
+- file: systems/tiandao/L4_1_models/cognitive/chinese/enhanced/integration.py
+  module: systems.tiandao.L4_1_models.cognitive.chinese.enhanced.integration
+  layer: L4
+  type: integration
+  broken:
+  - systems.tiandao.L4_1_models.cognitive.enhanced.sensor.data.pool
+  - common.L4_1_models.neural.symbolic_neural_network
+- file: systems/tiandao/L4_1_models/cognitive/research/integration/orchestrator.py
+  module: systems.tiandao.L4_1_models.cognitive.research.integration.orchestrator
+  layer: L4
+  type: orchestrator
+  broken:
+  - systems.tiandao.L4_1_models.cognitive.research_integration_engine
+  - systems.tiandao.L4_1_models.cognitive.princeton_analyzer
+- file: systems/tiandao/L5_0_core/annotation/pipeline.py
+  module: systems.tiandao.L5_0_core.annotation.pipeline
+  layer: L5
+  type: pipeline
+  broken:
+  - systems.tiandao.core.kg_self_builder
+  - systems.tiandao.models.cognitive.knowledge_graph
+- file: systems/tiandao/L5_2_services/neuro/visual/fusion.py
+  module: systems.tiandao.L5_2_services.neuro.visual.fusion
+  layer: L5
+  type: fusion
+  broken:
+  - systems.tiandao.L4_1_models.cognitive.cortical_traveling_wave_belt
+  - systems.tiandao.L5_0_core.continuous.video.understanding
+- file: systems/tiandao/L5_2_services/orchestrators/system_orchestrator.py
+  module: systems.tiandao.L5_2_services.orchestrators.system_orchestrator
+  layer: L5
+  type: orchestrator
+  broken:
+  - systems.tiandao.L4_0_engines.api.core_modules.stream_server
+  - common.L2_0_tools.training.physical_data_trainer
+- file: systems/tiandao/L5_2_services/orchestrators/dual/line/verification/orchestrator.py
+  module: systems.tiandao.L5_2_services.orchestrators.dual.line.verification.orchestrator
+  layer: L5
+  type: orchestrator
+  broken:
+  - systems.tiandao.L4_1_models.cognitive.real_web_fetcher
+  - common.L2_0_tools.training.physical_data_trainer
+- file: systems/tiandao/L5_2_services/pipeline/scheduler/bridges.py
+  module: systems.tiandao.L5_2_services.pipeline.scheduler.bridges
+  layer: L5
+  type: bridge
+  broken:
+  - systems.tiandao.L5_0_core.pipeline_preprocessor
+  - systems.tiandao.L4_1_models.cognitive.knowledge_graph
+- file: systems/tiandao/L5_2_services/plugin/manager_core.py
+  module: systems.tiandao.L5_2_services.plugin.manager_core
+  layer: L5
+  type: manager
+  broken:
+  - systems.tiandao.L5_0_core.core_versioning
+  - systems.tiandao.L5_0_core.constants
+- file: systems/tiandao/L5_2_services/tiandao/stc/orchestrator.py
+  module: systems.tiandao.L5_2_services.whole_brain_system.stc.orchestrator
+  layer: L5
+  type: orchestrator
+  broken:
+  - systems.tiandao.L5_0_core.offspring_hatchery
+  - systems.tiandao.genetics.enhanced_genetic_system
+- file: systems/tiandao/L5_2_services/weight/exporter.py
+  module: systems.tiandao.L5_2_services.weight.exporter
+  layer: L5
+  type: exporter
+  broken:
+  - systems.tiandao.utils.exception_handler
+  - systems.tiandao.L5_0_core.unified_trainer
+- file: common/L2_0_tools/inference/search/anysearch_adapter.py
+  module: common.L2_0_tools.inference.search.anysearch_adapter
+  layer: L2
+  type: adapter
+  broken:
+  - systems.tiandao.L4_1_models.cognitive.real_web_fetcher
+- file: common/L2_0_tools/inference/search/unified/search/adapter.py
+  module: common.L2_0_tools.inference.search.unified.search.adapter
+  layer: L2
+  type: adapter
+  broken:
+  - systems.tiandao.L4_1_models.cognitive.real_web_fetcher
+- file: common/L2_0_tools/modeling/weights/weight_registry.py
+  module: common.L2_0_tools.modeling.weights.weight_registry
+  layer: L2
+  type: registry
+  broken:
+  - systems.tiandao.L4_0_engines.infra.storage.storage_layer
+- file: common/L2_0_tools/training/kernel/optimization/pipeline.py
+  module: common.L2_0_tools.training.kernel.optimization.pipeline
+  layer: L2
+  type: pipeline
+  broken:
+  - systems.tiandao.L4_0_engines.hardware.performance_constrained_decoder
+- file: systems/tiandao/L4_0_engines/cognitive/distillation/alg3/distillation/pipeline.py
+  module: systems.tiandao.L4_0_engines.cognitive.distillation.alg3.distillation.pipeline
+  layer: L4
+  type: pipeline
+  broken:
+  - common.L2_0_tools.training.teaching.ollama_teacher_adapter
+- file: systems/tiandao/L4_0_engines/cognitive/orchestrators/closed/loop/orchestrator.py
+  module: systems.tiandao.L4_0_engines.cognitive.orchestrators.closed.loop.orchestrator
+  layer: L4
+  type: orchestrator
+  broken:
+  - systems.tiandao.L4_0_engines.infra.heartbeat.heartbeat_engine
+- file: systems/tiandao/L4_0_engines/desktop/mano/integration.py
+  module: systems.tiandao.L4_0_engines.desktop.mano.integration
+  layer: L4
+  type: integration
+  broken:
+  - systems.tiandao.L4_0_engines.desktop.mano.mano_engine
+- file: systems/tiandao/L4_0_engines/desktop/webwright/browser/adapter.py
+  module: systems.tiandao.L4_0_engines.desktop.webwright.browser.adapter
+  layer: L4
+  type: adapter
+  broken:
+  - systems.tiandao.L4_0_engines.inference.search.anysearch_adapter
+- file: systems/tiandao/L4_0_engines/evolution/integration.py
+  module: systems.tiandao.L4_0_engines.evolution.integration
+  layer: L4
+  type: integration
+  broken:
+  - common.L2_0_tools.training.optimization.optimization_engine
+- file: systems/tiandao/L4_0_engines/hardware/compute/adaptive/compute/pipeline.py
+  module: systems.tiandao.L4_0_engines.hardware.compute.adaptive.compute.pipeline
+  layer: L4
+  type: pipeline
+  broken:
+  - systems.tiandao.L4_0_engines.toolkit.thin_modules.diffusion.local_diffusion_engine
+- file: systems/tiandao/L4_0_engines/infra/output/unified/output/pipeline.py
+  module: systems.tiandao.L4_0_engines.infra.output.unified.output.pipeline
+  layer: L4
+  type: pipeline
+  broken:
+  - systems.tiandao.L4_0_engines.pipelines.execution.execution_guard
+- file: systems/tiandao/L4_0_engines/language/llama/integration.py
+  module: systems.tiandao.L4_0_engines.language.llama.integration
+  layer: L4
+  type: integration
+  broken:
+  - systems.tiandao.L4_0_engines.knowledge.graph.graph_executor
+- file: systems/tiandao/L4_0_engines/pipelines/neuroflow/visual_pipeline.py
+  module: systems.tiandao.L4_0_engines.pipelines.neuroflow.visual_pipeline
+  layer: L4
+  type: pipeline
+  broken:
+  - systems.tiandao.L4_0_engines.infra.components.component_registry
+- file: systems/tiandao/L4_0_engines/pipelines/streaming/stream_integration.py
+  module: systems.tiandao.L4_0_engines.pipelines.streaming.stream_integration
+  layer: L4
+  type: integration
+  broken:
+  - systems.tiandao.L4_0_engines.api.core_modules.stream_server
+- file: systems/tiandao/L4_0_engines/research/integrated/module_collection/bridge.py
+  module: systems.tiandao.L4_0_engines.research.integrated.module_collection.bridge
+  layer: L4
+  type: bridge
+  broken:
+  - systems.tiandao.L4_0_engines.pipelines.execution.execution_guard
+- file: systems/tiandao/L4_0_engines/research/shannon/integration.py
+  module: systems.tiandao.L4_0_engines.research.shannon.integration
+  layer: L4
+  type: integration
+  broken:
+  - systems.tiandao.L4_0_engines.research.shannon.shannon_engine
+- file: systems/tiandao/L4_0_engines/safety/alignment/target_aligner.py
+  module: systems.tiandao.L4_0_engines.safety.alignment.target_aligner
+  layer: L4
+  type: align
+  broken:
+  - systems.tiandao.L4_0_engines.infra.components.component_registry
+- file: systems/tiandao/L4_0_engines/world/simulation/integration.py
+  module: systems.tiandao.L4_0_engines.world.simulation.integration
+  layer: L4
+  type: integration
+  broken:
+  - systems.tiandao.L4_0_engines.world.simulation.simulation_engine
+- file: systems/tiandao/L4_1_models/iit_integration.py
+  module: systems.tiandao.L4_1_models.iit_integration
+  layer: L4
+  type: integration
+  broken:
+  - systems.tiandao.L4_1_models.cognitive.iit_integration
+- file: systems/tiandao/L4_1_models/cognitive/codegraph/integration.py
+  module: systems.tiandao.L4_1_models.cognitive.codegraph.integration
+  layer: L4
+  type: integration
+  broken:
+  - systems.tiandao.L4_1_models.cognitive.deep_thinking_engine
+- file: systems/tiandao/L4_1_models/cognitive/concept/wave/alignment.py
+  module: systems.tiandao.L4_1_models.cognitive.concept.wave.alignment
+  layer: L4
+  type: align
+  broken:
+  - common.L4_1_models.neural.hieroglyphic_neural_network
+- file: systems/tiandao/L4_1_models/cognitive/digital/human/presentation/adapter.py
+  module: systems.tiandao.L4_1_models.cognitive.digital.human.presentation.adapter
+  layer: L4
+  type: adapter
+  broken:
+  - systems.tiandao.L4_1_models.cognitive.self_avatar
+- file: systems/tiandao/L4_1_models/cognitive/ds4/patterns/integration.py
+  module: systems.tiandao.L4_1_models.cognitive.ds4.patterns.integration
+  layer: L4
+  type: integration
+  broken:
+  - systems.tiandao.L4_1_models.world_model.components.perception.flow.to.action
+- file: systems/tiandao/L4_1_models/cognitive/two/ends/alignment.py
+  module: systems.tiandao.L4_1_models.cognitive.two.ends.alignment
+  layer: L4
+  type: align
+  broken:
+  - systems.tiandao.L4_1_models.cognitive.embodied_execution
+- file: systems/tiandao/L4_1_models/multimodal/bridges/ppvctrl_bridge.py
+  module: systems.tiandao.L4_1_models.multimodal.bridges.ppvctrl_bridge
+  layer: L4
+  type: bridge
+  broken:
+  - systems.tiandao.L4_0_engines.toolkit.thin_modules.diffusion.local_diffusion_engine
+- file: systems/tiandao/L5_0_core/memory/ops/preloader.py
+  module: systems.tiandao.L5_0_core.memory.ops.preloader
+  layer: L5
+  type: loader
+  broken:
+  - systems.tiandao.L5_0_core.constants
+- file: systems/tiandao/L5_0_core/vision/yolo/chain_pipeline.py
+  module: systems.tiandao.L5_0_core.vision.yolo.chain_pipeline
+  layer: L5
+  type: pipeline
+  broken:
+  - systems.tiandao.L5_0_core.yolo_weight_manager
+- file: systems/tiandao/L5_2_services/api/kb/integration.py
+  module: systems.tiandao.L5_2_services.api.kb.integration
+  layer: L5
+  type: integration
+  broken:
+  - systems.tiandao.L4_0_engines.api.core_modules.api_registry
+- file: systems/tiandao/L5_2_services/api_registry/knowledge/kb_integration.py
+  module: systems.tiandao.L5_2_services.api_registry.knowledge.kb_integration
+  layer: L5
+  type: integration
+  broken:
+  - systems.tiandao.L5_0_core.claw_tool_system
+- file: systems/tiandao/L5_2_services/api_registry/registry/endpoint_registry.py
+  module: systems.tiandao.L5_2_services.api_registry.registry.endpoint_registry
+  layer: L5
+  type: registry
+  broken:
+  - systems.tiandao.L5_0_core.constants
+- file: systems/tiandao/L5_2_services/api_registry/utils/pipeline.py
+  module: systems.tiandao.L5_2_services.api_registry.utils.pipeline
+  layer: L5
+  type: pipeline
+  broken:
+  - systems.tiandao.L5_0_core.constants
+- file: systems/tiandao/L5_2_services/module_registry/config_loader.py
+  module: systems.tiandao.L5_2_services.module_registry.config_loader
+  layer: L5
+  type: loader
+  broken:
+  - systems.tiandao.L5_0_core.constants
+- file: systems/tiandao/L5_2_services/opencli/integration.py
+  module: systems.tiandao.L5_2_services.opencli.integration
+  layer: L5
+  type: integration
+  broken:
+  - systems.tiandao.L5_0_core.claw_tool_system
+- file: systems/tiandao/L5_2_services/orchestrators/integration_orchestrator.py
+  module: systems.tiandao.L5_2_services.orchestrators.integration_orchestrator
+  layer: L5
+  type: integration
+  broken:
+  - systems.tiandao.L5_0_core.service_registry
+- file: systems/tiandao/L5_2_services/orchestrators/unified/training/orchestrator.py
+  module: systems.tiandao.L5_2_services.orchestrators.unified.training.orchestrator
+  layer: L5
+  type: orchestrator
+  broken:
+  - common.L2_0_tools.training.mixed_precision_trainer
+- file: systems/tiandao/L5_2_services/parameter/pass/manager_handler.py
+  module: systems.tiandao.L5_2_services.parameter.pass.manager_handler
+  layer: L5
+  type: manager
+  broken:
+  - systems.tiandao.L5_0_core.parameter_pass_manager_types
+- file: systems/tiandao/L5_2_services/perception/subscription/bridge.py
+  module: systems.tiandao.L5_2_services.perception.subscription.bridge
+  layer: L5
+  type: bridge
+  broken:
+  - systems.tiandao.L5_0_core.perception_subscription_manager_core
+- file: systems/tiandao/L5_2_services/strip/rcnn/detector_adapter.py
+  module: systems.tiandao.L5_2_services.strip.rcnn.detector_adapter
+  layer: L5
+  type: adapter
+  broken:
+  - systems.tiandao.L4_1_models.cognitive.strip_conv_layer
+- file: systems/tiandao/L5_2_services/tianbing/vm/orchestrator.py
+  module: systems.tiandao.L5_2_services.execution_agency.vm.orchestrator
+  layer: L5
+  type: orchestrator
+  broken:
+  - systems.tiandao.L5_0_core.smolvm_sandbox_adapter

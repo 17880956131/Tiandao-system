@@ -1,0 +1,82 @@
+# 模型目录注册表（P499.7 新增）
+# ============================================
+# 每下载一个新模型，先查这个表：它属于哪个脑区？就放哪个目录。
+# 禁止手动乱放——下载脚本按这里写的路径走。
+#
+# 原则：按"脑区功能"分目录，不按文件格式分。
+#       同一个脑区的模型不管是 .gguf / .safetensors / .onnx 都放一起。
+# ============================================
+
+version: "1.0"
+updated: "2026-10-04"
+
+# ──────────────────────────────────────────────
+# 脑区 ↔ 目录 映射
+# ──────────────────────────────────────────────
+brain_region_directories:
+
+  # 听觉皮层：语音识别 STT
+  auditory_cortex:
+    directory: data/models/whisper
+    format_any: true          # 什么格式都行（ctranslate2/safetensors/gguf）
+    contains:
+      - small/                # faster-whisper small
+      - small_torch/          # whisper PyTorch 版
+    notes: "STT 专用，不要放其他模型进来"
+
+  # 语言运动区发声：TTS
+  motor_speech:
+    directory: data/models/piper
+    format_any: true
+    notes: "piper TTS 音色专用"
+
+  # 前额叶：语言理解/思考 LLM
+  prefrontal_cortex:
+    directory: data/models/llm   # ← 新目录，统一放所有 LLM
+    subdirs:
+      qwen_gguf: data/models/llm/qwen_gguf    # Qwen GGUF 量化版
+      qwen_safetensors: data/models/llm/qwen  # Qwen transformers 格式
+      deepseek_gguf: data/models/llm/deepseek_gguf
+    notes: "所有 LLM 都放这里，不管什么型号什么格式"
+
+  # 视觉皮层：目标检测/图像理解
+  visual_cortex:
+    directory: data/models/yolo
+    notes: "YOLO/检测模型专用"
+
+  # 多模态投影：mmproj 等视觉适配器
+  multimodal_adapter:
+    directory: data/models/mmproj
+    notes: "mmproj-Qwen 等视觉-语言适配器"
+
+  # 天道自训权重（不是第三方下载的）
+  tiandao_own:
+    directory: data/weights/current
+    notes: "天道自己训练的权重，不在这里管"
+
+# ──────────────────────────────────────────────
+# 禁止事项
+# ──────────────────────────────────────────────
+rules:
+  - 禁止把 LLM 权重放进 whisper/ 或 piper/ 目录
+  - 禁止在 data/models/ 根目录直接散放 .gguf / .safetensors 文件
+  - 新模型下载前，先查这个表确定它属于哪个脑区
+  - 下载脚本必须按这里写的路径输出，不要手动拖文件
+  - 同一模型有多种格式时，按子目录分（qwen_gguf/ 和 qwen/ 分开）
+
+# ──────────────────────────────────────────────
+# 已知孤儿权重（待接线）
+# ──────────────────────────────────────────────
+orphan_weights:
+  - name: Qwen2.5-0.5B-Instruct-Q4_K_M.gguf
+    actual_path: data/models/llm/qwen_gguf/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf
+    brain_region: prefrontal_cortex
+    status: not_wired       # 已归位，但没接到任何脑区
+  - name: Qwen3-0.6B-Q4_K_M.gguf
+    actual_path: data/models/llm/qwen_gguf/Qwen3-0.6B-Q4_K_M.gguf
+    brain_region: prefrontal_cortex
+    status: not_wired
+  - name: Qwen_Qwen3.5-0.8B-Q3_K_M.gguf
+    actual_path: data/models/llm/qwen_gguf/Qwen_Qwen3.5-0.8B-Q3_K_M.gguf
+    brain_region: prefrontal_cortex
+    status: not_wired

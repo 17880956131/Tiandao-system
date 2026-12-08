@@ -1,0 +1,28 @@
+# ═══════════════════════════════════════════════════════════
+#  生产环境 (production) — 仅存与 base.yaml 的差异
+#  加载: base.yaml + production.yaml
+# ═══════════════════════════════════════════════════════════
+
+_meta:
+  env: "production"
+  extends: "base.yaml"
+
+runtime:
+  debug: false
+  log_level: "WARNING"
+  profiling: false
+
+performance:
+  device: "auto"
+  precision: "fp16"
+  batch_size: 8
+  num_workers: 4
+
+safety:
+  enable_recursive_guard: true
+  enable_attack_defense: true
+  max_recursion_depth: 50
+
+telemetry:
+  enabled: true
+  metrics_interval_s: 60

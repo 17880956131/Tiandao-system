@@ -1,0 +1,152 @@
+# 全脑模型优化注册中心（P384）
+# 所有优化专项都在这里注册！
+
+optimization_registry:
+  # ========== 显存优化类 ==========
+  quantization:
+    name: "INT8量化"
+    type: "memory"
+    status: "active"
+    expected_benefit: "显存减少50%-60%"
+    resource_cost: "速度提升1.5-2倍"
+    prerequisites: []
+    special_id: "P227"
+
+  paged_kv_cache:
+    name: "Paged KV缓存"
+    type: "memory"
+    status: "active"
+    expected_benefit: "显存利用率提升，无碎片"
+    resource_cost: "速度提升1.2-1.5倍"
+    prerequisites: []
+    special_id: "P227"
+
+  phase_adaptive_precision:
+    name: "阶段异构精度调度"
+    type: "memory"
+    status: "active"
+    expected_benefit: "Prefill省显存，Decode保精度"
+    resource_cost: "速度提升1.5-2倍"
+    prerequisites: []
+    special_id: "P223"
+
+  # ========== 速度优化类 ==========
+  continuous_batching:
+    name: "连续批处理"
+    type: "speed"
+    status: "active"
+    expected_benefit: "吞吐量提升3-10倍"
+    resource_cost: "显存占用增加"
+    prerequisites: ["paged_kv_cache"]
+    special_id: "P227"
+
+  operator_fusion:
+    name: "算子融合"
+    type: "speed"
+    status: "planned"
+    expected_benefit: "推理速度提升1.5-2倍"
+    resource_cost: "显存占用不变"
+    prerequisites: []
+    special_id: "P227"
+
+  # ========== 设备优化类 ==========
+  device_fallback:
+    name: "运行时设备Fallback"
+    type: "stability"
+    status: "active"
+    expected_benefit: "系统更稳定！XPU出错自动切CPU！"
+    resource_cost: "无"
+    prerequisites: []
+    special_id: "P379"
+
+  device_fusion_space:
+    name: "本机多设备融合空间"
+    type: "memory"
+    status: "planned"
+    expected_benefit: "所有设备的显存/内存融合成一个大空间！"
+    resource_cost: "调度开销"
+    prerequisites: ["device_unified_management"]
+    special_id: "P383"
+
+  device_unified_management:
+    name: "设备统一管理"
+    type: "stability"
+    status: "active"
+    expected_benefit: "解决设备不匹配问题！"
+    resource_cost: "无"
+    prerequisites: []
+    special_id: "P364"
+
+  # ========== 模型结构优化类 ==========
+  adaptive_loops:
+    name: "循环层数自适应"
+    type: "efficiency"
+    status: "active"
+    expected_benefit: "省参数！同一个层循环用多次！"
+    resource_cost: "无"
+    prerequisites: []
+    special_id: "P169"
+
+  adaptive_dim:
+    name: "维度自适应"
+    type: "efficiency"
+    status: "active"
+    expected_benefit: "维度自动扩展！根据硬件调整！"
+    resource_cost: "无"
+    prerequisites: []
+    special_id: "P144"
+
+  # ========== 训练推理循环类 ==========
+  train_infer_loop:
+    name: "训练推理循环"
+    type: "learning"
+    status: "active"
+    expected_benefit: "边推理边学习！"
+    resource_cost: "无"
+    prerequisites: []
+    special_id: "P155"
+
+# ========== 优化调度策略（P384 L3） ==========
+optimization_scheduling:
+  # Prefill阶段用什么优化？
+  prefill:
+    active:
+      - phase_adaptive_precision  # 用q4精度
+      - paged_kv_cache
+      - adaptive_loops
+    inactive:
+      - continuous_batching  # Prefill阶段不用连续批处理
+
+  # Decode阶段用什么优化？
+  decode:
+    active:
+      - phase_adaptive_precision  # 用fp16精度
+      - paged_kv_cache
+      - continuous_batching
+      - adaptive_loops
+    inactive: []
+
+  # 显存不足时用什么优化？
+  memory_pressure:
+    active:
+      - quantization
+      - paged_kv_cache
+      - adaptive_loops  # 减少循环次数
+      - device_fusion_space
+    inactive: []
+
+  # XPU出错时用什么优化？
+  xpu_error:
+    active:
+      - device_fallback  # 自动切CPU
+    inactive: []
+
+  # 训练阶段用什么优化？
+  training:
+    active:
+      - adaptive_loops
+      - adaptive_dim
+      - train_infer_loop
+      - device_fusion_space
+    inactive:
+      - quantization  # 训练阶段不用量化！

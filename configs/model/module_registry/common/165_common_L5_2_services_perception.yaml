@@ -1,0 +1,36 @@
+_meta:
+  shard: '165'
+  key: common.L5_2_services.perception
+  page:
+  total: 3
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: autonomous_perception_loop
+  python_path: common.L5_2_services.perception.autonomous_perception_loop
+  class_name: AutonomousPerceptionLoop
+  module_type: service
+  description: "P558续 自动感知主循环（魄侧后台线程）：桌面截图/摄像头视觉源→YOLO检测→认知矩阵→概念流；配置驱动（autonomous_perception.yaml）"
+  layer: 5
+  aliases:
+  - AutonomousPerceptionLoop
+  brain_region: perception
+  status: active
+- module_id: perception_subscription_manager_mixin
+  python_path: common.L5_2_services.perception.subscription.manager.event
+  class_name: PerceptionSubscriptionManagerMixin
+  module_type: submodule
+  description: PerceptionSubscriptionManagerMixin 模块
+  layer: 5
+  aliases:
+  - PerceptionSubscriptionManagerMixin
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L5_2_services_perception_subscription_bridge
+  python_path: common.L5_2_services.perception.subscription.bridge
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: sensorimotor
+  class_name: bridge
+  layer: 5

@@ -1,0 +1,48 @@
+# ============================================================
+#  tianbing — 天兵系统配置
+#  描述: 天兵 (Tianbing) — VM沙箱/执行代理业务系统
+#  基线: TianbingArmy 天兵军团、TianbingScheduler 任务调度
+#  组件数: 1
+# ============================================================
+
+system:
+  name: tianbing
+  chinese_name: 天兵
+  version: "1.0.0"
+  description: VM沙箱/执行代理业务系统
+  layer: L6
+  type: c4_system
+  base_class: BaseBusinessSystem
+  entry_class: TianbingSystem
+  entry_file: systems/tianbing/__init__.py
+  active: true
+  components: 1
+
+components:
+  army:
+    name: army
+    chinese_name: 天兵军团
+    description: TianbingArmy — 执行代理统一管理；任务部署、执行、调度
+    exports:
+      - TianbingArmy
+      - TianbingAgent
+      - TianbingScheduler
+      - TaskPriority
+    python_path: systems.tianbing.army
+    enabled: true
+    config:
+      max_concurrent: 4
+
+capabilities:
+  - task_deployment
+  - task_execution
+  - vm_sandbox
+  - concurrent_scheduling
+
+dependencies:
+  upstream:
+    - tiandao
+  downstream:
+    - tianlao
+
+init_order: 6

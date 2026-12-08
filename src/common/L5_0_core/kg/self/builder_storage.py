@@ -1,0 +1,12 @@
+# -*- coding: utf-8 -*-
+# DEPRECATED: 使用 common.L4_0_engines.knowledge.graph.kg.self.builder.storage.KGStorage 替代
+# 重复原因: KGStorage 在 L4_0_engines/knowledge/graph/kg/self/builder/storage.py 已存在，本文件为 L5 重复定义
+# 优化决策: 见 configs/model/wiring/concepts/optimization_knowledge_graph.yaml
+"""薄壳重导出 — 原 L5 重复实现已下沉至 L4_0_engines。
+
+保留文件以维持向后兼容导入路径，所有符号转发至：
+    common.L4_0_engines.knowledge.graph.kg.self.builder.storage
+"""
+from common.L4_0_engines.knowledge.graph.kg.self.builder.storage import KGStorage
+
+__all__ = ["KGStorage"]

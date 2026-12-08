@@ -1,0 +1,30 @@
+# =============================================================================
+# P573续 P1 联网采集→训练语料装配链 门控/限流配置
+# 代码侧唯一读取入口：load_yaml_config("network_corpus_gate")
+#   （路由见 configs/services/routes.yaml）。
+# 装配链: get_data_pipeline()（fetcher_corpus_patch.py 懒加载单例）
+#   → set_corpus_sink("auto") → RealtimeTrainingData.add_corpus_lines
+#   → 实时入训 + corpus_selfgen_<日期>.txt 按日落盘（落盘即入训）。
+# enabled=false 仅构建管道不接线（门控关闭不写入，L8 零回归开关）。
+# 限流三重保护：min_fetch_interval_sec（最小抓取间隔）+
+#   max_fetch_per_round（每轮上限）+ _corpus_seen 同内容去重。
+# =============================================================================
+network_corpus_gate:
+  enabled: true                 # 装配总开关
+  sink: auto                    # auto=懒加载 RealtimeTrainingData 单例（运行期实时注入）
+  min_confidence: 0.5           # 置信度门槛（L10 低质噪声兜底）
+  min_len: 6                    # 句长下限（过滤碎片）
+  max_len: 128                  # 句长上限（对齐 self_generated_corpus）
+  min_fetch_interval_sec: 2.0   # 最小抓取间隔 → FetchConfig.rate_limit_sec（防爬爆）；
+                                #   P2 起同时约束 scraper 产出入库节奏（间隔内丢弃不阻塞）
+  max_fetch_per_round: 8        # 每轮批量抓取 URL 上限（fetch_urls_capped /
+                                #   ingest_scrape_results 截断）
+  scrape_min_confidence: 0.8    # scraper 产出固定置信（无 confidence 语义，L10；
+                                #   仍受 min_confidence 门槛/句长/去重三重门控）
+  # ---- P3 收藏/剪藏通道（POST /api/bookmark/ingest，bookmark_routes.py 装载）----
+  # 用户主动收藏=低频高质量信号：不受抓取间隔限流（防爬爆语义不适用手动投递），
+  # 仅限单次文本长度防灌库；同内容靠 _corpus_seen 跨源去重（重复收藏零重复）。
+  bookmark_enabled: true        # 收藏通道开关（false 时 ingest_bookmark 拒收）
+  bookmark_min_confidence: 0.9  # 用户主动收藏固定置信（高于 scrape 0.8，L10；
+                                #   仍受 min_confidence 门槛/句长/去重三重门控）
+  bookmark_max_text_len: 20000  # 单次投递文本上限（字符数，防灌库）

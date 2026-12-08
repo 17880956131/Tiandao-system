@@ -1,0 +1,67 @@
+_meta:
+  shard: '142'
+  key: common.L5_2_services.api_registry
+  page:
+  total: 6
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: api_markdown_parser
+  python_path: common.L5_2_services.api_registry.utils.parser
+  class_name: APIMarkdownParser
+  module_type: submodule
+  description: APIMarkdownParser 模块
+  layer: 5
+  aliases:
+  - APIMarkdownParser
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: api_knowledge_base
+  python_path: common.L5_2_services.api_registry.knowledge.knowledge
+  class_name: APIKnowledgeBase
+  module_type: submodule
+  description: APIKnowledgeBase 模块
+  layer: 5
+  aliases:
+  - APIKnowledgeBase
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: api_base_module
+  python_path: common.L5_2_services.api_registry.base
+  class_name: APIBaseModule
+  module_type: submodule
+  description: APIBaseModule 模块
+  layer: 5
+  aliases:
+  - APIBaseModule
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: api_format_validator
+  python_path: common.L5_2_services.api_registry.utils.parser
+  class_name: APIFormatValidator
+  module_type: submodule
+  description: APIFormatValidator 模块
+  layer: 5
+  aliases:
+  - APIFormatValidator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L5_2_services_api_registry_knowledge_kb_integration
+  python_path: common.L5_2_services.api_registry.knowledge.kb_integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: knowledge
+  class_name: kb_integration
+  layer: 5
+- module_id: common_L5_2_services_api_registry_registry_endpoint_registry
+  python_path: common.L5_2_services.api_registry.registry.endpoint_registry
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: endpoint_registry
+  layer: 5

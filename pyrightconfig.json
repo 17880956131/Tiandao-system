@@ -1,0 +1,87 @@
+{
+    "include": [
+        "src/**/*.py",
+        "tests/**/*.py",
+        "examples/**/*.py",
+        "scripts/**/*.py",
+        "client/**/*.py"
+    ],
+    "exclude": [
+        "**/__pycache__/**",
+        "**/.git/**",
+        "**/node_modules/**",
+        "**/.venv/**",
+        "**/logs/**",
+        "**/data/**",
+        "**/cache/**",
+        "**/backups/**",
+        "**/bin/**",
+        "**/tmp/**",
+        "**/dist/**",
+        "**/build/**",
+        "**/PP-VCtrl-5B/**",
+        "**/frequency/**",
+        "**/images/**",
+        "**/storage/**",
+        "**/resources/**",
+        "**/models/**",
+        "**/requirements/**",
+        "**/services/**",
+        "**/deployments/**",
+        "**/docs/**",
+        "**/.trae/**",
+        "**/.vscode/**",
+        "**/.vs/**",
+        "**/.github/**",
+        "**/skills/**",
+        "**/stc/**",
+        "**/client/mobile/flutter/**"
+    ],
+    "extraPaths": [
+        "src"
+    ],
+    "pythonVersion": "3.10",
+    "typeCheckingMode": "basic",
+    "reportMissingImports": "none",
+    "reportMissingModuleSource": "none",
+    "reportUndefinedVariable": "warning",
+    "reportPrivateUsage": "none",
+    "reportUnusedImport": "warning",
+    "reportUnusedVariable": "warning",
+    "reportUnusedFunction": "warning",
+    "reportUnusedClass": "warning",
+    "reportOptionalMemberAccess": "none",
+    "reportOptionalSubscript": "none",
+    "reportOptionalIterable": "none",
+    "reportOptionalCall": "none",
+    "reportOptionalContextManager": "none",
+    "reportOptionalOperand": "none",
+    "executionEnvironments": [
+        {
+            "root": "src",
+            "pythonVersion": "3.10",
+            "extraPaths": ["src"]
+        },
+        {
+            "root": "tests",
+            "pythonVersion": "3.10",
+            "extraPaths": ["src"]
+        },
+        {
+            "root": "examples",
+            "pythonVersion": "3.10",
+            "extraPaths": ["src"]
+        },
+        {
+            "root": "scripts",
+            "pythonVersion": "3.10",
+            "extraPaths": ["src"]
+        },
+        {
+            "root": "client",
+            "pythonVersion": "3.10",
+            "extraPaths": ["src"]
+        }
+    ],
+    "verboseOutput": false
+}

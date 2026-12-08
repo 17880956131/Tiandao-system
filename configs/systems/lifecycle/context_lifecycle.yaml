@@ -1,0 +1,139 @@
+﻿# ============================================================
+# 上下文生命周期管理配置 (Context Lifecycle Manager)
+#
+# [P209] 类似 JVM GC 的上下文生命周期管理:
+#   - 压缩 (Minor): 频繁, 减量 (截断/摘要 KV cache + 认知状态)
+#   - 精炼 (Major): 偶尔 (压缩N次后), 提纯 (语义蒸馏)
+#   - 国门: 质量门槛, 精炼后必须通过
+#   - 触发: 显存占用比 + 压缩次数结合
+#   - 世代: 训练 checkpoint, 滚动窗口最多 10 代
+#   - 接入: 标准层 + 四头层
+# ============================================================
+
+meta:
+  name: "context_lifecycle_manager"
+  version: "1.0"
+  description: "上下文压缩+精炼循环管理 — 压缩减量, 精炼提纯, 质量门槛验收"
+
+# ────────────────────────────────────────────────────────────
+# 接线 (配置化驱动, 不硬编码; 默认关)
+# enabled=true 时, 语言组件装配(register_language_component)会读取本节并绑定
+# 到 标准层(StandardTransformerBlock 列表, 自动启用 KV cache 保存) + 四头认知层
+# ────────────────────────────────────────────────────────────
+wiring:
+  enabled: true
+  bind_standard_layer: true
+  bind_four_head_layer: true
+  # step_hook_enabled: true 时，训练步进在组件 train_step 末尾统一调用 on_step_end
+  #（由训练/循环统一编排驱动，配置化开关；默认关）
+  # [P417] 暂时关掉 step_hook，因为 FourHeadLanguageModel 没有 _late_start_step 属性
+  step_hook_enabled: true
+
+
+# ────────────────────────────────────────────────────────────
+# 世代栈 (滚动窗口)
+# ────────────────────────────────────────────────────────────
+generations:
+  max_generations: 10              # 最多保留 10 代 (训练 checkpoint)
+  eviction_policy: "fifo"          # 先进先出 — 第11代时淘汰第1代
+  persist_path: "data/states/context_generations.json"
+
+# ────────────────────────────────────────────────────────────
+# 显存监控
+# ────────────────────────────────────────────────────────────
+vram_monitor:
+  enabled: true
+  check_interval_steps: 10         # 每 10 步检查一次显存
+  device: "auto"                   # auto = 自动检测 GPU/NPU/CPU
+  # 占用比阈值 (0-1)
+  compress_threshold: 0.70         # 70% → 触发压缩 (Minor)
+  refine_threshold: 0.85           # 85% → 触发精炼 (Major)
+  critical_threshold: 0.95         # 95% → 紧急全量压缩+精炼
+
+# ────────────────────────────────────────────────────────────
+# 压缩器 (Minor GC) — 频繁, 减量
+# ────────────────────────────────────────────────────────────
+compressor:
+  name: "minor_compress"
+  description: "压缩 = 减量 — 截断/摘要 KV cache + 认知状态, 保留关键信息"
+  # 压缩策略 (按优先级)
+  strategies:
+    - strategy: "kv_cache_truncate"
+      description: "截断标准层 KV cache — 保留头尾, 丢弃中间"
+      target: "standard_layer"
+      keep_head_ratio: 0.15        # 保留前 15%
+      keep_tail_ratio: 0.25        # 保留后 25%
+      compress_middle: "mean_pool" # 中间用均值池化
+    - strategy: "cognitive_state_summary"
+      description: "摘要四头层认知状态 — intent/reflection/cognitive/protocol"
+      target: "four_head_layer"
+      summary_method: "weighted_mean"  # 按路由权重加权平均
+    - strategy: "dialog_context_compact"
+      description: "复用 ContextCompressor 压缩对话消息"
+      target: "dialog"
+      reuse: "common.L4_0_engines.agents.runtime.manager.ContextCompressor"
+  # 压缩后质量检查 (低于此值不接收, 触发精炼)
+  post_compress_quality_min: 0.60
+
+# ────────────────────────────────────────────────────────────
+# 精炼器 (Major GC) — 偶尔, 提纯
+# ────────────────────────────────────────────────────────────
+refiner:
+  name: "major_refine"
+  description: "精炼 = 提纯 — 语义蒸馏, 提取核心语义并丢弃冗余"
+  # 触发条件: 压缩次数达到阈值后转为精炼
+  compress_count_threshold: 5      # 压缩 5 次后第 6 次转为精炼
+  # 精炼策略
+  strategies:
+    - strategy: "semantic_distillation"
+      description: "语义蒸馏 — 用轻量投影层提取高层语义表示"
+      target: "hidden_state"
+      distilled_dim: 128           # 蒸馏到 128 维
+      method: "learned_projection" # 可学习投影 (需训练)
+    - strategy: "redundancy_pruning"
+      description: "冗余剪枝 — 基于注意力分数剪掉低贡献 token"
+      target: "attention_weights"
+      prune_ratio: 0.30            # 剪掉贡献最低 30%
+    - strategy: "concept_extraction"
+      description: "概念提取 — 从 hidden state 提取核心概念"
+      target: "four_head_layer"
+      max_concepts: 8              # 最多保留 8 个核心概念
+  # 精炼后必须通过的质量门槛 (国门)
+  quality_gate:
+    name: "国门"
+    description: "精炼后质量验收 — 不达标则回退到压缩前状态"
+    min_quality: 0.80             # 最低质量 0.80 (cosine similarity)
+    check_method: "cosine_similarity"  # 精炼前后 hidden state 余弦相似度
+    fallback: "rollback"          # 不达标 → 回退到精炼前状态
+
+# ────────────────────────────────────────────────────────────
+# 接入层 — 标准层 + 四头层
+# ────────────────────────────────────────────────────────────
+integration:
+  standard_layer:
+    class: "StandardTransformerBlock"
+    path: "common.L4_0_engines.language.four_head_model"
+    # 标准层压缩对象: KV cache (注意力键值对)
+    compress_target: "kv_cache"
+    refine_target: "hidden_state"
+    # 显存占用估算: kv_cache 占用 ≈ seq_len * n_layers * 2 * d_model * dtype_size
+    vram_estimate_formula: "seq_len * n_layers * 2 * d_model * 4"
+  four_head_layer:
+    class: "FourHeadCognitiveLayer"
+    path: "common.L4_0_engines.language.four_head_model"
+    # 四头层压缩对象: 认知状态 (intent/reflection/cognitive/protocol)
+    compress_target: "cognitive_state"
+    refine_target: "concept_embeddings"
+    # 四头层显存占用估算
+    vram_estimate_formula: "batch * 4 * d_cognitive * 4"
+
+# ────────────────────────────────────────────────────────────
+# 循环模式
+# ────────────────────────────────────────────────────────────
+cycle:
+  # 压缩 (Minor) 频率: 每 N 步执行一次
+  compress_every_steps: 50
+  # 精炼 (Major) 频率: 压缩 N 次后转为精炼 (频率不同, 类似 Minor GC vs Full GC)
+  refine_after_compress_count: 5
+  # 紧急模式: 显存 > critical_threshold 时同时执行压缩+精炼
+  emergency_both: true

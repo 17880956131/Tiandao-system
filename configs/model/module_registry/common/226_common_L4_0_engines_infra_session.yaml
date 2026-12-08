@@ -1,0 +1,18 @@
+_meta:
+  shard: 226_session
+  key: common.L4_0_engines.infra.session
+  page: 1
+  total: 1
+  source: P724 新建 SessionDB 模块
+modules:
+- module_id: session_db
+  python_path: common.L4_0_engines.infra.session.session_db
+  class_name: SessionDB
+  module_type: submodule
+  description: 会话事件持久化 SQLite 库（决策/工具调用/错误事件记录与查询）
+  layer: 4
+  aliases:
+  - SessionDB
+  brain_region: infra
+  auto_registered: true
+  status: active

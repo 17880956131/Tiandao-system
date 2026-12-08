@@ -1,0 +1,18 @@
+# 日志树配置（P514，第一层系统级基础设施）
+# unified_logger 启动早期直接读取（L2 基础工具不依赖 L3 config_router，避免循环依赖）
+# 修改后无需重启代码，下次进程生效
+
+logging_tree:
+  # 总日志（汇总全部模块 + 全部进程）
+  total_log: "logs/tiandao.log"
+  total_max_bytes: 10485760      # 10MB 轮转
+  total_backup_count: 5
+  # 分日志（按模块段独立文件）
+  module_dir: "logs/modules"
+  module_max_bytes: 10485760     # 10MB 轮转
+  module_backup_count: 3
+  # 轮转后 gzip 压缩旧备份
+  compress: true
+  # 记录级别
+  total_level: "INFO"
+  module_level: "DEBUG"

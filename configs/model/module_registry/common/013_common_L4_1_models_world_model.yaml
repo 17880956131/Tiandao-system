@@ -1,0 +1,441 @@
+_meta:
+  shard: '013'
+  key: common.L4_1_models.world_model
+  page:
+  total: 39
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L4_1_models.world_model.pe.field.world.model
+  python_path: common.L4_1_models.world_model.pe.field.world.model
+  module_type: submodule
+  description: PE-Field世界模型 - 连续PDE神经算子+可微优化+物理场预测
+  parent_id: tiandao.L4_1_models
+  brain_region: cognitive
+  class_name: pe_field_world_model
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: flow_matching_predictor
+  python_path: common.L4_1_models.diffusion.sana_optimizer.flow_matching
+  class_name: FlowMatchingPredictor
+  module_type: submodule
+  description: FlowMatchingPredictor 模块
+  layer: 4
+  aliases:
+  - FlowMatchingPredictor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: flow_state_attention
+  python_path: common.L4_1_models.diffusion.sana_optimizer.attention
+  class_name: FlowStateAttention
+  module_type: submodule
+  description: FlowStateAttention 模块
+  layer: 4
+  aliases:
+  - FlowStateAttention
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: adaptive_fusion_modulator
+  python_path: common.L4_1_models.diffusion.sana_optimizer.fusion
+  class_name: AdaptiveFusionModulator
+  module_type: submodule
+  description: AdaptiveFusionModulator 模块
+  layer: 4
+  aliases:
+  - AdaptiveFusionModulator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: glumb_conv_state_encoder
+  python_path: common.L4_1_models.diffusion.sana_optimizer.spatial_encoder
+  class_name: GLUMBConvStateEncoder
+  module_type: submodule
+  description: GLUMBConvStateEncoder 模块
+  layer: 4
+  aliases:
+  - GLUMBConvStateEncoder
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: world_model_factory
+  python_path: common.L4_1_models.world_model.core.factory
+  class_name: WorldModelFactoryWorld
+  module_type: submodule
+  description: WorldModelFactory 模块
+  layer: 4
+  aliases:
+  - WorldModelFactory
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: calibration_algorithm
+  python_path: common.L4_1_models.world_model.calibration
+  class_name: CalibrationAlgorithm
+  module_type: submodule
+  description: CalibrationAlgorithm 模块
+  layer: 4
+  aliases:
+  - CalibrationAlgorithm
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: state_bridge
+  python_path: common.L4_1_models.components.alignment.state.bridge
+  class_name: StateBridge
+  module_type: submodule
+  description: StateBridge 模块（[D1归并] 原 world_model...state.bridge 为218B重导出壳，已直指真源 components.alignment.state.bridge）
+  layer: 4
+  aliases:
+  - StateBridge
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: world_model_pre_trainer
+  python_path: common.L4_1_models.world_model.component_set.cognitive.self.supervised.trainer
+  class_name: WorldModelPreTrainer
+  module_type: submodule
+  description: WorldModelPreTrainer 模块
+  layer: 4
+  aliases:
+  - WorldModelPreTrainer
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_assembly
+- module_id: parameter_averager
+  python_path: common.L4_1_models.world_model.component_set.integration.ensemble.integrator
+  class_name: ParameterAverager
+  module_type: submodule
+  description: ParameterAverager 模块
+  layer: 4
+  aliases:
+  - ParameterAverager
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: flow_blob
+  python_path: common.L4_1_models.world_model.component_set.perception.flow.to.action
+  class_name: FlowBlob
+  module_type: submodule
+  description: FlowBlob 模块
+  layer: 4
+  aliases:
+  - FlowBlob
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: optional_pixel_decoder
+  python_path: common.L4_1_models.world_model.component_set.perception.visual.decoder
+  class_name: OptionalPixelDecoder
+  module_type: submodule
+  description: OptionalPixelDecoder 模块
+  layer: 4
+  aliases:
+  - OptionalPixelDecoder
+  brain_region: occipital
+  auto_registered: true
+  status: pending_assembly
+- module_id: base_perception_component
+  python_path: common.L4_1_models.world_model.core.base_model
+  class_name: BasePerceptionComponent
+  module_type: submodule
+  description: BasePerceptionComponent 模块
+  layer: 4
+  aliases:
+  - BasePerceptionComponent
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: i_perception_component
+  python_path: common.L4_1_models.world_model.core.interface
+  class_name: IPerceptionComponent
+  module_type: submodule
+  description: IPerceptionComponent 模块
+  layer: 4
+  aliases:
+  - IPerceptionComponent
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: cognitive_core_adapter
+  python_path: common.L4_1_models.world_model.models.closed.loop.world.model
+  class_name: CognitiveCoreAdapter
+  module_type: submodule
+  description: CognitiveCoreAdapter 模块
+  layer: 4
+  aliases:
+  - CognitiveCoreAdapter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: capsule_head
+  python_path: common.L4_1_models.world_model.models.repr.world.model
+  class_name: CapsuleHead
+  module_type: submodule
+  description: CapsuleHead 模块
+  layer: 4
+  aliases:
+  - CapsuleHead
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: pe_field_world_model
+  python_path: common.L4_1_models.world_model.pe.field.world.model
+  class_name: PEFieldWorldModel
+  module_type: submodule
+  description: PEFieldWorldModel 模块
+  layer: 4
+  aliases:
+  - PEFieldWorldModel
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: flow_condition_enhancer
+  python_path: common.L4_1_models.diffusion.sana_optimizer.condition_enhancer
+  class_name: FlowConditionEnhancer
+  module_type: submodule
+  description: FlowConditionEnhancer 模块
+  layer: 4
+  aliases:
+  - FlowConditionEnhancer
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: initialization_averager
+  python_path: common.L4_1_models.world_model.component_set.integration.ensemble.integrator
+  class_name: InitializationAverager
+  module_type: submodule
+  description: InitializationAverager 模块
+  layer: 4
+  aliases:
+  - InitializationAverager
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_assembly
+- module_id: world_model_integrator
+  python_path: common.L4_1_models.world_model.component_set.integration.ensemble.integrator
+  class_name: WorldModelIntegrator
+  module_type: submodule
+  description: WorldModelIntegrator 模块
+  layer: 4
+  aliases:
+  - WorldModelIntegrator
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_assembly
+- module_id: flow_to_action_mapper
+  python_path: common.L4_1_models.world_model.component_set.perception.flow.to.action
+  class_name: FlowToActionMapper
+  module_type: submodule
+  description: FlowToActionMapper 模块
+  layer: 4
+  aliases:
+  - FlowToActionMapper
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_assembly
+- module_id: base_physics_component
+  python_path: common.L4_1_models.world_model.core.base_model
+  class_name: BasePhysicsComponent
+  module_type: submodule
+  description: BasePhysicsComponent 模块
+  layer: 4
+  aliases:
+  - BasePhysicsComponent
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: base_cognitive_component
+  python_path: common.L4_1_models.world_model.core.base_model
+  class_name: BaseCognitiveComponent
+  module_type: submodule
+  description: BaseCognitiveComponent 模块
+  layer: 4
+  aliases:
+  - BaseCognitiveComponent
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: base_alignment_component
+  python_path: common.L4_1_models.world_model.core.base_model
+  class_name: BaseAlignmentComponent
+  module_type: submodule
+  description: BaseAlignmentComponent 模块
+  layer: 4
+  aliases:
+  - BaseAlignmentComponent
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: world_model_builder
+  python_path: common.L4_1_models.world_model.core.factory
+  class_name: WorldModelBuilder
+  module_type: submodule
+  description: WorldModelBuilder 模块
+  layer: 4
+  aliases:
+  - WorldModelBuilder
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: ensemble_builder
+  python_path: common.L4_1_models.world_model.core.factory
+  class_name: EnsembleBuilder
+  module_type: submodule
+  description: EnsembleBuilder 模块
+  layer: 4
+  aliases:
+  - EnsembleBuilder
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: i_physics_component
+  python_path: common.L4_1_models.world_model.core.interface
+  class_name: IPhysicsComponent
+  module_type: submodule
+  description: IPhysicsComponent 模块
+  layer: 4
+  aliases:
+  - IPhysicsComponent
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_assembly
+- module_id: i_cognitive_component
+  python_path: common.L4_1_models.world_model.core.interface
+  class_name: ICognitiveComponent
+  module_type: submodule
+  description: ICognitiveComponent 模块
+  layer: 4
+  aliases:
+  - ICognitiveComponent
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_assembly
+- module_id: i_alignment_component
+  python_path: common.L4_1_models.world_model.core.interface
+  class_name: IAlignmentComponent
+  module_type: submodule
+  description: IAlignmentComponent 模块
+  layer: 4
+  aliases:
+  - IAlignmentComponent
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_assembly
+- module_id: representation_world_model_core
+  python_path: common.L4_1_models.world_model.models.repr.world.model
+  class_name: RepresentationWorldModelCore
+  module_type: submodule
+  description: RepresentationWorldModelCore 模块
+  layer: 4
+  aliases:
+  - RepresentationWorldModelCore
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_1_models_world_model_component_set_alignment_feature_aligner
+  python_path: common.L4_1_models.world_model.component_set.alignment.feature.aligner
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: aligner
+  layer: 4
+- module_id: common_L4_1_models_world_model_component_set_alignment_multi_model_aligner
+  python_path: common.L4_1_models.world_model.component_set.alignment.multi.model.aligner
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: aligner
+  layer: 4
+- module_id: common_L4_1_models_world_model_component_set_alignment_state_aligner
+  python_path: common.L4_1_models.world_model.component_set.alignment.state.aligner
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: aligner
+  layer: 4
+- module_id: common_L4_1_models_world_model_component_set_alignment_ensemble
+  python_path: common.L4_1_models.world_model.component_set.alignment_ensemble
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: alignment_ensemble
+  layer: 4
+- module_id: common_L4_1_models_world_model_component_set_cognitive_causal_reasoning
+  python_path: common.L4_1_models.world_model.component_set.cognitive.causal.reasoning
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: reasoning
+  layer: 4
+- module_id: common_L4_1_models_world_model_component_set_cognitive_diffusion
+  python_path: common.L4_1_models.world_model.component_set.cognitive_diffusion
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: cognitive_diffusion
+  layer: 4
+- module_id: world_model_factory_world_model
+  python_path: common.L4_1_models.world_model.core.factory
+  class_name: WorldModelFactoryWorldModel
+  module_type: submodule
+  description: WorldModelFactoryWorldModel 模块
+  layer: 4
+  aliases:
+  - WorldModelFactoryWorldModel
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: video_flow_to_action_mapper
+  python_path: common.L4_1_models.components.perception.flow.to.video_action
+  class_name: VideoFlowToActionMapper
+  module_type: submodule
+  description: VideoFlowToActionMapper 模块
+  layer: 4
+  aliases:
+  - VideoFlowToActionMapper
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: multi_hypothesis_world_model
+  python_path: common.L4_1_models.world_model.multi_hypothesis
+  class_name: MultiHypothesisWorldModel
+  module_type: submodule
+  description: MultiHypothesisWorldModel 模块
+  layer: 4
+  aliases:
+  - MultiHypothesisWorldModel
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: world_model_base
+  python_path: common.L4_1_models.world_model.core.base_model
+  class_name: WorldModelBase
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=world_model_base）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: vision_world_model
+  python_path: common.L4_1_models.world_model.models.specialized
+  class_name: VisionWorldModel
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=vision_world_model）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: closed_loop_world_model
+  python_path: common.L4_1_models.world_model.models.closed.loop.world.model
+  class_name: ClosedLoopWorldModel
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=closed_loop_world_model）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

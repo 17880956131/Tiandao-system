@@ -1,0 +1,17 @@
+_meta:
+  shard: 038
+  key: tiandao.L2_0_tools.path_canon
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.path.canon
+  python_path: common.L2_0_tools.path.canon
+  module_type: submodule
+  description: path canon 模块
+  parent_id: tiandao.L2_0_tools
+  brain_region: association
+  class_name: path_canon
+  layer: 2
+  deprecated: true
+  status: infra_sink

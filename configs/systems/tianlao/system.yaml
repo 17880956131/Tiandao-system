@@ -1,0 +1,46 @@
+# ============================================================
+#  tianlao — 天牢系统配置
+#  描述: 天牢 (Tianlao) — 隔离/记忆/梦境业务系统
+#  基线: TianlaoPrison 违规实体关押、沙箱隔离
+#  组件数: 1
+# ============================================================
+
+system:
+  name: tianlao
+  chinese_name: 天牢
+  version: "1.0.0"
+  description: 隔离/记忆/梦境业务系统
+  layer: L6
+  type: c4_system
+  base_class: BaseBusinessSystem
+  entry_class: TianlaoSystem
+  entry_file: systems/tianlao/__init__.py
+  active: true
+  components: 1
+
+components:
+  prison:
+    name: prison
+    chinese_name: 关押监狱
+    description: TianlaoPrison — 隔离关押统一编排器；违规实体关押、沙箱隔离、记忆管理
+    exports:
+      - TianlaoPrison
+    python_path: systems.tianlao.prison
+    enabled: true
+    config:
+      max_detention_period_days: 30
+      auto_release: true
+
+capabilities:
+  - entity_detention
+  - sandbox_isolation
+  - memory_management
+  - dream_analysis
+
+dependencies:
+  upstream:
+    - tiandao
+    - tiangui
+  downstream: []
+
+init_order: 5

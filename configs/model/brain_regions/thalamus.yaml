@@ -1,0 +1,52 @@
+# 天道系统 - thalamus脑区训练/推理配置
+component:
+  module_id: thalamus
+  python_path: common.L4_1_models.neural.brain_core
+  class_name: Thalamus
+  description: 丘脑（感觉门控与唤醒，多模态输入中继）
+  brain_region: thalamus
+  trainable: true
+  trainable_component: true
+
+params:
+  input_dim: 64
+  num_modalities: 3
+
+wiring:
+  input_sources:
+    - language_features
+    - vision_features
+    - cognitive_state
+  output_targets:
+    - thalamic_relay
+    - arousal_level
+
+dims:
+  input_dim_ref: arch_dims.thalamus.input_dim
+  hidden_dim_ref: arch_dims.thalamus.hidden_dim
+  output_dim_ref: arch_dims.thalamus.output_dim
+
+training:
+  loss_type: sensory_reconstruction
+  learning_rate: 0.001
+  optimizer: adamw
+  loss_weight: 0.15
+
+inference:
+  device: xpu
+  batch_size: 4
+
+# [P570] 神经调制接入（BioLinear 三重调制，注意门控）
+# 接入点：relay[0]（Linear(64→64) → BaseNeuroModulator）
+# enabled=true 时补丁替换 relay[0]，启用三重调制
+# enabled=false 时零回归，relay[0] 保持原 nn.Linear
+neuro_modulator:
+  base_class: BaseNeuroModulator
+  python_path: common.L3_0_base.models_neural.base_neuro_modulator
+  config_ref: configs/model/module_registry/neural_base.yaml#neuro_modulator
+  role: 注意门控基类（突触级权重调制）
+  status: active   # [P570] 已接入 relay[0]
+  enabled: true    # [P570] 真接入；false 时零回归
+  enzyme_dim: 5
+  activation: identity
+  bias_enabled: true

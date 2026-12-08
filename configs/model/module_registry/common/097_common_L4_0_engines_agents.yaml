@@ -1,0 +1,289 @@
+_meta:
+  shard: 097
+  key: common.L4_0_engines.agents
+  page:
+  total: 21
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: screen_region
+  python_path: common.L4_0_engines.agents.auto.agent
+  class_name: ScreenRegion
+  module_type: submodule
+  description: ScreenRegion 模块
+  layer: 4
+  aliases:
+  - ScreenRegion
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: parallel_tool_executor
+  python_path: common.L4_0_engines.agents.runtime.executor
+  class_name: ParallelToolExecutor
+  module_type: submodule
+  description: ParallelToolExecutor 模块
+  layer: 4
+  aliases:
+  - ParallelToolExecutor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: context_compressor
+  python_path: common.L4_0_engines.agents.runtime.manager
+  class_name: ContextCompressor
+  module_type: submodule
+  description: ContextCompressor 模块
+  layer: 4
+  aliases:
+  - ContextCompressor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: i_fusion_strategy
+  python_path: common.L4_0_engines.agents.strategy.core_engine
+  class_name: IFusionStrategy
+  module_type: submodule
+  description: IFusionStrategy 模块
+  layer: 4
+  aliases:
+  - IFusionStrategy
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: tool_call_signature
+  python_path: common.L4_0_engines.agents.thor._types
+  class_name: ToolCallSignature
+  module_type: submodule
+  description: ToolCallSignature 模块
+  layer: 4
+  aliases:
+  - ToolCallSignature
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: op_type_router
+  python_path: common.L4_0_engines.agents.thor.engine
+  class_name: OpTypeRouter
+  module_type: submodule
+  description: OpTypeRouter 模块
+  layer: 4
+  aliases:
+  - OpTypeRouter
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: screen_analysis
+  python_path: common.L4_0_engines.agents.auto.agent
+  class_name: ScreenAnalysis
+  module_type: submodule
+  description: ScreenAnalysis 模块
+  layer: 4
+  aliases:
+  - ScreenAnalysis
+  brain_region: agent
+  auto_registered: true
+  status: pending_owner
+- module_id: decision_engine
+  python_path: common.L4_0_engines.agents.auto.agent
+  class_name: DecisionEngine
+  module_type: submodule
+  description: DecisionEngine 模块
+  layer: 4
+  aliases:
+  - DecisionEngine
+  brain_region: decision
+  auto_registered: true
+  status: active
+- module_id: auto_agent
+  python_path: common.L4_0_engines.agents.auto.agent
+  class_name: AutoAgent
+  module_type: submodule
+  description: AutoAgent 模块
+  layer: 4
+  aliases:
+  - AutoAgent
+  brain_region: agent
+  auto_registered: true
+  status: pending_owner
+- module_id: sub_agent_orchestrator
+  python_path: common.L4_0_engines.agents.runtime.executor
+  class_name: SubAgentOrchestrator
+  module_type: submodule
+  description: SubAgentOrchestrator 模块
+  layer: 4
+  aliases:
+  - SubAgentOrchestrator
+  brain_region: agent
+  auto_registered: true
+  status: infra_sink
+- module_id: iteration_budget
+  python_path: common.L4_0_engines.agents.runtime.executor
+  class_name: IterationBudget
+  module_type: submodule
+  description: IterationBudget 模块
+  layer: 4
+  aliases:
+  - IterationBudget
+  brain_region: agent
+  auto_registered: true
+  status: pending_owner
+- module_id: provider_fallback_chain
+  python_path: common.L4_0_engines.agents.runtime.manager
+  class_name: ProviderFallbackChain
+  module_type: submodule
+  description: ProviderFallbackChain 模块
+  layer: 4
+  aliases:
+  - ProviderFallbackChain
+  brain_region: agent
+  auto_registered: true
+  status: pending_owner
+- module_id: agent_runtime
+  python_path: common.L4_0_engines.agents.runtime.manager
+  class_name: AgentRuntime
+  module_type: submodule
+  description: AgentRuntime 模块
+  layer: 4
+  aliases:
+  - AgentRuntime
+  brain_region: agent
+  auto_registered: true
+  status: pending_owner
+- module_id: i_state_update_strategy
+  python_path: common.L4_0_engines.agents.strategy.core_engine
+  class_name: IStateUpdateStrategy
+  module_type: submodule
+  description: IStateUpdateStrategy 模块
+  layer: 4
+  aliases:
+  - IStateUpdateStrategy
+  brain_region: agent
+  auto_registered: true
+  status: pending_owner
+- module_id: i_feature_adapter
+  python_path: common.L4_0_engines.agents.strategy.core_engine
+  class_name: IFeatureAdapter
+  module_type: submodule
+  description: IFeatureAdapter 模块
+  layer: 4
+  aliases:
+  - IFeatureAdapter
+  brain_region: agent
+  auto_registered: true
+  status: infra_sink
+- module_id: doom_loop_detector
+  python_path: common.L4_0_engines.agents.thor.engine
+  class_name: DoomLoopDetector
+  module_type: submodule
+  description: DoomLoopDetector 模块
+  layer: 4
+  aliases:
+  - DoomLoopDetector
+  brain_region: agent
+  auto_registered: true
+  status: pending_owner
+- module_id: approval_engine
+  python_path: common.L4_0_engines.agents.thor.engine
+  class_name: ApprovalEngine
+  module_type: submodule
+  description: ApprovalEngine 模块
+  layer: 4
+  aliases:
+  - ApprovalEngine
+  brain_region: agent
+  auto_registered: true
+  status: pending_owner
+- module_id: tiered_compactor
+  python_path: common.L4_0_engines.agents.thor.engine
+  class_name: TieredCompactor
+  module_type: submodule
+  description: TieredCompactor 模块
+  layer: 4
+  aliases:
+  - TieredCompactor
+  brain_region: agent
+  auto_registered: true
+  status: pending_assembly
+- module_id: dual_uploader
+  python_path: common.L4_0_engines.agents.thor.engine
+  class_name: DualUploader
+  module_type: submodule
+  description: DualUploader 模块
+  layer: 4
+  aliases:
+  - DualUploader
+  brain_region: agent
+  auto_registered: true
+  status: infra_sink
+- module_id: event_broadcaster_base
+  python_path: common.L4_0_engines.agents.thor.engine
+  class_name: EventBroadcasterBase
+  module_type: submodule
+  description: EventBroadcasterBase 模块
+  layer: 4
+  aliases:
+  - EventBroadcasterBase
+  brain_region: agent
+  auto_registered: true
+  status: pending_assembly
+- module_id: agent_thor
+  python_path: common.L4_0_engines.agents.thor.engine
+  class_name: AgentThor
+  module_type: submodule
+  description: AgentThor 模块
+  layer: 4
+  aliases:
+  - AgentThor
+  brain_region: agent
+  auto_registered: true
+  status: pending_owner
+- module_id: engine
+  python_path: common.L4_0_engines.agents.strategy.init_engine
+  class_name: PhaseReport
+  module_type: submodule
+  description: PhaseReport 模块
+  layer: 4
+  aliases:
+  - PhaseReport
+  brain_region: unknown
+  auto_registered: true
+  status: pending_owner
+- module_id: ollama_reasoner
+  python_path: common.L4_0_engines.agents.reasoners.ollama_reasoner
+  class_name: OllamaReasoner
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=ollama_reasoner）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: stub_reasoner
+  python_path: common.L4_0_engines.agents.reasoners.stub_reasoner
+  class_name: StubReasoner
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=stub_reasoner）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: local_model_reasoner
+  python_path: common.L4_0_engines.agents.reasoners.local.model.reasoner
+  class_name: LocalModelReasoner
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=local_model_reasoner）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: real_file_tools_integrator
+  python_path: common.L4_0_engines.agents.tools.real_tools
+  class_name: RealFileToolsIntegrator
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=real_file_tools_integrator）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: __rate_limiter
+  python_path: common.L4_0_engines.agents.tools.web_tools
+  class_name: _RateLimiter
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=__rate_limiter）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

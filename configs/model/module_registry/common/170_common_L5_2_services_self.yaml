@@ -1,0 +1,29 @@
+_meta:
+  shard: '170'
+  key: common.L5_2_services.self
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: self_evolving_orchestrator_checkpoint_mixin
+  python_path: common.L5_2_services.self.evolving.orchestrator.checkpoint
+  class_name: SelfEvolvingOrchestratorCheckpointMixin
+  module_type: submodule
+  description: SelfEvolvingOrchestratorCheckpointMixin 模块
+  layer: 5
+  aliases:
+  - SelfEvolvingOrchestratorCheckpointMixin
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: self_integrity_guard
+  python_path: common.L5_2_services.self.integrity.guard
+  class_name: SelfIntegrityGuard
+  module_type: submodule
+  description: SelfIntegrityGuard 模块
+  layer: 5
+  aliases:
+  - SelfIntegrityGuard
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

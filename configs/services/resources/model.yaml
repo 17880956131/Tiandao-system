@@ -1,0 +1,16 @@
+cognitive_matrix:
+  entity_dim: 64
+  relation_dim: 32
+  state_dim: 128
+  time_steps: 10
+imagination:
+  concept_dim: 128
+  image_size:
+  - 64
+  - 64
+learning:
+  a_minus: 0.12
+  a_plus: 0.1
+  stdp_lr: 0.001
+  tau_post: 20.0
+  tau_pre: 20.0

@@ -1,0 +1,126 @@
+description: engines层的agents功能域
+domain: agents
+module_count: 10
+modules:
+  core_opencli_integration:
+    dependencies:
+    - tiandao.L5_0_core.claw_tool_system
+    description: opencli_integration模块
+    enabled: true
+    exports: []
+    layer: core
+    module_id: common.L5_2_services.opencli.integration
+    order: 999
+    pipeline: default
+    python_path: common.L5_2_services.opencli.integration
+  core_opencli_runtime:
+    dependencies: []
+    description: ExitCode+ErrorSeverity+TypedError 等19个类
+    enabled: true
+    exports: []
+    input_from: core_opencli_integration:output
+    layer: core
+    module_id: common.L5_2_services.opencli.runtime.runtime
+    order: 999
+    pipeline: default
+    python_path: common.L5_2_services.opencli.runtime.runtime
+  cross_wing_tunnel:
+    dependencies: []
+    description: 跨翼隧道 - 对标MemPalace Cross-Wing Tunnel,自动发现不同Wing相同Room+双向隧道+跨翼检索+重用性分析+32同义词组
+    enabled: true
+    exports:
+    - CrossWingTunnel
+    - Tunnel
+    - CrossWingSearchResult
+    - WingReusabilityReport
+    input_from: cognition_visualizer:output
+    layer: core
+    module_id: common.L2_0_tools.communication.networking.cross.wing.tunnel
+    order: 8
+    pipeline: models
+    python_path: common.L2_0_tools.communication.networking.cross.wing.tunnel
+  global_compute_network:
+    dependencies: []
+    description: 全球分布式算力网络 - ProofOfContribution(贡献证明:计算量积分+验证激励+信誉排名+惩罚扣减)+GossipPeerDiscovery(Gossip协议节点发现:PING/PONG/GOSSIP+心跳存活+离线超时+异构适配)+WasmTaskPackager(WebAssembly任务封装:跨平台轻量模块+4种任务类型+格式验证)+GlobalComputeOrchestrator(四层总控:任务拆解→发现→分发→回收→验证→激励)
+    enabled: true
+    exports:
+    - ProofOfContribution
+    - GossipPeerDiscovery
+    - WasmTaskPackager
+    - GlobalComputeOrchestrator
+    - PeerStatus
+    - PeerInfo
+    - SubTask
+    - create_global_compute_network
+    input_from: four_level_permissions:output
+    layer: core
+    module_id: common.L4_0_engines.infra.distributed.global_compute
+    order: 25
+    pipeline: perception
+    python_path: common.L4_0_engines.infra.distributed.global_compute
+  tiandao.L5_0_core.agent_integration:
+    dependencies: []
+    description: tiandao.L5_0_core.agent_integration模块
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.adaptive_compute_pipeline:output
+    layer: core
+    module_id: common.L4_0_engines.agents.integration
+    order: 17
+    pipeline: security
+    python_path: common.L4_0_engines.agents.integration
+  tiandao.L5_0_core.agent_runtime:
+    dependencies: []
+    description: BudgetStatus+IterationBudget+CompressionResult 等9个类
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.agent_integration:output
+    layer: core
+    module_id: common.L4_0_engines.agents.runtime.manager
+    order: 18
+    pipeline: security
+    python_path: common.L4_0_engines.agents.runtime.manager
+  tiandao.L5_0_core.api_kb_integration:
+    dependencies: []
+    description: tiandao.L5_0_core.api_kb_integration模块
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.annotation_engine:output
+    layer: core
+    module_id: common.L5_2_services.api.kb.integration
+    order: 24
+    pipeline: security
+    python_path: common.L5_2_services.api.kb.integration
+  tiandao.L5_0_core.api_registry:
+    dependencies: []
+    description: APIEntry+AuthType+APIMarkdownParser 等7个类
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.api_kb_integration:output
+    layer: core
+    module_id: tiandao.runtime.engines_api.api_registry
+    order: 25
+    pipeline: security
+    python_path: common.L5_2_services.api.integration.api_registry
+  tiandao.L5_0_core.auto_agent:
+    dependencies: []
+    description: ScreenRegion+ScreenAnalysis+DecisionEngine 等4个类
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.audio_perception_loop:output
+    layer: core
+    module_id: common.L4_0_engines.agents.auto.agent
+    order: 2
+    pipeline: security
+    python_path: common.L4_0_engines.agents.auto.agent
+  tiandao.L5_0_core.agent_thor:
+    dependencies: []
+    description: OpType+Operation+OpTypeRouter 等13个类
+    enabled: true
+    exports: []
+    input_from: tiandao.L5_0_core.agent_runtime:output
+    layer: core
+    module_id: common.L4_0_engines.agents.thor.engine
+    order: 19
+    pipeline: security
+    python_path: common.L4_0_engines.agents.thor.engine

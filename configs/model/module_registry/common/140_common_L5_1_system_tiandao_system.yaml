@@ -1,0 +1,18 @@
+_meta:
+  shard: '140'
+  key: common.L5_1_system.tiandao_system
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: tiandao_system
+  python_path: common.L5_1_system.tiandao_system
+  class_name: TiandaoSystem
+  module_type: submodule
+  description: TiandaoSystem 模块
+  layer: 5
+  aliases:
+  - TiandaoSystem
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly

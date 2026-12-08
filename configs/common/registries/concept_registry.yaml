@@ -1,0 +1,562 @@
+# -*- coding: utf-8 -*-
+# ===========================================================================
+# 天道系统 — 概念注册表 (Concept Registry)
+# ===========================================================================
+# 用途：
+#   1. 概念发现：按概念名查找其规范实现文件
+#   2. 变体管理：跟踪同一概念的多个变体/代际
+#   3. 弃用追踪：记录废弃概念及其替代品
+#   4. 重复防御：创建新类前先查此表，避免重复
+#
+# 与 alias_registry.yaml 的区别：
+#   - alias_registry.yaml: 系统身份/命名一致性（"主系统叫什么"）
+#   - concept_registry.yaml: 类级概念目录（"注意力机制在哪个文件"）
+#
+# 使用：
+#   python scripts/concept_lookup.py "attention"           # 查找概念
+#   python scripts/concept_lookup.py --check-new <文件>    # 检查是否已存在
+#   python scripts/detect_duplicate_classes.py --ci        # CI检测（自动加载此表）
+#   python scripts/config_coherence.py                    # 跨配置文件一致性验证
+#
+# 联动配置文件（通过 cross_refs 字段关联）：
+#   - alias_registry.yaml     → concept_duplicates 段（概念族+变体+合并状态）
+#   - concept_variants.yaml    → variant_families 段（变体接线细节）
+#   - concept_equivalence.yaml → equivalences 段（类名别名映射）
+#   - module_registry.yaml     → modules 段（1674模块ID注册）
+#   - lifecycle/deprecation.yaml → deprecations 段（废弃声明+替代路径）
+#   - wiring/wiring_index.yaml → files 段（333胶水文件索引）
+#
+# 规则：
+#   - 每个概念只有一个 canonical（权威实现）
+#   - variants 是同一个概念的不同版本/代际
+#   - deprecated 概念必须填写 replaced_by
+#   - 新增概念前必须先查此表
+#   - canonical 类名如果与其他配置文件不一致，以本表为准
+#   - 修改 canonical 后需运行 config_coherence.py 验证联动一致性
+# ===========================================================================
+
+# ── 概念索引 ──────────────────────────────────────────
+# 结构：
+#   <concept_key>:
+#     name: 概念中文名
+#     canonical:
+#       file: 规范实现的Python路径（相对于 src/）
+#       class: 类名
+#       layer: 金字塔层级（L1/L2/L3/L4/L5）
+#     variants:                       # 可选：变体列表
+#       - name: 变体名
+#         file: 文件路径
+#         class: 类名
+#         status: active|deprecated|experimental|compat
+#         replaced_by: 被哪个变体取代（仅 deprecated 时填写）
+#     aliases:                        # 可选：别名列表
+#       - 类名别名
+#     description: 概念说明
+
+concepts:
+
+  # ═══════════════════════════════════════════════════════
+  # L4 — 注意力机制
+  # ═══════════════════════════════════════════════════════
+  four_head_attention:
+    name: "四头注意力"
+    canonical:
+      file: common/L4_1_models/transformer/variants/modular_attention.py
+      class: ModularAttention
+      layer: L4
+    aliases: [FourHeadAttention, EnhancedFourHeadAttention, SlidingWindowFourHeadAttention]
+    description: "多头注意力机制的进化链：v1基础→v2增强→v3统一ModularAttention。变体接线见 concept_variants.yaml:four_head_attention"
+
+  # ═══════════════════════════════════════════════════════
+  # L4 — 反思引擎
+  # ═══════════════════════════════════════════════════════
+  reflection_engine:
+    name: "反思引擎"
+    canonical:
+      file: common/L4_1_models/transformer/final/optimized/attention.py
+      class: ImprovedReflectionEngine
+      layer: L4
+    aliases: [ImprovedReflectionEngine, TransformerReflectionEngine]
+    description: "反思/元认知引擎。L3=因果图根因分析，L4=闭环执行痕迹反思，两者为层架构关系非替代。变体接线见 concept_variants.yaml:reflection_engine_loop"
+
+  # ═══════════════════════════════════════════════════════
+  # L4 — Agent编排（Claw-Code）
+  # ═══════════════════════════════════════════════════════
+  agent_orchestration:
+    name: "Agent循环编排"
+    canonical:
+      file: common/L4_0_engines/research/claw/tool/system.py
+      class: AgentOrchestrator
+      layer: L4
+    description: "Claw-Code Agent循环编排器：接收任务→意图路由→权限检查→工具执行→响应。L5_2原有副本已删除，统一到此L4实现。"
+
+  # ═══════════════════════════════════════════════════════
+  # L3/L4 — 闭环编排器
+  # ═══════════════════════════════════════════════════════
+  training_closed_loop:
+    name: "训练闭环编排器"
+    canonical:
+      file: common/L3_0_base/closed/loop/orchestrator.py
+      class: ClosedLoopOrchestrator
+      layer: L3
+    description: "传统ML训练闭环：训练→推理→反馈权重同步。与L4 CognitiveClosedLoopOrchestrator概念不同。"
+
+  cognitive_closed_loop:
+    name: "认知意识闭环编排器"
+    canonical:
+      file: common/L4_0_engines/cognitive/orchestrators/closed/loop/orchestrator.py
+      class: ClosedLoopOrchestrator
+      layer: L4
+    description: "认知意识五相闭环：consciousness→reasoning→training→learning→heartbeat。与L3训练闭环概念不同。"
+
+  # ═══════════════════════════════════════════════════════
+  # L2 — 训练编排配置
+  # ═══════════════════════════════════════════════════════
+  orchestrator_config:
+    name: "编排器配置"
+    canonical:
+      file: common/L5_2_services/orchestrators/unified/training/_types.py
+      class: OrchestratorConfig
+      layer: L5
+    aliases: []
+    description: "统一训练编排器配置数据类。L2原有简化版已合并到L5超集。"
+
+  # ═══════════════════════════════════════════════════════
+  # L1 — 编排器报告类型
+  # ═══════════════════════════════════════════════════════
+  orchestrator_report:
+    name: "编排器阶段报告"
+    canonical:
+      file: common/L1_0_definitions/types/orchestrator_types.py
+      class: OrchestratorReport
+      layer: L1
+    description: "编排器阶段报告纯数据类（L1类型定义层）。L5原有副本已删除，统一到此L1定义。"
+
+  # ═══════════════════════════════════════════════════════
+  # L4 — 实时自适应编配
+  # ═══════════════════════════════════════════════════════
+  realtime_adaptive_pipeline:
+    name: "实时自适应管道"
+    canonical:
+      file: common/L5_2_services/adaptive/compute/pipeline/adaptive.py
+      class: RealTimeAdaptiveOrchestrator
+      layer: L5
+    description: "实时视频编配：帧循环+延迟监控+自适应缩放。L4原有副本已删除。"
+
+  # ═══════════════════════════════════════════════════════
+  # L4 — 工作空间管理
+  # ═══════════════════════════════════════════════════════
+  workspace_manager:
+    name: "工作空间管理器"
+    canonical:
+      file: common/L4_0_engines/infra/storage/unified/storage/manager.py
+      class: WorkspaceManager
+      layer: L4
+    description: "工作空间目录管理：安全chdir+断点续传+增量同步。v1.0原在desktop/virtual_screen已迁移至统一存储。"
+
+  # ═══════════════════════════════════════════════════════
+  # 天群 — 进化引擎（与L4变体不同概念）
+  # ═══════════════════════════════════════════════════════
+  evolution_engine_tianqun:
+    name: "天群进化引擎"
+    canonical:
+      file: systems/tianqun/evolution.py
+      class: EvolutionEngine
+      layer: "天群"
+    description: "天群子系统种群级遗传演化引擎。与L4 GEP管线进化引擎概念不同。"
+
+  evolution_engine_l4:
+    name: "GEP进化管线引擎"
+    canonical:
+      file: common/L4_0_engines/evolution/variants/pipeline.py
+      class: EvolutionEngine
+      layer: L4
+    description: "信号驱动单步GEP管线演化引擎。与天群种群级进化引擎概念不同。"
+
+  # ═══════════════════════════════════════════════════════
+  # 天书 — 知识推理（与L4认知推理不同概念）
+  # ═══════════════════════════════════════════════════════
+  reasoning_engine_tianshu:
+    name: "天书知识推理"
+    canonical:
+      file: systems/tianshu/reasoning.py
+      class: ReasoningEngine
+      layer: "天书"
+    description: "天书子系统：知识图谱推理（图查询+合规）。与L4认知五模式推理概念不同。"
+
+  reasoning_engine_cognitive:
+    name: "认知推理引擎"
+    canonical:
+      file: common/L4_0_engines/cognitive/reasoning/__init__.py
+      class: ReasoningEngine
+      layer: L4
+    description: "L4认知推理：演绎+归纳+溯因+类比+因果五模式。与天书知识推理概念不同。"
+
+  # ═══════════════════════════════════════════════════════
+  # L4 — 虚拟屏幕
+  # ═══════════════════════════════════════════════════════
+  virtual_screen:
+    name: "虚拟屏幕"
+    canonical:
+      file: common/L4_0_engines/vision/visual/virtual_screen/interface.py
+      class: VirtualScreenInterface
+      layer: L4
+    description: "虚拟屏幕接口：get_screen_state+execute_action。原desktop/virtual_screen已迁移。"
+
+  # ═══════════════════════════════════════════════════════
+  # L3 — 深度思考
+  # ═══════════════════════════════════════════════════════
+  deep_thinking:
+    name: "深度思考引擎"
+    canonical:
+      file: common/L3_0_base/models_cognitive/thinking/engine.py
+      class: DeepThinkingEngine
+      layer: L3
+    description: "深度思考：L3=MCTS+CoT+假设验证，L4=LLM增强版"
+
+  # ═══════════════════════════════════════════════════════
+  # L3 — 因果发现
+  # ═══════════════════════════════════════════════════════
+  causal_discovery:
+    name: "因果发现引擎"
+    canonical:
+      file: common/L3_0_base/models_cognitive/causal_discovery.py
+      class: CausalDiscoveryEngine
+      layer: L3
+    description: "从数据中自动发现因果关系，支持多种因果发现算法。"
+
+  # ═══════════════════════════════════════════════════════
+  # L3 — 联网学习
+  # ═══════════════════════════════════════════════════════
+  web_learning:
+    name: "联网学习引擎"
+    canonical:
+      file: common/L3_0_base/models_cognitive/web_learning/engine.py
+      class: WebLearningEngine
+      layer: L3
+    description: "联网预训练引擎：TRIGGER→FETCH→EXTRACT→INJECT→ALIGN五阶段流水线。"
+
+  # ═══════════════════════════════════════════════════════
+  # L5 — 系统级主系统
+  # ═══════════════════════════════════════════════════════
+  tiandao_system:
+    name: "天道系统主类"
+    canonical:
+      file: common/L5_1_system/tiandao_system.py
+      class: TiandaoSystem
+      layer: L5
+    aliases: ["天道系统", "Tiandao", "tiandao", "主系统", "core_system"]
+    description: "项目唯一主系统/唯一顶层启动器。单例模式，配置驱动初始化。"
+
+  # ═══════════════════════════════════════════════════════
+  # 全脑 — 全脑认知意识模型
+  # ═══════════════════════════════════════════════════════
+  whole_brain_model:
+    name: "全脑认知意识模型"
+    canonical:
+      file: whole_brain/interfaces/brain_soul.py
+      class: BrainSoul
+      layer: "全脑"
+    aliases: ["WB-CCM", "全脑模型", "BrainSoul", "魂", "whole_brain"]
+    description: "全脑认知意识模型（WB-CCM）。入口 BrainSoul.think()。"
+
+  # ═══════════════════════════════════════════════════════
+  # L4 — 全脑训练引擎
+  # ═══════════════════════════════════════════════════════
+  whole_brain_training:
+    name: "全脑训练引擎"
+    canonical:
+      file: common/L4_0_engines/training/whole_brain/training_engine.py
+      class: WholeBrainTrainingEngine
+      layer: L4
+    description: "全脑统一训练引擎：五阶段课程学习调度。L2 TrainingEngine是简化版。"
+
+  # ═══════════════════════════════════════════════════════
+  # L2 — 模块自动发现
+  # ═══════════════════════════════════════════════════════
+  module_auto_discovery:
+    name: "模块自动发现"
+    canonical:
+      file: common/L2_0_tools/module_auto_discovery.py
+      class: AutoRegistrationEngine
+      layer: L2
+    description: "启动时自动扫描src/下含_tiandao_meta属性的文件，自动生成配置并注册模块。"
+
+  # ═══════════════════════════════════════════════════════
+  # L4 — 自进化编排器
+  # ═══════════════════════════════════════════════════════
+  self_evolving_orchestrator:
+    name: "自进化编排器"
+    canonical:
+      file: common/L5_2_services/orchestrators/self/evolving/orchestrator/__init__.py
+      class: SelfEvolvingOrchestrator
+      layer: L5
+    description: "自进化编排器统一入口：Bootstrap+Trainer+Response三个Mixin组合。"
+
+  # ═══════════════════════════════════════════════════════
+  # L4 — 世界模型（来自 alias_registry concept_duplicates）
+  # ═══════════════════════════════════════════════════════
+  world_model:
+    name: "世界模型"
+    canonical:
+      file: common/L4_1_models/cognitive/jepa/world_model/hierarchical/world/model.py
+      class: HierarchicalJEPAWorldModel
+      layer: L4
+    aliases: [HierarchicalJEPAWorldModel, UnifiedWorldModelEnhanced, SimplifiedWorldModel, FastWorldModel]
+    description: "世界模型——双重目录实现，48个类。alias_registry标记为acknowledged_dual_track（双轨并存）。"
+
+  # ═══════════════════════════════════════════════════════
+  # L4 — 验证机制（来自 alias_registry concept_duplicates）
+  # ═══════════════════════════════════════════════════════
+  verification:
+    name: "验证机制"
+    canonical:
+      file: common/L4_1_models/cognitive/triple/line/verification.py
+      class: TripleLineVerification
+      layer: L4
+    aliases: [TripleLineVerification, BidirectionalVerificationLoop, PipelineValidator]
+    description: "验证机制——56个验证类。alias_registry标记为partially_merged_dual_line。"
+
+  # ═══════════════════════════════════════════════════════
+  # L4 — 多模态融合（来自 alias_registry concept_duplicates）
+  # ═══════════════════════════════════════════════════════
+  fusion:
+    name: "多模态融合"
+    canonical:
+      file: common/L4_1_models/multimodal/__init__.py
+      class: MultimodalFusionMultimodalL4
+      layer: L4
+    aliases: [MultimodalFusionMultimodalL4, MindMapEnhancedFusion, ScaleBalancedFusion]
+    description: "多模态融合——42个融合类。alias_registry标记为consolidated_to_primary。"
+
+  # ═══════════════════════════════════════════════════════
+  # L4 — 编码器（来自 alias_registry concept_duplicates）
+  # ═══════════════════════════════════════════════════════
+  encoder:
+    name: "编码器/解码器"
+    canonical:
+      file: common/L4_1_models/sensory/vision_encoder.py
+      class: VisionEncoderL425
+      layer: L4
+    aliases: [VisionEncoderL425, LanguageEncoderLanguage]
+    description: "编码器——63个encoder类。三处VisionEncoder重名，alias_registry标记为acknowledged_per_domain（各域独立）。变体接线见 concept_variants.yaml:vision_encoder"
+
+  # ═══════════════════════════════════════════════════════
+  # L4 — 认知意识矩阵（来自 alias_registry concept_duplicates）
+  # ═══════════════════════════════════════════════════════
+  consciousness_matrix:
+    name: "认知意识矩阵"
+    canonical:
+      file: common/L4_1_models/matrix/core.py
+      class: CognitiveMatrixCore
+      layer: L4
+    aliases: [CognitiveMatrixCore, CognitiveConsciousnessMatrix, EmergentConsciousnessMatrix, MockCognitiveMatrix, CognitiveMatrixUnified, MultimodalCognitiveMatrix, HilbertConsciousnessSpace, ConsciousnessContinuityOrchestrator]
+    description: "认知意识矩阵——31个类。所有变体已收敛到CognitiveMatrixCore权威入口。废弃别名保留向后兼容。变体接线见 concept_variants.yaml:cognitive_matrix_core"
+
+  # ═══════════════════════════════════════════════════════
+  # L5 — 创意/头脑风暴（来自 alias_registry concept_duplicates）
+  # ═══════════════════════════════════════════════════════
+  brainstorm:
+    name: "创意/头脑风暴"
+    canonical:
+      file: common/L4_0_engines/cognitive/imagination/pipeline.py
+      class: BrainstormPipeline
+      layer: L4
+    aliases: [BrainstormPipeline, BrainstormEngine, CognitiveBrainstorm]
+    description: "创意/头脑风暴——实际是brainstorm+brainfluid两个概念。alias_registry标记为consolidated_to_primary。canonical已沉积到L4_0_engines。"
+
+  # ═══════════════════════════════════════════════════════
+  # 统一注意力（来自 alias_registry concept_duplicates）
+  # ═══════════════════════════════════════════════════════
+  unified_attention:
+    name: "统一注意力机制"
+    canonical:
+      file: common/L4_1_models/attention/base.py
+      class: UnifiedAttention
+      layer: L4
+    aliases: [UnifiedAttention, ModularAttention]
+    description: "注意力机制——最严重的碎片化，约65个类。本概念为统一入口，four_head_attention为细粒度子概念。alias_registry标记为consolidated_to_primary。canonical已迁移到 attention/base.py。"
+
+  # ═══════════════════════════════════════════════════════
+  # P40 — 语义脉冲意识注入
+  # ═══════════════════════════════════════════════════════
+  semantic_spike_encoding:
+    name: "语义脉冲编码"
+    canonical:
+      file: common/L4_1_models/snn/encoding/semantic_spike_encoder.py
+      class: SemanticSpikeEncoder
+      layer: L4
+    description: "语言语义→LIF脉冲序列编码器。填补感官脉冲编码器(视觉/听觉/触觉)之外的语言通道，使教师输出能经过SNN脉冲→脑液→矩阵→Hilbert的完整意识管道。"
+
+  consciousness_change_metrics:
+    name: "意识状态变化度量"
+    canonical:
+      file: whole_brain/consciousness/metrics.py
+      class: ConsciousnessMetrics
+      layer: whole_brain
+    status: deprecated
+    note: "原 ConsciousnessChangeMetrics 类不存在。降级使用 whole_brain/consciousness/metrics.py 的 ConsciousnessMetrics 作为近似实现。"
+    description: "量化教师教学前后意识状态变化：ΔΦ(整合信息)+Δcoherence(相干度)+Δawakening(觉醒度)+Δentanglement(纠缠度)。综合教学效果评分。"
+
+  teacher_consciousness_injector:
+    name: "教师意识注入器"
+    canonical:
+      file: common/L2_0_tools/training/teaching/consciousness_injector.py
+      class: TeacherConsciousnessInjector
+      layer: L2
+    description: "教师语义信号→完整意识管道的编排器：语义→脉冲→脑液→矩阵→Hilbert→意识变化→反馈。支持批量教学会话和后台持续注入。"
+
+  teacher_round_table_bridge:
+    name: "教师圆桌桥接器"
+    canonical:
+      file: common/L2_0_tools/training/teaching/round_table_bridge.py
+      class: TeacherRoundTableBridge
+      layer: L2
+    description: "Ollama教师模型→圆桌协议动态席位→共识驱动教学的桥接器。自动发现模型、注册席位、收集共识、注入意识管道。"
+
+  # ═══════════════════════════════════════════════════════
+  # 2026-08-14 审计登记：L1 数据契约 vs L4 业务超集（同一概念分层变体）
+  # 详见 docs/design/代码库独立审计登记与规则更新专项方案.md §4.6
+  # canonical=L4 业务超集（真实现），variant=L1 纯数据契约（compat 保留）
+  # ═══════════════════════════════════════════════════════
+  decision_contract:
+    name: "决策结构"
+    canonical:
+      file: common/L4_0_engines/cognitive/decision.py
+      class: Decision
+      layer: L4
+    variants:
+      - name: decision_loop_types_l1
+        file: common/L1_0_definitions/types/decision/loop_types.py
+        class: Decision
+        status: compat
+    description: "决策结构——L4 业务超集（含方法）vs L1 纯数据契约，分层变体非重复。"
+
+  world_model_state_contract:
+    name: "世界模型状态结构"
+    canonical:
+      file: common/L3_0_base/base/world/model.py
+      class: WorldModelState
+      layer: L3
+    variants:
+      - name: world_model_state_l1
+        file: common/L1_0_definitions/types/world/model/types.py
+        class: WorldModelState
+        status: compat
+      - name: world_state_l1
+        file: common/L1_0_definitions/types/world/model/types.py
+        class: WorldState
+        status: compat
+      - name: world_state_l4
+        file: common/L4_1_models/transformer/cognitive/world/transformer.py
+        class: WorldState
+        status: compat
+    description: "世界模型状态/世界状态——L3 基类超集 vs L1 数据契约 vs L4 本地态，分层变体非重复。"
+
+  audit_report_contract:
+    name: "审计报告结构"
+    canonical:
+      file: common/L2_0_tools/engines_toolkit/simplifier.py
+      class: AuditReport
+      layer: L2
+    variants:
+      - name: audit_report_licensing
+        file: common/L2_0_tools/licensing/third_party_audit.py
+        class: AuditReport
+        status: compat
+    description: "审计报告——工具层两处独立模块各自的内嵌报告结构，功能域不同（简化器 vs 许可证审计），非重复。"
+
+  tool_capability_contract:
+    name: "工具能力结构"
+    canonical:
+      file: common/L4_0_engines/infra/stc/tool/_types.py
+      class: ToolCapability
+      layer: L4
+    variants:
+      - name: tool_capability_l2
+        file: common/L2_0_tools/tools_core/tool_types.py
+        class: ToolCapability
+        status: compat
+    description: "工具能力——L4 STC 工具类型超集（含方法）vs L2 枚举契约，分层变体非重复。"
+
+  version_record_contract:
+    name: "版本记录结构"
+    canonical:
+      file: common/L4_0_engines/evolution/self_improve/self/_types.py
+      class: VersionRecord
+      layer: L4
+    variants:
+      - name: version_record_registry
+        file: common/L4_1_models/base/registry/model_version_registry.py
+        class: VersionRecord
+        status: compat
+    description: "版本记录——自进化类型 vs 模型版本注册表本地类型，两个功能域各自内嵌，非重复。"
+
+  compute_task_contract:
+    name: "计算任务结构"
+    canonical:
+      file: common/L4_0_engines/infra/distributed/compute/protocol.py
+      class: ComputeTask
+      layer: L4
+    variants:
+      - name: compute_task_dynamic
+        file: common/L4_0_engines/hardware/compute/dynamic/compute/engine_core.py
+        class: ComputeTask
+        status: compat
+    description: "计算任务——分布式协议类型（含方法）vs 动态计算引擎本地类型，两个功能域，非重复。"
+
+# ═══════════════════════════════════════════════════════
+# 跨配置文件联动索引 (cross_refs)
+# ═══════════════════════════════════════════════════════
+# 每个概念与其他配置文件的关联关系。
+# 用于 config_coherence.py 进行跨文件一致性验证。
+# 格式：
+#   <concept_key>:
+#     alias_registry: concept_duplicates 中的对应键名
+#     concept_variants: variant_families 中的对应键名
+#     concept_equivalence: equivalences 中的对应键名
+#     deprecation: deprecation.yaml 中涉及的 symbol 列表
+
+cross_refs:
+  four_head_attention:
+    alias_registry: attention          # concept_duplicates.attention
+    concept_variants: four_head_attention
+    concept_equivalence: attention_base
+    deprecation: [FourHeadAttention, EnhancedFourHeadAttention]
+
+  unified_attention:
+    alias_registry: attention          # concept_duplicates.attention (同一族)
+
+  world_model:
+    alias_registry: world_model
+    concept_equivalence: world_model
+    deprecation: [BaseWorldModel]
+
+  verification:
+    alias_registry: verification
+
+  fusion:
+    alias_registry: fusion
+
+  encoder:
+    alias_registry: encoder
+    concept_variants: vision_encoder
+    concept_equivalence: vision_encoder
+
+  consciousness_matrix:
+    alias_registry: consciousness_matrix
+    concept_variants: cognitive_matrix_core
+    concept_equivalence: cognitive_matrix
+
+  brainstorm:
+    alias_registry: brainstorm
+
+  reflection_engine:
+    concept_variants: reflection_engine_loop
+    concept_equivalence: reflection_engine
+
+  deep_thinking:
+    # concept_equivalence: deep_thinking  # 待添加：concept_equivalence.yaml 中暂无对应族
+
+  whole_brain_training:
+    # concept_equivalence: whole_brain_training  # 待添加：concept_equivalence.yaml 中暂无对应族

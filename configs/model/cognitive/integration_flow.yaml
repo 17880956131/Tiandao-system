@@ -1,0 +1,25 @@
+# 模型集成流程配置
+# 天道系统 v8.4.0
+
+version: "1.0"
+description: "模型集成流程配置"
+
+flows:
+  default:
+    enabled: true
+    steps: []
+
+integrations:
+  cognitive_matrix:
+    enabled: true
+  hilbert_bridge:
+    enabled: true
+  triple_verification:
+    enabled: true
+  consciousness_gate:      # 意识准入门控 (三线验证→门控→矩阵提交)
+    enabled: true           # cognitive_matrix_assembly.yaml §attention_gating
+
+pipelines:
+  cognitive_pipeline:
+    enabled: true
+    steps_per_cycle: 10

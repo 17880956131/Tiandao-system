@@ -1,0 +1,89 @@
+_meta:
+  shard: '128'
+  key: common.L4_1_models.reasoning
+  page:
+  total: 7
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: causal_graph
+  python_path: common.L4_1_models.reasoning.causal_inference
+  class_name: CausalGraph
+  module_type: submodule
+  description: CausalGraph 模块
+  layer: 4
+  aliases:
+  - CausalGraph
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: clarification_engine
+  python_path: common.L4_1_models.reasoning.clarification_strategy
+  class_name: ClarificationEngine
+  module_type: submodule
+  description: ClarificationEngine 模块
+  layer: 4
+  aliases:
+  - ClarificationEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: causal_discovery
+  python_path: common.L4_1_models.reasoning.causal_inference
+  class_name: CausalDiscovery
+  module_type: submodule
+  description: CausalDiscovery 模块
+  layer: 4
+  aliases:
+  - CausalDiscovery
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: counterfactual_reasoner
+  python_path: common.L4_1_models.reasoning.causal_inference
+  class_name: CounterfactualReasoner
+  module_type: submodule
+  description: CounterfactualReasoner 模块
+  layer: 4
+  aliases:
+  - CounterfactualReasoner
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: causal_inference
+  python_path: common.L4_1_models.reasoning.causal_inference
+  class_name: CausalInference
+  module_type: submodule
+  description: CausalInference 模块
+  layer: 4
+  aliases:
+  - CausalInference
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_1_models_reasoning_introspection
+  python_path: common.L4_1_models.reasoning.introspection
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: introspection
+  layer: 4
+- module_id: hypothesis_reasoner
+  python_path: common.L4_1_models.reasoning.hypothesis_reasoner
+  class_name: HypothesisReasoner
+  module_type: submodule
+  description: HypothesisReasoner 模块
+  layer: 4
+  aliases:
+  - HypothesisReasoner
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: clarification_question
+  python_path: common.L4_1_models.reasoning.clarification_strategy
+  class_name: ClarificationQuestion
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=clarification_question）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

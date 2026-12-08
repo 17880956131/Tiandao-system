@@ -1,0 +1,18 @@
+# 记忆检索回填配置（Phase 10-补丁2 P0-4）
+# 参考 MemGPT / Generative Agents：决策时召回相关经验影响选择。
+# 检索维度 = 目标+动作+结果结构化匹配（ReflectionLoop.notes），
+#   语义向量检索待语言中枢就绪后接 HybridRetriever（不提前重造中文分词）。
+# bandit-lite：亲和度 = 1.0 − Σ(失败权重×时间衰减)，无训练引擎（L16）。
+version: '1.0'
+description: 反思经验的跨决策长效使用 — 候选选择按历史失败软降权（带时间衰减）
+memory_recall:
+  enabled: true
+  max_notes: 200               # 单个动作最多计入的失败条目（防刷屏）
+  time_decay_hours: 24.0       # 失败权重半衰参考：exp(-Δt/24h)，越近降权越狠
+  top_k: 10                    # recall 单动作最多计入条数
+  # 经验源：ReflectionLoop.notes（P0-3 反思闭环，复用不重造）
+  source: reflection_loop
+  # [P0-6 渐进披露] evidence 段：审计路径启用（决策路径始终不附加，零回归）
+  evidence:
+    enabled: true              # include_evidence=True 时附加 evidence（L8：关闭→回退原行为）
+    error_summary_max_len: 200 # error 摘要上限（钻取原文经 note_id）

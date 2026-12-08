@@ -1,0 +1,95 @@
+﻿# 全模态实时训练数据源配置（Phase 10-补丁3 P0-1 + Phase 10-自主数据 P0-2）
+# 审计实锤：后台训练只用静态语料，感知/记忆数据未进训练权重。
+# 本配置驱动统一实时训练数据源：语料 + 感知(SensorDataBridge) + 反思经验(ReflectionLoop)
+# + 字形-词表配对(GlyphTokenPairCollector，自主学习沉淀的真实转译文本，Phase 10-自主数据 P0-2)。
+# L10：每批次带 _source/_simulated 明确标注，真实优先，模拟不静默混合。
+version: '1.0'
+description: 训练侧统一实时数据源 — 全模态感知/记忆/自主采集数据经清洗后并入训练批次
+realtime_training_data:
+  enabled: true
+  # [补丁33] 语料多源（逗号分隔）：原对话模板 + firefly 64 万句真实中文 + ownthink 百科 + 必应采集
+  # [P48-R13A] 本地数据扩充：firefly 全量 771 万句（corpus_zh_firefly_full.txt）+ alpaca 中文指令 33 万句（corpus_zh_alpaca_full.txt）
+  #   来源 downloads/firefly.jsonl(1.1GB) + downloads/alpaca_zh.jsonl(74MB)，全程本地零流量（L10/L12）。
+  # [P48R3-数据治理 2026-08-26 纠偏] wiki 中文通用语料 corpus_zh_wiki_clean.txt（178 万段）本地虽
+  #   做了 CJK 清洗，但仍是"文言/繁体/百科目录"（如"升翰林院侍講學士"），与桌宠现代口语对话严重错配；
+  #   统一训练真实步记录里 5000 步样本出现的"酹/藥/尋體縣"等生僻字即其贡献——域混杂是复读乱码根因之一。
+  #   故从 corpus_path 移除（不再逐行无权重混入），保留现代指令对话为主线；如需百科可单独降权/分源。
+  # [P79-语音语料] 本地语音转写沉淀：corpus_voice.txt（whisper 人声转写，真实环境语音入训，L10 来源标注）
+  # [数据预处理接线 2026-08-26] corpus_zh_net.txt：联网清洗后语料持久化落盘（服务部署期由
+  #   UnifiedDataPipeline.corpus_sink 写入；重启后经此重新加载入训）。当前 L12 无网络 →
+  #   文件不生成，_load_corpus 加载缺失静默跳过（L8），零回归。
+  # [P118-优化 2026-08-29] 移除 corpus_zh_net.txt（联网生成，无网络环境不生成，缺失警告易误导）。
+  #   如需联网语料，由 UnifiedDataPipeline.corpus_sink 写入后再添加回此列表。
+  # [P573续 2026-10-13 数据集接入] 5 源经 import_files 批量导入（补丁
+  # realtime_training_data_import_patch.py，jsonl/parquet 白名单字段提取+清洗+
+  # 去重落盘）：vlfeedback 5000/livebench 92/legalbench 653/apple 5/benchmarks
+  # 1464 = 7214 行评测域语料温和混入（每源 max_total 5000 防淹没主对话域）。
+  # 文件名即 L10 来源标注。trunk_pipeline.yaml data.sources 段确认零消费
+  # （P394 后 trunk 管道不读数据段），已标 pending_wiring。
+  # [P573续 2026-10-13 本能闭环] corpus_globs 目录扫描优先（落盘即入训，零配置）：
+  # 模型自产语料经 add_corpus_lines 清洗后按日分卷落盘 corpus_selfgen_<日期>.txt，
+  # 重启后经此自动重新加载。exclude 延续 P48R3 wiki 文言语域排除决策。
+  # corpus_path 保留为回退（corpus_globs 未配置或展开为空时使用）。
+  corpus_globs:
+  - data/datasets/text/corpus_*.txt
+  corpus_exclude:
+  - '*_wiki*'
+  corpus_path: data/datasets/text/corpus_zh.txt,data/datasets/text/corpus_zh_firefly.txt,data/datasets/text/corpus_zh_ownthink.txt,data/datasets/text/corpus_zh_web.txt,data/datasets/text/corpus_zh_firefly_full.txt,data/datasets/text/corpus_zh_alpaca_full.txt,data/datasets/text/corpus_voice.txt,data/datasets/text/corpus_docs.txt,data/datasets/text/corpus_zh_ext_vlfeedback.txt,data/datasets/text/corpus_zh_ext_livebench.txt,data/datasets/text/corpus_zh_ext_legalbench.txt,data/datasets/text/corpus_zh_ext_apple.txt,data/datasets/text/corpus_zh_ext_benchmarks.txt
+  max_text_len: 200                      # 文本清洗限长（字符）
+  # [内存瘦身] 外部语料实时注入上限（FIFO 淘汰最旧，防内存膨胀）。
+  # 200000→50000：736MB 语料全量入 list ≈1.6GB，截断后基线受控。
+  max_corpus_lines: 50000
+  glyph_min_pairs: 5                     # [P48-R6] glyph 源数据质量护栏：条目不足/唯一文本不足该数 → L8 跳过（防退化源饿死健康语料）
+  # [P48-R15] 多语句批次训练：语料每次取 batch_size 条并行训练（batch=1=原单条行为）。
+  # 标准 LM 做法：多条打包 + PAD 屏蔽（BPE tokenize 已固定 pad 到 seq_len，CE ignore_index=0 忽略 pad）。
+  # [P48-R15 实证] batch=8 机制 5/5 全通但 500 步新生训练生成退化（avg_len 1.88<单条 6.85，
+  # 且 500 步 1.88 < 100 步 3.0=坍缩迹象）→ 生产默认保持 1（零回归）；batch 机制保留供
+  # 后续调参实验（更短批次 batch=2-4 / 配 entropy_reg 防坍缩 / 更多步数）。
+  batch_size: 1                          # 建议 1-8（实证 8 当前配置下退化，默认 1）
+  prefer: auto                           # auto=真实优先 / corpus / perception / reflection / glyph
+  # [P48-R10] 感知帧附加：语料批次同时携带感知帧（文本+感知双输入，感知对齐绑定）。
+  # 物理帧优先（真实硬件在岗）；无帧时 mock 帧兜底并标注 _simulated（L10 纪律）。
+  # 使 run_unified_step 生产训练中感知编码器真实收到梯度（R10 发现"感知空转"修复）。
+  attach_perception: true
+  # [P84] 反思经验附加：语料批次同时携带失败教训文本（辅助监督）。
+  # 修复反思源架空——auto 恒走语料后 reflection 分支被跳过，改为附加进批次。
+  attach_reflection: true
+  # [P85] 自生成语料混入比例（默认 0.05 低比例；主任务恒走真实语料，
+  # 自生成样本仅按比例替换语料行并 L10 标注 _source="self_generated"）
+  # [TFT-01] 正式训练期：0.05→0.10 适度提升（P87 条件化配对能力主线，
+  # P80-R3 纪律保持：低比例附加不替代主任务）
+  self_generated_ratio: 0.10
+  # [TFT-01] 感知条件化配对：纯语料样本携带感知摘要文本作 context（P87 感知
+  # 条件化方向——感知摘要作条件、语料作目标）。读 PerceptionHud 最近转译摘要
+  # 快照（零额外调用）；HUD 无缓存/不可用 → None（L8 样本保持纯语料零回归）。
+  attach_percept_ctx: true
+  # [§48] 可选镜像写入共享环形缓冲（默认关闭，零回归）。RTD 读路径仍是独立语义源；
+  # 开启后批次按派生 provenance 镜像进主池，标签不丢失可信度边界，下游按来源过滤。
+  # 双平面收敛裁决：本轮不改 RTD 读侧为共享缓冲；此开关仅作可选桥接，语义源仍由本配置声明。
+  buffer_sink:
+    enabled: false
+  # ── 视频多模态源（用户 2026-08-25 全模态信息还原：视频=最佳全脑训练数据）──
+  # 视频含同步图像/音频/视频/文字，解复用为真实物理感知批次（vision/audio/touch/text），
+  # 流入训练引擎 → 全脑视觉/听觉/生成区真实收到梯度（修复"只训了语言模型"）。
+  # 感知批次消费链：perception_batch() 无真实硬件帧时优先注入视频真实帧（替换 mock 兜底），
+  # then next_batch()/corpus_batch_multi(attach_perception) 带入训练。
+  video:
+    enabled: false                      # [P890-b 替代路径] 2026-10-26 挂起：data/movies 缺失 + data/datasets/video 未接线（L6 禁假，不接死源不造帧）；本轮只验证世代产出无需视频；接线前视频通道不得训练
+    # 视频路径：单个文件或目录（目录自动扫描 *.mp4/*.avi/*.mov/*.mkv/*.webm）
+    path: data/movies
+    window_sec: 1.0                     # 时间窗（秒）；窗=帧/音频/文本对齐粒度
+    sample_rate: 16000                  # 音频解码采样率
+    use_audio: true                     # 是否解音频轨道
+    use_asr: true                       # 是否本地语音转写（真实文本/音视频同步）
+    asr_mode: window                    # window=每窗转写 / full=整片一次性
+    loop: true                          # 视频耗尽后循环（连续训练不断流）
+    # 视频批次优先级：true=感知源优先返回视频真实批（主批次文本=ASR 转写，真实文本）；
+    # false=仅作为感知帧附加进语料批次（主文本恒走语料，视觉/听觉仍学到视频）
+    use_as_main: true
+  sources:                               # 各源开关（L8：关闭即跳过该源）
+    corpus: true
+    perception: true
+    reflection: true
+    glyph: true                          # 字形-词表配对源（自主数据获取闭环数据沉淀）
+    pet: true                            # 桌宠隔线蒸馏源（外部 teacher→桌宠采集→本地 student 回流）
+    video: false                         # [P890-b 替代路径] 2026-10-26 挂起：与 video.enabled=false 同步，视频源跳过（L6 禁假）

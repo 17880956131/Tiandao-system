@@ -1,0 +1,4009 @@
+# 天道系统组件快速参考索引（黄页）
+# ============================================
+# 目的：新增组件前，先查这里！
+# 作用：一眼看到每个功能域有哪些核心组件
+# 规则：写新代码前，必须先查这个文件，有就接入，没有再新建
+# ============================================
+
+_meta:
+  version: "1.0"
+  created: "2026-09-16"
+  description: "按功能域分类的核心组件快速索引，新增组件前必查"
+
+# ============================================
+# 数据管线（Data Pipeline）— P451 新增域
+# ============================================
+data_pipeline:
+  corpus:
+    - id: doc_to_jsonl_converter
+      file: "src/common/L2_0_tools/corpus/doc_to_jsonl_converter.py"
+      class: "DocToJsonlConverter"
+      status: deprecated
+      description: >-
+        文档→训练语料统一转换器（docs/*.md → 与 self_generated_corpus.jsonl
+        兼容的 jsonl + 训练直喂 txt）。配置驱动（load_yaml_config
+        "doc_corpus_pipeline"），增量/原子写/sha256+md5[:12] 去重。
+      created: "2026-10-02"
+  media:
+    - id: media_corpus_pipeline
+      file: "src/common/L4_0_engines/desktop/services/media/pipeline.py"
+      class: "MediaCorpusPipeline"
+      status: active
+      description: >-
+        离线媒体语料管线（采集→分段转写→清洗去重→jsonl/manifest/txt 三件套）。
+        配置驱动（load_yaml_config "media_corpus_pipeline"），enabled=false 默认不接线、
+        buffer_docking=false 不接训练缓冲、scheduling=manual；子件 SegmentASR / MediaCollector。
+      created: "2026-11-20"
+
+# ============================================
+# 世界模型（World Model）
+# ============================================
+world_model:
+  core:
+    - id: world_model_gateway
+      file: "src/common/L4_0_engines/cognitive/world_model_gateway.py"
+      class: "WorldModelGateway"
+      status: deprecated
+      description: "世界模型统一网关（最高优先级入口）"
+    
+    - id: world_model_runtime
+      file: "src/common/L4_0_engines/cognitive/world_model_runtime.py"
+      class: "WorldModelRuntimeBridge"
+      status: deprecated
+      description: "运行时桥（接入系统主循环）"
+  
+  backends:  # 预测后端（按优先级降级）
+    - id: world_model_kan
+      file: "src/common/L4_0_engines/cognitive/world_model_kan.py"
+      class: "WorldModelKAN"
+      status: deprecated
+      deprecated_reason: "无 src 业务引用（孤立），P561 审计标记 dead"
+      deprecated_at: "2026-10-08"
+      description: "KAN可解释预测后端（已废弃）"
+    
+    - id: world_model_kalman
+      file: "src/common/L4_0_engines/cognitive/world_model_kalman.py"
+      class: "WorldModelKalmanFilter"
+      status: deprecated
+      description: "卡尔曼预测-校正后端"
+    
+    - id: jepa_world_model
+      file: "src/common/L4_1_models/cognitive/jepa/world_model/"
+      class: "JEPAWorldModel"
+      status: deprecated
+      description: "JEPA联合嵌入预测架构"
+    
+    - id: pixel_world_model
+      file: "src/common/L4_0_engines/training/whole_brain/pixel_world_model.py"
+      class: "PixelWorldModelComponent"
+      status: active  # P325新增
+      description: "像素级世界模型（图像空间预测/想象）"
+  
+  training:
+    - id: world_model_train
+      file: "src/common/L4_0_engines/cognitive/world_model_train.py"
+      status: deprecated
+      description: "世界模型训练"
+
+    - id: multi_hypothesis_world_model
+      file: "src/common/L4_1_models/world_model/multi_hypothesis.py"
+      class: "MultiHypothesisWorldModel"
+      status: active
+      description: "[P512二期] 多假设世界模型（消费wifi_csi假设latent，随机预测未来假设集+待验证排序）"
+
+# ============================================
+# 视觉（Vision）
+# ============================================
+vision:
+  encoder:
+    - id: vision_encoder
+      file: "src/common/L4_1_models/sensory/vision_encoder.py"
+      class: "VisionEncoderL425"
+      status: active
+      description: "视觉编码器（配置驱动，带解码器）；[P886] 感知特征写回 batch + 媒体帧摄入回退链（media_source 配置，默认关）"
+
+    - id: wifi_csi
+      file: "src/common/L4_1_models/sensory/wifi_csi.py"
+      class: "WiFiCsiComponent"
+      status: active
+      description: "[P512] WiFi CSI 电磁感知编码器（VAE 式多假设 latent，显式不确定性）"
+
+    - id: multi_camera_view
+      file: "src/common/L4_0_engines/vision/sources/multi_camera_view.py"
+      class: "MultiCameraView"
+      status: deprecated
+      description: "[P502-v10i] 多摄像头分屏渲染器（订阅 merged → 每路识别/理解 → 模型第一视角分屏画布）"
+  
+  perception:
+    - id: always_on_perception_engine
+      file: "src/common/L3_0_base/perception/always_on_perception_engine.py"
+      class: "AlwaysOnPerceptionEngine"
+      status: deprecated
+      description: "持续感知引擎"
+    
+    - id: perception_cognitive_bridge
+      file: "src/common/L3_0_base/perception/perception_cognitive_bridge.py"
+      class: "PerceptionCognitiveBridge"
+      status: deprecated
+      description: "感知-认知桥接器"
+
+    - id: multi_camera_fusion
+      file: "src/common/L4_0_engines/hardware/sensors/preprocessing/multi_camera_fusion.py"
+      class: "MultiCameraFusion"
+      status: deprecated
+      description: "[P502] 多摄像头统筹聚合器（订阅各路 → 窗口对齐最新帧 → 推送 merged 统一帧包）"
+
+  pipelines:
+    - id: neuro_visual_pipeline
+      file: "src/common/L4_0_engines/pipelines/neuroflow/visual_pipeline.py"
+      class: "NeuroVisualPipeline"
+      status: deprecated
+
+  shared:  # [P428 2026-09-30] 视觉共享层（感知/想象共用）[P1057] 声明桩→experimental
+    - id: shared_vision_backbone
+      file: "src/common/L4_1_models/vision/shared/backbone.py"
+      class: "SharedVisionBackbone"
+      status: experimental
+      description: "共享视觉 Transformer 骨干（设计意图：VLA 与想象同实例注入；当前声明桩、跨实例假共享，P1055/P1056）"
+
+  fusion:
+    - id: multimodal_fusion_layer
+      file: "src/common/L4_0_engines/perception/multimodal_engine.py"
+      class: "MultimodalFusionLayer"
+      status: deprecated
+      description: "多模态融合层（统一多模态表示）"
+
+  detection:  # [P579] 检测流式化：YOLO 检测结果接入时序建模/意识空间
+    - id: detection_semantic_encoder
+      file: "src/common/L3_0_base/vision_core/continuous/detection/detection_semantic.py"
+      class: "DetectionSemanticEncoder"
+      status: active
+      description: "[P579] 无状态逐帧检测语义特征化器（numpy only/零 torch，固定 88 维；时序记忆由下游时序模型提供）"
+
+    - id: streaming_detection_chain
+      file: "src/common/L4_0_engines/vision/streaming/streaming_detection_chain.py"
+      class: "StreamingDetectionChain"
+      status: active
+      description: "[P579] 流式检测链：YOLOVisionChain+检测语义编码+CVU 时序对齐（第三方权重当数据，L8 降级，实时适配器消费）"
+
+# ============================================
+# 听觉（Audio/Audio）
+# ============================================
+audio:
+  engine:
+    - id: unified_audio_engine
+      file: "src/common/L4_0_engines/audio/unified_audio_engine.py"
+      status: deprecated
+      description: "统一音频引擎"
+  
+  streaming:
+    - id: audio_streaming_mixin
+      file: "src/common/L4_0_engines/audio/audio_streaming_mixin.py"
+      status: deprecated
+      description: "流式音频交互"
+
+# ============================================
+# 语言（Language）
+# ============================================
+language:
+  four_head:
+    - id: four_head_model
+      file: "src/common/L4_0_engines/language/four_head_model.py"
+      class: "FourHeadLanguageModel"
+      status: deprecated
+      description: "四头语言模型（Q+K+V+I）"
+  
+  self_assembling:
+    - id: self_assembling_model
+      file: "src/common/L4_0_engines/modeling/self/assembling/model.py"
+      class: "SelfAssemblingModel"
+      status: deprecated
+      description: "自组装标准语言模型（兼容第三方权重）"
+
+  pinyin:  # [P439 2026-10-01] 拼音/缩写/声调工具域
+    - id: pinyin_encoder
+      file: "src/common/L4_0_engines/language/pinyin.py"
+      status: deprecated
+      deprecated_reason: "无 src 业务引用（孤立），P561 审计标记 dead"
+      deprecated_at: "2026-10-08"
+      description: "拼音编码（已废弃，孤立无消费方）"
+
+# ============================================
+# 标准语言推理后端（Standard Language Inference）— P608 活性链接入
+# ============================================
+standard_language_inference:
+  - id: llama_cpp_engine
+    file: "src/common/L4_0_engines/llama_cpp_engine.py"
+    class: "LlamaCppEngine"
+    status: active
+    provides: ["standard_language_inference"]
+    description: >-
+      GGUF 主路径（内部引擎）。主进程侧 client，不实例化 Llama()；推理走 worker 子进程
+      （scripts/llama_inference_worker.py → common.L4_0_engines.inference.llama_worker）。
+      配置单点真源 configs/model/standard_inference.yaml；黑盒权重不训练。
+    created: "2026-10-12"
+  - id: standard_inference_config
+    file: "configs/model/standard_inference.yaml"
+    status: active
+    description: "标准语言推理配置（backend/model_path/quant/device/worker）；ollama 为兜底"
+    created: "2026-10-12"
+
+# ============================================
+# 液态突触（Liquid）
+# ============================================
+liquid:
+  oov:  # [P439 O1 2026-10-01] 推理期 OOV 生成（P435 §4.2 方向③落地）
+    - id: liquid_oov_generator
+      file: "src/common/L4_1_models/liquid/oov_generator.py"
+      class: "LiquidOovGenerator"
+      status: deprecated
+      description: "推理期 OOV/生僻词词向量生成（热词直查+液态语境调制双路兜底；配置 model_liquid_oov）"
+
+# ============================================
+# 认知（Cognitive）
+# ============================================
+cognitive:
+  matrix:
+    - id: cognitive_consciousness_matrix
+      file: "src/common/L3_0_base/models_cognitive/cognitive/execution_loop.py"
+      class: "CognitiveConsciousnessMatrix"
+      status: deprecated
+      description: "认知意识矩阵"
+  
+  self_supervised:
+    - id: self_supervised_component
+      file: "src/common/L4_0_engines/training/whole_brain/self_supervised_component.py"
+      class: "WholeBrainSelfSupervisedComponent"
+      status: active  # P325新增
+      description: "全脑自监督学习组件（掩码重建+跨模态对齐+概念聚类）"
+
+  unified_latent:  # [P911 2026-10-29] 多模态统一表征投影（C1-C5 裁决）
+    - id: unified_latent_projector
+      file: "src/common/L4_1_models/integrations/unified_latent_projector.py"
+      class: "UnifiedLatentProjector"
+      status: active
+      description: >-
+        各模态特征(visual_features[B,128]/audio_features[B,128]/spk_seq[B,T,32])
+        →投影→unified_latent[B,256]→写回 batch；复合 loss=对比InfoNCE+重建MSE+矩阵耦合
+        (write→read 闭环)，权重全配置化(P363)。stage4 fusion 挂点。P0-2 合规组件。
+        与 ULS(unified_multimodal_encoder 256D 对比)/whole_brain_ae(128D 重建) 并存过渡。
+
+  reasoning:
+    - id: hypothesis_reasoner
+      file: "src/common/L4_1_models/reasoning/hypothesis_reasoner.py"
+      class: "HypothesisReasoner"
+      status: active
+      description: "[P512二期] 因果推理脑区假设消费（多假设→因果验证优先级+验证动作）"
+  
+  painting:  # [P428 2026-09-30] 想象绘画域
+    - id: imagination_drawing_trainer
+      file: "src/common/L4_1_models/cognitive/painting/imagination_trainer.py"
+      class: "ImaginationDrawingTrainer"
+      status: active
+      description: "想象强化闭环训练器（时间门控双阶段，P0-P3 结合 Hi-DiT）"
+    - id: differentiable_brush_renderer
+      file: "src/common/L4_1_models/cognitive/painting/diff_brush.py"
+      class: "DifferentiableBrushRenderer"
+      status: active
+      description: "可微画笔渲染器（训练侧可微路径，P4）"
+    - id: pet_avatar_brush
+      file: "src/common/L4_1_models/cognitive/painting/pet_avatar_brush.py"
+      class: "PetAvatarBrushOptimizer"
+      status: active
+      description: "桌宠形象笔触优化（P453 流程一）：可微画笔逼近桌宠形象图，形象自演化"
+    - id: pet_avatar_gen
+      file: "src/common/L5_2_services/api/servers/pet_avatar_gen.py"
+      class: "HDGen"
+      status: deprecated
+      description: "桌宠形象高清生成工具（P453 流程三）：生成解码器重建 pet_idle → 真实清晰形象帧"
+
+  self_latent:  # [P460] 全脑自我 latent 组装
+    - id: self_latent_assembler
+      file: "src/common/L4_0_engines/cognitive/self_latent.py"
+      class: "SelfLatentAssembler"
+      status: deprecated
+      description: "全脑自我 latent 组装器（身份⊕认知⊕表情⊕状态→128维，HDGen 解码输入）"
+
+  self_shape:  # [C分期1 2026-10-05] 全脑自建3D形体生成（世界模型驱动形象）
+    - id: self_shape_generator
+      file: "src/common/L4_0_engines/cognitive/self_shape.py"
+      class: "SelfShapeGenerator"
+      status: deprecated
+      description: "全脑自建3D形体生成器：128维self latent→参数化关节球形体3D高斯参数（身份→形状基线/认知→姿势/表情→12blendshape驱动面部高斯形变/状态→颜色opacity），纯推理占位，未训练"
+    - id: self_shape_renderer
+      file: "src/common/L4_0_engines/cognitive/self_shape_renderer.py"
+      class: "SelfShapeRenderer"
+      status: deprecated
+      description: "引擎侧CPU高斯溅射渲染器：22个3D高斯→多视角RGB图像（针孔透视+EWA协方差+alpha合成），无GPU软溅射，纯推理占位，P102诚实标注"
+    - id: self_shape_mlp
+      file: "src/common/L4_0_engines/cognitive/self_shape_mlp.py"
+      class: "SelfShapeMLP"
+      status: active
+      description: "可训练 self latent(128维)→3D高斯(22部件×14参数) MLP（Tier2数据驱动映射，统一训练组件；当前合成教师self_shape蒸馏，待真实3D数据）"
+
+  multi_stage:  # [NDMN 2026-10-02] 神经衍射多阶段建模
+    - id: multistage_diffraction
+      file: "src/common/L4_1_models/cognitive/multistage_diffraction.py"
+      class: "MultistageDiffractionComponent"
+      status: experimental
+      description: "神经衍射多阶段建模（experimental）：快照编码→跨阶段衍射融合→演化预测"
+
+  attention:  # [2026-10-02] 空间注意力梯度
+    - id: spatial_gradient_attention
+      file: "src/common/L4_0_engines/cognitive/attention/spatial_gradient_attention.py"
+      class: "SpatialGradientAttention"
+      status: deprecated
+      description: "空间注意力梯度（信息源远近高低→注意力强弱自适应，可学习距离衰减×高层显著）"
+
+  kv_cache:  # [KV策略 2026-10-07] KV 缓存全机制统一登记（权威单一入口见 configs/model/kv_cache_strategy.yaml）
+    - id: kv_cache_strategy
+      file: "configs/model/kv_cache_strategy.yaml"
+      class: "（纯配置，无类）"
+      status: deprecated
+      description: "KV 缓存统一策略权威入口：全机制状态/调用方/消费方/参数登记（kv_cache_base/sparse_window/sparse_dynamic/kv_quant/radix_prefix/kv_merge/kv_merge_learn/paged_kv/mla_shared/continuous_batch）；读取入口 common.L2_0_tools.kv_cache.load_kv_cache_strategy"
+    - id: kv_merge_learn
+      file: "src/common/L4_0_engines/inference/kv_merge_learn.py"
+      class: "LearnableKVMergeComponent"
+      status: active
+      description: "学习式 KV 合并：为重复合并建模压缩表示（门控加权+下采样重建，替代硬均值 merge_sequence_kv——后者实测重复合并→信息坍缩→生成复读，已 deprecated）；train_step 自监督重建 + merge_kv_learned 推理合并，TrainableComponent 接入统一训练"
+    - id: kv_merge_adaptive
+      file: "src/common/L4_0_engines/inference/kv_merge_adaptive.py"
+      class: "KVMergeAdaptiveController"
+      status: deprecated
+      description: "KV 合并自适应控制器（规则E去硬编码）：触发阈值由 KV 内存预算推导、合并比例由序列冗余度推导，替代固定阈值；estimate_redundancy/kv_total_bytes 供 maybe_learned_merge 机制协调"
+
+  parallel_brain_region:  # [P457/P458/P459 2026-10-02] 脑区级并行与配置对齐
+    - id: brain_region_registry
+      file: "configs/model/brain_regions/registry.yaml"
+      class: "（纯配置，无类）"
+      status: deprecated
+      deprecated_reason: "无 src 业务引用（孤立），P561 审计标记 dead；脑区注册表权威路径已迁至 configs/model/brain_regions/registry.yaml 经 routes.yaml 直接消费，黄页登记冗余"
+      deprecated_at: "2026-10-08"
+      description: "权威脑区注册表（P459 唯一真源）：统一 A/B 两套脑区配置的合法名（已废弃黄页登记，路由直接消费）"
+    - id: brain_region_parallel_pool
+      file: "src/whole_brain/assembler/_data_models.py"
+      class: "RegionActivation"
+      status: deprecated
+      description: "脑区级并发池（P458）：RegionActivation.ensure_pool/release_pool/submit——脑区激活按配置建线程池、休眠释放；region_parallelism 配置驱动（world_model_system+sensory_input）"
+    - id: brain_region_autoscale
+      file: "src/whole_brain/assembler/_mode_manager.py"
+      class: "ModeManagerMixin"
+      status: deprecated
+      deprecated_reason: "无 src 业务引用（孤立），P561 审计标记 dead"
+      deprecated_at: "2026-10-08"
+      description: "负载驱动自动扩缩（P458）：已废弃，孤立无消费方"
+
+  mcp:  # [P830 2026-10-20] MCPHub internal 工具扩展
+    - id: mobile_governance:mcp_tool
+      file: "src/common/L4_0_engines/cognitive/mcp_hub_governance_mixin.py"
+      class: "MCPHubGovernanceMixin"
+      status: active
+      description: >-
+        MCPHub internal 工具：P826 治理能力（self_check/scan_suspicious 等 11 个 API）
+        经 MCPHub.invoke() 标准协议暴露给本地模型；后端 adb/mock 全配置驱动（P363），
+        离线经 mock 后端可用。
+    - id: mcp_hub:discovery_mixin
+      file: "src/common/L4_0_engines/cognitive/mcp_hub_discovery_mixin.py"
+      class: "MCPHubDiscoveryMixin"
+      status: active
+      description: >-
+        [P838] MCPHub 自动发现层：自动探测本机回环 + RFC1918 家庭局域网 TCP MCP
+        服务（换行分隔 JSON-RPC 帧，非 RFC1918 地址写死禁扫公网）、项目
+        src/systems 网关模块 stdio 接入、venv mcp 包候选报告；信任闸门（默认
+        未信任，trust/trusted_keys 放行）+ rescan 活性维护；[P839] 死 key 复活
+        重探（保留 discovered_at/trusted）；新 action
+        discover/rescan/trust/untrust/list_discovered 经 mcp_admin 暴露。
+    - id: mcp_hub:rescan_mixin
+      file: "src/common/L4_0_engines/cognitive/mcp_hub_rescan_mixin.py"
+      class: "MCPHubRescanMixin"
+      status: active
+      description: >-
+        [P839] MCPHub 周期自动 rescan daemon 线程（惯例对齐 master_server）：
+        rescan_interval_seconds>0 时周期执行 rescan()→discover()（解绑失联+死 key
+        复活/新服务发现），interval<=0 不启动；stop Event 停止句柄。
+
+# ============================================
+# 训练引擎（Training Engine）
+# ============================================
+training:
+  engine:
+    - id: whole_brain_training_engine
+      file: "src/common/L4_0_engines/training/whole_brain/training_engine.py"
+      class: "WholeBrainTrainingEngine"
+      status: deprecated
+      # [P425] 处理引擎概念别名：训练推理循环一体（P145 统一计算图）= "处理"
+      # 训练、推理、回流都是"处理"的相位（train_infer_loop.yaml：inference→reflow→training→model→inference）
+      # 别名让不同叫法（处理引擎/训练推理循环/认知循环）统一指向同一注册条目
+      aliases:
+        - processing_engine
+        - brain_processing
+        - tiandao_processing
+        - train_infer_loop_engine
+        - cognitive_loop_engine
+      provides:
+        - processing
+        - train_infer_loop
+        - inference
+      description: "全脑训练引擎（统一训练入口）；处理引擎别名注册：训练+推理+回流=处理（train_infer_loop 闭环）"
+    - id: unified_cross_entropy
+      file: "src/common/L4_0_engines/training/multimodal_joint_loss.py"
+      class: "MultimodalJointLoss"
+      status: deprecated
+      description: "交叉熵统一标准实现（多模态对齐，P504 登记）；由 WholeBrainTrainingEngine/training_step_mixin 聚合。新组件做对齐/分类损失前先复用本入口，禁止各自新实现"
+    - id: language_cross_entropy
+      file: "src/common/L3_0_base/mixins/trainer/strategy_basic_loss.py"
+      class: "BasicLossStrategyMixin"
+      status: deprecated
+      description: "语言 MLM 交叉熵统一标准实现（P504 登记，原 P0 空值桩已改真实）；由 WholeBrainTrainingEngine 聚合。语言建模损失复用本策略，禁止各自新实现"
+    - id: trajectory_manager
+      file: "src/common/L4_0_engines/training/whole_brain/trajectory_manager.py"
+      class: "TrajectoryManager"
+      status: deprecated
+      description: "轨迹管理统一器（固化EWC+突出loss权重按阶段调节）"
+    - id: online_sparsity
+      file: "src/common/L4_0_engines/plugins/weight/online_sparsity.py"
+      class: "OnlineSparsity"
+      status: deprecated
+      description: "训练循环内在线稀疏化（持久掩码，合并自SparsificationMixin）"
+
+    - id: dream_weight_refiner
+      file: "src/common/L4_0_engines/plugins/weight/dream_refiner.py"
+      class: "DreamWeightRefiner"
+      status: deprecated
+      description: "做梦模式权重精炼桥接（在线重建+离线压缩）"
+
+
+    - id: unified_training_loop_global_step_hook
+      file: "src/common/L3_0_base/unified/training/loop.py"
+      class: "UnifiedTrainingLoop"
+      status: active  # P591
+      description: >-
+        [P591] UnifiedTrainingLoop 通用 global_step 注入钩子（事件钩子，非独立模块）：
+        wire_model 时一次性扫描模型树，收集所有实现 set_global_step(step:int) 的子模块；
+        step() 在 forward 前把当前 global_step 注入这些模块。普通模型无此接口 → 空列表，
+        每步零开销、零行为变化。消费方：RecurrentTransformerWrapper 的 BPTT warmup ramp
+        （P589 组件 API，配置 configs/model/transformer/recurrent_bptt_warmup.yaml，
+        默认 enabled=false 保零破坏）。新写 recurrent/递归包装器若需按步数调反传深度，
+        实现 set_global_step 即被本钩子自动注入，无需改引擎。
+      created: "2026-10-10"
+
+
+  strategies:
+    - id: health_report_mixin
+      file: "src/common/L3_0_base/mixins/trainer/health_report_mixin.py"
+      class: "HealthReportMixin"
+      status: deprecated
+      description: "运行时健康总览报告"
+    - id: system_health_monitor
+      file: "src/common/L5_2_services/health/monitor.py"
+      class: "SystemHealthMonitor"
+      status: deprecated
+      description: "系统级健康监测与自动诊断（[P437B-优化点4]：资源水位/接口统计/组件错误采样 + health_rules.yaml 规则触发处置）"
+    - id: data_quality_gate
+      file: "src/common/L3_0_base/base/monitor/data_quality_gate.py"
+      class: "DataQualityGate"
+      status: deprecated
+      description: "感知数据质量管理门禁（[P437B-优化点6]：置信度+3σ异常+缺失插值，挂 WholeBrainDataBuffer.add 公共环节）"
+    - id: adaptive_interval_mixin
+      file: "src/common/L3_0_base/mixins/trainer/adaptive_interval_mixin.py"
+      class: "AdaptiveIntervalMixin"
+      status: deprecated
+      description: "双速间隔调度（硬件负载自适应）"
+    - id: merged_optimizer_mixin
+      file: "src/common/L3_0_base/mixins/trainer/merged_optimizer_mixin.py"
+      class: "MergedOptimizerMixin"
+      status: deprecated
+      description: "三优化器并图+全脑训练链调度"
+    - id: gradient_diag_mixin
+      file: "src/common/L3_0_base/mixins/trainer/gradient_diag_mixin.py"
+      class: "GradientDiagMixin"
+      status: deprecated
+      description: "梯度白算诊断+自愈机制"
+    - id: unified_optimizer_mixin
+      file: "src/common/L3_0_base/mixins/trainer/unified_optimizer_mixin.py"
+      class: "UnifiedOptimizerMixin"
+      status: deprecated
+      description: "统一e2e专用优化器+懒加载组件参数同步"
+    - id: param_discovery_mixin
+      file: "src/common/L3_0_base/mixins/trainer/param_discovery_mixin.py"
+      class: "ParamDiscoveryMixin"
+      status: deprecated
+      description: "e2e损失图候选参数自动发现"
+    - id: config_cache_mixin
+      file: "src/common/L3_0_base/mixins/trainer/config_cache_mixin.py"
+      class: "ConfigCacheMixin"
+      status: deprecated
+      description: "通用yaml段缓存加载（消除重复）"
+    - id: optimizer_utils_mixin
+      file: "src/common/L3_0_base/mixins/trainer/optimizer_utils_mixin.py"
+      class: "OptimizerUtilsMixin"
+      status: deprecated
+      description: "全脑优化器构建+组件冻结"
+    - id: param_group_mixin
+      file: "src/common/L3_0_base/mixins/trainer/param_group_mixin.py"
+      class: "ParamGroupMixin"
+      status: deprecated
+      description: "参数组收集+反思辅助损失"
+    - id: build_optimizer_mixin
+      file: "src/common/L3_0_base/mixins/trainer/build_optimizer_mixin.py"
+      class: "BuildOptimizerMixin"
+      status: deprecated
+      description: "优化器构建主入口+课程学习管理"
+    - id: checkpoint_mixin
+      file: "src/common/L3_0_base/mixins/trainer/checkpoint_mixin.py"
+      class: "CheckpointMixin"
+      status: deprecated
+      description: "训练持久化（checkpoint保存/加载+产物落盘）"
+
+  base_mixins:
+    - id: device_utils_mixin
+      file: "src/common/L3_0_base/mixins/device_mixin.py"
+      class: "DeviceUtilsMixin"
+      status: deprecated
+      description: "设备对齐（共享层，其他组件也可继承）"
+    - id: tensor_utils_mixin
+      file: "src/common/L3_0_base/mixins/tensor_mixin.py"
+      class: "TensorUtilsMixin"
+      status: deprecated
+      description: "tensor转换（共享层）"
+    - id: scope_utils_mixin
+      file: "src/common/L3_0_base/mixins/scope_mixin.py"
+      class: "ScopeUtilsMixin"
+      status: deprecated
+      description: "训练范围规范化（共享层）"
+    - id: config_loader_mixin
+      file: "src/common/L3_0_base/mixins/config_loader_mixin.py"
+      class: "ConfigLoaderMixin"
+      status: deprecated
+      description: "yaml配置加载（共享层）"
+    - id: device_probe_mixin
+      file: "src/common/L3_0_base/mixins/device_probe_mixin.py"
+      class: "DeviceProbeMixin"
+      status: deprecated
+      description: "自适应算力探测（共享层）"
+    - id: compute_backend_api
+      file: "src/common/L4_0_engines/hardware/compute_abstraction.py"
+      class: "BackendAdapter"
+      status: deprecated
+      description: "硬件后端驱动API抽象（P502-v8）：get_backend_api/available_backends/best_backend，收敛 torch.xpu/cuda 驱动直调（引擎侧统一入口）"
+    - id: p511_scaling_coordinator
+      file: "src/common/L4_0_engines/hardware/scaling_coordinator.py"
+      class: "ScalingCoordinator"
+      status: active
+      description: "P511 Phase4 算力增加→自动扩容单一协调器：能力快照 diff→档位判定（vram/gpu_count）→扩容决策→分发 dim_growth_ratio/activation_rate/team_up_rate 三目标，落盘 data/state/scaling_decision.json 供装配/模型侧读取；配置在 configs/systems/adaptive_device.yaml 的 scaling 段（P372 系统层）"
+
+# ============================================
+# 服务（Services / L5 编排与运行时）
+# ============================================
+services:
+  inference:
+    - id: realtime_inference_service
+      file: "src/common/L5_2_services/orchestrators/start/inference.py"
+      class: "RealtimeInferenceService"
+      status: active  # P359 从 scripts/start.py 拆分
+      description: "实时推理服务（桥接 SelfAssemblingModel，提供在线生成/响应）"
+
+# ============================================
+# 新增组件规范
+# ============================================
+rules:
+  before_create:
+    - "1. 先查这个文件，有没有类似功能的组件？"
+    - "2. 有 → 接入现有组件，不新建"
+    - "3. 没有 → 新建组件，注册到对应功能域"
+    - "4. 同时更新这个文件，添加新组件"
+  naming:
+    - "文件名：小写下划线（如 pixel_world_model.py）"
+    - "类名：大驼峰（如 PixelWorldModel）"
+  status:
+    active: "正在使用，是主实现"
+    deprecated: "已废弃，保留兼容"
+    experimental: "实验性，未验证"
+
+# ============================================
+# 核心配置文件索引（找配置先看这里）
+# ============================================
+config_files:
+  core:
+    unified_training: "configs/services/training/unified_training.yaml — 统一训练编排器"
+    architecture_limits: "configs/systems/architecture/architecture_limits.yaml — 架构限制（层数/维度上限）"
+    hardware_gateway: "configs/common/hardware/hardware_gateway.yaml — 硬件网关"
+  
+  brain_regions:
+    index: "configs/model/brain_regions/_index.yaml — 29个脑区总索引"
+    language: "configs/model/brain_regions/language.yaml — 语言脑区"
+    vision: "configs/model/brain_regions/vision.yaml — 视觉脑区"
+    auditory: "configs/model/brain_regions/auditory.yaml — 听觉脑区"
+    memory: "configs/model/brain_regions/memory.yaml — 记忆脑区"
+    cognitive_matrix: "configs/model/brain_regions/cognitive_matrix.yaml — 认知意识矩阵"
+    world_model: "configs/model/brain_regions/world_model.yaml — 世界模型脑区"
+  
+  weights:
+    governance: "configs/common/weights/weight_governance.yaml — 权重治理"
+    hot_switch: "configs/common/weights/weight_hot_switch.yaml — 权重热切换"
+    registry: "configs/common/weights/weight_registry.yaml — 权重注册表"
+    pipeline: "configs/common/weights/weight_pipeline.yaml — 权重流水线"
+  
+  training_tasks:
+    joint: "configs/services/train_tasks/whole_brain_joint.yaml — 联合训练"
+    long: "configs/services/train_tasks/whole_brain_long.yaml — 长训练"
+    adapt: "configs/services/train_tasks/whole_brain_adapt.yaml — 自适应训练"
+    int8: "configs/services/train_tasks/whole_brain_int8.yaml — int8量化训练"
+  
+  wiring:
+    rules: "configs/model/wiring/wiring_rules.yaml — 接线规则主文件"
+    index: "configs/model/wiring/wiring_index.yaml — 接线索引"
+    call_specs: "configs/model/wiring/call_specs.yaml — 调用规范"
+
+# ============================================
+# 学习树（Learning Tree）- P412 新增
+# ============================================
+learning_tree:
+  core:
+    - id: learning_tree
+      file: "src/common/L4_0_engines/training/learning_tree/component.py"
+      class: "LearningTree"
+      status: deprecated
+      description: "学习树 - 统筹所有学习方法（感知/预测/决策/巩固/创造）"
+      created: "2026-09-28"
+
+  phases:
+    perception: "感知学习 - 自监督 + 好奇心驱动"
+    prediction: "预测学习 - 世界模型 + 想象引擎"
+    decision: "决策学习 - 强化学习 + 认知策略"
+    consolidation: "巩固学习 - 做梦调度 + 睡眠巩固"
+    creativity: "创造学习 - 因果推理 + 创造力增强"
+
+# ============================================
+# 第三方模型 bridge（P415 统一接入，2026-09-29）
+# ============================================
+third_party_bridges:
+  core:
+    - id: yolo_detection_bridge
+      file: "src/common/L4_1_models/vision/bridges/yolo_bridge.py"
+      class: "YoloDetectionBridge"
+      status: deprecated
+      description: "YOLO 外部权重 → 全脑视觉认知矩阵（detect/features/to_brain）"
+      created: "2026-09-29"
+
+    - id: stable_diffusion_bridge
+      file: "src/common/L4_1_models/vision/generative/sd_bridge.py"
+      class: "StableDiffusionBridge"
+      status: deprecated
+      description: "SD v1.5 外部权重 → 全脑视觉认知矩阵（text2img/encode_text/to_brain）"
+      created: "2026-09-29"
+
+    - id: piper_tts_bridge
+      file: "src/common/L4_1_models/audio/tts/piper_bridge.py"
+      class: "PiperTTSBridge"
+      status: active   # [2026-11-16] 实测 piper-tts 1.6.0 真实加载 onnx 并产出非零波形，运行时经 third_party_tts.piper_synthesize 消费，纠正误标 deprecated
+      description: "piper-tts 外部权重 → 全脑听觉认知矩阵（synthesize/audio_to_brain）"
+      created: "2026-09-29"
+
+    - id: embedding_bridge
+      file: "src/common/L4_0_engines/language/embedding/embedding_bridge.py"
+      class: "EmbeddingBridge"
+      status: deprecated
+      description: "EmbeddingGemma GGUF 外部权重 → 全脑语义认知矩阵（embed/to_brain）"
+      created: "2026-09-29"
+
+# ============================================
+# P430 科幻AI吸收组件（cognitive）
+# ============================================
+cognitive.p430:
+  tokenizer:
+    - id: cross_modal_tokenizer
+      file: "src/common/L4_1_models/cognitive/tokenizer/cross_modal_tokenizer.py"
+      class: "CrossModalTokenizer"
+      status: active
+      description: "[P430 A3] 跨模态统一 token 投影层（多模态→统一 token 空间，自监督一致性）"
+      created: "2026-09-30"
+  emergence:
+    - id: emergence_predictor
+      file: "src/common/L4_1_models/cognitive/emergence/emergence_predictor.py"
+      class: "EmergencePredictor"
+      status: active
+      description: "[P430 A5] 群体涌现预测头（多源统计一致性→涌现度，自监督）"
+      created: "2026-09-30"
+  safety:
+    - id: safety_constraint_head
+      file: "src/common/L4_1_models/cognitive/safety/safety_constraint_head.py"
+      class: "SafetyConstraintHead"
+      status: active
+      description: "[P430 A10] 安全约束规则层（训练目标级可微规则惩罚）"
+      created: "2026-09-30"
+  confidence:
+    - id: confidence_marker
+      file: "src/common/L4_1_models/cognitive/confidence/confidence_marker.py"
+      class: "ConfidenceMarker"
+      status: active
+      description: "[P430 A16] 认知边界标注头（置信度校准+边界标记）"
+      created: "2026-09-30"
+  distillation:
+    - id: self_distillation_head
+      file: "src/common/L4_1_models/cognitive/distillation/self_distillation.py"
+      class: "SelfDistillationHead"
+      status: active
+      description: "[P430 A12] 受限自我蒸馏头（EMA 教师自蒸馏 + A11 闸门 default_deny）"
+      created: "2026-09-30"
+  adversarial:
+    - id: adversarial_red_team
+      file: "src/common/L4_1_models/cognitive/anti/red_team.py"
+      class: "AdversarialRedTeam"
+      status: active
+      description: "[P430 A13] 对抗训练红队（难例生成+鲁棒性一致性，自监督）"
+      created: "2026-09-30"
+  liquid_multitau:
+    - id: liquid_multitau
+      file: "src/common/L4_1_models/liquid/variants/multitau.py"
+      class: "LiquidMultiTau"
+      status: active
+      description: "[P430 A14] 液态多 tau 并行组变体（快/慢时间常数，P371 与 liquid 并存）"
+      created: "2026-09-30"
+  domain:
+    - id: domain_drift_checker
+      file: "src/common/L4_1_models/cognitive/domain/domain_drift_checker.py"
+      class: "DomainDriftChecker"
+      status: active
+      description: "[P430 A15] 仿真-真实双域校验（域漂移检测+超阈降级回真实域）"
+      created: "2026-09-30"
+
+# ============================================
+# P441 全脑模型补充组件（2026-10-01）
+# ============================================
+cognitive.p441:
+  memory:
+    - id: timeline_mindmap
+      file: "src/common/L4_1_models/memory/timeline_mindmap.py"
+      class: "TimelineMindmapComponent"
+      status: active
+      description: "时间戳思维导图（记忆脑区时间导航：按时间戳回溯/范围检索）"
+      created: "2026-10-01"
+    - id: memory_compression
+      file: "src/common/L4_0_engines/cognitive/memory_compression.py"
+      class: "MemoryCompressor"
+      status: deprecated
+      description: "[P455] 长期记忆两层压缩：语义聚类记忆块 + 记忆路由器"
+      created: "2026-10-02"
+  vision:
+    - id: visual_constraint_checker
+      file: "src/common/L4_1_models/vision/constraint/visual_constraint_checker.py"
+      class: "VisualConstraintChecker"
+      status: active
+      description: "视觉约束校验（细粒度视觉约束库，生成后校验手指/肢体形态）"
+      created: "2026-10-01"
+  knowledge:
+    - id: concept_classification_tree
+      file: "src/common/L4_1_models/knowledge/concept_classification_tree.py"
+      class: "ConceptClassificationTree"
+      status: active
+      description: "概念分类树（is_a/part_of 层级 + 跨模态概念绑定）"
+      created: "2026-10-01"
+    - id: four_dimensional_cognitive_tree
+      file: "src/common/L4_1_models/knowledge/four_dimensional_cognitive_tree.py"
+      class: "FourDimensionalCognitiveTree"
+      status: deprecated
+      description: "四维认知树（x/y/z/w 坐标 + NLL 真假判别 + 四维注意力）"
+      created: "2026-10-01"
+  cognitive:
+    - id: era_moe_gate
+      file: "src/common/L4_0_engines/language/era_moe_gate.py"
+      class: "EraMoEGate"
+      status: deprecated
+      description: "[P507] 世代 MoE 路由门（语言模型树多时代专家按需加载 + 认知统筹选 dominant）"
+      created: "2026-10-05"
+    - id: self_demand_perception
+      file: "src/common/L4_1_models/cognitive/demand/self_demand_perception.py"
+      class: "SelfDemandPerception"
+      status: active
+      description: "自需求感知（任务→数据/资源/知识需求统一映射）"
+      created: "2026-10-01"
+    - id: concept_tree_emotion_mapper
+      file: "src/common/L4_1_models/cognitive/concept_tree_emotion_mapper.py"
+      class: "ConceptTreeEmotionMapper"
+      status: deprecated
+      description: "情感映射层（概念树特征→情感维度，复用 EmotionConcept）"
+      created: "2026-10-01"
+    - id: inference_verifier
+      file: "src/common/L4_1_models/cognitive/inference_verifier.py"
+      class: "InferenceVerifier"
+      status: active
+      description: "[P998] 推理候选验算器（可学习候选正确性判别；推理闭环'筛错'半侧景观，机械剪枝的判别侧）"
+      created: "2026-11-05"
+    - id: mcgm_cognitive_bridge
+      file: "src/common/L4_1_models/cognitive/mcgm_cognitive_bridge.py"
+      class: "MCGMCognitiveBridge"
+      status: active
+      description: "MCGM认知桥接（需求→调度/梯度→反馈/损失→景观 三对接点可训练决策器，输出认知调度模式）"
+      created: "2026-10-01"
+    - id: cognitive_world_feedback_bridge
+      file: "src/common/L4_1_models/cognitive/world_feedback_bridge.py"
+      class: "CognitiveWorldFeedbackBridge"
+      status: active
+      description: "世界模型↔认知矩阵 可微双向反馈桥（循环一致性，loss backward 梯度贯穿矩阵与世界模型参数，落地反向传播回世界模型）"
+      created: "2026-10-01"
+  vision_generative:
+    - id: av_synchronizer
+      file: "src/common/L4_1_models/vision/generative/av_synchronizer.py"
+      class: "AVSynchronizer"
+      status: deprecated
+      description: "音画同步器（DTW 动态时间规整 + 事件级对齐 + 同步质量评估，纯 numpy 零依赖）"
+      created: "2026-10-01"
+  reinforcement:
+    - id: rl_router
+      file: "src/common/L4_1_models/reinforcement_learning/rl_router.py"
+      class: "RLRouter"
+      status: deprecated
+      description: "混合路由（规则优先 + PPO 兜底，复用现有 PPOAgent）"
+      created: "2026-10-01"
+  communication:
+    - id: mdf_codec
+      file: "src/common/L3_0_base/inter_system_communication/mdf.py"
+      class: "MDCodec"
+      status: deprecated
+      description: "MDF 多模态数据格式协议层（统一文本/图像/音频/传感器负载编解码）"
+      created: "2026-10-01"
+    - id: model_service_grpc
+      file: "src/common/L3_0_base/inter_system_communication/model_service_grpc.py"
+      class: "ModelServiceServicer"
+      status: deprecated
+      description: "gRPC ModelService（统一模型调用服务/客户端桩，接入现有通讯体系）"
+      created: "2026-10-01"
+
+# ============================================
+# P450 认知偏差监测探针（2026-10-02）
+# ============================================
+cognitive_monitoring.p450:
+  monitor:
+    - id: cognitive_bias_monitor
+      file: "src/common/L3_0_base/base/monitor/variants/cognitive_bias_monitor.py"
+      class: "CognitiveBiasMonitor"
+      status: deprecated
+      description: >-
+        认知偏差/自我催眠监测探针（BaseMonitor 子类 + 单例 get_instance，
+        对齐 DegradationMonitor 监测模式）。监测逻辑偏差（以偏概全/绝对化/
+        归因单一/主观臆断）与自我催眠（自我重复/自我肯定封闭/认知固化），
+        产出提醒事件；规则配置化（configs/common/cognitive/
+        cognitive_bias_monitor.yaml）。可被任意真实监测节点即插即用接入，
+        随认知循环消费提醒，补 P445 G3 断点。
+      created: "2026-10-02"
+
+  service:
+    - id: cognitive_assessment_service
+      file: "src/common/L5_2_services/cognitive/cognitive_assessment_service.py"
+      class: "CognitiveAssessmentService"
+      status: deprecated
+      description: >-
+        认知测评对外服务（P450 P3，客户端服务内容）。客观题题目库配置化
+        （configs/common/cognitive/cognitive_assessment.yaml），答题评分
+        狼/羊分级 + 逐题纠偏；自由文本 assess_text 复用 CognitiveBiasMonitor
+        检测认知偏差/自我催眠。经 orchestration.json 注册，客户端可
+        get_service("cognitive_assessment") 消费。
+      created: "2026-10-02"
+
+# ============================================
+# 记忆联通 / 数据回收链（P500，2026-10-05）
+# ============================================
+memory_link:
+  coordinator:
+    - id: memory_link_coordinator
+      file: "src/common/L4_0_engines/infra/memory_link/memory_link_coordinator.py"
+      class: "MemoryLinkCoordinator"
+      status: deprecated
+      description: >-
+        记忆联通协调器（P500 引擎层单例）：跨进程记忆状态同步（版本协商/同步/
+        冲突裁决，master_slave=权威裁决 / pubsub=最新胜）。通信承载复用系统层
+        AgentCommunication（UDP/队列，L8 降级内存内）。配置驱动 memory_link.yaml，
+        默认关防跨进程副作用。
+      created: "2026-10-05"
+  scheduler_arbitration:
+    - id: scheduler_arbitration
+      file: "src/common/L4_0_engines/infra/scheduler_arbitration.py"
+      class: "SchedulerArbitration"
+      status: deprecated
+      description: >-
+        调度仲裁 + 状态转移规则（P500 引擎层）：候选环节（train/service/perceive/decide）
+        按 priority 裁决 winner + 调度状态机（状态集合 + 允许迁移表 + 非法迁移拒绝）。
+        由 ServeTrainCoordinator 可选装配（调度决策辅助，不改分时行为）。配置驱动
+        scheduler_arbitration.yaml，默认关。
+      created: "2026-10-05"
+
+  activity_task_scheduler:
+    - id: activity_task_scheduler
+      file: "src/common/L4_0_engines/infra/activity_task_scheduler.py"
+      class: "ActivityTaskScheduler"
+      status: deprecated
+      description: >-
+        任务-活动分层调度器（P515 引擎层）：三层模型——底座（训练推理循环，保底不归零）/
+        活动（本能循环，可降频不可杀）/ 任务（用户·模型请求，有终态闭环即释放）。
+        判据=来源标签法（source=user/model→任务，internal→活动）；任务生命周期
+        begin/end_task（超时自动失效）；活动降频门控 interval_scale/should_downshift。
+        复用 SchedulerArbitration（环节仲裁）+ instinct_registry（本能=活动）。
+        消费方（ServeTrainCoordinator/AutonomousLoop/learn_orchestrator）只读查询，
+        不反向依赖。配置驱动 activity_task_scheduler.yaml。
+      created: "2026-10-06"
+
+    - id: goal_frontier
+      file: "src/common/L4_0_engines/infra/goal_frontier.py"
+      class: "GoalFrontier"
+      status: deprecated
+      description: >-
+        目标前沿（P500 引擎层）：多目标前沿 + 自主重规划决策——register_goal 登记候选目标
+        （priority 排序）、update 推进/停滞检测、observe 记录当前目标、replan_decision
+        重规划规则（停滞/达成→建议切换目标）。由 AutonomousLoop 可选装配（决策上下文辅助，
+        不改三态）。配置驱动 consciousness_decision.yaml → autonomous_loop → goal_frontier，
+        默认关。
+      created: "2026-10-05"
+
+    - id: data_recovery_chain
+      file: "src/common/L4_0_engines/infra/memory_link/data_recovery_chain.py"
+      class: "DataRecoveryChain"
+      status: deprecated
+      description: >-
+        数据回收链（P500 引擎层）：分散推理数据统一回收-清洗-沉淀四机制——ledger
+        事件分类记账（accounting/decision/evidence/state/work，24h/7d）、history
+        痕迹沉淀（去重）、hygiene 轨迹去噪去重清洗、compact 字段级压缩。配置驱动
+        memory_link.yaml → data_recovery_chain 段，默认关（纯内存内 L8 降级）。
+      created: "2026-10-05"
+
+
+
+    - id: continuous_batch_scheduler
+      file: "src/common/L4_0_engines/training/loop/continuous_batch_scheduler.py"
+      class: "ContinuousBatchScheduler"
+      status: active
+      description: >-
+        连续批处理推理调度器（P356，2026-10-08 下沉恢复）：请求队列+KV块池+迭代级
+        调度，vLLM 思路简化版；在训练推理循环中周期性 step() 聚合推理请求，
+        配置 train_infer_loop.yaml → inference_scheduler 段，默认开。
+      created: "2026-10-08"
+
+    - id: remote_ingest
+      file: "src/common/L4_0_engines/infra/refine/remote_ingest.py"
+      class: "RemoteIngest"
+      status: experimental
+      description: >-
+        远端产出归集器（跨设备算力池数据回流段，2026-10-08 下沉恢复）：
+        类型归一化+清洗+数值归一化 → 规范 .npy 写主线 primary 目录 →
+        接入 RefinePipeline（SCAN→SHARD→PRUNE→QUANT→COMPRESS），不重造。
+        设计阶段组件：真实远端节点/算子分发链路未接线，待手机端算力池立项。
+      created: "2026-10-08"
+
+# ============================================
+# 神经基础组件（Neural Base）— P567 新增域
+# C1 层基类（Base 前缀），突触级权重调制
+# ============================================
+neural_base:
+  neuro_modulator:
+    - id: base_neuro_modulator
+      file: "src/common/L3_0_base/models_neural/base_neuro_modulator.py"
+      class: "BaseNeuroModulator"
+      status: active
+      description: >-
+        神经调制基类（BioLinear 三重调制：W_eff = W * edge_speed * beta * gamma）。
+        突触级权重矩阵调制，与 AvidyaModulator（标量慢变量）/ MetaLearningModulator
+        （元学习超参数）概念边界不同。enabled=false 退回普通 Linear 前向。
+        消费方：basal_ganglia/amygdala/thalamus（待接入，本专项声明）。
+      created: "2026-10-09"
+
+
+# ============================================
+# 基础设施上下文（Infra Context）— 2026-10-15 新增域
+# ============================================
+infra_context:
+  - id: sandbox_executor
+    file: "src/common/L4_0_engines/infra/sandbox/sandbox.py"
+    class: "SandboxExecutor"
+    status: active
+    description: >-
+      安全沙箱执行器。AST 静态审核禁危险调用 + 资源配额 + ctx_read 文件读取沙箱
+      （白名单根 configs/src/docs/data/scripts/tests/resources/tmp，走 path_canon，
+      拒绝绝对路径/../逃逸/符号链接，沙箱内通过 CTX_READ 桥接调用）。
+    created: "2026-10-15"
+
+  - id: config_fts_indexer
+    file: "src/common/L4_0_engines/infra/indexing/config_fts_indexer.py"
+    class: "ConfigFTSIndexer"
+    status: active
+    description: >-
+      配置文件 SQLite FTS5 全文索引器。索引 configs/**/*.yaml 到 data/indexes/config_fts.db，
+      按叶子 key 展开成 (path, section, key_path, value) 行，支持 MATCH 全文检索 +
+      bm25 排序 + snippet 高亮，mtime+size 增量索引。
+    created: "2026-10-15"
+
+  - id: session_db
+    file: "src/common/L4_0_engines/infra/session/session_db.py"
+    class: "SessionDB"
+    status: active
+    description: >-
+      会话事件持久化 SQLite 库。记录 decision/tool_call/error/warning 事件到
+      data/session/events.db（WAL 模式），支持按 session_id/agent/event_type/level 过滤查询，
+      带 by_type/by_level/by_agent 统计。
+    created: "2026-10-15"
+
+
+# ============================================
+# 数学内核（Math Core）— P714 数学内核解耦专项
+# ============================================
+math_core:
+  - id: math_kernel
+    file: "src/common/L5_0_core/math/__init__.py"
+    class: "get_math_backend"
+    status: active
+    description: >-
+      数学内核接口层（矩阵/激活/损失），支持 PyTorch/Numpy 双后端。
+      算法层只面向 MathBackend 接口编程，通过 get_math_backend(name) 选后端，
+      实现算法与硬件解耦（P714）。接口层纯抽象，禁止 import torch/numpy。
+      已接入 4 个组件（fusion_weight/simple_neuron/cerebellum_mixin/special_quantum），
+      双后端数值一致性验证 9/9 PASS（worst err 4.768e-07 < 1e-5）。
+    created: "2026-10-15"
+
+  - id: math_kernel:abstract_base
+    file: "src/common/L5_0_core/math/backend_base.py"
+    class: "MathBackend"
+    status: active
+    description: "数学后端抽象基类（纯接口，矩阵/激活/损失三类算子签名定义）。"
+
+  - id: math_kernel:pytorch_backend
+    file: "src/common/L5_0_core/math/backends/pytorch_backend.py"
+    class: "PyTorchBackend"
+    status: active
+    description: "PyTorch 后端实现（CPU/XPU，GPU 可用），float32。"
+
+  - id: math_kernel:numpy_backend
+    file: "src/common/L5_0_core/math/backends/numpy_backend.py"
+    class: "NumpyBackend"
+    status: active
+    description: "NumPy 后端实现（CPU only，无 GPU 也能跑），float32，softmax/CE 手写保证数值稳定。"
+
+
+# ============================================
+# P596 补录目录（自动生成 2026-10-10；导航索引，非注册结构）
+# ============================================
+p596_register_catalog:
+  _meta: P596 自动补录目录——按脑区索引全量注册id（导航用，非注册结构；真源=module_registry分片）
+  association:
+  - _UNAVAILABLE_atomic_model_switcher
+  - _UNAVAILABLE_federated_bridge
+  - _UNAVAILABLE_model_export_pipeline
+  - _UNAVAILABLE_model_injector
+  - a2_c_agent
+  - action_planner
+  - action_recorder
+  - action_replayer
+  - actor_critic_network
+  - adaptive_fpn_neck
+  - adaptive_fusion_modulator
+  - adaptive_mutator
+  - adaptive_quality_controller
+  - advanced_parameter_manager
+  - agent_definition
+  - agent_hooks
+  - agent_orchestrator
+  - ai_behavior_analyzer
+  - ai_safety_constraint_orchestrator
+  - ai_security_defense_core
+  - ai_threat_alert_system
+  - algorithm_plugin
+  - api_base_module
+  - api_format_validator
+  - api_knowledge_base
+  - api_knowledge_pipeline
+  - api_markdown_parser
+  - architecture_evolution_engine
+  - architecture_evolver
+  - assembled_model
+  - atomic_file_store
+  - attention_optimizer
+  - attention_registry
+  - auth_type
+  - auto_evolution_pipeline
+  - auto_register_service
+  - auto_verifier
+  - automation_adapter
+  - automation_tasks
+  - autonomous_trigger
+  - agent_state_aggregator
+  - state_action_loop
+  - awakening_criteria
+  - base_branch_predictor
+  - base_branch_target_buffer
+  - base_component
+  - base_data_processor
+  - base_decoder
+  - base_encoder_l329
+  - base_ensemble
+  - base_evolution_component
+  - base_executor
+  - base_feature
+  - base_gatekeeper
+  - base_interface
+  - base_knowledge_graph
+  - base_learning_rule
+  - base_learning_system
+  - base_lif_neuron
+  - base_lifecycle_manager
+  - base_liquid_neuron
+  - base_model_ensemble
+  - base_monitor
+  - base_optimizer
+  - base_perception_component
+  - base_plasticity_rule
+  - base_quantizer
+  - base_reasoner
+  - base_retriever
+  - base_scheduler
+  - base_security_module
+  - base_service
+  - base_skill_orchestrator
+  - base_sleep_system
+  - base_stage
+  - base_state_discretizer
+  - base_tool_registry
+  - base_trainer
+  - base_transformer
+  - bidirectional_attention
+  - block_segmenter
+  - block_tracker
+  - bootstrap_initiator
+  - c4_security_chain
+  - calibration_algorithm
+  - capsule_head
+  - causal_reasoning_dataset
+  - cellular_grid
+  - centralized_config_manager
+  - chart_curve_extractor
+  - chat_injection_detector
+  - checkpoint_guard
+  - checkpoint_manager
+  - classification_manager
+  - claw_tool_base
+  - client_service_coordinator
+  - code_execution_base
+  - code_generator
+  - code_verifier
+  - codebook_builder
+  - cognitive_attention_integration
+  - cognitive_core_adapter
+  - cognitive_matrix_core
+  - cognitive_matrix_unified
+  - cognitive_mo_e_router
+  - cognitive_prediction_bridge
+  - color_block_encoder
+  - color_block_flow_processor
+  - command_system
+  - common.L1_0_definitions.constants
+  - common.L2_0_tools.agent.tool.registry
+  - common.L2_0_tools.async_storage
+  - common.L2_0_tools.code_analyzer
+  - common.L2_0_tools.communication.messaging.unified.service.bus
+  - common.L2_0_tools.communication.networking.cross.wing.tunnel
+  - common.L2_0_tools.communication.networking.oss_connector
+  - common.L2_0_tools.communication.networking.tunnel_manager
+  - common.L2_0_tools.compat
+  - common.L2_0_tools.config_validator
+  - common.L2_0_tools.corpus.doc_to_jsonl_converter
+  - common.L2_0_tools.data_paths
+  - common.L2_0_tools.dependency.manager
+  - common.L2_0_tools.encoding_manager
+  - common.L2_0_tools.engines_toolkit.autoresearch
+  - common.L2_0_tools.engines_toolkit.diffusion.model_bridge
+  - common.L2_0_tools.engines_toolkit.integration
+  - common.L2_0_tools.engines_toolkit.research.hypothesis
+  - common.L2_0_tools.engines_toolkit.research.program
+  - common.L2_0_tools.engines_toolkit.simplifier
+  - common.L2_0_tools.engines_toolkit.syntax_graph.analyzer
+  - common.L2_0_tools.engines_toolkit.syntax_graph.base
+  - common.L2_0_tools.engines_toolkit.syntax_graph.builder
+  - common.L2_0_tools.error_isolation
+  - common.L2_0_tools.event_bus
+  - common.L2_0_tools.exception_handler
+  - common.L2_0_tools.extractor
+  - common.L2_0_tools.function.aliases.data
+  - common.L2_0_tools.hot_reload
+  - common.L2_0_tools.importer.dynamic
+  - common.L2_0_tools.importer.safe
+  - common.L2_0_tools.inference.cache
+  - common.L2_0_tools.inference.runtime
+  - common.L2_0_tools.inference.search.anysearch_adapter
+  - common.L2_0_tools.inference.search.unified.search.adapter
+  - common.L2_0_tools.integrity_checker
+  - common.L2_0_tools.licensing.compliance
+  - common.L2_0_tools.licensing.knowledge_base
+  - common.L2_0_tools.loader.resource
+  - common.L2_0_tools.memmap.data_loader
+  - common.L2_0_tools.micro_utils
+  - common.L2_0_tools.modeling.checkpoint.manager
+  - common.L2_0_tools.modeling.weights.auto_loader.loader
+  - common.L2_0_tools.modeling.weights.core.exporter
+  - common.L2_0_tools.modeling.weights.core.loader
+  - common.L2_0_tools.modeling.weights.core.manager
+  - common.L2_0_tools.modeling.weights.core.migration
+  - common.L2_0_tools.modeling.weights.core.store
+  - common.L2_0_tools.modeling.weights.integrations.bridge
+  - common.L2_0_tools.modeling.weights.refinery.core
+  - common.L2_0_tools.modeling.weights.refinery.io
+  - common.L2_0_tools.modeling.weights.sharded.store
+  - common.L2_0_tools.modeling.weights.synchronization.manager
+  - common.L2_0_tools.modeling.weights.weight_registry
+  - common.L2_0_tools.module_registry.hot.reloader
+  - common.L2_0_tools.optimizer.performance
+  - common.L2_0_tools.path.canon
+  - common.L2_0_tools.path.manager
+  - common.L2_0_tools.path.registry
+  - common.L2_0_tools.path.resolver
+  - common.L2_0_tools.path.scanner
+  - common.L2_0_tools.plugins.agent.plugin.registry
+  - common.L2_0_tools.plugins.packages.meta.feature.accumulator
+  - common.L2_0_tools.plugins.packages.meta.feature.adaptor
+  - common.L2_0_tools.plugins.packages.meta.feature.analyzer
+  - common.L2_0_tools.plugins.packages.meta.feature.expander
+  - common.L2_0_tools.plugins.packages.meta.feature.integrator
+  - common.L2_0_tools.plugins.packages.meta.feature.maturation
+  - common.L2_0_tools.plugins.packages.meta.feature.processor
+  - common.L2_0_tools.plugins.packages.meta.feature.tracker
+  - common.L2_0_tools.plugins.packages.types
+  - common.L2_0_tools.plugins.packages.weight
+  - common.L2_0_tools.plugins.sdk.client_sdk
+  - common.L2_0_tools.plugins.task_builder.duix.plugin
+  - common.L2_0_tools.pretrained_lifecycle
+  - common.L2_0_tools.sanitizer
+  - common.L2_0_tools.sanitizer.pipeline
+  - common.L2_0_tools.seeds.extractors
+  - common.L2_0_tools.seeds.model_adapter
+  - common.L2_0_tools.snapshot_exporter
+  - common.L2_0_tools.tican
+  - common.L2_0_tools.tools_core.cache_core
+  - common.L2_0_tools.tools_core.cache_specialized
+  - common.L2_0_tools.tools_core.code_runner
+  - common.L2_0_tools.tools_core.factory_core
+  - common.L2_0_tools.tools_core.function_tool
+  - common.L2_0_tools.tools_core.game_tools
+  - common.L2_0_tools.tools_core.process_executor
+  - common.L2_0_tools.tools_core.tool_base
+  - common.L2_0_tools.tools_core.tool_fileops
+  - common.L2_0_tools.tools_core.tool_handlers
+  - common.L2_0_tools.tools_core.tool_providers
+  - common.L2_0_tools.tools_core.tool_runner
+  - common.L2_0_tools.tools_core.tool_system
+  - common.L2_0_tools.tools_core.tool_types
+  - common.L2_0_tools.tools_top.novel_downloader
+  - common.L2_0_tools.weights.export_bridge
+  - common.L2_0_tools.weights.provenance
+  - common.L3_0_base
+  - common.L3_0_base.base.registry.dependency_manager
+  - common.L4_0_engines.cognitive.evolution.reproduction.desire.environment_health_monitor
+  - common.L4_0_engines.desktop.services.web.scraper.engine
+  - common.L4_0_engines.evolution.self_improve.self.improvement.__init__
+  - common.L4_0_engines.infra.architecture.decoder
+  - common.L4_0_engines.infra.architecture.evolver
+  - common.L4_0_engines.infra.architecture.grafts
+  - common.L4_0_engines.infra.command.frontback.command.bus
+  - common.L4_0_engines.infra.component_set.component_registry
+  - common.L4_0_engines.infra.control.arbiter
+  - common.L4_0_engines.infra.core_versioning
+  - common.L4_0_engines.infra.deployment.tier
+  - common.L4_0_engines.infra.desktop.ai_desktop
+  - common.L4_0_engines.infra.desktop.loop
+  - common.L4_0_engines.infra.distributed.compute.orchestrator
+  - common.L4_0_engines.infra.distributed.global_compute
+  - common.L4_0_engines.infra.extraction.extraction
+  - common.L4_0_engines.infra.extraction.extraction_detector
+  - common.L4_0_engines.infra.extraction.extraction_factory
+  - common.L4_0_engines.infra.extraction.extraction_manager
+  - common.L4_0_engines.infra.extraction.hf
+  - common.L4_0_engines.infra.harness
+  - common.L4_0_engines.infra.health.boot_health
+  - common.L4_0_engines.infra.heartbeat.engine
+  - common.L4_0_engines.infra.hot_reload.hot.reload.integration
+  - common.L4_0_engines.infra.hot_reload.hot.swap.registry
+  - common.L4_0_engines.infra.hot_reload.hot.update.api
+  - common.L4_0_engines.infra.indexing.palace_indexer
+  - common.L4_0_engines.infra.initialization.parallel.init.sorter
+  - common.L4_0_engines.infra.lightweight.incremental.backup
+  - common.L4_0_engines.infra.logging.experiment_logger
+  - common.L4_0_engines.infra.logging.log_refinery
+  - common.L4_0_engines.infra.module_collection.module_registry.auto.scanner
+  - common.L4_0_engines.infra.module_collection.module_registry.health.reporter
+  - common.L4_0_engines.infra.module_id
+  - common.L4_0_engines.infra.output.unified.output.pipeline
+  - common.L4_0_engines.infra.patching.patch_manager
+  - common.L4_0_engines.infra.permission_system
+  - common.L4_0_engines.infra.quality.adaptive_quality
+  - common.L4_0_engines.infra.recovery.failure.rescue.buffer
+  - common.L4_0_engines.infra.registry.auto.register.service
+  - common.L4_0_engines.infra.resilience.system_resilience
+  - common.L4_0_engines.infra.resources.system.resource.scanner
+  - common.L4_0_engines.infra.runtime.accelerator
+  - common.L4_0_engines.infra.runtime.environment
+  - common.L4_0_engines.infra.sandbox.module_registry.validator
+  - common.L4_0_engines.infra.sandbox.smolvm.sandbox.adapter
+  - common.L4_0_engines.infra.schema.versioned.serializer
+  - common.L4_0_engines.infra.shell.resolution.manager
+  - common.L4_0_engines.infra.stc.tool.registry
+  - common.L4_0_engines.infra.storage.layer
+  - common.L4_0_engines.infra.storage.manager
+  - common.L4_0_engines.infra.storage.unified.storage
+  - common.L4_0_engines.infra.storage.unified.storage.core
+  - common.L4_0_engines.infra.storage.unified.storage.hub
+  - common.L4_0_engines.infra.storage.unified.storage.manager
+  - common.L4_0_engines.infra.tool_system.system_core
+  - common.L4_0_engines.infra.topology.dynamic.topology.executor
+  - common.L4_0_engines.infra.topology.dynamic.topology.nodes
+  - common.L4_0_engines.infra.unified.backup_storage.orchestrator
+  - common.L4_0_engines.infra.unified.vocabulary.manager
+  - common.L4_0_engines.infra.updates.delta_updater
+  - common.L4_0_engines.infra.validation.output_validator
+  - common.L4_0_engines.infra.values.value_imprint
+  - common.L4_0_engines.knowledge.graph.kg.verify.bridge
+  - common.L4_0_engines.modeling.model.architecture_builder
+  - common.L4_0_engines.modeling.model.desktop
+  - common.L4_0_engines.modeling.parameters.overlay.engine
+  - common.L4_0_engines.modeling.parameters.pass.manager
+  - common.L4_0_engines.plugins.confidence.booster
+  - common.L4_0_engines.plugins.detection.logger
+  - common.L4_0_engines.plugins.dynamic.topology
+  - common.L4_0_engines.plugins.input.method
+  - common.L4_0_engines.plugins.nl.intent
+  - common.L4_0_engines.plugins.strip.rcnn.plugin
+  - common.L4_0_engines.plugins.weight.refinery
+  - common.L4_0_engines.research.waves.wave.priority.scheduler
+  - common.L4_0_engines.stc
+  - common.L4_1_models.base.registry.model_registry
+  - common.L4_1_models.multimodal.fusion.multimodal_real_data_trainable_component
+  - common.L4_1_models.transformer.pe.field.3d
+  - common.L4_1_models.transformer.pe.field.mlp
+  - common.L4_1_models.transformer.pe.field.view.synthesizer
+  - common.L5_0_core.core.anysearch_adapter
+  - common.L5_0_core.core.kg_loader
+  - common.L5_0_core.security.ops.army
+  - common.L5_0_core.security.ops.prison
+  - common.L5_0_core.security.ops.shield
+  - common.L5_0_core.security.ops.spear
+  - common.L5_2_services.feature_assembler.orchestrator
+  - common.L5_2_services.loader.module_loader
+  - common.L5_2_services.search.intent.router
+  - common.L5_2_services.trunk.pipeline
+  - common_L0_0_adapters_external_numpy_adapter
+  - common_L0_0_adapters_external_torch_adapter
+  - common_L1_0_definitions_config_forgetting_config
+  - common_L1_0_definitions_config_integrator
+  - common_L1_0_definitions_config_manager
+  - common_L1_0_definitions_permissions_permission_levels
+  - common_L1_0_definitions_types_integration_types
+  - common_L1_0_definitions_types_kg_self_builder_types
+  - common_L2_0_tools_compat
+  - common_L2_0_tools_connectors_group_loader
+  - common_L2_0_tools_dependency_compatibility
+  - common_L2_0_tools_dependency_manager
+  - common_L2_0_tools_engines_toolkit_integration
+  - common_L2_0_tools_inference_pipeline
+  - common_L2_0_tools_inference_search_unified_search_adapter
+  - common_L2_0_tools_memmap_data_loader
+  - common_L2_0_tools_modeling_checkpoint_manager
+  - common_L2_0_tools_modeling_parameters_parameter_pass_manager
+  - common_L2_0_tools_modeling_predictor_bridge
+  - common_L2_0_tools_modeling_predictor_closed_loop
+  - common_L2_0_tools_modeling_weights_auto_loader_loader
+  - common_L2_0_tools_modeling_weights_core_exporter
+  - common_L2_0_tools_modeling_weights_core_loader
+  - common_L2_0_tools_modeling_weights_core_manager
+  - common_L2_0_tools_modeling_weights_integrations_bridge
+  - common_L2_0_tools_modeling_weights_synchronization_manager
+  - common_L2_0_tools_multipack_adapter
+  - common_L2_0_tools_path_manager
+  - common_L2_0_tools_path_registry
+  - common_L2_0_tools_plugins_packages_meta_feature_integrator
+  - common_L2_0_tools_sanitizer_pipeline
+  - common_L2_0_tools_simple_resource_loader
+  - common_L2_0_tools_snapshot_exporter
+  - common_L3_0_base_base_config_loader
+  - common_L3_0_base_base_entity_manager
+  - common_L3_0_base_base_feature_registry
+  - common_L3_0_base_base_model_interface
+  - common_L3_0_base_base_module_system_registry
+  - common_L3_0_base_base_service_registry
+  - common_L3_0_base_base_tool_integrator
+  - common_L3_0_base_closed_loop_orchestrator
+  - common_L3_0_base_mixins_trunk_exporter_mixin
+  - common_L3_0_base_models_base_model_interface
+  - common_L4_0_engines_evolution_continuous_bridge
+  - common_L4_0_engines_language_tts_adapter
+  - common_L4_0_engines_modeling_weights_auto_loader
+  - common_L4_0_engines_modeling_weights_manager
+  - common_L4_0_engines_modeling_weights_module_aware_loader
+  - common_L4_0_engines_modeling_weights_synchronization_manager
+  - common_L4_0_engines_pipelines_streaming_stream_integration
+  - common_L4_0_engines_research_liquid_anysearch_adapter
+  - common_L4_0_engines_world_simulation_integration
+  - common_L4_1_models_base_dimension_manager
+  - common_L4_1_models_base_model_config_manager
+  - common_L4_1_models_base_parameter_manager
+  - common_L4_1_models_cognitive_stc_task_types
+  - common_L4_1_models_core_align_fc
+  - common_L4_1_models_core_fusion_weight
+  - common_L4_1_models_iit_integration
+  - common_L4_1_models_liquid_variants_vertical
+  - common_L4_1_models_matrix_features_representation_fusion
+  - common_L4_1_models_matrix_orchestrator
+  - common_L4_1_models_neuro_cross_modal_flow
+  - common_L4_1_models_neuro_vae
+  - common_L4_1_models_transformer_four_head_compat
+  - common_L5_0_core_annotation_pipeline
+  - common_L5_0_core_demand_engine
+  - common_L5_0_core_kg_ops_loader
+  - common_L5_2_services_api_integration_llama_integration
+  - common_L5_2_services_api_kb_integration
+  - common_L5_2_services_api_registry_registry_endpoint_registry
+  - common_L5_2_services_api_servers_sync
+  - common_L5_2_services_concept_label_bridge_learner
+  - common_L5_2_services_concept_label_bridge_registry
+  - common_L5_2_services_deployment_tier_manager
+  - common_L5_2_services_dynamic_topology_feedback
+  - common_L5_2_services_feature_assembler_orchestrator
+  - common_L5_2_services_loader_config_integrator
+  - common_L5_2_services_opencli_integration
+  - common_L5_2_services_opencli_runtime_runtime_adapter
+  - common_L5_2_services_pipeline_scheduler_bridges
+  - common_L5_2_services_plugin_manager_core
+  - common_L5_2_services_registry_service_registry
+  - common_L5_2_services_registry_system_registry
+  - common_L5_2_services_round_table_seat
+  - common_L5_2_services_routers_search_intent_router
+  - common_L5_2_services_self_optimizing_hal_core
+  - common_L5_2_services_self_optimizing_hal_optimizer
+  - common_L5_2_services_strip_rcnn_detector_adapter
+  - common_L5_2_services_weight_export_bridge
+  - common_L5_2_services_weight_exporter
+  - compatibility_adapter
+  - completeness_boundary
+  - component_library
+  - component_manager
+  - computation_graph
+  - compute_backend
+  - compute_worker
+  - concept_feature_encoder
+  - concept_label_base
+  - concept_storage_core
+  - concept_storage_io
+  - conditional_router
+  - config_loader
+  - consciousness_field
+  - consciousness_gate_orchestrator
+  - consciousness_meme
+  - consciousness_prover
+  - context_compressor
+  - continuous_learner
+  - cookie_manager
+  - corpus_callosum
+  - count_based_exploration
+  - critique_engine
+  - cross_modal_alignment
+  - csp_darknet_backbone
+  - ctc_decoder
+  - d2_nn_optical_frontend
+  - dag_orchestrator
+  - data_manager
+  - data_purifier
+  - dataset_source
+  - decorated_module
+  - degradation_controller
+  - delta_gated_fitness
+  - delta_updater
+  - dense2_sparse_bridge
+  - dependency_healer
+  - dependency_resolver
+  - depth_position_encoder
+  - depthwise_conv3x3_inner_model
+  - design_principle_check
+  - desktop_backend
+  - detect_weight_manager
+  - deterministic_snapshot
+  - device_interface
+  - device_manager
+  - dimension_manager
+  - dream_consolidation_pipeline
+  - dream_core_mixin
+  - dream_creativity_booster
+  - dream_diary_generator
+  - dream_reality_anchoring_system
+  - dream_topology
+  - dual_error_classifier
+  - dual_mode_adapter
+  - dual_path_bridge
+  - duix_aiapi_client
+  - dynamic_algorithm_registry
+  - dynamic_topology
+  - dynamic_topology_base
+  - dynamic_topology_executor
+  - embodied_learn_loop
+  - end_to_end_training_pipeline
+  - end_to_end_training_pipeline_config_loader
+  - endpoint_health_monitor
+  - enhanced_liquid_mixin
+  - environment_health_monitor
+  - environment_self_healer
+  - environment_sensor
+  - epigenetic_state
+  - error_handler
+  - event_logger
+  - example_module
+  - execution_adapter
+  - execution_analyzer
+  - execution_engine
+  - execution_guard
+  - execution_service
+  - execution_vm_orchestrator
+  - experiment_progress_tracker
+  - extended_hilbert_space
+  - extractor_factory
+  - failure_rescue_buffer
+  - fallback_strategy
+  - farneback
+  - fast_relay_engine
+  - feature_assembler
+  - federated_orchestrator_bridge
+  - feedback_collector
+  - feedback_collector_l313
+  - feedback_optimizer
+  - float_wrap
+  - flow_blob
+  - flow_matching_predictor
+  - four_layer_memory
+  - four_separation_manager
+  - frame_adapter
+  - frequency_to_current_encoder
+  - front_back_command_bus
+  - game_theory_base
+  - game_theory_integrator
+  - gate_controller
+  - gene_bank
+  - genetic_isolation_evaluator
+  - genetic_system
+  - global_lyapunov_potential
+  - global_resource_monitor
+  - global_spike_scheduler
+  - glumb_conv_state_encoder
+  - godel_meta_bridge
+  - godel_meta_policy
+  - gpu_memory_pool
+  - gradient_mixin
+  - graph_memory_planner
+  - grip_force_controller
+  - gödel_decision_engine
+  - gödel_self_inspector
+  - gödel_self_updater
+  - hardware_accelerator
+  - hardware_knowledge_graph
+  - hardware_prober
+  - hardware_template
+  - health_analyzer
+  - health_checker
+  - heartbeat_engine
+  - hemisphere
+  - heterogeneous_scheduler
+  - heterogeneous_task_broker
+  - hilbert_consciousness_space
+  - hilbert_stability_controller
+  - hilbert_torch_module
+  - homeostasis_system
+  - hot_reload_bridge
+  - hot_swap_registry
+  - hot_update_api_service
+  - hpc_job_submitter
+  - hybrid_vla_system
+  - i_fusion_strategy
+  - i_perception_component
+  - imu_perceptor
+  - incremental_indexer
+  - incremental_pca
+  - inference_loop_adapter
+  - instance_factory
+  - integrated_modules_bridge
+  - integration_manager
+  - integration_orchestrator
+  - integrity_guard
+  - intent_aware_wrapper
+  - intent_classification_head
+  - intent_vector_matrix
+  - interface_registry
+  - internal_message_bus
+  - inverse_dynamics_model
+  - joint_physical_inference
+  - kalman_tracker
+  - kg_base
+  - l3_base_ensemble
+  - l3_render_pipeline_snapshot
+  - layer_separator
+  - layered_image_renderer
+  - layered_shape_recognizer
+  - learning_enabled_hybrid_vla
+  - learning_scheduler
+  - lifecycle_hook_bus
+  - lifecycle_manager
+  - lightweight_incremental_backup
+  - liquid_multi_tau
+  - liquid_neural_bridge
+  - liquid_neuron_system
+  - liquid_time_constant_neuron
+  - log_compressor
+  - log_file_scanner
+  - log_parser
+  - log_stats
+  - lse_fitness_wrapper
+  - ltc_cell
+  - ltc_coupling_unit
+  - lucas_kanade
+  - manas_growth_policy
+  - manifest_cache
+  - manus_cloud_vm_agent
+  - manus_task_executor
+  - manus_tiangong_executor
+  - many_worlds_branch_engine
+  - meme_drift
+  - meme_engine
+  - meme_pool
+  - meme_propagator
+  - meme_scheduler
+  - meme_solidifier
+  - meme_suppression
+  - message
+  - minimal_kernel
+  - mirror_mind_observer
+  - mixed_precision_wrapper
+  - modality_uncertainty_estimator
+  - model_base
+  - model_cache
+  - model_config_manager
+  - model_detector
+  - model_ensemble_with_subspace
+  - model_integrity_verifier
+  - model_manager
+  - model_router
+  - model_system_bridge
+  - model_update_pusher
+  - module_auto_scanner
+  - module_discovery
+  - module_discovery_l517
+  - module_health_reporter
+  - module_loader
+  - monitor
+  - monitoring_manager
+  - moore_neighbor_contour
+  - moss_patterns_engine
+  - motion_analyzer
+  - msa_adapter
+  - multi_device_pipeline
+  - multi_fitness_evaluator
+  - multi_module_training_orchestrator
+  - multi_pass_pipeline
+  - multi_pass_pipeline_pipeline_core
+  - multi_stream_delay_encoder
+  - multimodal_integration
+  - multimodal_transformer_base
+  - multipack_distributed_batch_sampler
+  - neural_circuit_validator
+  - neural_renderer
+  - neuro_orchestrator
+  - neuro_verify
+  - neuron_foundation
+  - node_partitioner
+  - npu_open_vino_accelerator
+  - num_py_lif_neuron
+  - numba_accelerated_snn
+  - nvidia_world_model_core
+  - offscreen_workspace
+  - offscreen_workspace_hub
+  - offspring_hatchery
+  - omni_cross_modal_fusion
+  - omni_modal_pipeline
+  - ontology_generator
+  - op_type_router
+  - open_cli_patterns_engine
+  - optical_flow_predictor
+  - optical_phase
+  - optimizer_manager
+  - output_formatter
+  - output_validator
+  - paper_content_extractor
+  - paper_discovery_scanner
+  - parallel_evaluator
+  - parallel_init_sorter
+  - parallel_tool_executor
+  - parameter_averager
+  - parameter_overlay_engine
+  - parameter_pass_handler_mixin
+  - parameter_pass_manager
+  - parent_offspring_lifecycle
+  - pe_field3_d_encoder
+  - pe_field_mlp
+  - pe_field_view_synthesizer
+  - pe_field_with_scale
+  - pe_field_world_model
+  - perception_stats
+  - perception_subscription_manager_mixin
+  - performance_constrained_decoder
+  - permission_pipeline
+  - phase_topology
+  - physical_key_security_base
+  - physics_constrained_learner
+  - physics_simulator
+  - physics_templates
+  - pipeline_preprocessor
+  - pipeline_scheduler
+  - pipeline_step_result
+  - planning_service
+  - policy_planner
+  - ponytail_evolutionary_optimizer
+  - pre_flight
+  - pre_flight_check
+  - precision_adapter
+  - predictive_coding_layer
+  - preproc_vocab_coordinator
+  - programming_learner
+  - progress_tracker
+  - progressive_chunk_loader
+  - prompt_builder
+  - proof_of_contribution
+  - q_learning_agent
+  - raft_cpu
+  - raft_gpu
+  - re_act_reporter
+  - real_dataset_loader
+  - real_task_validator
+  - real_time_adaptive_orchestrator
+  - real_time_entity_detector
+  - realtime_demo
+  - realtime_perception_pipeline
+  - recursive_evolution_governor
+  - recursive_safety_guard
+  - refine_pipeline
+  - reflection_engine
+  - replay_buffer
+  - resource_arbiter
+  - resource_manager
+  - resource_scheduler
+  - response_composer
+  - result_cache
+  - rk4_integrator
+  - runtime_merge_orchestrator
+  - runtime_validator_base
+  - safe_browser_controller
+  - sampler_pipeline
+  - sana_patterns_engine
+  - sana_world_model_optimizer
+  - sandbox_executor
+  - sandbox_module_validator
+  - sandbox_runner
+  - scheduled_task
+  - scheduler_builder
+  - schema_versioned_serializer
+  - screen_capture_adapter
+  - screen_region
+  - search_intent_router
+  - security_base
+  - self_evolving_orchestrator_bootstrap_mixin
+  - self_evolving_orchestrator_checkpoint_mixin
+  - self_evolving_orchestrator_response_mixin
+  - self_growing_neural_core
+  - self_integrity_guard
+  - self_optimizing_base
+  - semaphore
+  - shape_aggregator
+  - shell_resolution_manager
+  - signal_extractor
+  - simplified_swi_glu_inner_model
+  - skill_factory
+  - smart_browser_config
+  - smart_browser_controller
+  - smart_model_loader
+  - smolvm_sandbox_adapter
+  - snapshooter
+  - snn_action_generator
+  - social_attention
+  - social_channel
+  - space_time_aligner
+  - spacetime_fuser
+  - sparse_var_len_attention
+  - spatial_claw_kernel
+  - spatial_claw_primitives
+  - spatial_claw_sandbox
+  - spatial_claw_tiandao_adapter
+  - spatial_generation_bridge
+  - spatial_orchestrator
+  - spatial_perception_bridge
+  - spike_timing_recorder
+  - stable_inheritance_system
+  - staged_resource_manager
+  - state_bridge
+  - stc_config_manager
+  - stc_framework
+  - stdp
+  - step_verification_layer
+  - storage_layer
+  - storage_manager
+  - storage_mount
+  - streaming_encoder
+  - streaming_scheduler
+  - strip_rcnn_plugin
+  - stub_world_model
+  - subgoal_discovery
+  - subspace_alignment
+  - subspace_projector
+  - summary_saver
+  - synaptic_plasticity_controller
+  - syscall_filter
+  - system_initializers
+  - system_manager
+  - system_orchestrator
+  - system_resilience
+  - system_resource_scanner
+  - system_tray
+  - systems.tianwang.mcp_gateway
+  - target_aligner
+  - task_classifier
+  - task_dispatcher
+  - task_engine
+  - task_factory
+  - task_manager
+  - task_queue
+  - task_scheduler
+  - template_builder
+  - template_library
+  - template_manager
+  - template_registry
+  - text_output_adapter
+  - think_act_verify_loop
+  - think_engine
+  - tianbing_vm_orchestrator
+  - tiandao.L2_0_tools.engines_toolkit.math
+  - tiandao.L2_0_tools.modeling_model.main_model_singleton
+  - tiandao.L4_1_models
+  - tiandao.L5_0_core
+  - tiandao_detector
+  - tiandao_hud
+  - tiandao_stc_orchestrator
+  - tiandao_system
+  - tiangong_ponytail_filter
+  - tiered_memory
+  - time_budgeted_rsi_runner
+  - time_window_manager
+  - tool_call_signature
+  - tool_system
+  - touch_perceptor
+  - tract
+  - train_loop_adapter
+  - trainer_registry
+  - training_log_replay
+  - training_loop_mixin
+  - trellis2_patterns_engine
+  - tts_voice_adapter
+  - ttt_block_monitor
+  - unified_backup_orchestrator
+  - unified_hardware_pool
+  - unified_modal_encoder
+  - unified_multimodal_system
+  - unified_optical_flow
+  - unified_perception_loop_engine_mixin
+  - unified_perception_loop_modules_mixin
+  - unified_pipeline_config_loader
+  - unified_sensor_pool
+  - unified_tiandao_model
+  - unified_training_loop
+  - unified_vocabulary_manager
+  - unified_whole_brain_model
+  - url_checker
+  - user_activity_state
+  - v_ctrl_condition_encoder
+  - validation_dataset
+  - validator
+  - velocity_tracker
+  - verification_engine
+  - virtual_browser
+  - virtual_desktop_backend
+  - virtual_screen_renderer
+  - wave_priority_scheduler
+  - web_crawler_system
+  - web_search_verifier
+  - webwright_browser_adapter
+  - webwright_browser_navigation
+  - webwright_repair_extension
+  - webwright_verification_bridge
+  - weight_guard
+  - weight_sharder
+  - whole_brain_stc_orchestrator
+  - whole_brain_system
+  - windows_virtual_desktop_controller
+  - workflow_container
+  - workflow_registry
+  - workflow_skill
+  - workspace_manager
+  - world_model_calibration_bridge
+  - world_model_factory
+  - yolo_backend
+  - zero_level_limits
+  uncategorized:
+  - __backend_probe
+  - __conv_bn_si_lu
+  - __detail_branch
+  - __dummy_consciousness_metrics
+  - __rate_limiter
+  - __rule_world_model
+  - __screen_capture_bridge
+  - __stream_status_source
+  - __video_batch_stream
+  - __weight_adapter
+  - _lru_cache
+  - acoustic_loopback
+  - action_loopback
+  - action_registry
+  - activation_gate
+  - adapter_learning_metrics
+  - adaptive_dimension_training_integration
+  - adaptive_entity_slots
+  - adaptive_mla_controller
+  - adaptive_training_regulator
+  - aes_cipher
+  - agent
+  - algo_gene
+  - align_fc
+  - api_interface
+  - api_registry
+  - architecture_descriptor
+  - architecture_dims
+  - architecture_fingerprint
+  - architecture_renderer
+  - arxiv_paper
+  - ast_auditor
+  - attention_distill_loss
+  - attention_ensemble_output
+  - audio_recon_loss
+  - audio_semantic_encoder
+  - audio_semantic_extractor
+  - audio_transformer_encoder
+  - audit_finding
+  - auditory_attention_gate
+  - autonomous_learner
+  - autonomous_web_learner
+  - base_encoder_learning
+  - block_score
+  - block_sparse_output
+  - body_self_ref
+  - brain_initializer
+  - brain_think_request
+  - brainstem_regulator
+  - bridge_metrics
+  - builder_reviewer_skill
+  - cached_frame
+  - camera_frame_pair
+  - camera_purpose_allocator
+  - camera_video_stream
+  - clarification_question
+  - clarity_report
+  - clean_report
+  - cli_interface
+  - client_knowledge_extractor
+  - closed_loop_world_model
+  - cnn
+  - cognition_matrix_visualizer
+  - cognitive_anomaly
+  - cognitive_boundary_cascade
+  - cognitive_context
+  - cognitive_fingerprint
+  - cognitive_gradient_skill
+  - cognitive_immune_bridge
+  - cognitive_nl_decoder
+  - cognitive_player
+  - cognitive_signal
+  - cognitive_snapshot
+  - component_io_router
+  - component_region_spec
+  - component_registry
+  - composite_skill_loader
+  - concept_graph_integration
+  - concept_record
+  - concept_stream_decoder
+  - concept_stream_decoder_transformer
+  - confidence_booster_plugin
+  - consciousness_causal_probe
+  - consciousness_decision_gateway
+  - consciousness_evolution_smoother
+  - consciousness_gate_l424
+  - consciousness_gate_l452
+  - consciousness_gating_loss
+  - consciousness_registry
+  - consciousness_sync_engine
+  - consciousness_trigger
+  - consciousness_upload_pipeline
+  - consistency_report
+  - consumption_audit
+  - conv_encoder
+  - convergence_report
+  - cookie_store
+  - core_version
+  - cross_architecture_projection
+  - cross_brain_knowledge_diffusion
+  - cross_layer_router
+  - cru
+  - curriculum_stage
+  - d2_nn_simulator
+  - decoder_factory
+  - deep_reader
+  - degradation_monitor
+  - delta_package_delta_updater
+  - desktop_monitor_loop
+  - detected_object
+  - detection_logger_plugin
+  - detections
+  - deviation_level
+  - device_capability
+  - device_hub
+  - distillation_receiver
+  - distributed_compute_orchestrator
+  - dormant_gene_vault
+  - dream_frame
+  - dream_noise_event
+  - dream_scheduler
+  - dream_time_model
+  - duix_api_response
+  - dw_mlp
+  - dynamic_activation_engine
+  - dynamic_connection_layer
+  - dynamic_embedding
+  - dynamic_topology_plugin
+  - e2_e_language_bridge
+  - embedding_adapter
+  - embodied_self_awareness
+  - emergency_response_pipeline
+  - emergent_consciousness_adapter
+  - emotion_profile
+  - emotion_survival_engine
+  - encoded_frame
+  - encoder_alignment_layer
+  - energy_based_model
+  - enhanced_autonomous_evaluation_system
+  - enhanced_genetic_system
+  - entity_extractor
+  - epigenetic_silencer
+  - executable_instruction
+  - execution_node
+  - experience_recorder
+  - experience_trace
+  - experience_upload
+  - experiment_record
+  - expert
+  - expert_sharded_mo_e
+  - exploration_engine
+  - exploration_trace
+  - extracted_paper_content
+  - fact_consistency_checker
+  - feature_extractor
+  - feature_instance
+  - feedback_collector_feedback
+  - feedback_loops_executor
+  - file_access_service
+  - final_optimized_four_head_attention
+  - flow_interpolator
+  - four_head_attention_standard
+  - four_head_localized_transformer
+  - frame_attention_gate
+  - frequency_fluctuation_decoder
+  - frequency_fluctuation_encoder
+  - frequency_memory_unit
+  - gate_check
+  - gateway_decision
+  - gene_sequence_visualizer_l413
+  - gene_weight_distiller
+  - generation_snapshot
+  - geometry_consistency_report
+  - gguf_weight_loader
+  - global_resource_monitor_chunk
+  - global_scheduler
+  - glyph_features
+  - glyph_renderer
+  - glyph_token_pair_collector
+  - goal
+  - grouped_query_attention
+  - growing_neuron_layer
+  - growth_event
+  - gwt_awakening_engine
+  - hallucination_kan_judge
+  - hardened_concept
+  - hardware_aware_encoder
+  - hardware_design_engine
+  - hardware_profile
+  - hf_extractor
+  - hierarchical_jepa_world_model
+  - historical_cognitive_axis_l428
+  - http_interface
+  - i_model_registry
+  - imagination_gateway
+  - imagination_kan_audit
+  - info_value_score
+  - information_flow_skill
+  - input_method_plugin
+  - intent_entity
+  - ir_node
+  - isolated_service_matrix_l422
+  - jepa_dynamics_predictor
+  - jepa_energy_model
+  - kan_world_model_backend
+  - kg_injection_gate
+  - kg_learner
+  - kg_self_builder
+  - kg_storage
+  - knowledge_decay_scheduler
+  - knowledge_extraction_pipeline
+  - knowledge_gap_detector
+  - knowledge_graph_evolution_loss
+  - l4_cognitive_perception_base
+  - l4_recursive_cognition_memory
+  - l4_two_ends_drawing_env
+  - l5_c4_consciousness_loop
+  - l5_orchestrator_action_planner
+  - language_checkpoint
+  - language_consciousness_dialogue
+  - language_hallucination_evaluator
+  - language_model_node
+  - latent_quantizer
+  - layer_norm
+  - layer_shared_latent_cache
+  - learned_skill_store
+  - learned_workflow_skill
+  - lifecycle_aware_cellular_grid
+  - liquid_synapse
+  - liquid_time_constant_neuron_neuron_l4
+  - lite_la
+  - lo_ra_linear
+  - local_model_reasoner
+  - log_refinery
+  - loss_components_base
+  - loss_source_monitor
+  - matplotlib_visualizer
+  - matrix_bridge
+  - mcp_hub
+  - memory_plasticity_loss
+  - memory_recall
+  - memory_sequence_distill_loss
+  - memory_to_corpus_hook
+  - mesh_deformation_params
+  - metabolism_coupler
+  - metric_layer
+  - mid
+  - migration_item
+  - mixed_precision_manager
+  - mla_latent_compressor
+  - mock_sensor_source
+  - model_architecture
+  - model_driven_actuator
+  - model_endpoint_registry
+  - model_fusion
+  - model_registry_bm
+  - module_integration_mgr
+  - morph_target
+  - moss_tts_output_with_past
+  - moss_tts_pre_trained_model
+  - msa_stats
+  - multi_compute_orchestrator
+  - multi_input_sequential
+  - multi_layer_loop_mapper
+  - multi_modal_data_generator
+  - multi_sensor_time_aligner
+  - multimodal_event
+  - multimodal_feedback_system
+  - multimodal_fusion_gate
+  - multimodal_joint_loss
+  - mutation_budget
+  - network_hint_channel
+  - network_round_table_adapter
+  - neuro_align
+  - neuro_vae
+  - neuron_manager
+  - neuron_metadata
+  - neurotransmitter_reg_loss
+  - neurotransmitter_tick_engine
+  - nl_intent_recognition_plugin
+  - nociception_engine
+  - node_personality
+  - npu_accel
+  - ocr_channel
+  - ollama_bridge
+  - ollama_model_scanner
+  - ollama_reasoner
+  - open_extractor
+  - optimization_engine
+  - optimization_metrics
+  - optimization_report
+  - orchestration_event
+  - orchestration_instance
+  - organization_structure
+  - oscillator_field
+  - oscillator_field_encoder
+  - oscillator_flow_engine
+  - output_validator_output
+  - overlay_record
+  - painting_frame_adapter
+  - parameter_diffusion_engine
+  - parameter_validation_error
+  - parsed_action
+  - patch_embed_visual
+  - patch_manager
+  - pe_field_mlp_torch
+  - perception_frame
+  - perception_hud
+  - perception_injector
+  - perception_stage
+  - perception_system_adapter
+  - perception_verifier
+  - permission
+  - permission_pipeline_claw_tool
+  - permission_scope
+  - permission_system_l412
+  - permission_validator
+  - pet_distiller
+  - phase_loss_dispatcher
+  - physical_key_manager
+  - pixel_world_model_backend
+  - pixel_world_model_component
+  - placeholder_audit
+  - planned_action
+  - plotly_visualizer
+  - plugin_category
+  - population_evolution_orchestrator
+  - post_activation_immunity
+  - prereg_review
+  - projected_concept
+  - projected_space
+  - prosody_feature_extractor
+  - prosody_intent_trainable
+  - qualia_memory
+  - quality_checker
+  - quantum_neuron
+  - qwen_bpe
+  - random_sensor_driver
+  - real_file_tools_integrator
+  - real_time_weight_integrator
+  - real_training_adapter
+  - real_vm_file_system
+  - reality_anchor
+  - recurrent_transformer_wrapper
+  - recursive_connection_kernel
+  - reflection_loop
+  - region_spec
+  - repair_candidate
+  - residual_refiner
+  - resource_constrained_layer
+  - resource_meter
+  - resource_quota
+  - rl_reward_engine
+  - rms_norm
+  - rnn
+  - rollout_buffer
+  - rotary_position_embedding
+  - round_table_space
+  - rules_refiner
+  - runtime_service_registry
+  - safe_backbone_adapter
+  - safety_incident
+  - script_exec_error
+  - seat
+  - secure_channel
+  - seed_injection_skill
+  - self_avatar_identity
+  - self_generated_corpus
+  - self_incremental_orchestrator
+  - self_incremental_runtime
+  - self_modification_detector
+  - self_reflective_memory
+  - self_repair_context
+  - self_voice_identity
+  - semantic_concept_encoder
+  - sensor_acquisition_orchestrator
+  - sensor_device
+  - sensory_motor_processor
+  - sensory_recon_loss
+  - sensory_temporal_tracker
+  - separation_manifest
+  - service_manager_services
+  - service_response
+  - shannon_checkpoint_mgr
+  - shard_index
+  - shared_semantic_space
+  - simple_classification_dataset
+  - simple_flow_predictor
+  - simple_mlp
+  - simple_quantum_neuron
+  - simple_text_dataset
+  - sinusoidal_time_embedding
+  - skill_slot
+  - sliding_window_four_head_attention
+  - snn_gradient_bridge_loss
+  - snn_processor
+  - source_aware_memory_store
+  - source_event
+  - sparse_attention_mask
+  - sparse_index
+  - spatial_claw_report
+  - spatial_entity
+  - speaker_embedding_extractor
+  - spike_function
+  - spiking_conv2d
+  - spiking_neural_network
+  - standard_template
+  - standardized_frame
+  - stc_blueprint
+  - stc_tool_registry
+  - stdp_learning_rule
+  - streaming_stt
+  - stress_test_scheduler
+  - strip_conv_descriptor
+  - stub_reasoner
+  - subspace_integrated_model
+  - swarm_http_node
+  - swarm_mirror
+  - swarm_protocol
+  - swarm_runtime
+  - synapse_signal
+  - system_router
+  - tactile_reading
+  - task_goal_weighting
+  - task_plan
+  - task_template_planner
+  - task_type
+  - temporal_accumulator
+  - temporal_window
+  - text_decoder
+  - text_imagination_bridge
+  - third_party_weight_loader
+  - thought_step
+  - tian_interface_wang
+  - timestep_embedder
+  - tool_trajectory_corpus
+  - tool_trajectory_recorder
+  - touch_recon_loss
+  - training_quota
+  - training_trigger_scheduler
+  - transformer_reflection_engine
+  - triple_verification_verdict
+  - ttt_inner_ffn
+  - unified_compute_graph
+  - unified_neural_layer
+  - unified_pipeline_engine
+  - unified_vision_system
+  - unknown_entity
+  - user_auth
+  - user_identity_l410
+  - user_intent_profile
+  - user_manager
+  - utility_signal
+  - validator_security
+  - value_absorber
+  - value_imprint
+  - velocity_violation
+  - verification_report
+  - verified_fact
+  - verifier_stats
+  - version_record
+  - video_info
+  - video_knowledge_channel
+  - video_multimodal_loader
+  - video_renderer
+  - virtual_screen_reader_hud
+  - viseme_frame
+  - vision_encoder_l425
+  - vision_recon_loss
+  - vision_transformer_block
+  - vision_world_model
+  - visual_encoder
+  - visualization_error
+  - vm_resource_quota
+  - vocab_growth
+  - vocab_growth_hook
+  - vocab_trainer_model_reg
+  - voice_self_modulation
+  - wave_value
+  - wavefront_snapshot
+  - web_kg_learning_integrator
+  - weight_governance_hook
+  - weight_hot_switcher
+  - weight_refinery_plugin
+  - weight_source
+  - whole_brain_compression_hook
+  - whole_brain_data_buffer
+  - whole_brain_info_value_adapter
+  - whole_brain_os
+  - whole_brain_self_supervised
+  - whole_brain_self_supervised_component
+  - whole_brain_tokenizer
+  - whole_brain_transfer
+  - window_manager
+  - wing
+  - work_space_message
+  - workflow_success_record
+  - workspace_tool
+  - world_model_base
+  - world_model_kalman_filter
+  - world_model_runtime_bridge
+  - world_model_train_hook
+  - yaml_quote
+  - zero_dep_web_fetcher
+  - zone_event
+  cognitive:
+  - action_model
+  - action_projector
+  - active_learning_system
+  - adaptation_mixin
+  - advanced_text_summarizer
+  - ai_client_factory
+  - alg3_distillation_pipeline
+  - apple_cognition_model
+  - apple_recognition_model
+  - async_parallel_engine
+  - auto_learning_orchestrator
+  - avatar_evolution_trainer
+  - avidya_modulator
+  - backpropagation_learner
+  - base_ai_client
+  - base_alignment_component
+  - base_cognitive_component
+  - base_cognitive_core
+  - base_cognitive_module
+  - base_cognitive_strategy
+  - base_consciousness
+  - base_encoder
+  - base_jepa_encoder
+  - base_meta_cognition
+  - base_perception
+  - base_physics_component
+  - bidirectional_verification_loop
+  - brainstorm_engine
+  - brainstorm_filter
+  - brainstorm_pipeline
+  - brainstorm_prioritizer
+  - camera_integration
+  - causal_discovery
+  - causal_discovery_engine
+  - causal_graph
+  - causal_inference
+  - chinese_concept_bridge
+  - chinese_enhanced_integration
+  - chinese_label_learner
+  - chip_energy_state
+  - clarification_engine
+  - closed_loop_orchestrator
+  - cognition_core
+  - cognitive_anomaly_detector
+  - cognitive_bias_generator
+  - cognitive_brainstorm
+  - cognitive_branch_predictor
+  - cognitive_conditioned_decoder
+  - cognitive_core
+  - cognitive_degradation_manager
+  - cognitive_detector
+  - cognitive_distillation_controller
+  - cognitive_education_system
+  - cognitive_filter
+  - cognitive_fitness_evaluator
+  - cognitive_frequency_encoder
+  - cognitive_inertia_system
+  - cognitive_instance
+  - cognitive_integrator
+  - cognitive_kernel
+  - cognitive_llm_generator
+  - cognitive_markov_integration
+  - cognitive_matrix
+  - cognitive_matrix_bridge
+  - cognitive_matrix_iit
+  - cognitive_nlg
+  - cognitive_processor
+  - cognitive_resource_orchestrator
+  - cognitive_state_bus
+  - cognitive_state_discretizer
+  - cognitive_state_matcher
+  - cognitive_state_optimizer
+  - cognitive_strategy_broker
+  - cognitive_strategy_registry
+  - cognitive_system
+  - cognitive_system_with_pde
+  - cognitive_system_with_transformer
+  - cognitive_vulnerability
+  - cognitive_wave_diff_analyzer
+  - cognitive_wave_monitor
+  - commercial_cognitive_platform
+  - commercial_cognitive_system
+  - common.L2_0_tools.plugins.packages.historical.cognitive.calendar.system
+  - common.L2_0_tools.plugins.packages.historical.cognitive.event.system
+  - common.L2_0_tools.plugins.packages.meta.cognition.adaptation
+  - common.L2_0_tools.plugins.packages.meta.cognition.framework
+  - common.L3_0_base.models_cognitive.response_composer
+  - common.L4_0_engines.cognitive.pe_field.pe.field.cognitive.adapter
+  - common.L4_0_engines.plugins.historical.cognitive.axis.core
+  - common.L4_0_engines.plugins.nvidia.world.model
+  - common.L4_1_models.cognitive.historical.cognitive.axis.calendar
+  - common.L4_1_models.cognitive.meta_cognition.variants.monitoring
+  - common.L4_1_models.cognitive.wave.cortical.traveling.belt
+  - common.L4_1_models.cognitive.wave.cortical_adapter
+  - common.L4_1_models.world_model.pe.field.world.model
+  - common_L1_0_definitions_permissions_permission_user_manager
+  - common_L1_0_definitions_types_cognitive_unified_world_model_pkg_types
+  - common_L3_0_base_models_cognitive_self_observation_bridge
+  - common_L3_0_base_models_cognitive_verification_integration
+  - common_L3_0_base_models_cognitive_world_model_simplified
+  - common_L4_0_engines_cognitive_dream_time_model
+  - common_L4_0_engines_cognitive_introspection_introspect_integration
+  - common_L4_0_engines_cognitive_os_layer
+  - common_L4_0_engines_cognitive_tianlao_isolation_chamber
+  - common_L4_0_engines_desktop_services_tianwang_mcp_gateway
+  - common_L4_0_engines_desktop_snapshot_snapshot_manager
+  - common_L4_0_engines_infra_integration_coordinator
+  - common_L4_0_engines_safety_security_cognitive_immune_bridge
+  - common_L4_1_models_cognitive_anti_filter_bubble
+  - common_L4_1_models_cognitive_branch_prediction_integration
+  - common_L4_1_models_cognitive_codegraph_integration
+  - common_L4_1_models_cognitive_optimization_joint_accelerator
+  - common_L4_1_models_cognitive_optimization_model_fusion
+  - common_L4_1_models_cognitive_quickstart_research_integration
+  - common_L4_1_models_cognitive_types_markov
+  - common_L4_1_models_reasoning_introspection
+  - common_L4_1_models_world_model_component_set_alignment_ensemble
+  - common_L4_1_models_world_model_component_set_alignment_feature_aligner
+  - common_L4_1_models_world_model_component_set_alignment_multi_model_aligner
+  - common_L4_1_models_world_model_component_set_alignment_state_aligner
+  - common_L4_1_models_world_model_component_set_cognitive_causal_reasoning
+  - common_L4_1_models_world_model_component_set_cognitive_diffusion
+  - common_L5_0_core_permissions_user_manager
+  - common_L5_2_services_imagination_pipeline
+  - common_L5_2_services_orchestrators_runtime_merge_orchestrator
+  - common_L5_2_services_orchestrators_tianbing_vm_orchestrator
+  - common_L5_2_services_orchestrators_tiandao_stc_orchestrator
+  - complete_integrated_system
+  - compute_budget_scheduler
+  - concept_activation_counter
+  - concept_decay_manager
+  - concept_hardening_engine
+  - concept_hardening_persistence
+  - concept_knowledge
+  - concept_label_registry
+  - concept_projector
+  - concept_wave_alignment
+  - concept_wave_bridge
+  - concept_wave_encoder
+  - consciousness_clock
+  - consciousness_convergence_monitor
+  - consciousness_daemon
+  - consciousness_ensemble
+  - consciousness_gateway
+  - continuous_cognitive_bridge
+  - convergence_detector
+  - convergence_monitor
+  - core_cognitive_system
+  - core_feedback_handler
+  - cortical_traveling_wave_belt
+  - cortical_wave_belt_adapter
+  - cost_estimator
+  - counterfactual_reasoner
+  - cpu_branch_prediction_interface
+  - creative_generator
+  - creative_reflector
+  - creativity_consciousness_bridge
+  - cross_layer_integrator
+  - curiosity_engine
+  - deep_learning_engine
+  - deep_thinking_engine
+  - deep_thinking_framework
+  - demand_engine
+  - desktop_stream_source
+  - digital_human_lip_sync_mapper
+  - digital_human_presentation_adapter
+  - dimensional_evolution
+  - drawing_environment
+  - drive_core
+  - dual_agent_work_space
+  - dual_pulse_cognitive_architecture
+  - dynamic_alignment
+  - embedding_initializer
+  - embodied_core
+  - embodied_execution_system
+  - embodied_instance
+  - emergence_middleware
+  - emergence_triad_trainer
+  - emergent_cognitive_system
+  - emergent_consciousness_matrix
+  - enhanced_sensor_data_pool
+  - enhanced_target_matrix
+  - enhanced_vla_circuit_fusion
+  - ensemble_builder
+  - environment_detector
+  - environmental_curiosity_learner
+  - error_attractor_detector
+  - event_consistency_stack
+  - event_priority_manager
+  - event_system_optimizer
+  - evolutionary_desire_detector
+  - experience_learning_orchestrator
+  - external_teacher
+  - feature_integral_dynamics
+  - feature_time_gradient
+  - feature_tracker
+  - federated_optimizer
+  - field_energy_model
+  - field_state
+  - flow_cognitive_bridge
+  - flow_condition_enhancer
+  - flow_grid_encoder
+  - fuzzy_intent_engine
+  - global_preprocessor
+  - global_stability_controller
+  - graph_context_builder
+  - graph_engine
+  - graph_searcher
+  - hallucination_suppressor
+  - hermes_agent
+  - hilbert_realtime_bridge
+  - historical_cognitive_axis
+  - historical_cognitive_axis_axis_l4
+  - historical_time_axis
+  - hybrid_retriever
+  - i_alignment_component
+  - i_cognitive_component
+  - i_physics_component
+  - identity_manager
+  - image_enhancer
+  - image_render_bridge
+  - imagination_system
+  - info_geo_optimizer
+  - information_diversity_monitor
+  - information_geometry
+  - information_theory
+  - initialization_averager
+  - integrated_architecture_with_physics
+  - integrated_cognitive_system
+  - integration_flow_config
+  - intent_instruction_bridge
+  - intent_parser
+  - intent_router
+  - intent_router_context
+  - intent_trace_tracker
+  - intrinsic_motivation_system
+  - isolated_service_matrix
+  - isolated_service_matrix_learning
+  - jepa_encoder
+  - kg_cold_start_importer
+  - kg_conflict_arbiter
+  - kg_inference_chain
+  - kg_slice_manager
+  - kg_slice_overlay_query
+  - kg_source_layer_registry
+  - kg_tamper_detector
+  - knowledge_graph
+  - knowledge_graph_encoder
+  - knowledge_tracer
+  - koopman_action_space
+  - koopman_intent_mapper
+  - koopman_mpc
+  - koopman_snn_readout
+  - l3_reflection_engine
+  - l4_prototype_convergence_tracker
+  - lateral_connection_matrix
+  - learning_manager
+  - lightweight_cognitive_system
+  - llama_cpp_engine
+  - llm_deep_thinking_engine
+  - logic_extractor
+  - manus_execution_auditor
+  - map_manager
+  - marching_cubes_reconstructor
+  - markov_chain_integration
+  - markov_chain_manager
+  - markov_chain_model
+  - markov_chain_predictor
+  - matrix_tracking_core
+  - mcpp_protocol
+  - membrane_potential_dynamics
+  - memory_item
+  - mesh_optimizer
+  - mesh_reconstructor
+  - meta_cognition_introspector
+  - meta_cognition_layer
+  - meta_core
+  - meta_learning_modulator
+  - metacognition_system
+  - metrics_exporter
+  - minimal_cognitive_system
+  - minimal_consciousness
+  - minimal_executor
+  - mobile_cognitive_server
+  - mobile_deployment_service
+  - mobile_governance_mock_backend
+  - mobile_governance_service
+  - mock_cognitive_matrix
+  - mock_cognitive_system
+  - mock_deep_thinking
+  - mock_reflection_engine
+  - mock_workflow_executor
+  - mock_workflow_optimizer
+  - mock_world_model
+  - model_integration_flow
+  - modifier_selector
+  - module_initializer
+  - module_manager
+  - monitoring_mixin
+  - morph_library
+  - moss_integrated_architecture
+  - multi_agent_coordinator
+  - multi_channel_cognitive_bridge
+  - neural_circuit_encoder
+  - nlg_router
+  - no_pretrain_feature_extractor
+  - novelty_decay_tracker
+  - online_intent_learner
+  - optical_flow_encoder
+  - output_checker
+  - painting_closed_loop
+  - parallel_event_processor
+  - parameter_optimizer
+  - pde_solver
+  - pde_world_model
+  - pe_field_cognitive_adapter
+  - perception_bridge
+  - perception_pipeline_mixin
+  - permission_manager
+  - permission_system
+  - permission_system_permission_system_l4
+  - pet_avatar_brush_optimizer
+  - physical_key_auth
+  - physics_prior_system
+  - pipeline_frequency_adapter
+  - point_cloud_downsampler
+  - point_cloud_filter
+  - point_cloud_processor
+  - point_cloud_registrar
+  - point_cloud_segmenter
+  - poisson_reconstructor
+  - ponytail_cognitive_modulator
+  - princeton_nature_analyzer
+  - privacy_preserving_aggregator
+  - processing_engine
+  - prototype_convergence_tracker
+  - pure_physics_engine
+  - quantum_cognitive_analyzer
+  - quantum_cognitive_system
+  - quantum_module
+  - query_parser
+  - real_web_fetcher
+  - reality_simulator
+  - reasoning_service
+  - reasoning_trace_collector
+  - recursive_self_improver
+  - recursive_self_improver_l497
+  - recursive_self_model
+  - reflection_mixin
+  - reporting_mixin
+  - representation_world_model_core
+  - reproduction_desire_manager
+  - research_integration_engine
+  - research_integration_orchestrator
+  - rsi_orchestrator
+  - runtime_self_validator
+  - scene_aware_target_encoder
+  - security_sandbox
+  - self_environment_boundary
+  - self_healing_engine
+  - self_identity
+  - self_maintenance_system
+  - self_model
+  - self_optimizing_workflow_executor
+  - self_programming_module
+  - self_reflecting_executor
+  - self_state_fingerprinter
+  - semantic_bridge
+  - sensor_data_pool
+  - sentence_bert_embedding
+  - service_manager
+  - service_manager_integration
+  - service_matrix_manager
+  - session_compactor
+  - shared_context
+  - simple_kalman_tracker
+  - simple_object_detector
+  - slam_engine
+  - slice_composer
+  - slice_manager
+  - slice_storage
+  - slot_filler
+  - spatial_cognitive_inject
+  - spatial_cognitive_map
+  - spatial_reasoning_bridge
+  - spatial_temporal_index
+  - state_manager
+  - strip_conv_layer
+  - subscription_state
+  - symbolic_cnn_stub
+  - target_matrix_tracker
+  - target_matrix_tracker_core
+  - teacher_guided_verification
+  - text_summarizer
+  - texture_mapper
+  - tiandao_benchmark
+  - time_coordinate_engine
+  - time_travel_engine
+  - tiny_encoder
+  - token_embedding_feedback
+  - touch_cognitive_bridge
+  - tracker_algorithm
+  - tracker_initializer
+  - tracker_learner
+  - traditional_vision
+  - transformer_painting_closed_loop
+  - triple_line_painting_evaluator
+  - triple_line_verification
+  - turbo_quant_memory_optimizer
+  - two_ends_alignment
+  - two_ends_cognitive_system
+  - unified_cognitive_loop
+  - unified_cognitive_loop_cognitive
+  - unified_cognitive_matrix
+  - unified_neural_feature_encoder
+  - unified_perception_loop_manager
+  - unified_perception_loop_phases_mixin
+  - unified_perception_loop_verification_mixin
+  - unified_perception_space
+  - unified_planner
+  - unified_world_model_enhanced
+  - user_matrix_encryptor
+  - user_profile_manager
+  - video_director_closed_loop
+  - video_render_bridge
+  - video_stream_processor
+  - virtual_screen
+  - vla_circuit_fusion_processor
+  - vla_processor_mixin
+  - vla_system
+  - wave_analyzer
+  - web_learning_engine
+  - web_learning_storage
+  - weight_snapshot_manager
+  - whole_brain_benchmark
+  - whole_brain_calendar
+  - working_memory_buffer
+  - world_model_builder
+  - world_model_factory_world_model
+  - world_model_integrator
+  - world_model_mixin
+  - world_model_pre_trainer
+  - world_model_sequence_injector
+  learning:
+  - _UNAVAILABLE_model_evolution_system
+  - __legacy_rl_system
+  - ablation_study
+  - base_meta_learner
+  - base_replay_buffer
+  - basic_loss_strategy
+  - common.L2_0_tools.plugins.packages.trainer
+  - common.L2_0_tools.training.aligned.vocab.trainer
+  - common.L2_0_tools.training.distill_trainer
+  - common.L4_0_engines.infra.architecture.evolution
+  - common.L4_0_engines.infra.neural.self.growing.neural.core
+  - common_L2_0_tools_training_config_loader
+  - common_L2_0_tools_training_data_pipeline
+  - common_L2_0_tools_training_e2e_pipeline_loader
+  - common_L2_0_tools_training_end_to_end_training_pipeline
+  - common_L2_0_tools_training_evaluation_moore_eval_pipeline
+  - common_L2_0_tools_training_kernel_optimization_pipeline
+  - common_L2_0_tools_training_learn_orchestrator
+  - common_L2_0_tools_training_model_refinement_pipeline
+  - common_L2_0_tools_training_multi_module_registry_training_orchestrator
+  - common_L2_0_tools_training_optimization_engine
+  - common_L2_0_tools_training_optimization_optimizer_manager
+  - common_L2_0_tools_training_pipeline_controller
+  - common_L2_0_tools_training_render_pipeline
+  - common_L2_0_tools_training_render_pipeline_core
+  - common_L2_0_tools_training_teaching_multi_teacher_manager
+  - common_L2_0_tools_training_teaching_ollama_teacher_adapter
+  - common_L2_0_tools_training_train_system_data_manager
+  - common_L2_0_tools_training_trainer_data_pipeline
+  - common_L2_0_tools_training_trunk_data_loader
+  - common_L2_0_tools_training_trunk_pipeline
+  - common_L4_0_engines_evolution_engine
+  - common_L4_0_engines_evolution_integration
+  - common_L4_0_engines_evolution_self_improvement_integration
+  - common_L4_1_models_neural_learning_stdp
+  - common_L4_1_models_snn_component_set_variants_learning_systems
+  - common_L4_1_models_snn_learning_trainer
+  - complete_trainer
+  - cooling_off_enforcer
+  - delta_gated_ema
+  - dmn_monitor
+  - dqn_agent
+  - dual_line_training_orchestrator
+  - early_stopping
+  - empowerment_estimator
+  - evolution_rollback
+  - evolution_velocity_limiter
+  - forward_dynamics_model
+  - generational_training_strategy
+  - hal_parameter_space
+  - hal_tuner
+  - hardware_experience_db
+  - information_gain_estimator
+  - joint_training_strategy
+  - language_region_strategy
+  - learning_scheduler_adapter
+  - learning_service
+  - loop_iteration_strategy
+  - lse_evolution_enhancer
+  - lse_mutation_advisor
+  - lse_weight_merge
+  - meta_evolution_predictor
+  - mixed_precision_strategy
+  - mtp_loss_strategy
+  - n_step_buffer
+  - offline_dataset
+  - option_controller
+  - physical_data_trainer
+  - plan_execute_verify
+  - policy_gradient_agent
+  - prioritized_replay_buffer
+  - quantization_loop_strategy
+  - recursion_guard
+  - recursive_deployer
+  - replay_training_strategy
+  - reservoir_buffer
+  - self_migration_engine
+  - self_organizing_system
+  - sensory_self_supervised
+  - train_infer_loop_strategy
+  - training_checkpoint_mgr
+  - training_workflow_base
+  - training_workflow_context
+  - training_workflow_engine
+  - tree_guided_mutator
+  - unified_language_loss_strategy
+  - unified_rl
+  - unified_step_strategy
+  - unified_training_orchestrator
+  - weight_stack_pipeline
+  - whole_brain_loss_strategy
+  - whole_brain_self_improvement
+  - whole_brain_training_step_strategy
+  - workflow_step_backward_executor
+  - workflow_step_core_forward
+  - workflow_step_deep_transformer_forward
+  - workflow_step_frequency_controller
+  - workflow_step_init_check
+  - workflow_step_loss_computer
+  - workflow_step_multimodal_acquirer
+  - workflow_step_phase_selector
+  - workflow_step_post_processor
+  - workflow_step_text_preprocessor
+  infra:
+  - action_output_adapter
+  - action_verifier
+  - adaptive_kernel
+  - ai_desktop_brain
+  - ai_virus_defense_orchestrator
+  - architecture_decoder
+  - auto_start_manager
+  - chaos_edge_controller
+  - clipboard_manager
+  - cloud_storage_adapter
+  - code_capability_decay
+  - code_execution_sandbox
+  - common.L4_0_engines.infra.math.foundation
+  - common_L1_0_definitions_config_module_registry_config_loader
+  - common_L2_0_tools_module_registry_hot_reloader
+  - common_L4_0_engines_hardware_compute_slice_manager
+  - common_L4_0_engines_infra_detect_bridge
+  - common_L4_0_engines_infra_extraction_manager
+  - common_L4_0_engines_infra_monitoring
+  - common_L4_0_engines_pipelines_infra_version
+  - common_L5_2_services_module_registry_config_loader
+  - common_L5_2_services_pipeline_adapters
+  - complete_security_system
+  - control_arbiter
+  - cross_device_bridge
+  - data_collector_adapter
+  - defense_shield
+  - delta_client
+  - deployment_orchestrator
+  - deployment_tier_selector
+  - desktop_action_mapper
+  - desktop_loop
+  - drive_scanner
+  - dynamic_compute_engine
+  - embody_output_adapter
+  - energy_homeostasis
+  - extraction_integration_mgr
+  - genetic_algorithm_accelerator
+  - global_compute_orchestrator
+  - gossip_peer_discovery
+  - gpu_inference_engine
+  - harness_runtime
+  - health_aggregator
+  - i_plugin_adapter
+  - infra_service
+  - input_validator
+  - isolation_prison
+  - l3_base_compute_worker
+  - l4_versioning_adapter_registry
+  - layer_streaming_loader
+  - loadable_module
+  - log_health_checker
+  - mock_executor
+  - model_registry
+  - model_update_pusher_adapter
+  - module_id_path_finder
+  - module_registry
+  - multimodal_integration_adapter
+  - mutation_aware_compiler
+  - network_output_adapter
+  - node_executor
+  - observability_stack
+  - offense_spear
+  - offline_distiller
+  - output_validator_l4367
+  - parallel_grouper
+  - physics_feasibility_checker
+  - pipeline_adapter
+  - pipeline_parallelizer
+  - pipeline_validator
+  - project_rules
+  - resource_isolator
+  - runtime_environment
+  - sanitizer
+  - secure_executor
+  - secure_session_manager
+  - security_sandbox_users
+  - security_service
+  - service_watchdog
+  - side_effect_tracker
+  - sparse_activation_gate
+  - speech_output_adapter
+  - super_deploy_orchestrator
+  - supercomputer_adapter
+  - system_asset_resolver
+  - task_vector_ops
+  - unified_output_pipeline
+  - unified_storage_hub
+  - vocab_manager_model_registry
+  - wasm_task_packager
+  - whole_brain_math_foundation
+  - world_model_dict_wrapper
+  vision:
+  - __optical_phase_base
+  - action_dispatcher_l422
+  - adaptive_correction_engine
+  - ancps_engine
+  - annotation_renderer
+  - base_optical_flow_algorithm
+  - block_cognitive_mapper
+  - block_guided_optical_flow
+  - block_video_codec
+  - bootstrap_agent
+  - box_annotator
+  - byte_track_wrapper
+  - camera_eye
+  - camera_pose_estimator
+  - camera_source_wrapper
+  - closed_loop_visual_learn
+  - cognitive_matrix_integrator
+  - cognitive_state_injector
+  - cognitive_vision_bridge
+  - color_block_ddim_bridge
+  - color_block_physics
+  - color_block_universe
+  - color_mapper
+  - common.L2_0_tools.plugins.packages.meta.feature.visualizer
+  - common_L1_0_definitions_types_vision_visual_pipeline
+  - common_L4_0_engines_pipelines_neuroflow_visual_pipeline
+  - common_L4_0_engines_vision_core_strip_rcnn_detector_adapter
+  - common_L4_0_engines_vision_video_supervision_adapter
+  - common_L5_0_core_vision_cognitive_bridge_pipeline
+  - common_L5_0_core_vision_yolo_chain_pipeline
+  - common_L5_2_services_tianlao_dream_bridge
+  - cross_modal_fuser
+  - cyclic_shift_matrix
+  - decoupled_yolo_head
+  - discrepancy_detector
+  - edge_message_type
+  - edge_orchestrator
+  - face_analyzer
+  - gene_sequence_visualizer_genetic
+  - genetic_blueprint_generator
+  - grid_color_dynamics
+  - i_optical_accelerator
+  - isolation_dream_bridge
+  - kalman_box_tracker
+  - label_annotator
+  - lagrangian_particle_system
+  - live_camera_demo
+  - model_evaluator
+  - neuro_visual_fusion_engine
+  - non_matching_suppressor
+  - perception_mode
+  - polygon_zone_gate
+  - scaled_optical_flow
+  - screen_source_wrapper
+  - simple_optical_flow_predictor
+  - sparse_block_flow_computer
+  - spike_generator
+  - sub_pixel_registration
+  - synaptic_current_filter
+  - tianlao_dream_bridge
+  - trace_annotator
+  - tri_source_aligner
+  - ttt_block
+  - ttt_visual_perception_encoder
+  - video_pipeline
+  - video_sink
+  - video_source
+  - virtual_screen_factory
+  - vision_base
+  - vision_encoder_visual
+  - vision_factory
+  - vision_feature_encoder
+  - vision_localizer
+  - vision_recognition_pipeline
+  - vision_shared_vae
+  - vision_system
+  - vision_understander
+  - visual_cognitive_pipeline
+  - visual_spike_encoder
+  - visual_spike_encoder_cognitive
+  - visual_spike_feature
+  - visual_to_cognitive_bridge
+  - wave_value_generator
+  - yolo_detector
+  - yolo_detector_backend
+  - yolo_vision_chain
+  - yolo_vision_renderer
+  - yolo_visual_encoder
+  - yolo_weight_manager
+  - zone_manager
+  research:
+  - action_parser
+  - active_ignorance
+  - ada_ln_zero_modulator
+  - adaptive_compute_gate
+  - adaptive_otsu_filter
+  - agent_loop
+  - agent_registry
+  - auto_glm_patterns_engine
+  - common_L2_0_tools_research_shannon_pipeline
+  - common_L4_0_engines_research_claw_integration
+  - common_L4_0_engines_research_memetics_integration
+  - common_L4_0_engines_research_micro_integration
+  - common_L4_0_engines_research_shannon_integration
+  - common_L4_0_engines_research_shannon_pipeline
+  - concurrency_pool
+  - connected_component_analyzer
+  - context_budget_tracker
+  - dependency_container
+  - dependency_task_queue
+  - device_registry
+  - dynamic_coupling_controller
+  - goal_decomposer
+  - lifecycle_hooks
+  - liquid_neuron_population
+  - liquid_state_system
+  - mirror_mind_mode
+  - multi_backend_router
+  - multi_head_adapter
+  - multi_res_cascade_pipeline
+  - multimodal_uncertainty_gate
+  - mythos_patterns_engine
+  - odysseus_infra
+  - oma_patterns_engine
+  - omni_patterns_engine
+  - output_sizer
+  - path_guard
+  - per_depth_adapter
+  - permission_pipeline_tool
+  - qjl_sign_compressor
+  - quantum_immortality_experiment
+  - recursive_thinker
+  - resource_scheduler_bridge
+  - scale_balanced_fusion
+  - short_circuit_detector
+  - spatial_channel_transposer
+  - stable_state_propagator
+  - streaming_sync
+  - tesseract_patterns_engine
+  - token_bucket_limiter
+  - ttt_design_validator
+  - ttt_monitoring_probe
+  - vad_interrupt
+  - vibe_thinker_engine
+  attention:
+  - attention_bias_mixin
+  - attention_block_extractor
+  - attention_modulation_mixin
+  - attention_network
+  - attention_pruner
+  - attention_residual
+  - attention_residual_model
+  - attention_system
+  - attn_res_transformer
+  - attn_res_transformer_layer
+  - base_attention
+  - base_cognitive_attention
+  - base_sparse_attention
+  - bidirectional_attention_layer
+  - block_sparse_attention
+  - cognitive_attention_gate
+  - cognitive_cross_attention
+  - common.L4_0_engines.research.msa.adapter
+  - common.L4_1_models.transformer.msa.block.sparse.attention
+  - common.L4_1_models.transformer.msa.sparse.attention.indexer
+  - common_L4_0_engines_cognitive_attention_sparse_attention
+  - common_L4_1_models_transformer_archive_four_head_attention
+  - common_L4_1_models_transformer_archive_optimized_four_head_attention
+  - enhanced_cross_modal_attention
+  - event_attention_integrator
+  - event_system_with_attention
+  - flow_state_attention
+  - four_head_attention_validator
+  - hardware_optimization_config
+  - improved_reflection_engine
+  - multi_source_fusion
+  - multi_source_gate
+  - optical_flow_attention_integrator
+  - optimized_four_head_attention
+  - oscillator_attention_layer
+  - reflective_attention_controller
+  - simple_attention
+  - simple_attention_integration
+  - sparse_attention_indexer
+  - sparse_attention_patterns
+  - ttt_attention
+  - unified_attention
+  sensorimotor:
+  - __base_spike_train
+  - camera_capture
+  - chinese_enhanced_perception_system
+  - common.L4_0_engines.infra.unified.perception.loop.modules
+  - common_L4_0_engines_pipelines_perception_pipeline
+  - common_L4_0_engines_research_perception_system_adapter
+  - common_L4_1_models_cognitive_mode
+  - common_L5_2_services_perception_subscription_bridge
+  - delta_synchronizer
+  - fire_source_orchestrator
+  - flow_to_action_mapper
+  - hardware_token_manager
+  - kg_matrix_back_bridge
+  - l3_base_perception
+  - l3_cognitive_perception_base
+  - microphone_sensor
+  - multimodal_sensor_hub
+  - offline_queue
+  - ovd_detection_result
+  - ovd_detector
+  - perception_cognition_loop
+  - perception_input_processor
+  - perception_service
+  - perception_subscription_manager
+  - pictographic_neural_encoder
+  - sensor_adapter
+  - sensory_cache
+  - sensory_input
+  - sensory_mixin
+  - smart_cache_manager
+  - speaker_output
+  - subscriber_status
+  - touch_encoder
+  - touchpad_sensor
+  - video_flow_to_action_mapper
+  - video_perception_bridge
+  - weight_checkpoint_store
+  - wi_fi_csi_component
+  neural:
+  - adaptive_param_controller
+  - adaptive_scaling_engine
+  - brain_fluid_orchestrator
+  - common_L3_0_base_base_snn_snn
+  - common_L3_0_base_models_neural_universal_subspace_adapter
+  - common_L3_0_base_models_snn_base_lif_neuron
+  - common_L3_0_base_models_snn_snn_processor
+  - common_L4_1_models_neural_brain_fluid_orchestrator
+  - common_L4_1_models_neural_neuron_manager
+  - common_L4_1_models_neural_real_time_weight_integration
+  - common_L4_1_models_neural_resource_based_snn
+  - common_L4_1_models_snn_component_set_variants_lif_neurons
+  - common_L4_1_models_snn_processor
+  - common_L4_1_models_snn_spiking_neural_network
+  - efficiency_optimizer
+  - energy_consumption_calculator
+  - glial_cell
+  - global_resource_monitor_resource
+  - hybrid_vla_system_npu_vla
+  - knowledge_transfer_engine
+  - liquid_neuron_ode
+  - matrix_optimizer_mixin
+  - neural_dataflow_graph
+  - neural_graph_builder
+  - neural_node
+  - npusnn_wrapper
+  - num_py_lif_layer
+  - num_py_snn
+  - oligodendrocyte
+  - pulse_feedback_loop
+  - resource_snn
+  - snn_action_generator_adapter
+  - snn_decoder
+  - snn_input_encoder
+  - snn_output_decoder
+  - spike_processing
+  - stp
+  - synaptic_edge
+  language:
+  - bidirectional_alignment_trainer
+  - chunk_tokenizer
+  - common_L4_0_engines_cognitive_language_consciousness_language_consciousness_alignment
+  - common_L4_0_engines_knowledge_semantic_unified_semantic_bridge
+  - common_L4_0_engines_language_chinese_multimodal_aligner
+  - common_L4_0_engines_language_chinese_semantic_fusion
+  - common_L4_0_engines_language_four_head_standard_block
+  # [P770] 已移除 common_L4_0_engines_language_four_head_transformer（与 four_head_language_model 重复注册，199 分片 enabled=false）
+  - common_L4_0_engines_language_llama_integration
+  - common_L4_0_engines_language_multimodal_fusion_gate
+  - common_L4_1_models_cognitive_language_generator
+  - common_L4_1_models_transformer_variants_language_hub
+  - common_L5_2_services_chinese_semantic_fusion
+  - concept_language_bridge
+  - concept_provenance_tracker
+  - context_lifecycle_manager
+  - embedding_generator
+  - four_head_language_model
+  - i_language_plugin
+  - language_cognition_bridge
+  - language_consciousness_encoder
+  - language_encoder
+  - language_generation_mixin
+  - language_service
+  - language_to_action_decoder
+  - myth_projection_mixin
+  - natural_language_decoder
+  - natural_language_generator
+  - pinyin_scene_encoder
+  - semantic_analyzer
+  - semantic_verifier
+  - sequence_reasoning_engine
+  - state_to_language_encoder
+  - tokenizer
+  memory:
+  - _UNAVAILABLE_tianlao_memory_bridge
+  - aaak_compressor
+  - base_memory_system
+  - code_learner_memory
+  - cognitive_memory
+  - common.L5_0_core.memory.hall.layer
+  - common_L4_0_engines_cognitive_memory_memory_memory_preloader
+  - common_L4_0_engines_cognitive_memory_preloader
+  - common_L4_0_engines_memory_optimizer
+  - dual_hilbert_memory
+  - dual_memory
+  - frequency_memory_encoder
+  - frequency_memory_manager
+  - hippocampus_module
+  - integrated_consciousness_system
+  - isolation_memory_bridge
+  - layer1_index
+  - layer2_facts
+  - layer3_sop
+  - layer4_session_archive
+  - memory_base
+  - memory_hall_layer
+  - memory_preloader
+  - memory_refinery
+  - memory_service
+  - memory_system
+  - minimal_memory
+  - quantum_memory_system
+  - session_state_manager
+  - tian_lao_memory_bridge
+  - tiered_memory_agent
+  occipital:
+  - action_dispatcher
+  - architecture_exporter
+  - avatar_overlay
+  - core_visual_processor
+  - eeg_processor
+  - gene_sequence_visualizer
+  - genetic_vis_config
+  - genetic_visualizer
+  - highlight_renderer
+  - lisp_parser
+  - lisp_vidualizer
+  - numpy_fe
+  - occipital_visual_cortex
+  - optional_pixel_decoder
+  - patch_embed
+  - real_time_visual_engine
+  - screen_capture
+  - segment_visualizer
+  - semantic_extractor
+  - sequence_visualizer
+  - system_dashboard
+  - target_matrix_visualizer
+  - virtual_screen_interface
+  - vision_generation_mixin
+  - vision_generative_model
+  - visual_cognitive_namespace
+  - visual_detect_bridge
+  - visual_perception_adapter
+  - visualization_base
+  - wave_diff_visualizer
+  - wave_visualizer
+  unknown:
+  - adapter_registry
+  - adb_sensor_bridge
+  - aligner
+  - audio_weight_adapter
+  - bridge
+  - core
+  - engine
+  - hybrid
+  - master_server
+  - materializer
+  - multimodal_weight_loader
+  - physics_freq_pinn
+  - processor
+  - prototype_convergence
+  - result
+  - round_table_protocol
+  - space
+  - train_inference_loop_engine
+  - verifier
+  - version_calculator
+  - video_encoder
+  - virtual_width_state_space
+  - vision_weight_adapter
+  desktop:
+  - archive_virtual_screen
+  - async_resource_manager
+  - bidirectional_validator
+  - closed_loop_feedback
+  - common.L4_0_engines.desktop.cleansing.scanner
+  - common.L4_0_engines.desktop.services.os_shell
+  - common_L4_0_engines_desktop_mano_integration
+  - connection_pool
+  - data_fetcher
+  - data_manager_factory
+  - edge_quant_adapter
+  - file_watcher
+  - html_to_markdown
+  - mano_patterns_engine
+  - shell_command_parser
+  - system_hud
+  - task_builder_ponytail_filter
+  - unified_data_pipeline
+  - virtual_desktop_manager
+  - web_scraper_engine
+  - whole_brain_shell
+  agent:
+  - agent_runtime
+  - agent_thor
+  - approval_engine
+  - auto_agent
+  - base_agent
+  - common_L2_0_tools_agent_tool_registry
+  - common_L2_0_tools_plugins_agent_plugin_registry
+  - doom_loop_detector
+  - dual_uploader
+  - event_broadcaster_base
+  - i_feature_adapter
+  - i_state_update_strategy
+  - iteration_budget
+  - multi_agent_sim_pipeline
+  - provider_fallback_chain
+  - screen_analysis
+  - sub_agent_orchestrator
+  - tiered_compactor
+  temporal:
+  - chronology
+  - common.L2_0_tools.plugins.packages.meta.feature.temporal
+  - common_L4_0_engines_knowledge_temporal_knowledge_enhancer
+  - concurrent_cognitive_state
+  - delta_change_detector
+  - lunar_calendar
+  - num_py_temporal_fusion_snn
+  - signal_pipeline
+  - signal_pipeline_factory
+  - signal_stage
+  - spatio_temporal_evolution
+  - spatio_temporal_loader
+  - spatiotemporal_attention_bias
+  - spatiotemporal_cognitive_axis
+  - temporal_causal_chain
+  - temporal_consciousness_mixin
+  - unified_perception_gradient_pipeline
+  - weight_gradient_projector
+  world_model:
+  - block_segmenter_l414
+  - color_block_decoder
+  - color_block_interpolator
+  - common_L1_0_definitions_types_world_model_types
+  - common_L1_0_definitions_types_world_model_variant
+  - common_L2_0_tools_plugins_plugin_nvidia_world_model
+  - common_L2_0_tools_world_model_config_loader
+  - common_L3_0_base_base_world_model
+  - common_L4_0_engines_world_model_config_loader
+  - common_L4_0_engines_world_model_oscillator_flow_engine
+  - hu_template_matcher
+  - layer_based_shape_recognizer
+  - motion_consistency_aggregator
+  - z_order_compositor
+  consciousness:
+  - cognitive_hilbert_bridge
+  - consciousness_continuity_orchestrator
+  - consciousness_loop
+  - consciousness_meme_orchestrator
+  - consciousness_meme_pool
+  - continuity_validator
+  - eeg_consciousness_modulator
+  - global_stability_controller_legacy
+  - imagination_narrator
+  - l4_evolution_consciousness_loop
+  - meta_awareness_observer
+  - mock_consciousness_matrix
+  - neural_verification_line
+  - quantum_concept_superposition
+  multimodal:
+  - cog_video_x_transformer3_d
+  - common_L4_1_models_matrix_variants_multimodal
+  - common_L4_1_models_matrix_variants_multimodal_components
+  - common_L4_1_models_multimodal
+  - common_L4_1_models_multimodal_concept_graph_integration
+  - common_L4_1_models_multimodal_fusion_fusion
+  - common_L4_1_models_multimodal_mind_map_enhanced_fusion
+  - common_L5_2_services_multimodal_fusion_gate
+  - lightweight_image_generator
+  - ppv_ctrl_tiandao_bridge
+  - ppv_ctrl_whole_brain_bridge
+  - scene_knowledge_graph
+  - video_control_pipeline
+  decision:
+  - adaptive_decision_system
+  - autonomous_evaluation_system
+  - common.L2_0_tools.plugins.packages.meta.cognition.self.evaluation
+  - decision_cache
+  - decision_engine
+  - decision_execution_loop
+  - decision_pipeline
+  - decision_validator
+  - godel_meta_learner
+  - gödel_agent
+  - integrated_decision_layer
+  audio:
+  - acoustic_perception_loop
+  - audio_consciousness_trainer
+  - audio_perception_loop
+  - audio_perceptor
+  - audio_to_rpm_converter
+  - common.L4_1_models.cognitive.moss_tts.utils
+  - common_L4_1_models_cognitive_moss_tts_types
+  - everetts_prison
+  - streaming_audio_generator
+  - voice_embedding_manager
+  prefrontal_cortex:
+  - alignment_multi_base_model
+  - cognitive_self_base_model
+  - consciousness_change_metrics
+  - intrinsic_reward_system
+  - ppo_agent
+  - state_fingerprinter
+  - teacher_consciousness_injector
+  - teacher_round_table_bridge
+  - terminal_orchestrator
+  - unified_rl_system
+  safety:
+  - common_L4_0_engines_safety_permissions_organization
+  - common_L4_0_engines_safety_permissions_physical_key
+  - norm_tracker
+  - rate_limiter
+  - rate_limiter_users
+  - recovery_orchestrator
+  - zero_level_api_service
+  - zero_level_system
+  - zero_level_user_manager
+  knowledge:
+  - common_L4_0_engines_knowledge_api_endpoint_registry
+  - common_L4_0_engines_knowledge_graph_executor
+  - common_L4_0_engines_knowledge_graph_kg_active_explorer
+  - common_L4_0_engines_knowledge_graph_kg_loader
+  - common_L4_0_engines_knowledge_graph_kg_open_generator
+  - common_L4_0_engines_knowledge_graph_kg_verify_bridge
+  - common_L4_0_engines_knowledge_system_router
+  - common_L5_2_services_api_registry_knowledge_kb_integration
+  parietal:
+  - agent_mode
+  - common.L4_0_engines.research.spatialclaw.agent
+  - common.L4_0_engines.research.spatialclaw.kernel
+  - common.L4_0_engines.research.spatialclaw.whole_brain_system.adapter
+  - spatial_claw_agent
+  - spatial_claw_whole_brain_adapter
+  motor:
+  - action_executor
+  - action_executor_adapter
+  - l4_cognitive_action_planner
+  - motor_cortex
+  - motor_service
+  metacognition:
+  - common.L2_0_tools.engines_toolkit.introspector.ast
+  - common.L2_0_tools.engines_toolkit.introspector.resolver
+  - common.L4_0_engines.pipelines.meta.introspector
+  - self_optimization_advisor
+  - whole_brain_self_indexer
+  multimodal_association:
+  - graph_fusion_layer
+  - image_decoder
+  - mind_map_enhanced_fusion
+  - multimodal_fusion
+  - video_decoder
+  cortical_microcircuit:
+  - horizontal_liquid_neurons
+  - liquid_cognitive_bridge
+  - liquid_coordination_engine
+  - vertical_liquid_neurons
+  cortical_minicolumn:
+  - adaptive_lif_neuron
+  - lif_neuron
+  - lif_neuron_array
+  emotion:
+  - base_emotion_evaluator
+  - emotion_modulator
+  - emotion_service
+  hardware:
+  - common_L4_0_engines_modeling_weights_registry
+  - hardware_abstraction_layer
+  - neuromorphic_backend
+  retina_v1:
+  - detection_bridge
+  - real_time_vision_encoder
+  - visual_spike_train
+  thalamic_relay:
+  - four_head_attention
+  - multi_source_attention
+  - sana_flow_condition_enhancer
+  wernicke_area:
+  - hermes_transformer
+  - language_understanding_hub
+  - semantic_spike_encoder
+  anterior_cingulate:
+  - metacognition_introspector
+  - modular_attention
+  - triple_validator
+  temporoparietal_junction:
+  - multimodal_cognitive_matrix
+  - unified_neural_network
+  - universal_subspace
+  monitoring:
+  - system_data_cleaner
+  - system_data_collector
+  - workflow_step_system_data_collector
+  hypothalamus_regulation:
+  - adaptive_rate_limiter
+  - tiandun_rate_limiter
+  cochlea_a1:
+  - audio_encoder
+  - auditory_spike_train
+  cerebellar:
+  - base_cerebellum_controller
+  - cerebellum
+  amygdala_profiler:
+  - behavior_profiler
+  - tiandun_behavior_profiler
+  dorsal_striatum_capacity:
+  - capacity_predictor
+  - tianlao_capacity
+  corpus_callosum_memory:
+  - cognitive_matrix_sync
+  - tianshu_sync
+  dorsolateral_pfc:
+  - cognitive_moe_router
+  - mixture_of_experts
+  social_cognition:
+  - common.L4_0_engines.desktop.services.social.channel.adapter
+  - social_channel_adapter
+  self_reference:
+  - common.L4_0_engines.infra.validation.runtime.self.validator
+  - l3_base_self_model
+  mtl_embedding:
+  - concept_embedding
+  - tianshu_embedding
+  perirhinal_cortex:
+  - entity_relation_extractor
+  - tianshu_extractor
+  frontopolar_cortex_evo:
+  - evolution_engine
+  - tianqun_evolution
+  dorsolateral_pfc_gene:
+  - gene_pool
+  - tianqun_gene_pool
+  hippocampus_long_term:
+  - graph_storage
+  - tianshu_storage
+  thalamic_reticular_nucleus:
+  - hallucination_gate
+  - sparse_attention
+  entorhinal_cortex_input:
+  - knowledge_collector
+  - tianshu_collector
+  parahippocampal_fusion:
+  - knowledge_fusion
+  - tianshu_fusion
+  prefrontal_horn:
+  - knowledge_reasoning
+  - tianshu_reasoning
+  anterior_cingulate_cortex:
+  - neuro_guard
+  - tianyan_neuro_guard
+  v2_v3_neuro:
+  - neuro_tianwang
+  - tianwang_neuro
+  prefrontal_pole_evolution:
+  - population_manager
+  - tianqun_population
+  ventrolateral_pfc:
+  - reasoning_engine
+  - tianwang_mcp_gateway
+  ventral_striatum_punishment:
+  - recidivism_detector
+  - tianlao_recidivism
+  medial_prefrontal:
+  - sana_adaptive_fusion_modulator
+  - unified_world_model
+  precuneus:
+  - sana_flow_matching_predictor
+  - world_model_calibration
+  posterior_cingulate:
+  - sana_flow_state_attention
+  - simplified_world_model
+  ventromedial_pfc_security:
+  - security_scorer
+  - tiandun_security_scorer
+  ventrolateral_pfc_selection:
+  - selection_pressure
+  - tianqun_selection
+  thalamus:
+  - session_snapshotter
+  - thalamus
+  temporal_pole_env:
+  - shared_environment
+  - tianqun_environment
+  synapse_plasticity:
+  - stdp_learning
+  - stdp_spike
+  prefrontal_motor_planning:
+  - tiangong_work_monitor
+  - work_monitor
+  posterior_parietal_visualizer:
+  - tianyan_visualizer
+  - visualizer_registry
+  cholinergic:
+  - acetylcholine_arousal
+  amygdala:
+  - amygdala_emotion_module
+  auditory:
+  - auditory_encoder
+  perception:
+  - autonomous_perception_loop
+  basal_ganglia:
+  - basal_ganglia
+  mtl_neocortex:
+  - bidirectional_distillation
+  reasoning:
+  - causal_reasoning_network
+  cerebellum:
+  - cerebellum_cmac_controller
+  angular_gyrus:
+  - chinese_semantic_fusion
+  cerebellar_cleaner:
+  - cleansing_scanner
+  broca_area:
+  - cognitive_language_generator
+  sensory:
+  - common.L4_0_engines.audio.unified_audio_engine
+  communications:
+  - communication_manager
+  prefrontal_thalamic_loop:
+  - consciousness_bridge
+  basal_ganglia_thalamic:
+  - consciousness_gate
+  dopaminergic:
+  - dopamine_reward_system
+  default:
+  - dream_generator
+  hippocampus:
+  - episodic_memory
+  hippocampus_ca3_ca1:
+  - feedback_learning_system
+  gaba:
+  - gaba_inhibitory_network
+  system:
+  - get_health_monitor
+  glutamatergic:
+  - glutamate_excitatory_network
+  prefrontal_executive:
+  - godel_decision_engine
+  prefrontal_basal:
+  - hierarchical_rl
+  cortical_surface:
+  - hilbert_consciousness
+  limbic:
+  - hippocampus_consolidator
+  medial_temporal_lobe:
+  - local_knowledge_store
+  prefrontal_planning:
+  - model_predictive_control
+  noradrenergic:
+  - noradrenaline_alertness
+  frontal:
+  - oma_task_scheduler
+  liquid:
+  - oov_liquid_generator
+  sensory_transduction:
+  - pulse_encoder
+  prefrontal_insula:
+  - recursive_consciousness_core
+  parietal_lobe:
+  - sana_glumbconv_encoder
+  serotonergic:
+  - serotonin_stabilizer
+  sleep_wake_cycle:
+  - sleep_consolidation_system
+  temporal_lobe:
+  - snn_encoder
+  occipital_v2_v5:
+  - spiking_cnn
+  superior_temporal_gyrus:
+  - spiking_rnn
+  supplementary_motor_area:
+  - tianbing_army
+  presupplementary_motor:
+  - tianbing_scheduler
+  prefrontal_shield:
+  - tiandun_shield
+  premotor_cortex_exec:
+  - tiangong_executor
+  cerebellar_optimization:
+  - tiangong_ponytail
+  orbitofrontal_cortex:
+  - tiangui_safety_guard
+  dorsolateral_pfc_integration:
+  - tianji_bridge
+  globus_pallidus_isolation:
+  - tianlao_prison
+  thalamus_anomaly:
+  - tianmao_anomaly_detector
+  thalamus_spear:
+  - tianmao_spear
+  hypothalamus_defense:
+  - tianmao_virus_defense
+  skin_s1:
+  - touch_spike_train
+  premotor_cortex:
+  - unified_vla_model
+  _dangling_removed_from_registry:
+  - activity_task_scheduler
+  - always_on_perception_engine
+  - audio_streaming_mixin
+  - av_synchronizer
+  - base_neuro_modulator
+  - brain_region_autoscale
+  - brain_region_parallel_pool
+  - brain_region_registry
+  - cognitive_assessment_service
+  - cognitive_bias_monitor
+  - cognitive_world_feedback_bridge
+  - compute_backend_api
+  - concept_classification_tree
+  - concept_tree_emotion_mapper
+  - config_loader_mixin
+  - device_probe_mixin
+  - device_utils_mixin
+  - doc_to_jsonl_converter
+  - dream_weight_refiner
+  - embedding_bridge
+  - four_dimensional_cognitive_tree
+  - four_head_model
+  - kv_cache_strategy
+  - kv_merge_adaptive
+  - kv_merge_learn
+  - language_cross_entropy
+  - learning_tree
+  - liquid_oov_generator
+  - mcgm_cognitive_bridge
+  - mdf_codec
+  - model_service_grpc
+  - online_sparsity
+  - p511_scaling_coordinator
+  - perception_cognitive_bridge
+  - pet_avatar_brush
+  - pet_avatar_gen
+  - pinyin_encoder
+  - piper_tts_bridge
+  - pixel_world_model
+  - rl_router
+  - scope_utils_mixin
+  - self_demand_perception
+  - self_supervised_component
+  - stable_diffusion_bridge
+  - tensor_utils_mixin
+  - timeline_mindmap
+  - trajectory_manager
+  - unified_cross_entropy
+  - unified_training_loop_global_step_hook
+  - visual_constraint_checker
+  - wifi_csi
+  - world_model_gateway
+  - world_model_kalman
+  - world_model_kan
+  - world_model_runtime
+  - world_model_train
+  - yolo_detection_bridge
+
+# ============================================
+# 记忆管线（Memory Pipeline）— P743 新增域
+# ============================================
+memory:
+  inbox_merge:
+    - id: inbox_merge_service
+      file: "src/common/L5_2_services/memory/inbox_merge_service.py"
+      class: "InboxMergeService"
+      status: active
+      description: >-
+        [P743] inbox 归并服务（P740 设计落地）——唯一事实源 data/memory/long_term.json；
+        去重（P735 encode_semantic_hidden 语义阈值+字符级兜底）/冲突（配置优先级 状态>感知>情感）/
+        淘汰（retention_days→memory_archive 归档可回滚）/更新（原子写回）；
+        触发复用 P734 AutonomousTrigger；双消费（训练批次 memory_entries + 状态聚合长期记忆段）。
+      created: "2026-10-16"
+
+# ============================================
+# 系统状态感知（OS Perception）— P746 新增域
+# ============================================
+perception:
+  os_state:
+    - id: os_state_service
+      file: "src/common/L5_2_services/perception/os_state_service.py"
+      class: "OsStateService"
+      status: active
+      description: >-
+        [P746] 系统状态感知源服务（OS 内核→智能体内核→模型内核——第四感知源）——
+        复用 GenericOSAdapter 既有 scan（cpu/memory/storage/network，P515 去 psutil）；
+        滚动缓冲 max_entries=5；双消费（P726 训练批次 batch["os_state"] +
+        AgentStateAggregator.summarize 系统健康度段）。
+      created: "2026-10-16"
+
+# ============================================
+# 外部后端统一适配（External Backend）— #71 收口基准
+# ============================================
+external_backend:
+  interface:
+    - id: external_backend:interface
+      file: "src/common/L3_0_base/base/external_backend/protocol.py"
+      class: "ExternalBackend"
+      status: active
+      description: >-
+        外部模型/计算后端统一抽象基类（#71）。生命周期复用 BaseModule；
+        增补 BACKEND_KIND/is_available/get_capabilities/降级语义。接口层纯抽象，
+        禁止 import torch/numpy/第三方库。详见 external_backend.yaml。
+      created: "2026-12-01"
+    - id: external_backend:delegating_adapter
+      file: "src/common/L3_0_base/base/external_backend/adapter.py"
+      class: "DelegatingExternalBackend"
+      status: active
+      description: "通用委托适配壳，包装既有后端不重写算法；后续后端复用本壳走配置槽。"
+      created: "2026-12-01"
+    - id: external_backend:factory
+      file: "src/common/L3_0_base/base/external_backend/registry.py"
+      class: "build_external_backend"
+      status: active
+      description: "配置驱动工厂 + kind 注册表；按 kind/class_path 装配，按 fallback 降级或报错。"
+      created: "2026-12-01"
+    - id: external_backend:oss_knowledge_graph
+      file: "src/common/L2_0_tools/communication/networking/oss_connector.py"
+      class: "OSSKnowledgeGraph"
+      status: active
+      description: "#71 参考实现：OSS 知识图谱连接器，经委托壳接入统一接口，行为/状态原样保留。"
+      created: "2026-12-01"

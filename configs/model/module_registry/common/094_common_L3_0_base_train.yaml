@@ -1,0 +1,18 @@
+_meta:
+  shard: 094
+  key: common.L3_0_base.train
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: train_loop_adapter
+  python_path: common.L3_0_base.train.loop.adapter
+  class_name: TrainLoopAdapter
+  module_type: submodule
+  description: TrainLoopAdapter 模块
+  layer: 3
+  aliases:
+  - TrainLoopAdapter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

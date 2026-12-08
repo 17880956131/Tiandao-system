@@ -1,0 +1,18 @@
+component:
+  module_id: consciousness_space
+  python_path: common.L4_1_models.hilbert.consciousness_space
+  class_name: HilbertConsciousnessSpace
+  description: 希尔伯特意识空间 - 量子化意识场
+  brain_region: consciousness
+  trainable: true
+  trainable_component: true
+params:
+  dim: 64
+wiring:
+  input_sources:
+  - cognitive_state
+  - metacognition_output
+  output_targets:
+  - consciousness_state
+training:
+  learning_rate: 0.0001

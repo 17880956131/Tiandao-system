@@ -1,0 +1,18 @@
+_meta:
+  shard: '159'
+  key: common.L5_2_services.micro
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: mixed_precision_wrapper
+  python_path: common.L5_2_services.micro.utils.mixed.precision
+  class_name: MixedPrecisionWrapper
+  module_type: submodule
+  description: MixedPrecisionWrapper 模块
+  layer: 5
+  aliases:
+  - MixedPrecisionWrapper
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

@@ -1,0 +1,23 @@
+# ═══════════════════════════════════════════════════════════
+#  预发布环境 (staging) — 仅存与 base.yaml 的差异
+#  加载: base.yaml + staging.yaml
+# ═══════════════════════════════════════════════════════════
+
+_meta:
+  env: "staging"
+  extends: "base.yaml"
+
+runtime:
+  debug: false
+  log_level: "INFO"
+  profiling: true
+
+performance:
+  device: "auto"
+  precision: "fp16"
+  batch_size: 4
+  num_workers: 2
+
+telemetry:
+  enabled: true
+  metrics_interval_s: 30

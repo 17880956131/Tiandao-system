@@ -1,0 +1,120 @@
+_meta:
+  shard: '121'
+  key: common.L4_1_models.liquid
+  page:
+  total: 9
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: lateral_connection_matrix
+  python_path: common.L4_1_models.liquid.variants.cognitive_bridge
+  class_name: LateralConnectionMatrix
+  module_type: submodule
+  description: LateralConnectionMatrix 模块
+  layer: 4
+  aliases:
+  - LateralConnectionMatrix
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: liquid_coordination_engine
+  python_path: common.L4_1_models.liquid.variants.coordination
+  class_name: LiquidCoordinationEngine
+  module_type: submodule
+  description: LiquidCoordinationEngine 模块
+  layer: 4
+  aliases:
+  - LiquidCoordinationEngine
+  brain_region: association
+  auto_registered: true
+  status: active
+- module_id: horizontal_liquid_neurons
+  python_path: common.L4_1_models.liquid.variants.horizontal
+  class_name: HorizontalLiquidNeurons
+  module_type: submodule
+  description: HorizontalLiquidNeurons 模块
+  layer: 4
+  aliases:
+  - HorizontalLiquidNeurons
+  brain_region: association
+  auto_registered: true
+  status: active
+- module_id: liquid_neuron_system
+  python_path: common.L4_1_models.liquid.variants.neurons
+  class_name: LiquidNeuronSystem
+  module_type: submodule
+  description: LiquidNeuronSystem 模块
+  layer: 4
+  aliases:
+  - LiquidNeuronSystem
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: incremental_pca
+  python_path: common.L4_1_models.liquid.variants.pca
+  class_name: IncrementalPCA
+  module_type: submodule
+  description: IncrementalPCA 模块
+  layer: 4
+  aliases:
+  - IncrementalPCA
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: membrane_potential_dynamics
+  python_path: common.L4_1_models.liquid.variants.cognitive_bridge
+  class_name: MembranePotentialDynamics
+  module_type: submodule
+  description: MembranePotentialDynamics 模块
+  layer: 4
+  aliases:
+  - MembranePotentialDynamics
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: liquid_cognitive_bridge
+  python_path: common.L4_1_models.liquid.variants.cognitive_bridge
+  class_name: LiquidCognitiveBridge
+  module_type: submodule
+  description: LiquidCognitiveBridge 模块
+  layer: 4
+  aliases:
+  - LiquidCognitiveBridge
+  brain_region: cognitive
+  auto_registered: true
+  status: active
+- module_id: common_L4_1_models_liquid_variants_vertical
+  python_path: common.L4_1_models.liquid.variants.vertical
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)（[D1归并] 与 vertical_liquid_neurons / liquid_vertical 同义，真源=liquid.variants.vertical，路径已正确）
+  status: active
+  brain_region: association
+  class_name: VerticalLiquidNeurons
+  layer: 4
+- module_id: liquid_multi_tau
+  python_path: common.L4_1_models.liquid.variants.multitau
+  class_name: LiquidMultiTau
+  module_type: submodule
+  description: LiquidMultiTau 模块
+  layer: 4
+  aliases:
+  - LiquidMultiTau
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: oov_liquid_generator
+  python_path: common.L4_1_models.liquid.oov_generator
+  class_name: LiquidOovGenerator
+  module_type: submodule
+  description: OOV 液态词生成器（[P595] 补登记：assemble_list 已装配实例但分片查无；resolve+classdef 实证 src/common/L4_1_models/liquid/oov_generator.py:30）
+  status: active
+  brain_region: liquid
+  layer: 4
+  auto_registered: true
+- module_id: liquid_multitau
+  python_path: common.L4_1_models.liquid.variants.multitau
+  class_name: LiquidMultiTau
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=liquid_multitau）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

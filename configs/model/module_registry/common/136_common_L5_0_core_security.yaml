@@ -1,0 +1,143 @@
+_meta:
+  shard: '136'
+  key: common.L5_0_core.security
+  page:
+  total: 13
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: security_base
+  python_path: common.L5_0_core.security.base
+  class_name: SecurityBase
+  module_type: submodule
+  description: SecurityBase 模块
+  layer: 5
+  aliases:
+  - SecurityBase
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: ai_security_defense_core
+  python_path: common.L5_0_core.security.defense.defense_core
+  class_name: AISecurityDefenseCore
+  module_type: submodule
+  description: AISecurityDefenseCore 模块
+  layer: 5
+  aliases:
+  - AISecurityDefenseCore
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: ai_threat_alert_system
+  python_path: common.L5_0_core.security.detection.alert_system
+  class_name: AIThreatAlertSystem
+  module_type: submodule
+  description: AIThreatAlertSystem 模块
+  layer: 5
+  aliases:
+  - AIThreatAlertSystem
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: ai_behavior_analyzer
+  python_path: common.L5_0_core.security.detection.behavior_analyzer
+  class_name: AIBehaviorAnalyzer
+  module_type: submodule
+  description: AIBehaviorAnalyzer 模块
+  layer: 5
+  aliases:
+  - AIBehaviorAnalyzer
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common.L5_0_core.security.ops.army
+  python_path: common.L5_0_core.security.ops.army
+  class_name: TianbingAgent
+  module_type: submodule
+  description: TianbingAgent 模块
+  layer: 5
+  aliases:
+  - TianbingAgent
+  - tianbing_agent
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common.L5_0_core.security.ops.prison
+  python_path: common.L5_0_core.security.ops.prison
+  class_name: TianlaoPrison
+  module_type: submodule
+  description: TianlaoPrison 模块
+  layer: 5
+  aliases:
+  - TianlaoPrison
+  - tianlao_prison
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common.L5_0_core.security.ops.shield
+  python_path: common.L5_0_core.security.ops.shield
+  class_name: TiandunShield
+  module_type: submodule
+  description: TiandunShield 模块
+  layer: 5
+  aliases:
+  - TiandunShield
+  - tiandun_shield
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common.L5_0_core.security.ops.spear
+  python_path: common.L5_0_core.security.ops.spear
+  class_name: TianmaoSpear
+  module_type: submodule
+  description: TianmaoSpear 模块
+  layer: 5
+  aliases:
+  - TianmaoSpear
+  - tianmao_spear
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: model_integrity_verifier
+  python_path: common.L5_0_core.security.verification.integrity_verifier
+  class_name: ModelIntegrityVerifier
+  module_type: submodule
+  description: ModelIntegrityVerifier 模块
+  layer: 5
+  aliases:
+  - ModelIntegrityVerifier
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: isolation_prison
+  python_path: common.L5_0_core.security.ops.prison
+  class_name: IsolationPrison
+  module_type: submodule
+  description: IsolationPrison 模块
+  layer: 5
+  aliases:
+  - IsolationPrison
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: defense_shield
+  python_path: common.L5_0_core.security.ops.shield
+  class_name: DefenseShield
+  module_type: submodule
+  description: DefenseShield 模块
+  layer: 5
+  aliases:
+  - DefenseShield
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink
+- module_id: offense_spear
+  python_path: common.L5_0_core.security.ops.spear
+  class_name: OffenseSpear
+  module_type: submodule
+  description: OffenseSpear 模块
+  layer: 5
+  aliases:
+  - OffenseSpear
+  brain_region: infra
+  auto_registered: true
+  status: infra_sink

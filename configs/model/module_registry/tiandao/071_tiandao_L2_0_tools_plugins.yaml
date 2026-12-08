@@ -1,0 +1,247 @@
+_meta:
+  shard: '071'
+  key: tiandao.L2_0_tools.plugins
+  page:
+  total: 24
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L4_0_engines.plugins.dynamic.topology
+  python_path: common.L4_0_engines.plugins.dynamic.topology
+  module_type: submodule
+  description: plugin dynamic topology 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: plugin_dynamic_topology
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.plugins.input.method
+  python_path: common.L4_0_engines.plugins.input.method
+  module_type: submodule
+  description: plugin input method 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: plugin_input_method
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.plugins.nl.intent
+  python_path: common.L4_0_engines.plugins.nl.intent
+  module_type: submodule
+  description: plugin nl intent 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: plugin_nl_intent
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.plugins.nvidia.world.model
+  python_path: common.L4_0_engines.plugins.nvidia.world.model
+  module_type: submodule
+  description: plugin nvidia world model 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: cognitive
+  class_name: plugin_nvidia_world_model
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.plugins.weight.refinery
+  python_path: common.L4_0_engines.plugins.weight.refinery
+  module_type: submodule
+  description: plugin weight refinery 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: plugin_weight_refinery
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.plugins.strip.rcnn.plugin
+  python_path: common.L4_0_engines.plugins.strip.rcnn.plugin
+  module_type: submodule
+  description: strip rcnn plugin 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: strip_rcnn_plugin
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L2_0_tools.plugins.agent.plugin.registry
+  python_path: common.L2_0_tools.plugins.agent.plugin.registry
+  module_type: submodule
+  description: agent plugin registry 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: agent_plugin_registry
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.task_builder.duix.plugin
+  python_path: common.L2_0_tools.plugins.task_builder.duix.plugin
+  module_type: submodule
+  description: tiangong duix plugin 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: tiangong_duix_plugin
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.plugins.historical.cognitive.axis.core
+  python_path: common.L4_0_engines.plugins.historical.cognitive.axis.core
+  module_type: submodule
+  description: historical cognitive axis core 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: cognitive
+  class_name: historical_cognitive_axis_core
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L2_0_tools.plugins.packages.historical.cognitive.calendar.system
+  python_path: common.L2_0_tools.plugins.packages.historical.cognitive.calendar.system
+  module_type: submodule
+  description: historical cognitive calendar system 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: cognitive
+  class_name: historical_cognitive_calendar_system
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.packages.historical.cognitive.event.system
+  python_path: common.L2_0_tools.plugins.packages.historical.cognitive.event.system
+  module_type: submodule
+  description: historical cognitive event system 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: cognitive
+  class_name: historical_cognitive_event_system
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.packages.meta.cognition.adaptation
+  python_path: common.L2_0_tools.plugins.packages.meta.cognition.adaptation
+  module_type: submodule
+  description: meta cognition adaptation 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: cognitive
+  class_name: meta_cognition_adaptation
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.packages.meta.cognition.framework
+  python_path: common.L2_0_tools.plugins.packages.meta.cognition.framework
+  module_type: submodule
+  description: meta cognition framework 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: cognitive
+  class_name: meta_cognition_framework
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.packages.meta.cognition.self.evaluation
+  python_path: common.L2_0_tools.plugins.packages.meta.cognition.self.evaluation
+  module_type: submodule
+  description: meta cognition self evaluation 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: decision
+  class_name: meta_cognition_self_evaluation
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.packages.meta.feature.accumulator
+  python_path: common.L2_0_tools.plugins.packages.meta.feature.accumulator
+  module_type: submodule
+  description: meta feature accumulator 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: meta_feature_accumulator
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.packages.meta.feature.adaptor
+  python_path: common.L2_0_tools.plugins.packages.meta.feature.adaptor
+  module_type: submodule
+  description: meta feature adaptor 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: meta_feature_adaptor
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.packages.meta.feature.analyzer
+  python_path: common.L2_0_tools.plugins.packages.meta.feature.analyzer
+  module_type: submodule
+  description: meta feature analyzer 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: meta_feature_analyzer
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.packages.meta.feature.expander
+  python_path: common.L2_0_tools.plugins.packages.meta.feature.expander
+  module_type: submodule
+  description: meta feature expander 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: meta_feature_expander
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.packages.meta.feature.integrator
+  python_path: common.L2_0_tools.plugins.packages.meta.feature.integrator
+  module_type: submodule
+  description: meta feature integrator 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: meta_feature_integrator
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.packages.meta.feature.maturation
+  python_path: common.L2_0_tools.plugins.packages.meta.feature.maturation
+  module_type: submodule
+  description: meta feature maturation 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: meta_feature_maturation
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.packages.meta.feature.processor
+  python_path: common.L2_0_tools.plugins.packages.meta.feature.processor
+  module_type: submodule
+  description: meta feature processor 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: meta_feature_processor
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.packages.meta.feature.temporal
+  python_path: common.L2_0_tools.plugins.packages.meta.feature.temporal
+  module_type: submodule
+  description: meta feature temporal 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: temporal
+  class_name: meta_feature_temporal
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.packages.meta.feature.tracker
+  python_path: common.L2_0_tools.plugins.packages.meta.feature.tracker
+  module_type: submodule
+  description: meta feature tracker 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: association
+  class_name: meta_feature_tracker
+  layer: 2
+  deprecated: true
+  status: infra_sink
+- module_id: common.L2_0_tools.plugins.packages.meta.feature.visualizer
+  python_path: common.L2_0_tools.plugins.packages.meta.feature.visualizer
+  module_type: submodule
+  description: meta feature visualizer 模块
+  parent_id: tiandao.L2_0_tools.plugins
+  brain_region: vision
+  class_name: meta_feature_visualizer
+  layer: 2
+  deprecated: true
+  status: infra_sink

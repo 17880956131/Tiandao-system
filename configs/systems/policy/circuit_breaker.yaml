@@ -1,0 +1,66 @@
+# ═══════════════════════════════════════════════════════════
+#  天道系统 — 熔断器策略 (policy/circuit_breaker)
+#
+#  当某模块连续失败达到阈值时, 熔断器 OPEN, 快速失败一段时间,
+#  避免故障模块拖垮整个认知闭环。半开(HALF_OPEN)后试探恢复。
+#
+#  状态机: CLOSED → (失败率超限) → OPEN → (冷却期后) → HALF_OPEN → CLOSED
+#
+#  字段说明:
+#    target             : 受保护的模块/操作
+#    failure_threshold  : 触发熔断的连续失败次数
+#    failure_rate       : 触发熔断的失败率 (0-1, 滑动窗口)
+#    timeout_s          : 单次调用超时
+#    cooldown_s         : OPEN 状态冷却时间, 之后转 HALF_OPEN
+#    half_open_probes   : HALF_OPEN 试探请求数
+#
+#  加载: tiandao.L2_0_tools.policy_loader.load_circuit_breakers()
+# ═══════════════════════════════════════════════════════════
+
+_meta:
+  layer: "governance/policy"
+  description: "熔断器阈值 — 防止故障模块级联失败"
+  version: "1.0"
+
+circuit_breakers:
+
+  # ── 外部网络调用 ──
+  - target: "web_fetch"
+    failure_threshold: 5
+    failure_rate: 0.5
+    timeout_s: 10
+    cooldown_s: 30
+    half_open_probes: 2
+
+  # ── 知识图谱查询 ──
+  - target: "kg_query"
+    failure_threshold: 3
+    failure_rate: 0.6
+    timeout_s: 5
+    cooldown_s: 20
+    half_open_probes: 1
+
+  # ── 世界模型推理 ──
+  - target: "world_model_inference"
+    failure_threshold: 3
+    failure_rate: 0.4
+    timeout_s: 15
+    cooldown_s: 60
+    half_open_probes: 1
+
+  # ── 视觉感知管道 ──
+  - target: "visual_perception"
+    failure_threshold: 10
+    failure_rate: 0.5
+    timeout_s: 5
+    cooldown_s: 15
+    half_open_probes: 3
+
+  # ── Ollama 教师模型/推理服务 ──
+  - target: "ollama_api"
+    failure_threshold: 5
+    failure_rate: 0.5
+    timeout_s: 30
+    cooldown_s: 60
+    half_open_probes: 1
+    note: "Ollama 本地 API 频控熔断 — 防止训练时频繁请求导致服务过载"

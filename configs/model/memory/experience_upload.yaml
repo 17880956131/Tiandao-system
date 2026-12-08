@@ -1,0 +1,11 @@
+# [2026-08-18] 客户端经验数据上传接收口配置（ExperienceUpload）
+# 定位：移动端/桌面端推理数据回流服务端接收口（D7 缺口补缺，T14 /api/upload）
+#   - 幂等去重（客户端 id/uuid，重传不重复沉淀）
+#   - 服务端提炼筛洗复核（长度/多样性规则门）
+#   - 分发：kind=triple → ExperienceRecorder 沉淀（P86 结果门控 + SelfGeneratedCorpus）
+#          kind=session/perception/matrix/refined → 落盘 uploaded/<kind>.jsonl（P55 训练路径候选）
+# 硬约束：L8 单条失败跳过 / 配置驱动 / L12 批量（Wi-Fi 上传） / 脱敏（只收摘要级） /
+#         L10 诚实（source="upload" 标注）/ 只沉淀不自动训练
+experience_upload:
+  enabled: true                        # 接收口开关
+  path: data/cache/uploaded   # 落盘根目录（<kind>.jsonl + .seen_<kind>.ids）

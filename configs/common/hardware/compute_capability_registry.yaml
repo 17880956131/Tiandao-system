@@ -1,0 +1,329 @@
+# ──────────────────────────────────────────────
+# 计算设备能力注册表 — P120 异构算力分布计算
+# 每个设备注册完整能力矩阵，调度器按能力匹配
+# ──────────────────────────────────────────────
+
+meta:
+  version: "1.1"
+  description: 异构计算设备能力注册，支持XPU/CUDA/CPU/NPU多后端统筹调度
+  scan_on_startup: true
+  dynamic_memory_tracking: true  # 运行时动态更新显存余量
+  # P326：2026-09-21 合并根级遗留副本的 redmi_phone 设备与 scheduling 调度块；
+  # npu_boost 已被 npu_intel / cnp_neuromorphic 取代，不并入。
+  # redmi_phone 为 ADB 外部设备（非 torch 后端），status 由 active 规范化为 standby，
+  # 以符合 CAL「非 torch 后端不得为 active」不变量（能力数据本身无损保留）。
+  merged_from: "configs/_archive/20260921_compute_capability_registry.yaml"
+
+# ═══════════════════════════════════════════
+# 设备能力定义
+# ═══════════════════════════════════════════
+
+devices:
+  # ── 主力训练设备：Intel Arc 130T ──
+  intel_arc_130t:
+    backend: xpu
+    device_id: 0
+    memory_gb: 16
+    memory_reserved_gb: 2  # 系统/驱动保留
+    fp16: true
+    bf16: true
+    tensor_core: false
+    int8: true
+    pcie_bandwidth_gbs: 32
+    compute_capability: "xpu_arc"
+    best_for:
+      - language_transformer    # 四头Transformer
+      - world_model             # 世界模型
+      - consciousness           # 意识/情感计算
+      - concept_decoder         # 概念流解码器
+      - full_model_training     # 完整模型训练
+    not_for:
+      - video_decode            # CPU更擅长
+      - audio_resample          # CPU更擅长
+    status: active
+    priority: 1  # 最高优先级
+
+  # ── 预处理设备：4G独立显卡（待接入）──
+  nvidia_4gb:
+    backend: cuda
+    device_id: 0
+    memory_gb: 4
+    memory_reserved_gb: 0.5
+    fp16: true  # 需确认型号，Pascal(sm_61)不支持FP16加速
+    bf16: false
+    tensor_core: false  # 需确认型号，Turing+才有
+    int8: true
+    pcie_bandwidth_gbs: 16
+    compute_capability: "auto"  # 运行时探测
+    best_for:
+      - vision_encoder          # 视觉编码前向
+      - audio_encoder           # 听觉编码前向
+      - data_preprocess         # 数据预处理
+      - inference_only          # 仅推理，不参与反向
+    not_for:
+      - large_transformer       # 显存不够
+      - full_model_training     # 显存不够
+      - gradient_computation    # 反向传播
+    status: standby  # 待接入，接入后改为active
+    priority: 2
+    # 接入方式：独立CUDA环境，通过RPC/共享内存通信
+
+  # ── 预处理设备：CPU ──
+  cpu_primary:
+    backend: cpu
+    device_id: 0
+    memory_gb: 32
+    memory_reserved_gb: 4
+    fp16: false
+    bf16: false
+    tensor_core: false
+    int8: true
+    pcie_bandwidth_gbs: 0  # 不涉及
+    best_for:
+      - video_decode          # ffmpeg硬解/软解
+      - audio_resample        # 重采样
+      - text_tokenize         # BPE分词
+      - data_augmentation     # 数据增强
+      - sparse_computation    # 稀疏计算
+      - optimizer_step        # 优化器步骤（小模型）
+    not_for:
+      - large_matrix_multiply # 大矩阵乘法
+      - transformer_training  # Transformer训练
+    status: active
+    priority: 3
+
+  # ── NPU（模拟，待真实启用）──
+  npu_intel:
+    backend: npu
+    device_id: 0
+    memory_gb: 0  # 共享系统内存
+    fp16: true
+    int8: true
+    best_for:
+      - vision_inference      # 视觉推理
+      - audio_inference       # 音频推理
+    not_for:
+      - training              # 不支持训练
+    status: simulated  # 当前via CPU模拟
+    priority: 4
+
+  # ── CNP 神经形态加速器（阶段0预留，非 torch 后端）──
+  cnp_neuromorphic:
+    backend: neuromorphic
+    device_id: 0
+    memory_gb: 0  # 片上突触内存（IR 映射后由后端上报）
+    fp16: false
+    bf16: false
+    int8: true  # 权重位宽由 IR 编译期决定
+    compute_capability: "cnp_stage0_placeholder"
+    best_for:
+      - lif_step            # LIF 神经元步进（阈值/衰减/复位）
+      - stdp_update         # STDP 突触权重更新
+      - snn_forward         # 脉冲网络前向
+    not_for:
+      - transformer_forward # 非神经形态算子
+      - large_matrix_multiply
+    # 说明：CAL 为 torch 调度层，本后端不参与 torch 设备选择（由神经数据流图
+    # 后端 NeuromorphicBackend 独立驱动）。阶段0仅占位，故 status=simulated。
+    status: simulated
+    priority: 5
+
+  # ── 移动设备：Redmi 手机（ADB 连接，外部感知输入源）──
+  # P326：自根级遗留副本并入。仅保留能力声明，运行时遥测字段
+  # （memory_available_gb / battery_level / battery_charging）不入静态注册表。
+  redmi_phone:
+    backend: adb
+    serial: f0dff076
+    model: "2510DRK44C"
+    brand: "Redmi/Xiaomi"
+    android_version: 16
+    cpu: "Qualcomm Snapdragon (8-core ARM)"
+    gpu: "Qualcomm Adreno"
+    memory_gb: 16
+    storage_gb: 970
+    fp16: true
+    bf16: true
+    has_npu: true  # Qualcomm Hexagon DSP
+    sensors:
+      - accelerometer
+      - gyroscope
+      - magnetometer
+      - orientation
+      - light
+      - proximity
+      - pressure
+      - temperature
+    cameras:
+      - front
+      - back_main
+      - back_depth
+    best_for:
+      - sensor_capture
+      - camera_capture
+      - screen_capture
+      - light_inference
+      - snn_inference
+      - sparse_compute
+      - motion_analysis
+    not_for:
+      - large_transformer
+      - full_model_training
+      - long_running_tasks
+    # ADB 外部设备：非 torch 后端，不参与 CAL 设备选择，故 status=standby
+    status: standby
+    priority: 6
+
+# ═══════════════════════════════════════════
+# 算子-设备匹配规则
+# ═══════════════════════════════════════════
+
+op_device_preference:
+  # 视觉相关
+  conv2d: [nvidia_4gb, intel_arc_130t, cpu_primary]
+  vision_encoder_forward: [nvidia_4gb, intel_arc_130t]
+  video_decode: [cpu_primary]
+
+  # 音频相关
+  audio_encoder_forward: [nvidia_4gb, intel_arc_130t]
+  mel_spectrogram: [cpu_primary, nvidia_4gb]
+  audio_resample: [cpu_primary]
+
+  # 语言相关
+  transformer_forward: [intel_arc_130t]
+  transformer_backward: [intel_arc_130t]
+  attention: [intel_arc_130t]
+  text_tokenize: [cpu_primary]
+
+  # 意识/认知
+  consciousness_compute: [intel_arc_130t]
+  world_model_forward: [intel_arc_130t]
+  concept_decoder: [intel_arc_130t]
+
+  # 通用
+  layer_norm: [intel_arc_130t, cpu_primary]
+  optimizer_step: [intel_arc_130t, cpu_primary]
+  data_augmentation: [cpu_primary, nvidia_4gb]
+
+  # 神经形态/脉冲（阶段0预留：首选 CNP 后端，不可用则回退 CPU）
+  lif_step: [cnp_neuromorphic, cpu_primary]
+  stdp_update: [cnp_neuromorphic, cpu_primary]
+  snn_forward: [cnp_neuromorphic, cpu_primary]
+
+# ═══════════════════════════════════════════
+# 调度策略（CAL ComputeAbstractionLayer 读取）
+# ═══════════════════════════════════════════
+
+scheduling:
+  # 默认设备分配策略
+  default_device: intel_arc_130t
+  # 预处理卸载策略（place() 读取 offload_tasks 列表做算子路由）
+  preprocess_offload:
+    enabled: true
+    target_device: cpu_primary
+    offload_tasks:
+      - video_decode
+      - audio_resample
+      - text_tokenize
+      - data_augmentation
+
+  # 移动设备卸载策略（手机作为感知输入源）
+  mobile_offload:
+    enabled: true
+    target_device: redmi_phone
+    offload_tasks:
+      - sensor_capture
+      - camera_capture
+      - screen_capture
+      - motion_analysis
+  # 设备故障回退策略
+  failover:
+    enabled: true
+    fallback_device: intel_arc_130t
+    fail_threshold: 3
+
+# ═══════════════════════════════════════════
+# 模型分片配置（按脑区功能）
+# ═══════════════════════════════════════════
+
+model_sharding:
+  enabled: false  # 阶段三启用
+  strategy: by_brain_region  # 按脑区分片
+
+  regions:
+    sensory_input:
+      components: [vision_encoder, audio_encoder, touch_encoder]
+      preferred_device: nvidia_4gb  # 前向在4G卡
+      backward_device: intel_arc_130t  # 反向在XPU
+      sync_params: true  # 参数双份同步
+
+    language_system:
+      components: [four_head_transformer, concept_decoder]
+      preferred_device: intel_arc_130t
+      backward_device: intel_arc_130t
+
+    world_model:
+      components: [jepa_encoder, world_model_gateway]
+      preferred_device: intel_arc_130t
+      backward_device: intel_arc_130t
+
+    consciousness:
+      components: [consciousness_engine, emotion_engine]
+      preferred_device: intel_arc_130t
+      backward_device: intel_arc_130t
+
+# ═══════════════════════════════════════════
+# 数据预处理卸载配置
+# ═══════════════════════════════════════════
+
+preprocess_offload:
+  enabled: true  # 阶段二启用
+  target_device: cpu_primary  # 先用CPU，4G卡接入后改nvidia_4gb
+  async_mode: true
+  prefetch_batches: 4  # 预取4个batch
+  queue_max_size: 8
+
+  tasks:
+    video_decode:
+      enabled: true
+      device: cpu_primary
+      backend: ffmpeg  # 或opencv
+    frame_preprocess:
+      enabled: true
+      device: cpu_primary
+      operations: [resize, normalize, to_tensor]
+    audio_feature:
+      enabled: true
+      device: cpu_primary
+      operations: [resample, mel_spectrogram, normalize]
+    text_tokenize:
+      enabled: true
+      device: cpu_primary
+      backend: bpe
+
+# ═══════════════════════════════════════════
+# 混合精度配置（阶段一）
+# ═══════════════════════════════════════════
+
+mixed_precision:
+  enabled: true  # 阶段一立即启用
+  dtype: fp16  # 或bf16
+  backend: xpu_amp  # torch.xpu.amp
+  grad_scaler: true
+  init_scale: 65536.0
+  growth_interval: 2000
+
+  # 哪些层保持FP32（防止不稳定）
+  fp32_layers:
+    - loss_computation
+    - optimizer_step
+    - layer_norm  # 可选，XPU上FP16 LN可能不稳定
+
+# ═══════════════════════════════════════════
+# 梯度累积配置（阶段一）
+# ═══════════════════════════════════════════
+
+gradient_accumulation:
+  enabled: true
+  steps: 4  # 每4步更新一次，等效batch=4
+  sync_every_step: false  # 累积期间不同步梯度
+  scale_loss: true  # 损失除以accumulation_steps

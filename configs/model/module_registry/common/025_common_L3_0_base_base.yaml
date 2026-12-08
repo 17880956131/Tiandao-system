@@ -1,0 +1,691 @@
+_meta:
+  shard: '025'
+  key: common.L3_0_base.base
+  page: null
+  total: 65
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+  auto_gen_watermark: 810bb13873b89f75a2eba2cff36c17f6ee6e30de571f3a8ddb4af9675b034642
+modules:
+- module_id: common.L3_0_base.base.registry.dependency_manager
+  python_path: common.L3_0_base.base.registry.dependency_manager
+  module_type: submodule
+  description: dependency manager 模块
+  parent_id: tiandao.L2_0_tools
+  brain_region: association
+  class_name: dependency_manager
+  layer: 3
+  aliases:
+  - tiandao.L2_0_tools.dependency_manager
+  status: infra_sink
+- module_id: tiered_memory
+  python_path: common.L3_0_base.base.agent.agent
+  class_name: TieredMemoryAgentCore
+  module_type: submodule
+  description: TieredMemory 模块
+  layer: 3
+  aliases:
+  - TieredMemory
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_attention
+  python_path: common.L3_0_base.base.attention.attention
+  class_name: BaseAttention
+  module_type: submodule
+  description: BaseAttention 模块
+  layer: 3
+  aliases:
+  - BaseAttention
+  brain_region: attention
+  auto_registered: true
+  status: infra_sink
+- module_id: base_cerebellum_controller
+  python_path: common.L3_0_base.base.cerebellum.controller
+  class_name: BaseCerebellumController
+  module_type: submodule
+  description: BaseCerebellumController 模块
+  layer: 3
+  aliases:
+  - BaseCerebellumController
+  brain_region: cerebellar
+  auto_registered: true
+  status: infra_sink
+- module_id: base_cognitive_module
+  python_path: common.L3_0_base.base.cognitive.module
+  class_name: BaseCognitiveModule
+  module_type: submodule
+  description: BaseCognitiveModule 模块
+  layer: 3
+  aliases:
+  - BaseCognitiveModule
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: consciousness_field
+  python_path: common.L3_0_base.base.consciousness.field
+  class_name: ConsciousnessField
+  module_type: submodule
+  description: ConsciousnessField 模块
+  layer: 3
+  aliases:
+  - ConsciousnessField
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_gatekeeper
+  python_path: common.L3_0_base.base.consciousness.gatekeeper
+  class_name: BaseGatekeeper
+  module_type: submodule
+  description: BaseGatekeeper 模块
+  layer: 3
+  aliases:
+  - BaseGatekeeper
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: consciousness_prover
+  python_path: common.L3_0_base.base.consciousness.proof
+  class_name: ConsciousnessProver
+  module_type: submodule
+  description: ConsciousnessProver 模块
+  layer: 3
+  aliases:
+  - ConsciousnessProver
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_data_processor
+  python_path: common.L3_0_base.base.data_processor
+  class_name: BaseDataProcessor
+  module_type: submodule
+  description: BaseDataProcessor 模块
+  layer: 3
+  aliases:
+  - BaseDataProcessor
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_decoder
+  python_path: common.L3_0_base.base.decoder.decoder
+  class_name: BaseDecoder
+  module_type: submodule
+  description: BaseDecoder 模块
+  layer: 3
+  aliases:
+  - BaseDecoder
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_emotion_evaluator
+  python_path: common.L3_0_base.base.emotion.evaluator
+  class_name: BaseEmotionEvaluator
+  module_type: submodule
+  description: BaseEmotionEvaluator 模块
+  layer: 3
+  aliases:
+  - BaseEmotionEvaluator
+  brain_region: emotion
+  auto_registered: true
+  status: infra_sink
+- module_id: streaming_encoder
+  python_path: common.L3_0_base.base.encoder.streaming_encoder
+  class_name: StreamingEncoder
+  module_type: submodule
+  description: StreamingEncoder 模块
+  layer: 3
+  aliases:
+  - StreamingEncoder
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_ensemble
+  python_path: common.L3_0_base.base.ensemble.ensemble
+  class_name: L4WMIntegrationEnsemble
+  module_type: submodule
+  description: BaseEnsemble 模块
+  layer: 3
+  aliases:
+  - BaseEnsemble
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_memory_system
+  python_path: common.L3_0_base.base.entity.memory_system
+  class_name: BaseMemorySystem
+  module_type: submodule
+  description: BaseMemorySystem 模块
+  layer: 3
+  aliases:
+  - BaseMemorySystem
+  brain_region: memory
+  auto_registered: true
+  status: infra_sink
+- module_id: base_executor
+  python_path: common.L3_0_base.base.executor.executor
+  class_name: BaseExecutor
+  module_type: submodule
+  description: BaseExecutor 模块
+  layer: 3
+  aliases:
+  - BaseExecutor
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_component
+  python_path: common.L3_0_base.base.feature.base_component
+  class_name: BaseComponent
+  module_type: submodule
+  description: BaseComponent 模块
+  layer: 3
+  aliases:
+  - BaseComponent
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_feature
+  python_path: common.L3_0_base.base.feature.base_feature
+  class_name: BaseFeature
+  module_type: submodule
+  description: BaseFeature 模块
+  layer: 3
+  aliases:
+  - BaseFeature
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_skill_orchestrator
+  python_path: common.L3_0_base.base.feature.base_orchestrator
+  class_name: BaseSkillOrchestrator
+  module_type: submodule
+  description: BaseSkillOrchestrator 模块
+  layer: 3
+  aliases:
+  - BaseSkillOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: hilbert_stability_controller
+  python_path: common.L3_0_base.base.hilbert.stability
+  class_name: HilbertStabilityController
+  module_type: submodule
+  description: HilbertStabilityController 模块
+  layer: 3
+  aliases:
+  - HilbertStabilityController
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_knowledge_graph
+  python_path: common.L3_0_base.base.knowledge.graph
+  class_name: BaseKnowledgeGraph
+  module_type: submodule
+  description: BaseKnowledgeGraph 模块
+  layer: 3
+  aliases:
+  - BaseKnowledgeGraph
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_learning_system
+  python_path: common.L3_0_base.base.learning.learning
+  class_name: BaseLearningSystem
+  module_type: submodule
+  description: BaseLearningSystem 模块
+  layer: 3
+  aliases:
+  - BaseLearningSystem
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_learning_rule
+  python_path: common.L3_0_base.base.learning.rule
+  class_name: BaseLearningRule
+  module_type: submodule
+  description: BaseLearningRule 模块
+  layer: 3
+  aliases:
+  - BaseLearningRule
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_lifecycle_manager
+  python_path: common.L3_0_base.base.lifecycle.lifecycle
+  class_name: BaseLifecycleManager
+  module_type: submodule
+  description: BaseLifecycleManager 模块
+  layer: 3
+  aliases:
+  - BaseLifecycleManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_model_ensemble
+  python_path: common.L3_0_base.base.model.ensemble
+  class_name: BaseModelEnsemble
+  module_type: submodule
+  description: BaseModelEnsemble 模块
+  layer: 3
+  aliases:
+  - BaseModelEnsemble
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_monitor
+  python_path: common.L3_0_base.base.monitor.monitor
+  class_name: BaseMonitor
+  module_type: submodule
+  description: BaseMonitor 模块
+  layer: 3
+  aliases:
+  - BaseMonitor
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_optimizer
+  python_path: common.L3_0_base.base.optimizer.optimizer
+  class_name: BaseOptimizer
+  module_type: submodule
+  description: BaseOptimizer 模块
+  layer: 3
+  aliases:
+  - BaseOptimizer
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: algorithm_plugin
+  python_path: common.L3_0_base.base.plugin.plugin
+  class_name: AlgorithmPlugin
+  module_type: submodule
+  description: AlgorithmPlugin 模块
+  layer: 3
+  aliases:
+  - AlgorithmPlugin
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_state_discretizer
+  python_path: common.L3_0_base.base.predictor.base
+  class_name: BaseStateDiscretizer
+  module_type: submodule
+  description: BaseStateDiscretizer 模块
+  layer: 3
+  aliases:
+  - BaseStateDiscretizer
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: cognitive_prediction_bridge
+  python_path: common.L3_0_base.base.predictor.bridge
+  class_name: CognitivePredictionBridge
+  module_type: submodule
+  description: CognitivePredictionBridge 模块
+  layer: 3
+  aliases:
+  - CognitivePredictionBridge
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_reasoner
+  python_path: common.L3_0_base.base.reasoner.reasoner
+  class_name: BaseReasoner
+  module_type: submodule
+  description: BaseReasoner 模块
+  layer: 3
+  aliases:
+  - BaseReasoner
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_retriever
+  python_path: common.L3_0_base.base.retriever.retriever
+  class_name: BaseRetriever
+  module_type: submodule
+  description: BaseRetriever 模块
+  layer: 3
+  aliases:
+  - BaseRetriever
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_scheduler
+  python_path: common.L3_0_base.base.scheduler.scheduler
+  class_name: BaseScheduler
+  module_type: submodule
+  description: BaseScheduler 模块
+  layer: 3
+  aliases:
+  - BaseScheduler
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_security_module
+  python_path: common.L3_0_base.base.security.module
+  class_name: BaseSecurityModule
+  module_type: submodule
+  description: BaseSecurityModule 模块
+  layer: 3
+  aliases:
+  - BaseSecurityModule
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: sensor_adapter
+  python_path: common.L3_0_base.base.sensory.sensor_adapter
+  class_name: SensorAdapter
+  module_type: submodule
+  description: SensorAdapter 模块
+  layer: 3
+  aliases:
+  - SensorAdapter
+  brain_region: sensorimotor
+  auto_registered: true
+  status: infra_sink
+- module_id: base_sleep_system
+  python_path: common.L3_0_base.base.sleep.system
+  class_name: BaseSleepSystem
+  module_type: submodule
+  description: BaseSleepSystem 模块
+  layer: 3
+  aliases:
+  - BaseSleepSystem
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_lif_neuron
+  python_path: common.L3_0_base.base.snn.lif_neuron
+  class_name: BaseLIFNeuron
+  module_type: submodule
+  description: BaseLIFNeuron 模块
+  layer: 3
+  aliases:
+  - BaseLIFNeuron
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_plasticity_rule
+  python_path: common.L3_0_base.base.snn.plasticity_rule
+  class_name: BasePlasticityRule
+  module_type: submodule
+  description: BasePlasticityRule 模块
+  layer: 3
+  aliases:
+  - BasePlasticityRule
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_sparse_attention
+  python_path: common.L3_0_base.base.sparse.attention
+  class_name: BaseSparseAttention
+  module_type: submodule
+  description: BaseSparseAttention 模块
+  layer: 3
+  aliases:
+  - BaseSparseAttention
+  brain_region: attention
+  auto_registered: true
+  status: infra_sink
+- module_id: base_stage
+  python_path: common.L3_0_base.base.stage.stage
+  class_name: BaseStage
+  module_type: submodule
+  description: BaseStage 模块
+  layer: 3
+  aliases:
+  - BaseStage
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_tool_registry
+  python_path: common.L3_0_base.base.tool.tool_registry
+  class_name: BaseToolRegistry
+  module_type: submodule
+  description: BaseToolRegistry 模块
+  layer: 3
+  aliases:
+  - BaseToolRegistry
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_trainer
+  python_path: common.L3_0_base.base.trainer.trainer
+  class_name: BaseTrainer
+  module_type: submodule
+  description: BaseTrainer 模块
+  layer: 3
+  aliases:
+  - BaseTrainer
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: agent_orchestrator
+  python_path: common.L3_0_base.base.agent.agent
+  class_name: AgentOrchestrator
+  module_type: submodule
+  description: AgentOrchestrator 模块
+  layer: 5
+  aliases:
+  - AgentOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_agent
+  python_path: common.L3_0_base.base.agent.agent
+  class_name: BaseAgent
+  module_type: submodule
+  description: BaseAgent 模块
+  layer: 3
+  aliases:
+  - BaseAgent
+  brain_region: agent
+  auto_registered: true
+  status: infra_sink
+- module_id: eeg_consciousness_modulator
+  python_path: common.L3_0_base.base.consciousness.proof
+  class_name: EEGConsciousnessModulator
+  module_type: submodule
+  description: EEGConsciousnessModulator 模块
+  layer: 3
+  aliases:
+  - EEGConsciousnessModulator
+  brain_region: consciousness
+  auto_registered: true
+  status: infra_sink
+- module_id: base_replay_buffer
+  python_path: common.L3_0_base.base.learning.learning
+  class_name: BaseReplayBuffer
+  module_type: submodule
+  description: BaseReplayBuffer 模块
+  layer: 3
+  aliases:
+  - BaseReplayBuffer
+  brain_region: learning
+  auto_registered: true
+  status: infra_sink
+- module_id: base_meta_learner
+  python_path: common.L3_0_base.base.learning.learning
+  class_name: BaseMetaLearner
+  module_type: submodule
+  description: BaseMetaLearner 模块
+  layer: 3
+  aliases:
+  - BaseMetaLearner
+  brain_region: learning
+  auto_registered: true
+  status: infra_sink
+- module_id: base_branch_predictor
+  python_path: common.L3_0_base.base.predictor.base
+  class_name: BaseBranchPredictor
+  module_type: submodule
+  description: BaseBranchPredictor 模块
+  layer: 3
+  aliases:
+  - BaseBranchPredictor
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_branch_target_buffer
+  python_path: common.L3_0_base.base.predictor.base
+  class_name: BaseBranchTargetBuffer
+  module_type: submodule
+  description: BaseBranchTargetBuffer 模块
+  layer: 3
+  aliases:
+  - BaseBranchTargetBuffer
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L2_0_tools_plugins_plugin_nvidia_world_model
+  python_path: common.L3_0_base.base.world.model
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: world_model
+  class_name: model
+  layer: 3
+- module_id: common_L3_0_base_base_config_loader
+  python_path: common.L3_0_base.base.config_loader
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: config_loader
+  layer: 3
+- module_id: common_L3_0_base_base_entity_manager
+  python_path: common.L3_0_base.base.entity.manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: manager
+  layer: 3
+- module_id: common_L3_0_base_base_feature_registry
+  python_path: common.L3_0_base.base.feature.registry
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: registry
+  layer: 3
+- module_id: common_L3_0_base_base_model_interface
+  python_path: common.L3_0_base.base.model.interface
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: interface
+  layer: 3
+- module_id: common_L3_0_base_base_module_system_registry
+  python_path: common.L3_0_base.base.module.system_registry
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: system_registry
+  layer: 3
+- module_id: common_L3_0_base_base_service_registry
+  python_path: common.L3_0_base.base.service.registry
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: registry
+  layer: 3
+- module_id: common_L3_0_base_base_snn_snn
+  python_path: common.L3_0_base.base.snn.snn
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: neural
+  class_name: snn
+  layer: 3
+- module_id: common_L3_0_base_base_tool_integrator
+  python_path: common.L3_0_base.base.tool.integrator
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: integrator
+  layer: 3
+- module_id: common_L3_0_base_base_world_model
+  python_path: common.L3_0_base.base.world.model
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: world_model
+  class_name: model
+  layer: 3
+- module_id: tiered_memory_agent
+  python_path: common.L3_0_base.base.agent.agent
+  class_name: TieredMemoryAgent
+  module_type: submodule
+  description: TieredMemoryAgent 模块
+  layer: 3
+  aliases:
+  - TieredMemoryAgent
+  brain_region: memory
+  auto_registered: true
+  status: infra_sink
+- module_id: base_encoder_l329
+  python_path: common.L3_0_base.base.encoder.encoder
+  class_name: BaseEncoderL329
+  module_type: submodule
+  description: BaseEncoderL329 模块
+  layer: 3
+  aliases:
+  - BaseEncoderL329
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: l3_base_ensemble
+  python_path: common.L3_0_base.base.ensemble.ensemble
+  class_name: L3BaseEnsemble
+  module_type: submodule
+  description: L3BaseEnsemble 模块
+  layer: 3
+  aliases:
+  - L3BaseEnsemble
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: l3_base_self_model
+  python_path: common.L3_0_base.base.model.self_model
+  class_name: L3BaseSelfModel
+  module_type: submodule
+  description: L3BaseSelfModel 模块
+  layer: 3
+  aliases:
+  - L3BaseSelfModel
+  brain_region: self_reference
+  auto_registered: true
+  status: infra_sink
+- module_id: l3_base_perception
+  python_path: common.L3_0_base.base.perception.perception
+  class_name: L3BasePerception
+  module_type: submodule
+  description: L3BasePerception 模块
+  layer: 3
+  aliases:
+  - L3BasePerception
+  brain_region: sensorimotor
+  auto_registered: true
+  status: infra_sink
+- module_id: model_provider
+  python_path: common.L3_0_base.base.model_provider.base
+  class_name: ModelProvider
+  module_type: submodule
+  description: ModelProvider 模块
+  layer: 3
+  aliases:
+  - ModelProvider
+  brain_region: association
+  auto_registered: true
+- module_id: external_backend
+  python_path: common.L3_0_base.base.external_backend.protocol
+  class_name: ExternalBackend
+  module_type: submodule
+  description: ExternalBackend 模块
+  layer: 3
+  aliases:
+  - ExternalBackend
+  brain_region: association
+  auto_registered: true

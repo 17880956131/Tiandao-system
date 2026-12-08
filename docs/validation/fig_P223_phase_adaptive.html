@@ -1,0 +1,61 @@
+<html style="margin:0;padding:0;">
+<div style="background-color:transparent;box-sizing:border-box;">
+  <div style="font-family:'PingFang SC','Microsoft YaHei',sans-serif;padding:4px 2px;box-sizing:border-box;">
+
+    <div style="font-size:15px;font-weight:600;color:#1A1B1C;margin-bottom:2px;">阶段异构精度调度（P223 落地②）</div>
+    <div style="font-size:12px;color:#6B7280;margin-bottom:12px;">对齐 DeepSeek V4.1 信息瓶颈原理：Prefill 小计算 / Decode 高精度</div>
+
+    <!-- 阶段流程 -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;box-sizing:border-box;">
+
+      <!-- Prefill 卡 -->
+      <div style="flex:1 1 240px;min-width:0;padding:12px;background:rgba(148,216,195,0.08);border:1px solid rgba(148,216,195,0.4);border-radius:12px;box-sizing:border-box;">
+        <div style="font-size:13px;font-weight:600;color:#2F5E50;margin-bottom:6px;">① Prefill · 理解/建表征</div>
+        <div style="font-size:12px;color:#374151;line-height:1.7;">
+          <div>输入高冗余（熵率 1~2 bit/词）</div>
+          <div style="color:#389E0D;font-weight:600;margin-top:4px;">→ 激进量化 q4</div>
+          <div style="color:#389E0D;font-weight:600;">→ 稀疏注意力开启</div>
+          <div style="color:#6B7280;margin-top:4px;font-size:11px;">信息瓶颈：保留充分统计量即可</div>
+        </div>
+      </div>
+
+      <!-- 箭头 -->
+      <div style="align-self:center;color:#94D8C3;font-size:20px;padding:0 2px;">→</div>
+
+      <!-- Decode 卡 -->
+      <div style="flex:1 1 240px;min-width:0;padding:12px;background:rgba(158,172,234,0.08);border:1px solid rgba(158,172,234,0.35);border-radius:12px;box-sizing:border-box;">
+        <div style="font-size:13px;font-weight:600;color:#4A4A68;margin-bottom:6px;">② Decode · 自回归生成</div>
+        <div style="font-size:12px;color:#374151;line-height:1.7;">
+          <div>马尔可夫决策，单步准确率关键</div>
+          <div style="color:#5A5A8A;font-weight:600;margin-top:4px;">→ 全精度 fp16</div>
+          <div style="color:#5A5A8A;font-weight:600;">→ 全注意力（稀疏关）</div>
+          <div style="color:#6B7280;margin-top:4px;font-size:11px;">逻辑滑坡会彻底偏离 → 压制幻觉</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 实现方式 -->
+    <div style="margin-top:12px;padding:10px 12px;background:rgba(82,196,26,0.06);border-radius:10px;box-sizing:border-box;">
+      <div style="font-size:12px;font-weight:600;color:#2F5E50;margin-bottom:4px;">实现：PhaseAdaptiveMixin（P168 Mixin 模式）</div>
+      <div style="font-size:12px;color:#374151;line-height:1.6;">
+        `resolve_phase_policy(phase)` · `apply_phase_policy(phase)` · 配置驱动（phase_cfg 可覆盖）· 未知阶段回退保守档<br>
+        挂载 <b>MiniCPMPatternsEngine</b>（L5 服务层核心引擎）· 7 组验证全过 · 主类仅加导入/继承/两行注入
+      </div>
+    </div>
+
+    <!-- 状态行 -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;box-sizing:border-box;">
+      <div style="flex:1 1 170px;min-width:0;padding:8px 10px;background:rgba(82,196,26,0.08);border-radius:8px;box-sizing:border-box;font-size:12px;color:#389E0D;">
+        ✅ 落地①：HermesEncoder 因果化（前缀缓存 4.77e-07）
+      </div>
+      <div style="flex:1 1 170px;min-width:0;padding:8px 10px;background:rgba(82,196,26,0.08);border-radius:8px;box-sizing:border-box;font-size:12px;color:#389E0D;">
+        ✅ 落地②：阶段异构精度调度（本轮）
+      </div>
+      <div style="flex:1 1 170px;min-width:0;padding:8px 10px;background:rgba(250,173,20,0.08);border-radius:8px;box-sizing:border-box;font-size:12px;color:#AD6800;">
+        ⏳ 后续：Engram 概念缓存 / Decoder cross-attn / 四头 KV / 接入推理管线
+      </div>
+    </div>
+
+  </div>
+</div>
+</html>

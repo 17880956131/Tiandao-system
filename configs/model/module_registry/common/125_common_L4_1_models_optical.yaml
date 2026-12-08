@@ -1,0 +1,59 @@
+_meta:
+  shard: '125'
+  key: common.L4_1_models.optical
+  page:
+  total: 4
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: d2_nn_optical_frontend
+  python_path: common.L4_1_models.optical.frontend.frontend
+  class_name: D2NNOpticalFrontend
+  module_type: submodule
+  description: D2NNOpticalFrontend 模块
+  layer: 4
+  aliases:
+  - D2NNOpticalFrontend
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: optical_phase
+  python_path: common.L4_1_models.optical.interface
+  class_name: OpticalPhase
+  module_type: submodule
+  description: OpticalPhase 模块
+  layer: 4
+  aliases:
+  - OpticalPhase
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: i_optical_accelerator
+  python_path: common.L4_1_models.optical.interface
+  class_name: IOpticalAccelerator
+  module_type: submodule
+  description: IOpticalAccelerator 模块
+  layer: 4
+  aliases:
+  - IOpticalAccelerator
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: __optical_phase_base
+  python_path: common.L4_1_models.optical.interface
+  class_name: _OpticalPhaseBase
+  module_type: submodule
+  description: _OpticalPhaseBase 模块
+  layer: 4
+  aliases:
+  - _OpticalPhaseBase
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: d2_nn_simulator
+  python_path: common.L4_1_models.optical.simulation.d2nn_simulator
+  class_name: D2NNSimulator
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=d2_nn_simulator）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

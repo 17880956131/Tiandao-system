@@ -1,0 +1,2463 @@
+_meta:
+  shard: whole_brain_components
+  key: whole_brain.components
+  page: 1
+  total: 166
+  source: 从 cognitive_matrix_assembly.yaml 迁移过来（统一配置系统）
+  canonical_role: reference_only
+  canonical_note: 非 canonical 聚合 shard。运行时生效条目由分层 shard 提供（registry 加载首次命中即采用，sorted 后确定）。本文件元数据为只读参考，勿据此判断运行时配置。
+modules:
+- module_id: amygdala_emotion_module
+  python_path: common.L4_1_models.emotion.amygdala
+  class_name: AmygdalaEmotionModule
+  module_type: submodule
+  description: 杏仁核 — 情感评估/编码/调制（valence×arousal×dominance）
+  layer: 4
+  aliases:
+  - amygdala_emotion_module
+  brain_region: amygdala
+  auto_registered: true
+  capabilities:
+  - fast_emotion_eval
+  - emotion_encoding
+  - matrix_modulation
+  - td_learning
+  default_config:
+    emotion_dim: 64
+    fast_path_enabled: true
+    td_alpha: 0.1
+    td_gamma: 0.9
+  enabled: true
+  role: core
+  priority: 35
+  status: active
+- module_id: tiandun_rate_limiter
+  python_path: systems.tiandun.detector
+  class_name: AdaptiveRateLimiter
+  module_type: submodule
+  description: 下丘脑调节区 — 自适应限流与DDoS检测
+  layer: 4
+  aliases:
+  - tiandun_rate_limiter
+  brain_region: hypothalamus_regulation
+  auto_registered: true
+  capabilities:
+  - rate_limiting
+  - ddos_detection
+  - dynamic_window
+  default_config: {}
+  enabled: true
+  role: monitor
+  priority: 36
+  status: active
+- module_id: tiandun_behavior_profiler
+  python_path: systems.tiandun.detector
+  class_name: BehaviorProfiler
+  module_type: submodule
+  description: 杏仁核画像区 — 行为画像与余弦相似度异常检测
+  layer: 4
+  aliases:
+  - tiandun_behavior_profiler
+  brain_region: amygdala_profiler
+  auto_registered: true
+  capabilities:
+  - behavior_profiling
+  - anomaly_detection
+  - similarity_analysis
+  default_config: {}
+  enabled: true
+  role: monitor
+  priority: 37
+  status: active
+- module_id: tiandun_security_scorer
+  python_path: systems.tiandun.detector
+  class_name: SecurityScorer
+  module_type: submodule
+  description: 腹内侧前额叶 — 综合安全评分与威胁评级
+  layer: 4
+  aliases:
+  - tiandun_security_scorer
+  brain_region: ventromedial_pfc_security
+  auto_registered: true
+  capabilities:
+  - security_scoring
+  - threat_assessment
+  - risk_grading
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 38
+  status: active
+- module_id: tiandun_shield
+  python_path: common.L5_0_core.security.ops.shield
+  class_name: TiandunShield
+  module_type: submodule
+  description: 前额叶防护盾 — 关键词匹配与基础防护
+  layer: 5  # [P494] L5_0_core 路径对齐 layer 5（原 4 层违规）
+  aliases:
+  - tiandun_shield
+  brain_region: prefrontal_shield
+  auto_registered: true
+  capabilities:
+  - keyword_filtering
+  - basic_protection
+  - shield_activation
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 39
+  status: active
+- module_id: tianmao_anomaly_detector
+  python_path: common.L4_0_engines.safety.security.ai.virus.defense
+  class_name: CognitiveAnomalyDetector
+  module_type: submodule
+  description: 丘脑异常检测区 — 认知异常检测与AI病毒识别
+  layer: 4
+  aliases:
+  - tianmao_anomaly_detector
+  brain_region: thalamus_anomaly
+  auto_registered: true
+  capabilities:
+  - cognitive_anomaly_detection
+  - ai_virus_identification
+  - pattern_deviation
+  default_config: {}
+  enabled: true
+  role: monitor
+  priority: 40
+  status: active
+- module_id: tianmao_virus_defense
+  python_path: common.L4_0_engines.safety.security.ai.virus.defense
+  class_name: AIVirusDefenseOrchestrator
+  module_type: submodule
+  description: 下丘脑防御区 — AI病毒防御编排与主动对抗
+  layer: 4
+  aliases:
+  - tianmao_virus_defense
+  brain_region: hypothalamus_defense
+  auto_registered: true
+  capabilities:
+  - virus_defense_orchestration
+  - active_countermeasure
+  - defense_coordination
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 41
+  status: active
+- module_id: tianmao_spear
+  python_path: common.L5_0_core.security.ops.spear
+  class_name: TianmaoSpear
+  module_type: submodule
+  description: 丘脑探测区 — 主动安全探测与威胁狩猎
+  layer: 5  # [P494] L5_0_core 路径对齐 layer 5（原 4 层违规）
+  aliases:
+  - tianmao_spear
+  brain_region: thalamus_spear
+  auto_registered: true
+  capabilities:
+  - active_probing
+  - threat_hunting
+  - vulnerability_scan
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 42
+  status: active
+- module_id: four_head_attention
+  python_path: common.L4_1_models.transformer.four.head.compat
+  class_name: FourHeadAttention
+  module_type: submodule
+  description: 丘脑中继 — 四头多路注意力
+  layer: 4
+  aliases:
+  - four_head_attention
+  brain_region: thalamic_relay
+  auto_registered: true
+  capabilities:
+  - self_attention
+  - cross_attention
+  default_config:
+    d_k: 32
+    d_model: 128
+    num_heads: 4
+  enabled: true
+  role: auxiliary
+  priority: 30
+  status: active
+- module_id: modular_attention
+  python_path: common.L4_1_models.transformer.variants.modular_attention
+  class_name: ModularAttention
+  module_type: submodule
+  description: 前扣带回 — 模块化注意力控制
+  layer: 4
+  aliases:
+  - modular_attention
+  brain_region: anterior_cingulate
+  auto_registered: true
+  capabilities:
+  - self_attention
+  - multi_variant
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 31
+  status: active
+- module_id: sparse_attention
+  python_path: common.L3_0_base.base.sparse.attention
+  class_name: BaseSparseAttention
+  module_type: submodule
+  description: 丘脑网状核 — 稀疏门控（抑制无关信号）
+  layer: 4
+  aliases:
+  - sparse_attention
+  brain_region: thalamic_reticular_nucleus
+  auto_registered: true
+  capabilities:
+  - sparse_attention
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 32
+  status: active
+- module_id: multi_source_attention
+  python_path: common.L4_1_models.cognitive.multi.source.attention
+  class_name: MultiSourceFusion
+  module_type: submodule
+  description: 丘脑中继 — 多源交叉注意力融合
+  layer: 4
+  aliases:
+  - multi_source_attention
+  brain_region: thalamic_relay
+  auto_registered: true
+  capabilities:
+  - cross_modal_attention
+  - dynamic_gating
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 33
+  status: active
+- module_id: hallucination_gate
+  python_path: common.L4_1_models.cognitive.validation
+  class_name: HallucinationGate
+  module_type: submodule
+  description: 丘脑网状核 — 幻觉门控（注意力分数→门控判定）
+  layer: 4
+  aliases:
+  - hallucination_gate
+  brain_region: thalamic_reticular_nucleus
+  auto_registered: true
+  capabilities:
+  - hallucination_detection
+  - attention_gating
+  - confidence_control
+  default_config:
+    high_threshold: 1.5
+    low_threshold: 0.3
+  enabled: true
+  role: core
+  priority: 34
+  status: active
+- module_id: triple_validator
+  python_path: common.L4_1_models.cognitive.triple.line.verification
+  class_name: TripleLineVerification
+  module_type: submodule
+  description: 前扣带回 — 三线验证（事实/物理/认知一致性）
+  layer: 4
+  aliases:
+  - triple_validator
+  brain_region: anterior_cingulate
+  auto_registered: true
+  capabilities:
+  - fact_checking
+  - physics_validation
+  - cognitive_consistency
+  default_config:
+    threshold: 0.5
+  enabled: true
+  role: auxiliary
+  priority: 35
+  status: active
+- module_id: consciousness_gate
+  python_path: common.L4_1_models.cognitive.consciousness_gateway.gate
+  class_name: ConsciousnessGateL452
+  module_type: submodule
+  description: 基底神经节 + 丘脑网状核 — 意识准入门控（直接/间接通路）
+  layer: 4
+  aliases:
+  - consciousness_gate
+  brain_region: basal_ganglia_thalamic
+  auto_registered: true
+  capabilities:
+  - consciousness_gating
+  - dynamic_threshold
+  - weighted_voting
+  - four_line_verification
+  default_config:
+    base_threshold: 0.5
+    line_weights:
+      COGNITIVE_FREQUENCY: 0.3
+      KNOWLEDGE_GRAPH: 0.3
+      NEURAL_CIRCUIT: 0.4
+    max_threshold: 0.85
+    min_threshold: 0.3
+  enabled: true
+  role: core
+  priority: 36
+  status: active
+- module_id: cerebellum_cmac_controller
+  python_path: common.L4_1_models.cerebellum.cmac
+  class_name: CerebellumCMACController
+  module_type: submodule
+  description: 小脑 — CMAC 在线修正（颗粒细胞→并行纤维→浦肯野细胞→LMS）
+  layer: 4
+  aliases:
+  - cerebellum_cmac_controller
+  brain_region: cerebellum
+  auto_registered: true
+  capabilities:
+  - online_correction
+  - forward_model
+  - procedural_learning
+  default_config:
+    input_dim: 64
+    learning_rate: 0.01
+    output_dim: 64
+    tile_count: 32
+    weight_count: 256
+  enabled: true
+  # [P583-S2] cerebellum 阶段运动命令 → CMAC LMS 在线修正信号
+  invoke:
+    method: forward
+    stage: cerebellum
+    input_key: motor_cmd
+    output_key: cmac_correction
+  role: core
+  priority: 36
+  status: active
+- module_id: cleansing_scanner
+  python_path: common.L4_0_engines.desktop.cleansing.scanner
+  class_name: CleansingScanner
+  module_type: submodule
+  description: 小脑清洁区 — 权重扫描与数据集清洁优化
+  layer: 4
+  aliases:
+  - cleansing_scanner
+  brain_region: cerebellar_cleaner
+  auto_registered: true
+  capabilities:
+  - weight_scanning
+  - dataset_cleaning
+  - format_conversion
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 37
+  status: active
+- module_id: cognitive_moe_router
+  python_path: common.L4_0_engines.infra.architecture.grafts
+  class_name: CognitiveMoERouter
+  module_type: submodule
+  description: 背外侧前额叶 — 认知混合专家路由器（155个认知模块为MoE专家）
+  layer: 4
+  aliases:
+  - cognitive_moe_router
+  brain_region: dorsolateral_pfc
+  auto_registered: true
+  capabilities:
+  - mixture_of_experts
+  - cognitive_routing
+  default_config:
+  enabled: true
+  role: core
+  priority: 150
+  status: active
+- module_id: reasoning_engine
+  python_path: common.L4_0_engines.cognitive.reasoning
+  class_name: ReasoningEngine
+  module_type: submodule
+  description: 腹外侧前额叶 — 认知推理引擎
+  layer: 4
+  aliases:
+  - reasoning_engine
+  brain_region: ventrolateral_pfc
+  auto_registered: true
+  capabilities:
+  - logical_reasoning
+  - causal_inference
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 152
+  status: active
+- module_id: godel_decision_engine
+  python_path: common.L4_0_engines.research.godel.agent.orchestrator
+  class_name: GödelDecisionEngine
+  module_type: submodule
+  description: 前额叶 — Gödel 决策函数（自指决策）
+  layer: 4
+  aliases:
+  - godel_decision_engine
+  brain_region: prefrontal_executive
+  auto_registered: true
+  capabilities:
+  - self_referential_decision
+  - meta_reasoning
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 154
+  status: active
+- module_id: model_predictive_control
+  python_path: common.L4_1_models.world_model.component_set.cognitive.hierarchical.planner
+  class_name: ModelPredictiveControl
+  module_type: submodule
+  description: 前额叶规划区 — 模型预测控制规划器
+  layer: 4
+  aliases:
+  - model_predictive_control
+  brain_region: prefrontal_planning
+  auto_registered: true
+  capabilities:
+  - model_predictive_control
+  - planning
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 155
+  status: active
+- module_id: tianji_bridge
+  python_path: common.L4_0_engines.bridge.model_system_bridge
+  class_name: L4ModelSystemBridge
+  module_type: submodule
+  description: 背外侧前额叶整合区 — 天机系统模型调度桥接器
+  layer: 4
+  aliases:
+  - tianji_bridge
+  brain_region: dorsolateral_pfc_integration
+  auto_registered: true
+  capabilities:
+  - model_bridge
+  - inference_orchestration
+  - multi_model_routing
+  default_config: {}
+  enabled: true
+  role: processor
+  priority: 156
+  status: active
+- module_id: snn_encoder
+  python_path: common.L4_1_models.snn.processor
+  class_name: SNNProcessor
+  module_type: submodule
+  description: 颞叶 — 脉冲时序编码（事件驱动）
+  layer: 4
+  aliases:
+  - snn_encoder
+  brain_region: temporal_lobe
+  auto_registered: true
+  capabilities:
+  - spike_encoding
+  - temporal_processing
+  - vision_processing
+  default_config:
+    time_steps: 10
+  enabled: true
+  role: encoder
+  priority: 20
+  status: active
+- module_id: spiking_cnn
+  python_path: common.L4_1_models.snn.architectures.spiking_cnn
+  class_name: SpikingCNN
+  module_type: submodule
+  description: 枕叶 V2-V5 — 脉冲卷积视觉处理
+  layer: 4
+  aliases:
+  - spiking_cnn
+  brain_region: occipital_v2_v5
+  auto_registered: true
+  capabilities:
+  - spike_cnn
+  - vision_processing
+  default_config:
+    input_dim: 128
+    out_channels: 64
+  enabled: true
+  role: auxiliary
+  priority: 22
+  status: active
+- module_id: spiking_rnn
+  python_path: common.L4_1_models.snn.architectures.spiking_rnn
+  class_name: SpikingRNN
+  module_type: submodule
+  description: 颞上回 — 脉冲循环序列处理
+  layer: 4
+  aliases:
+  - spiking_rnn
+  brain_region: superior_temporal_gyrus
+  auto_registered: true
+  capabilities:
+  - spike_rnn
+  - temporal_processing
+  default_config:
+    hidden_size: 256
+    input_size: 128
+    output_size: 128
+  enabled: true
+  role: auxiliary
+  priority: 23
+  status: active
+- module_id: tianwang_neuro
+  python_path: systems.tianwang.neuro
+  class_name: NeuroTianwang
+  module_type: submodule
+  description: V2/V3 神经视觉编码 — NeuroVAE 概率性神经活动表征
+  layer: 4
+  aliases:
+  - tianwang_neuro
+  brain_region: v2_v3_neuro
+  auto_registered: true
+  capabilities:
+  - neuro_visual_encoding
+  - variational_encoding
+  - visual_neural_state
+  default_config: {}
+  enabled: true
+  role: encoder
+  priority: 24
+  status: active
+- module_id: mixture_of_experts
+  python_path: common.L4_1_models.transformer.mix.of.experts
+  class_name: MixtureOfExperts
+  module_type: submodule
+  description: 背外侧前额叶 — 混合专家路由
+  layer: 4
+  aliases:
+  - mixture_of_experts
+  brain_region: dorsolateral_pfc
+  auto_registered: true
+  capabilities:
+  - conditional_computation
+  - expert_routing
+  default_config:
+    hidden_dim: 256
+    input_dim: 512
+    num_experts: 4
+    output_dim: 512
+    top_k: 2
+  enabled: true
+  # [P583-S2] decision 阶段混合专家路由（executive_control，跨脑区按 stage 收集）
+  invoke:
+    method: forward
+    stage: decision
+    input_key: decision_state
+    output_key: moe_routed_state
+  role: auxiliary
+  priority: 70
+  status: active
+- module_id: tianwang_mcp_gateway
+  python_path: systems.tianwang.mcp_gateway
+  class_name: TianWangMCPGateway
+  module_type: submodule
+  description: 腹外侧前额叶 — MCP 工具调用网关（天网多渠道接入）
+  layer: 4
+  aliases:
+  - tianwang_mcp_gateway
+  brain_region: ventrolateral_pfc
+  auto_registered: true
+  capabilities:
+  - mcp_gateway
+  - tool_calling
+  - external_api
+  - multi_channel
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 71
+  status: active
+- module_id: episodic_memory
+  python_path: common.L4_1_models.cognitive.episodic_memory
+  class_name: EpisodicMemory
+  module_type: submodule
+  description: 海马 — 情景记忆管理器
+  layer: 4
+  aliases:
+  - episodic_memory
+  brain_region: hippocampus
+  auto_registered: true
+  capabilities:
+  - episodic_memory
+  - memory_consolidation
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 131
+  status: active
+- module_id: inference_verifier
+  python_path: common.L4_1_models.cognitive.inference_verifier
+  class_name: InferenceVerifier
+  module_type: submodule
+  description: 认知 — 推理候选验算器（P998：可学习候选正确性判别，推理闭环"筛错"半侧景观组件）
+  layer: 4
+  aliases:
+  - inference_verifier
+  brain_region: multimodal_association
+  auto_registered: true
+  capabilities:
+  - inference_verification
+  - candidate_verification
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 150
+  status: active
+- module_id: bidirectional_distillation
+  python_path: common.L4_1_models.neural.learning.distillation
+  class_name: BidirectionalDistillationPipeline
+  module_type: submodule
+  description: 内侧颞叶-新皮层 — 双向蒸馏（符号↔神经）
+  layer: 4
+  aliases:
+  - bidirectional_distillation
+  brain_region: mtl_neocortex
+  auto_registered: true
+  capabilities:
+  - knowledge_distillation
+  - symbolic_neural
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 135
+  status: active
+- module_id: local_knowledge_store
+  python_path: common.L4_1_models.knowledge.local_store
+  class_name: LocalKnowledgeStore
+  module_type: submodule
+  description: 内侧颞叶 — 本地优先知识存储（加密+离线）
+  layer: 4
+  aliases:
+  - local_knowledge_store
+  brain_region: medial_temporal_lobe
+  auto_registered: true
+  capabilities:
+  - local_first_storage
+  - encrypted_persistence
+  - offline_search
+  default_config:
+    encryption: aes256
+    storage_path: data/knowledge/local/
+    sync_interval: 3600
+  enabled: true
+  role: auxiliary
+  priority: 136
+  status: active
+- module_id: tianshu_collector
+  python_path: systems.tianshu.collector
+  class_name: KnowledgeCollector
+  module_type: submodule
+  description: 内嗅皮层输入层 — 多源知识采集接入（天网/文本/反馈）
+  layer: 4
+  aliases:
+  - tianshu_collector
+  brain_region: entorhinal_cortex_input
+  auto_registered: true
+  capabilities:
+  - knowledge_collection
+  - text_ingestion
+  - multi_source_queue
+  default_config:
+    max_queue: 200
+  enabled: true
+  role: auxiliary
+  priority: 137
+  status: active
+- module_id: tianshu_extractor
+  python_path: systems.tianshu.extractor
+  class_name: EntityRelationExtractor
+  module_type: submodule
+  description: 鼻周皮层 — 实体关系抽取（名词短语+规则模式）
+  layer: 4
+  aliases:
+  - tianshu_extractor
+  brain_region: perirhinal_cortex
+  auto_registered: true
+  capabilities:
+  - entity_extraction
+  - relation_extraction
+  - structured_parsing
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 138
+  status: active
+- module_id: tianshu_fusion
+  python_path: systems.tianshu.fusion
+  class_name: KnowledgeFusionSys36
+  module_type: submodule
+  description: 海马旁回融合层 — 置信度累积+冲突检测+时间衰减
+  layer: 4
+  aliases:
+  - tianshu_fusion
+  brain_region: parahippocampal_fusion
+  auto_registered: true
+  capabilities:
+  - knowledge_fusion
+  - conflict_detection
+  - confidence_merging
+  - time_decay
+  default_config: {}
+  enabled: false
+  role: auxiliary
+  priority: 139
+  status: pending_owner
+- module_id: tianshu_storage
+  python_path: systems.tianshu.storage
+  class_name: GraphStorage
+  module_type: submodule
+  description: 海马长时记忆 — 图数据库持久化+JSON快照
+  layer: 4
+  aliases:
+  - tianshu_storage
+  brain_region: hippocampus_long_term
+  auto_registered: true
+  capabilities:
+  - graph_storage
+  - entity_retrieval
+  - relation_query
+  - persistent_memory
+  default_config:
+    db_path: data/tianshu/graph.db
+  enabled: true
+  role: auxiliary
+  priority: 140
+  status: active
+- module_id: tianshu_reasoning
+  python_path: systems.knowledge_engine.reasoning
+  class_name: ReasoningEngine
+  module_type: submodule
+  description: 前额叶角回 — 知识推理（传递性+逆关系+属性继承+路径查找）
+  layer: 4
+  aliases:
+  - tianshu_reasoning
+  brain_region: prefrontal_horn
+  auto_registered: true
+  capabilities:
+  - knowledge_reasoning
+  - transitive_closure
+  - attribute_inheritance
+  - path_finding
+  default_config: {}
+  enabled: true
+  role: processor
+  priority: 141
+  status: active
+- module_id: tianshu_embedding
+  python_path: systems.tianshu.embedding
+  class_name: ConceptEmbedding
+  module_type: submodule
+  description: 内侧颞叶概念嵌入层 — 实体级嵌入与认知矩阵双向同步
+  layer: 4
+  aliases:
+  - tianshu_embedding
+  brain_region: mtl_embedding
+  auto_registered: true
+  capabilities:
+  - concept_embedding
+  - entity_vectorization
+  - matrix_sync
+  default_config:
+    embed_dim: 64
+  enabled: true
+  role: encoder
+  priority: 142
+  status: active
+- module_id: tianshu_sync
+  python_path: systems.tianshu.sync
+  class_name: CognitiveMatrixSync
+  module_type: submodule
+  description: 胼胝体记忆通路 — 天书↔认知矩阵双向同步（注意力驱动子图预加载）
+  layer: 4
+  aliases:
+  - tianshu_sync
+  brain_region: corpus_callosum_memory
+  auto_registered: true
+  capabilities:
+  - matrix_sync
+  - attention_driven_preload
+  - bidirectional_flow
+  default_config:
+    sync_interval: 10
+  enabled: true
+  role: auxiliary
+  priority: 143
+  status: active
+- module_id: self_assembling_model
+  python_path: common.L4_0_engines.modeling.self.assembling.model
+  class_name: SelfAssemblingModel
+  module_type: submodule
+  description: 韦尼克区+布洛卡区 — 自组装语言模型（脑区13 language_system 组件，全脑WB-CCM的组成部分）
+  layer: 4
+  aliases:
+  - self_assembling_model
+  brain_region: broca_wernicke
+  auto_registered: true
+  capabilities:
+  - language_encoding
+  - language_generation
+  - lm_forward
+  - embedding
+  default_config:
+    auto_load_weights: true
+    weight_path: data/checkpoints/self_assembling_model/latest.pt
+  enabled: true
+  role: encoder
+  priority: 99
+  status: active
+- module_id: hermes_transformer
+  python_path: common.L4_1_models.transformer.variants.hermes
+  class_name: HermesTransformer
+  module_type: submodule
+  description: 韦尼克区 — Hermes Transformer 语言理解核心（GQA + 指令感知）
+  layer: 4
+  aliases:
+  - hermes_transformer
+  brain_region: wernicke_area
+  auto_registered: true
+  capabilities:
+  - language_understanding
+  - instruction_following
+  default_config:
+    dim: 768
+    dropout: 0.1
+    max_seq_len: 4096
+    n_heads: 12
+    n_layers: 6
+    num_tokens: 32000
+  enabled: true
+  # [P583-S3 接线] 语言-认知-意识片：hermes 挂 output 阶段消费融合特征，输出 hermes_lm_logits
+  invoke:
+    method: forward
+    stage: output
+    input_key: fused
+    output_key: hermes_lm_logits
+  role: auxiliary
+  priority: 100
+  status: active
+- module_id: language_understanding_hub
+  python_path: common.L4_1_models.transformer.variants.language_hub
+  class_name: LanguageUnderstandingHub
+  module_type: submodule
+  description: 韦尼克区 — 多语言理解中枢
+  layer: 4
+  aliases:
+  - language_understanding_hub
+  brain_region: wernicke_area
+  auto_registered: true
+  capabilities:
+  - multilingual_understanding
+  - semantic_parsing
+  default_config:
+  enabled: true
+  # [P583-S3 接线] 语言理解中枢挂 output 阶段消费融合特征，输出 language_hub_repr
+  invoke:
+    method: forward
+    stage: output
+    input_key: fused
+    output_key: language_hub_repr
+  role: decoder
+  priority: 101
+  status: active
+- module_id: cognitive_language_generator
+  python_path: common.L4_1_models.cognitive.language.generator
+  class_name: CognitiveLanguageGenerator
+  module_type: submodule
+  description: 布洛卡区 — 认知驱动的语言生成器
+  layer: 4
+  aliases:
+  - cognitive_language_generator
+  brain_region: broca_area
+  auto_registered: true
+  capabilities:
+  - language_generation
+  - controlled_production
+  default_config:
+  enabled: true
+  role: decoder
+  priority: 103
+  status: active
+- module_id: chinese_semantic_fusion
+  python_path: common.L4_0_engines.language.chinese.semantic.fusion
+  class_name: ChineseSemanticFusion
+  module_type: submodule
+  description: 角回 — 中文音+形+意+象 多模态语义融合
+  layer: 4
+  aliases:
+  - chinese_semantic_fusion
+  brain_region: angular_gyrus
+  auto_registered: true
+  capabilities:
+  - chinese_semantics
+  - multimodal_fusion
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 105
+  status: active
+- module_id: horizontal_liquid_neurons
+  python_path: common.L4_1_models.liquid.variants.horizontal
+  class_name: HorizontalLiquidNeurons
+  module_type: submodule
+  description: 皮层微回路 — 水平液态整合（跨模态横向特征压缩）
+  layer: 4
+  aliases:
+  - horizontal_liquid_neurons
+  brain_region: cortical_microcircuit
+  auto_registered: true
+  capabilities:
+  - liquid_computing
+  - cross_modal_integration
+  - pca_reduction
+  default_config:
+    input_dim: 128
+  enabled: true
+  role: auxiliary
+  priority: 80
+  status: active
+- module_id: vertical_liquid_neurons
+  python_path: common.L4_1_models.liquid.variants.vertical
+  class_name: VerticalLiquidNeurons
+  module_type: submodule
+  description: 皮层微回路 — 垂直液态处理（双向注意力 + 序列深度流）
+  layer: 4
+  aliases:
+  - vertical_liquid_neurons
+  brain_region: cortical_microcircuit
+  auto_registered: true
+  capabilities:
+  - liquid_computing
+  - bidirectional_attention
+  - sequence_processing
+  default_config:
+    input_dim: 128
+  enabled: true
+  role: auxiliary
+  priority: 81
+  status: active
+- module_id: liquid_coordination_engine
+  python_path: common.L4_1_models.liquid.variants.coordination
+  class_name: LiquidCoordinationEngine
+  module_type: submodule
+  description: 皮层微回路 — 液态协调（水平×垂直整合输出）
+  layer: 4
+  aliases:
+  - liquid_coordination_engine
+  brain_region: cortical_microcircuit
+  auto_registered: true
+  capabilities:
+  - liquid_coordination
+  - multimodal_fusion
+  default_config:
+    hidden_dim: 64
+    input_dim: 128
+  enabled: true
+  role: auxiliary
+  priority: 82
+  status: active
+- module_id: liquid_cognitive_bridge
+  python_path: common.L4_1_models.liquid.variants.cognitive_bridge
+  class_name: LiquidCognitiveBridge
+  module_type: submodule
+  description: 皮层微回路 — 液态认知桥（脉冲→侧向连接→膜电位→STDP→认知更新）
+  layer: 4
+  aliases:
+  - liquid_cognitive_bridge
+  brain_region: cortical_microcircuit
+  auto_registered: true
+  capabilities:
+  - spike_to_state
+  - lateral_connection
+  - stdp_dynamics
+  default_config:
+    input_dim: 128
+  enabled: true
+  role: core
+  priority: 83
+  status: active
+- module_id: hilbert_consciousness
+  python_path: common.L4_1_models.hilbert.consciousness_space
+  class_name: HilbertConsciousnessSpace
+  module_type: submodule
+  description: 皮层表面 — 行波动力学（theta/beta 耦合）
+  layer: 4
+  aliases:
+  - hilbert_consciousness
+  brain_region: cortical_surface
+  auto_registered: true
+  capabilities:
+  - consciousness_wave
+  - cortical_dynamics
+  default_config:
+  enabled: true
+  # [P583-S3 接线] Hilbert 意识空间接 matrix_core 阶段（语义=verification/hilbert_coherence），
+  # 消费 matrix_state 态矢演化，输出 hilbert_state
+  invoke:
+    method: forward
+    stage: matrix_core
+    input_key: matrix_state
+    output_key: hilbert_state
+  role: core
+  priority: 40
+  status: active
+- module_id: feedback_learning_system
+  python_path: common.L4_1_models.matrix.variants.multimodal_feedback
+  class_name: FeedbackLearningSystem
+  module_type: submodule
+  description: 海马 CA3-CA1 — 循环反馈学习（STDP + RL）
+  layer: 4
+  aliases:
+  - feedback_learning_system
+  brain_region: hippocampus_ca3_ca1
+  auto_registered: true
+  capabilities:
+  - stdp_learning
+  - reinforcement_learning
+  default_config:
+    action_dim: 5
+    cognitive_dim: 256
+    lr: 0.001
+  enabled: true
+  role: core
+  priority: 41
+  status: active
+- module_id: consciousness_bridge
+  python_path: common.L3_0_base.base.consciousness.modulated
+  class_name: ConsciousnessModulatedMixin
+  module_type: submodule
+  description: 前额叶-丘脑回路 — 意识调制 Mixin
+  layer: 4
+  aliases:
+  - consciousness_bridge
+  brain_region: prefrontal_thalamic_loop
+  auto_registered: true
+  capabilities:
+  - consciousness_modulation
+  default_config:
+  enabled: true
+  role: core
+  priority: 42
+  status: active
+- module_id: recursive_consciousness_core
+  python_path: common.L4_1_models.cognitive.cognition
+  class_name: RecursiveConsciousnessCore
+  module_type: submodule
+  description: 前额叶-脑岛 — 递归意识核心（回光立镜五层存在架构）
+  layer: 4
+  aliases:
+  - recursive_consciousness_core
+  brain_region: prefrontal_insula
+  auto_registered: true
+  capabilities:
+  - self_awareness
+  - recursive_cognition
+  default_config:
+    fingerprint_algorithm: xxhash
+  enabled: true
+  # [P583-S3 接线] 递归意识核心挂 matrix_core 阶段，消费 matrix_state，输出 recursive_consciousness
+  invoke:
+    method: forward
+    stage: matrix_core
+    input_key: matrix_state
+    output_key: recursive_consciousness
+  role: core
+  priority: 140
+  status: active
+- module_id: state_fingerprinter
+  python_path: common.L4_1_models.cognitive.fingerprint
+  class_name: SelfStateFingerprinter
+  module_type: submodule
+  description: 前额叶 — 自指状态指纹器（塔珀公式映射：高维自我状态→64bit紧凑指纹）
+  layer: 4
+  aliases:
+  - state_fingerprinter
+  brain_region: prefrontal_cortex
+  auto_registered: true
+  capabilities:
+  - state_fingerprint
+  - self_reference
+  - fingerprint_comparison
+  default_config:
+    algorithm: xxhash
+  enabled: true
+  role: auxiliary
+  priority: 140
+  status: active
+- module_id: metacognition_introspector
+  python_path: common.L4_0_engines.cognitive.metacognition.introspector
+  class_name: MetaCognitionIntrospector
+  module_type: submodule
+  description: 前扣带回 — 元认知内省器（系统看自己的唯一入口）
+  layer: 4
+  aliases:
+  - metacognition_introspector
+  brain_region: anterior_cingulate
+  auto_registered: true
+  capabilities:
+  - introspection
+  - self_monitoring
+  - confidence_estimation
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 141
+  status: active
+- module_id: tianyan_neuro_guard
+  python_path: systems.tianyan.neuro_guard
+  class_name: NeuroGuard
+  module_type: submodule
+  description: 前扣带皮层 — 神经守护与流轨迹可逆性监控
+  layer: 4
+  aliases:
+  - tianyan_neuro_guard
+  brain_region: anterior_cingulate_cortex
+  auto_registered: true
+  capabilities:
+  - reversibility_check
+  - anomaly_detection
+  - trajectory_monitoring
+  default_config: {}
+  enabled: true
+  role: monitor
+  priority: 146
+  status: active
+- module_id: tianyan_visualizer
+  python_path: systems.tianyan.visualizer
+  class_name: VisualizerRegistry
+  module_type: submodule
+  description: 后顶叶皮层 — 神经活动可视化与插件管理
+  layer: 4
+  aliases:
+  - tianyan_visualizer
+  brain_region: posterior_parietal_visualizer
+  auto_registered: true
+  capabilities:
+  - neural_visualization
+  - plugin_management
+  - snapshot_rendering
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 147
+  status: active
+- module_id: tiangui_safety_guard
+  python_path: common.L4_0_engines.safety.recursive.safety.guard
+  class_name: RecursiveSafetyGuard
+  module_type: submodule
+  description: 眶额皮层 — 递归安全守护与规则约束检查
+  layer: 4
+  aliases:
+  - tiangui_safety_guard
+  brain_region: orbitofrontal_cortex
+  auto_registered: true
+  capabilities:
+  - recursive_safety_check
+  - rule_enforcement
+  - guard_state_management
+  default_config: {}
+  enabled: true
+  role: monitor
+  priority: 148
+  status: active
+- module_id: tianqun_population
+  python_path: systems.tianqun.population
+  class_name: PopulationManager
+  module_type: submodule
+  description: 额极演化中心 — 种群级演化策略与生命周期管理
+  layer: 4
+  aliases:
+  - tianqun_population
+  brain_region: prefrontal_pole_evolution
+  auto_registered: true
+  capabilities:
+  - population_management
+  - evolution_scheduling
+  - multi_instance_orchestration
+  default_config:
+    evaluation_interval: 100
+    population_size: 4
+  enabled: true
+  role: orchestrator
+  priority: 149
+  status: active
+- module_id: tianqun_gene_pool
+  python_path: systems.tianqun.gene_pool
+  class_name: GenePool
+  module_type: submodule
+  description: 背外侧前额叶基因库 — 基因型存储与演化操作
+  layer: 4
+  aliases:
+  - tianqun_gene_pool
+  brain_region: dorsolateral_pfc_gene
+  auto_registered: true
+  capabilities:
+  - gene_storage
+  - mutation
+  - crossover
+  default_config: {}
+  enabled: true
+  role: storage
+  priority: 150
+  status: active
+- module_id: tianqun_selection
+  python_path: systems.tianqun.selection
+  class_name: SelectionPressure
+  module_type: submodule
+  description: 腹外侧前额叶选择区 — fitness评估与淘汰决策
+  layer: 4
+  aliases:
+  - tianqun_selection
+  brain_region: ventrolateral_pfc_selection
+  auto_registered: true
+  capabilities:
+  - fitness_evaluation
+  - natural_selection
+  - survival_ranking
+  default_config: {}
+  enabled: true
+  role: evaluator
+  priority: 151
+  status: active
+- module_id: tianqun_evolution
+  python_path: systems.tianqun.evolution
+  class_name: EvolutionEngine
+  module_type: submodule
+  description: 额极皮层演化区 — 变异/交叉/新生演化驱动
+  layer: 4
+  aliases:
+  - tianqun_evolution
+  brain_region: frontopolar_cortex_evo
+  auto_registered: true
+  capabilities:
+  - evolution_cycle
+  - mutation
+  - crossover
+  - speciation
+  default_config: {}
+  enabled: true
+  role: engine
+  priority: 152
+  status: active
+- module_id: tianqun_environment
+  python_path: systems.tianqun.environment
+  class_name: SharedEnvironment
+  module_type: submodule
+  description: 颞极环境区 — 刺激源循环与资源限制管理
+  layer: 4
+  aliases:
+  - tianqun_environment
+  brain_region: temporal_pole_env
+  auto_registered: true
+  capabilities:
+  - stimulus_generation
+  - resource_management
+  - scarcity_modulation
+  default_config: {}
+  enabled: true
+  role: environment
+  priority: 153
+  status: active
+- module_id: unified_rl_system
+  python_path: common.L4_1_models.reinforcement_learning.unified_rl
+  class_name: UnifiedRL
+  module_type: submodule
+  description: 自动接入模块
+  layer: 4
+  aliases:
+  - unified_rl_system
+  brain_region: prefrontal_cortex
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 100
+  status: active
+- module_id: ppo_agent
+  python_path: common.L4_1_models.reinforcement_learning.algorithms.policy_optimization
+  class_name: PPOAgent
+  module_type: submodule
+  description: 自动接入模块
+  layer: 4
+  aliases:
+  - ppo_agent
+  brain_region: prefrontal_cortex
+  auto_registered: true
+  capabilities: []
+  default_config:
+    action_dim: 64
+    state_dim: 128
+  enabled: true
+  role: auxiliary
+  priority: 100
+  status: active
+- module_id: intrinsic_reward_system
+  python_path: common.L4_1_models.reinforcement_learning.motivation.intrinsic_reward
+  class_name: IntrinsicRewardSystem
+  module_type: submodule
+  description: 自动接入模块
+  layer: 4
+  aliases:
+  - intrinsic_reward_system
+  brain_region: prefrontal_cortex
+  auto_registered: true
+  capabilities: []
+  default_config:
+    action_dim: 64
+    state_dim: 128
+  enabled: true
+  role: auxiliary
+  priority: 100
+  status: active
+- module_id: tianlao_prison
+  python_path: common.L5_0_core.security.ops.prison
+  class_name: TianlaoPrison
+  module_type: submodule
+  description: 苍白球 — 违规实体隔离与惩戒执行
+  layer: 5  # [P494] L5_0_core 路径对齐 layer 5（原 4 层违规）
+  aliases:
+  - tianlao_prison
+  brain_region: globus_pallidus_isolation
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 100
+  status: active
+- module_id: tianbing_army
+  python_path: systems.tianbing.army
+  class_name: TianbingArmy
+  module_type: submodule
+  description: 辅助运动区 — 多代理部署与并发执行管理
+  layer: 4
+  aliases:
+  - tianbing_army
+  brain_region: supplementary_motor_area
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: executor
+  priority: 100
+  status: active
+- module_id: tianbing_scheduler
+  python_path: systems.tianbing.scheduler
+  class_name: TianbingScheduler
+  module_type: submodule
+  description: 前辅助运动区 — 多级反馈队列调度与负载感知
+  layer: 4
+  aliases:
+  - tianbing_scheduler
+  brain_region: presupplementary_motor
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 100
+  status: active
+- module_id: adaptive_rate_limiter
+  python_path: systems.tiandun.detector
+  class_name: AdaptiveRateLimiter
+  module_type: submodule
+  description: 下丘脑调节区 — 自适应限流与DDoS检测
+  layer: 4
+  aliases:
+  - adaptive_rate_limiter
+  brain_region: hypothalamus_regulation
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: monitor
+  priority: 100
+  status: active
+- module_id: behavior_profiler
+  python_path: systems.tiandun.detector
+  class_name: BehaviorProfiler
+  module_type: submodule
+  description: 杏仁核画像区 — 行为画像与余弦相似度异常检测
+  layer: 4
+  aliases:
+  - behavior_profiler
+  brain_region: amygdala_profiler
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: monitor
+  priority: 100
+  status: active
+- module_id: security_scorer
+  python_path: systems.tiandun.detector
+  class_name: SecurityScorer
+  module_type: submodule
+  description: 腹内侧前额叶 — 综合安全评分与威胁评级
+  layer: 4
+  aliases:
+  - security_scorer
+  brain_region: ventromedial_pfc_security
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 100
+  status: active
+- module_id: work_monitor
+  python_path: systems.tiangong.work_monitor
+  class_name: WorkMonitor
+  module_type: submodule
+  description: 前额叶运动规划 — 任务监控与进度跟踪
+  layer: 4
+  aliases:
+  - work_monitor
+  brain_region: prefrontal_motor_planning
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: monitor
+  priority: 100
+  status: active
+- module_id: recidivism_detector
+  python_path: systems.tianlao.analyzer
+  class_name: RecidivismDetector
+  module_type: submodule
+  description: 腹侧纹状体 — 累犯模式检测与自适应信用衰减
+  layer: 4
+  aliases:
+  - recidivism_detector
+  brain_region: ventral_striatum_punishment
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 100
+  status: active
+- module_id: capacity_predictor
+  python_path: systems.tianlao.analyzer
+  class_name: CapacityPredictor
+  module_type: submodule
+  description: 背侧纹状体 — 隔离区容量预测与违规聚类
+  layer: 4
+  aliases:
+  - capacity_predictor
+  brain_region: dorsal_striatum_capacity
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 100
+  status: active
+- module_id: shared_environment
+  python_path: systems.tianqun.environment
+  class_name: SharedEnvironment
+  module_type: submodule
+  description: 颞极环境区 — 刺激源循环与资源限制管理
+  layer: 4
+  aliases:
+  - shared_environment
+  brain_region: temporal_pole_env
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: environment
+  priority: 100
+  status: active
+- module_id: evolution_engine
+  python_path: systems.tianqun.evolution
+  class_name: EvolutionEngine
+  module_type: submodule
+  description: 额极皮层演化区 — 变异/交叉/新生演化驱动
+  layer: 4
+  aliases:
+  - evolution_engine
+  brain_region: frontopolar_cortex_evo
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: engine
+  priority: 100
+  status: active
+- module_id: gene_pool
+  python_path: systems.tianqun.gene_pool
+  class_name: GenePool
+  module_type: submodule
+  description: 背外侧前额叶基因库 — 基因型存储与演化操作
+  layer: 4
+  aliases:
+  - gene_pool
+  brain_region: dorsolateral_pfc_gene
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: storage
+  priority: 100
+  status: active
+- module_id: population_manager
+  python_path: systems.tianqun.population
+  class_name: PopulationManager
+  module_type: submodule
+  description: 额极演化中心 — 种群级演化策略管理
+  layer: 4
+  aliases:
+  - population_manager
+  brain_region: prefrontal_pole_evolution
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: orchestrator
+  priority: 100
+  status: active
+- module_id: selection_pressure
+  python_path: systems.tianqun.selection
+  class_name: SelectionPressure
+  module_type: submodule
+  description: 腹外侧前额叶选择区 — fitness评估与淘汰决策
+  layer: 4
+  aliases:
+  - selection_pressure
+  brain_region: ventrolateral_pfc_selection
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: evaluator
+  priority: 100
+  status: active
+- module_id: knowledge_collector
+  python_path: systems.tianshu.collector
+  class_name: KnowledgeCollector
+  module_type: submodule
+  description: 内嗅皮层输入层 — 多源知识采集接入
+  layer: 4
+  aliases:
+  - knowledge_collector
+  brain_region: entorhinal_cortex_input
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 100
+  status: active
+- module_id: concept_embedding
+  python_path: systems.tianshu.embedding
+  class_name: ConceptEmbedding
+  module_type: submodule
+  description: 内侧颞叶概念嵌入层
+  layer: 4
+  aliases:
+  - concept_embedding
+  brain_region: mtl_embedding
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: encoder
+  priority: 100
+  status: active
+- module_id: entity_relation_extractor
+  python_path: systems.tianshu.extractor
+  class_name: EntityRelationExtractor
+  module_type: submodule
+  description: 鼻周皮层 — 实体关系抽取
+  layer: 4
+  aliases:
+  - entity_relation_extractor
+  brain_region: perirhinal_cortex
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 100
+  status: active
+- module_id: knowledge_fusion
+  python_path: systems.tianshu.fusion
+  class_name: KnowledgeFusionSys36
+  module_type: submodule
+  description: 海马旁回融合层 — 置信度累积+冲突检测
+  layer: 4
+  aliases:
+  - knowledge_fusion
+  brain_region: parahippocampal_fusion
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 100
+  status: active
+- module_id: knowledge_reasoning
+  python_path: systems.knowledge_engine.reasoning
+  class_name: ReasoningEngine
+  module_type: submodule
+  description: 前额叶角回 — 知识推理引擎
+  layer: 4
+  aliases:
+  - knowledge_reasoning
+  brain_region: prefrontal_horn
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: processor
+  priority: 100
+  status: active
+- module_id: graph_storage
+  python_path: systems.tianshu.storage
+  class_name: GraphStorage
+  module_type: submodule
+  description: 海马长时记忆 — 图数据库持久化
+  layer: 4
+  aliases:
+  - graph_storage
+  brain_region: hippocampus_long_term
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 100
+  status: active
+- module_id: cognitive_matrix_sync
+  python_path: systems.tianshu.sync
+  class_name: CognitiveMatrixSync
+  module_type: submodule
+  description: 胼胝体记忆通路 — 天书↔认知矩阵双向同步
+  layer: 4
+  aliases:
+  - cognitive_matrix_sync
+  brain_region: corpus_callosum_memory
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 100
+  status: active
+- module_id: neuro_tianwang
+  python_path: systems.tianwang.neuro
+  class_name: NeuroTianwang
+  module_type: submodule
+  description: V2/V3神经视觉层 — NeuroVAE变分神经编码
+  layer: 4
+  aliases:
+  - neuro_tianwang
+  brain_region: v2_v3_neuro
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: encoder
+  priority: 100
+  status: active
+- module_id: neuro_guard
+  python_path: systems.tianyan.neuro_guard
+  class_name: NeuroGuard
+  module_type: submodule
+  description: 前扣带皮层 — 神经守护与流轨迹可逆性监控
+  layer: 4
+  aliases:
+  - neuro_guard
+  brain_region: anterior_cingulate_cortex
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: monitor
+  priority: 100
+  status: active
+- module_id: visualizer_registry
+  python_path: systems.tianyan.visualizer
+  class_name: VisualizerRegistry
+  module_type: submodule
+  description: 后顶叶皮层 — 神经活动可视化与插件管理
+  layer: 4
+  aliases:
+  - visualizer_registry
+  brain_region: posterior_parietal_visualizer
+  auto_registered: true
+  capabilities: []
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 100
+  status: active
+- module_id: unified_vla_model
+  python_path: common.L4_1_models.cognitive.vla.core
+  class_name: UnifiedVLAModel
+  module_type: submodule
+  description: 前运动皮层 — 统一VLA模型（视觉-语言-动作）
+  layer: 4
+  aliases:
+  - unified_vla_model
+  brain_region: premotor_cortex
+  auto_registered: true
+  capabilities:
+  - vision_language_action
+  - motor_planning
+  default_config:
+  enabled: true
+  role: decoder
+  priority: 110
+  status: active
+- module_id: tiangong_work_monitor
+  python_path: systems.tiangong.work_monitor
+  class_name: WorkMonitor
+  module_type: submodule
+  description: 前额叶运动规划区 — 任务监控与进度跟踪
+  layer: 4
+  aliases:
+  - tiangong_work_monitor
+  brain_region: prefrontal_motor_planning
+  auto_registered: true
+  capabilities:
+  - task_monitoring
+  - progress_tracking
+  - subtask_management
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 115
+  status: active
+- module_id: tiangong_executor
+  python_path: common.L4_0_engines.pipelines.execution.tiangong
+  class_name: ManusTiangongExecutor
+  module_type: submodule
+  description: 前运动皮层执行区 — Manus 任务规划与执行追踪
+  layer: 4
+  aliases:
+  - tiangong_executor
+  brain_region: premotor_cortex_exec
+  auto_registered: true
+  capabilities:
+  - task_execution
+  - plan_generation
+  - execution_trace
+  default_config: {}
+  enabled: true
+  role: decoder
+  priority: 116
+  status: active
+- module_id: tiangong_ponytail
+  python_path: common.L4_0_engines.desktop.task_builder.ponytail.filter
+  class_name: TiangongPonytailFilter
+  module_type: submodule
+  description: 小脑优化区 — 代码精简与优化协调（Ponytail算法）
+  layer: 4
+  aliases:
+  - tiangong_ponytail
+  brain_region: cerebellar_optimization
+  auto_registered: true
+  capabilities:
+  - code_simplification
+  - optimization_filter
+  - intensity_control
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 117
+  status: active
+- module_id: multimodal_cognitive_matrix
+  python_path: common.L4_1_models.matrix.variants.multimodal
+  class_name: MultimodalCognitiveMatrix
+  module_type: submodule
+  description: 颞顶联合 — 多模态认知矩阵（4D 融合）
+  layer: 4
+  aliases:
+  - multimodal_cognitive_matrix
+  brain_region: temporoparietal_junction
+  auto_registered: true
+  capabilities:
+  - multimodal_cognition
+  - feature_fusion
+  - attention
+  default_config:
+    entity_dim: 64
+    relation_dim: 32
+    state_dim: 128
+    time_steps: 10
+  enabled: true
+  role: core
+  priority: 60
+  status: active
+- module_id: multimodal_fusion
+  python_path: common.L4_1_models.matrix.variants.multimodal
+  class_name: MultimodalFusionMultimodal
+  module_type: submodule
+  description: 额顶网络 — 多模态特征融合（P583 S4 接线：修正类名+入 fusion 阶段）
+  layer: 4
+  aliases:
+  - multimodal_fusion
+  brain_region: multimodal_association
+  auto_registered: true
+  capabilities:
+  - cross_modal_alignment
+  - feature_fusion
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 61
+  invoke:
+    method: forward
+    stage: fusion
+    input_key: fused
+    output_key: multimodal_fusion_out
+  status: pending_owner
+- module_id: universal_subspace
+  python_path: common.L4_1_models.neural.subspace.universal
+  class_name: UniversalSubspace
+  module_type: submodule
+  description: 颞顶联合 — 通用子空间统一表征
+  layer: 4
+  aliases:
+  - universal_subspace
+  brain_region: temporoparietal_junction
+  auto_registered: true
+  capabilities:
+  - shared_representation
+  - knowledge_transfer
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 62
+  status: active
+- module_id: lif_neuron
+  python_path: common.L3_0_base.base.snn.lif_neuron
+  class_name: BaseLIFNeuron
+  module_type: submodule
+  description: 皮层微柱 — LIF 脉冲神经元基类（所有脑区的计算原子）
+  layer: 4
+  aliases:
+  - lif_neuron
+  brain_region: cortical_minicolumn
+  auto_registered: true
+  capabilities: []
+  default_config:
+    input_dim: 128
+  enabled: true
+  role: auxiliary
+  priority: 90
+  status: active
+- module_id: lif_neuron_array
+  python_path: common.L4_1_models.snn.component_set.variants.lif_neurons
+  class_name: LIFNeuronArray
+  module_type: submodule
+  description: 皮层微柱 — LIF 神经元群体阵列（批量并行脉冲）
+  layer: 4
+  aliases:
+  - lif_neuron_array
+  brain_region: cortical_minicolumn
+  auto_registered: true
+  capabilities:
+  - spike_encoding
+  - membrane_dynamics
+  - refractory
+  default_config:
+    num_neurons: 100
+    refractory_period: 5.0
+    tau: 20.0
+    threshold: 1.0
+  enabled: true
+  role: auxiliary
+  priority: 91
+  status: active
+- module_id: adaptive_lif_neuron
+  python_path: common.L4_1_models.snn.component_set.variants.lif_neurons
+  class_name: AdaptiveLIFNeuron
+  module_type: submodule
+  description: 皮层微柱 — 自适应 LIF 神经元（homeostatic 可塑阈值）
+  layer: 4
+  aliases:
+  - adaptive_lif_neuron
+  brain_region: cortical_minicolumn
+  auto_registered: true
+  capabilities:
+  - spike_encoding
+  - adaptive_threshold
+  - homeostasis
+  default_config:
+    input_dim: 128
+  enabled: true
+  role: auxiliary
+  priority: 92
+  status: active
+- module_id: stdp_learning
+  python_path: common.L4_1_models.neural.learning.stdp
+  class_name: STDPLearningRule
+  module_type: submodule
+  description: 突触可塑性 — STDP 脉冲时序依赖可塑性（Hebbian 学习）
+  layer: 4
+  aliases:
+  - stdp_learning
+  brain_region: synapse_plasticity
+  auto_registered: true
+  capabilities:
+  - stdp_learning
+  - synaptic_plasticity
+  - hebbian
+  default_config:
+    a_minus: 0.012
+    a_plus: 0.01
+    input_dim: 128
+    output_dim: 128
+    tau_post: 20.0
+    tau_pre: 20.0
+  enabled: true
+  role: auxiliary
+  priority: 93
+  status: active
+- module_id: stdp_spike
+  python_path: common.L4_1_models.snn.spike.processing
+  class_name: STDP
+  module_type: submodule
+  description: 突触可塑性 — STDP 简化版（脉冲时序权重更新）
+  layer: 4
+  aliases:
+  - stdp_spike
+  brain_region: synapse_plasticity
+  auto_registered: true
+  capabilities:
+  - stdp_learning
+  - spike_timing
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 94
+  status: active
+- module_id: pulse_encoder
+  python_path: common.L4_1_models.snn.spike.pulse_encoder
+  class_name: PulseEncoder
+  module_type: submodule
+  description: 感觉换能 — 连续信号→脉冲序列（速率/时间/群体编码）
+  layer: 4
+  aliases:
+  - pulse_encoder
+  brain_region: sensory_transduction
+  auto_registered: true
+  capabilities:
+  - rate_coding
+  - temporal_coding
+  - population_coding
+  default_config:
+    max_frequency: 1.0
+    time_steps: 10
+  enabled: true
+  role: encoder
+  priority: 95
+  status: active
+- module_id: hierarchical_rl
+  python_path: common.L4_1_models.reinforcement_learning.hierarchical_rl
+  class_name: SubgoalDiscovery
+  module_type: submodule
+  description: 前额叶-基底节 — 分层强化学习子目标发现
+  layer: 4
+  aliases:
+  - hierarchical_rl
+  brain_region: prefrontal_basal
+  auto_registered: true
+  capabilities:
+  - hierarchical_rl
+  - subgoal_discovery
+  default_config:
+    state_dim: 128
+  enabled: true
+  # [P583-S2] decision 阶段子目标发现（分层 RL 规划）
+  invoke:
+    method: forward
+    stage: decision
+    input_key: decision_state
+    output_key: subgoal_scores
+  role: auxiliary
+  priority: 124
+  status: active
+- module_id: tianlao_recidivism
+  python_path: systems.tianlao.analyzer
+  class_name: RecidivismDetector
+  module_type: submodule
+  description: 腹侧纹状体 — 累犯模式检测与自适应信用衰减
+  layer: 4
+  aliases:
+  - tianlao_recidivism
+  brain_region: ventral_striatum_punishment
+  auto_registered: true
+  capabilities:
+  - recidivism_detection
+  - violation_analysis
+  - credit_decay
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 125
+  status: active
+- module_id: tianlao_capacity
+  python_path: systems.tianlao.analyzer
+  class_name: CapacityPredictor
+  module_type: submodule
+  description: 背侧纹状体 — 隔离区容量预测与违规聚类
+  layer: 4
+  aliases:
+  - tianlao_capacity
+  brain_region: dorsal_striatum_capacity
+  auto_registered: true
+  capabilities:
+  - capacity_prediction
+  - violation_clustering
+  default_config: {}
+  enabled: true
+  role: auxiliary
+  priority: 126
+  status: active
+- module_id: real_time_vision_encoder
+  python_path: common.L4_1_models.matrix.variants.multimodal_components
+  class_name: RealTimeVisionEncoder
+  module_type: submodule
+  description: 视网膜 → V1 — 实时轻量视觉（集成显卡适配）
+  layer: 4
+  aliases:
+  - real_time_vision_encoder
+  brain_region: retina_v1
+  auto_registered: true
+  capabilities:
+  - image_encoding
+  - real_time
+  default_config:
+  enabled: true
+  role: encoder
+  priority: 11
+  # [P693 维度契约] 诊断电池误喂 [B,64] -> feature_projection Linear(256->256) 报 2x64 vs 256x256；
+  # 真实例化=无参 cls()（无 brain_regions/retina_v1.yaml 覆盖），__init__ feature_dim=256 即引擎真源。
+  # 原语归位 fusion_encoding/multimodal_fusion（歧义候选 prediction_error）；
+  # forward(x) 期望 (B,256)->(B,256)。注：本条目 brain_region=retina_v1（123分片另记 association，双登记漂移）。
+  feed_contract:
+    forward_expects: visual_obs    # (B, feature_dim=256)
+    expected_dim: 256
+    direction: encoder              # 视网膜帧 -> 256维特征
+    has_train_step: false
+  status: pending_owner
+- module_id: audio_encoder
+  python_path: common.L4_1_models.sensory.variants.audio_models
+  class_name: AudioEncoder
+  module_type: submodule
+  description: 耳蜗 → A1 — 音频编码
+  layer: 4
+  aliases:
+  - audio_encoder
+  brain_region: cochlea_a1
+  auto_registered: true
+  capabilities:
+  - audio_encoding
+  default_config:
+  enabled: true
+  role: encoder
+  priority: 12
+  status: active
+- module_id: unified_neural_network
+  python_path: common.L4_1_models.neural.unified_neural_network
+  class_name: UnifiedNeuralNetwork
+  module_type: submodule
+  description: 颞顶联合区 — 积木式神经网络（视觉/听觉/触觉 子模块组装→拼接输出）
+  layer: 4
+  aliases:
+  - unified_neural_network
+  brain_region: temporoparietal_junction
+  auto_registered: true
+  capabilities:
+  - sensory_assembly
+  - cross_modal_concatenation
+  - modular_composition
+  default_config:
+    unified_dim: 128
+  enabled: true
+  role: core
+  priority: 14
+  status: active
+- module_id: visual_spike_train
+  python_path: common.L4_1_models.sensory.spike_encoding
+  class_name: VisualSpikeTrain
+  module_type: submodule
+  description: 视网膜 → V1 — 视觉脉冲编码（LIF神经元）
+  layer: 4
+  aliases:
+  - visual_spike_train
+  brain_region: retina_v1
+  auto_registered: true
+  capabilities:
+  - spike_encoding
+  - lif_neuron
+  - integrate_and_fire
+  default_config:
+    decay: 0.85
+    dim: 128
+    steps: 16
+    threshold: 1.0
+  enabled: true
+  role: encoder
+  priority: 15
+  status: active
+- module_id: auditory_spike_train
+  python_path: common.L4_1_models.sensory.spike_encoding
+  class_name: AuditorySpikeTrain
+  module_type: submodule
+  description: 耳蜗 → A1 — 听觉脉冲编码（LIF+不应期）
+  layer: 4
+  aliases:
+  - auditory_spike_train
+  brain_region: cochlea_a1
+  auto_registered: true
+  capabilities:
+  - spike_encoding
+  - refractory_period
+  default_config:
+    decay: 0.9
+    dim: 64
+    refractory_period: 1
+    steps: 32
+    threshold: 0.8
+  enabled: true
+  role: encoder
+  priority: 15
+  status: active
+- module_id: touch_spike_train
+  python_path: common.L4_1_models.sensory.spike_encoding
+  class_name: TouchSpikeTrain
+  module_type: submodule
+  description: 皮肤 → S1 — 触觉脉冲编码
+  layer: 4
+  aliases:
+  - touch_spike_train
+  brain_region: skin_s1
+  auto_registered: true
+  capabilities:
+  - spike_encoding
+  - tactile
+  default_config:
+    decay: 0.8
+    dim: 32
+    steps: 8
+    threshold: 1.2
+  enabled: true
+  role: encoder
+  priority: 17
+  status: active
+- module_id: detection_bridge
+  python_path: common.L4_0_engines.infra.detect.bridge
+  class_name: DetectionBridge
+  module_type: submodule
+  description: 视网膜 → V1 — 检测框→特征向量→脉冲编码
+  layer: 4
+  aliases:
+  - detection_bridge
+  brain_region: retina_v1
+  auto_registered: true
+  capabilities:
+  - detection_encoding
+  - box_to_vector
+  default_config:
+    dim: 128
+  enabled: false
+  role: auxiliary
+  priority: 18
+  status: pending_owner
+- module_id: sleep_consolidation_system
+  python_path: common.L4_1_models.sleep.consolidation
+  class_name: SleepConsolidationSystem
+  module_type: submodule
+  description: 睡眠-清醒循环 — EWC权重保护 + 衰减 + 回放巩固
+  layer: 4
+  aliases:
+  - sleep_consolidation_system
+  brain_region: sleep_wake_cycle
+  auto_registered: true
+  capabilities:
+  - memory_consolidation
+  - synaptic_scaling
+  - replay
+  default_config:
+    awake_threshold: 100
+    decay_rate: 0.9
+    ewc_lambda: 0.1
+    prune_threshold: 0.001
+    sleep_duration: 20
+  enabled: true
+  # [P583-S3 接线] 睡眠巩固系统挂 sleep 阶段（语义=memory_consolidation），消费 matrix_state，
+  # 输出 sleep_consolidation_trace
+  invoke:
+    method: forward
+    stage: sleep
+    input_key: matrix_state
+    output_key: sleep_consolidation_trace
+  role: auxiliary
+  priority: 96
+  status: active
+- module_id: session_snapshotter
+  python_path: common.L5_1_system.terminal.snapshot
+  class_name: SessionSnapshotter
+  module_type: submodule
+  description: 丘脑 — 会话状态快照（断点恢复）
+  layer: 4
+  aliases:
+  - session_snapshotter
+  brain_region: thalamus
+  auto_registered: true
+  capabilities:
+  - checkpoint_save
+  - checkpoint_restore
+  - incremental_backup
+  default_config:
+    checkpoint_interval: 300
+    max_checkpoints: 10
+    storage_backend: sqlite
+  enabled: true
+  role: auxiliary
+  priority: 97
+  status: active
+- module_id: terminal_orchestrator
+  python_path: common.L5_1_system.terminal.orchestrator
+  class_name: TerminalOrchestrator
+  module_type: submodule
+  description: 前额叶 — 终端编排器（快捷键/面板/CLI统一入口）
+  layer: 4
+  aliases:
+  - terminal_orchestrator
+  brain_region: prefrontal_cortex
+  auto_registered: true
+  capabilities:
+  - shortcut_panel
+  - mcp_server
+  - cli_access
+  default_config:
+    shortcuts:
+      restore: Ctrl+Shift+R
+      search: Ctrl+Shift+M
+      snapshot: Ctrl+Shift+S
+  enabled: true
+  role: interface
+  priority: 170
+  status: active
+- module_id: sana_flow_matching_predictor
+  python_path: common.L4_1_models.diffusion.sana_optimizer.flow_matching
+  class_name: FlowMatchingPredictor
+  module_type: submodule
+  description: 楔前叶 — Sana Flow Matching 状态预测（替代扩散，确定性采样）[P583 S4 评估不可接：predict 经引擎契约喂 (1,D) torch 张量 matmul 维度不匹配，需 state_dim=256+condition/time 编码，非通用融合向量可驱动]
+  layer: 4
+  aliases:
+  - sana_flow_matching_predictor
+  brain_region: precuneus
+  auto_registered: true
+  capabilities:
+  - flow_matching
+  - state_prediction
+  - deterministic_sampling
+  default_config:
+    condition_dim: 64
+    flow_shift: 3.0
+    flow_steps: 20
+    pred_head_dim: 128
+    state_dim: 256
+  enabled: true
+  role: core
+  priority: 50
+  status: active
+- module_id: sana_flow_state_attention
+  python_path: common.L4_1_models.diffusion.sana_optimizer.attention
+  class_name: FlowStateAttention
+  module_type: submodule
+  description: 后扣带回 — LiteLA 线性注意力（O(Nd²)复杂度）
+  layer: 4
+  aliases:
+  - sana_flow_state_attention
+  brain_region: posterior_cingulate
+  auto_registered: true
+  capabilities:
+  - linear_attention
+  - multi_head
+  - rope_position
+  default_config:
+    num_heads: 8
+    state_dim: 256
+    window_size: 16
+  enabled: true
+  role: auxiliary
+  priority: 51
+  status: active
+- module_id: sana_adaptive_fusion_modulator
+  python_path: common.L4_1_models.diffusion.sana_optimizer.fusion
+  class_name: AdaptiveFusionModulator
+  module_type: submodule
+  description: 内侧前额叶 — adaLN-Single 自适应融合（时间调制权重）
+  layer: 4
+  aliases:
+  - sana_adaptive_fusion_modulator
+  brain_region: medial_prefrontal
+  auto_registered: true
+  capabilities:
+  - adaptive_fusion
+  - time_modulation
+  - gate_control
+  default_config:
+    num_modalities: 3
+    state_dim: 256
+  enabled: true
+  role: core
+  priority: 52
+  status: active
+- module_id: sana_glumbconv_encoder
+  python_path: common.L4_1_models.diffusion.sana_optimizer.spatial_encoder
+  class_name: GLUMBConvStateEncoder
+  module_type: submodule
+  description: 顶叶 — GLUMBConv 空间编码（深度可分离卷积+GLU门控）
+  layer: 4
+  aliases:
+  - sana_glumbconv_encoder
+  brain_region: parietal_lobe
+  auto_registered: true
+  capabilities:
+  - spatial_encoding
+  - glu_gating
+  - depthwise_conv
+  default_config:
+    expand_ratio: 2.0
+    state_dim: 256
+  enabled: true
+  role: encoder
+  priority: 53
+  status: active
+- module_id: sana_flow_condition_enhancer
+  python_path: common.L4_1_models.diffusion.sana_optimizer.condition_enhancer
+  class_name: FlowConditionEnhancer
+  module_type: submodule
+  description: 丘脑中继 — CHI 条件增强（简单条件→物理约束注入）
+  layer: 4
+  aliases:
+  - sana_flow_condition_enhancer
+  brain_region: thalamic_relay
+  auto_registered: true
+  capabilities:
+  - condition_enhancement
+  - physics_constraints
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 54
+  status: active
+- module_id: world_model_calibration
+  python_path: common.L4_1_models.world_model.calibration
+  class_name: CalibrationAlgorithm
+  module_type: submodule
+  description: 楔前叶 — EMMA物理参数校准（世界模型↔物理方程对齐）
+  layer: 4
+  aliases:
+  - world_model_calibration
+  brain_region: precuneus
+  auto_registered: true
+  capabilities:
+  - calibration
+  - alignment_matrix
+  - drift_detection
+  - digital_twin
+  default_config:
+    drift_threshold: 0.01
+    rmse_threshold: 0.05
+  enabled: true
+  role: core
+  priority: 55
+  status: active
+- module_id: simplified_world_model
+  python_path: common.L3_0_base.models_cognitive.world_model.simplified
+  class_name: SimplifiedWorldModel
+  module_type: submodule
+  description: 后扣带回 — 简化世界模型
+  layer: 4
+  aliases:
+  - simplified_world_model
+  brain_region: posterior_cingulate
+  auto_registered: true
+  capabilities: []
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 56
+  status: active
+- module_id: unified_world_model
+  python_path: common.L4_1_models.world_model.models.unified
+  class_name: UnifiedWorldModel
+  module_type: submodule
+  description: 内侧前额叶 — 统一世界模型
+  layer: 4
+  aliases:
+  - unified_world_model
+  brain_region: medial_prefrontal
+  auto_registered: true
+  capabilities: []
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 57
+  status: active
+- module_id: jepa_world_model
+  python_path: common.L4_1_models.world_model.models.lecun.world.model
+  class_name: JEPAWorldModel
+  module_type: submodule
+  description: 楔前叶 — JEPA 预测世界模型（LeCun 风格）
+  layer: 4
+  aliases:
+  - jepa_world_model
+  brain_region: precuneus
+  auto_registered: true
+  capabilities: []
+  default_config:
+  enabled: true
+  role: auxiliary
+  priority: 58
+  status: active
+- module_id: alignment_multi_base_model
+  python_path: common.L4_1_models.components.alignment.multi.base_model
+  class_name: BaseAlignmentModel
+  module_type: submodule
+  description: 桩类占位（P516 Phase 2：alignment/multi/core/base_model.py 上移同步登记，零外部引用）
+  layer: 4
+  aliases:
+  - BaseAlignmentModel
+  brain_region: prefrontal_cortex
+  auto_registered: false
+  capabilities: []
+  default_config:
+  enabled: false
+  role: auxiliary
+  priority: 0
+  status: pending_owner
+- module_id: cognitive_self_base_model
+  python_path: common.L4_1_models.components.cognitive.self.base_model
+  class_name: BaseSelfModel
+  module_type: submodule
+  description: 桩类占位（P516 Phase 2：cognitive/self/core/base_model.py 上移同步登记，零外部引用死壳）
+  layer: 4
+  aliases:
+  - BaseSelfModel
+  brain_region: prefrontal_cortex
+  auto_registered: false
+  capabilities: []
+  default_config:
+  enabled: false
+  role: auxiliary
+  priority: 0
+  status: pending_owner

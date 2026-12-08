@@ -1,0 +1,40 @@
+# 引擎层模块注册台账（[P512②] 补齐架构审查 REG-001 误报）
+#
+# 背景：engine_router.yaml（P499）用 `class:` 字段登记引擎（运行时配置路由），
+#       architecture_audit 的 REG-001 只识别 `python_path:`/`path:`/`file:` 字段，
+#       两套登记口径不一致，导致 9 个引擎模块被判"未注册"（实为已配置）。
+# 本文件用标准 `python_path:` 补齐架构审查注册台账，消除误报；
+# 引擎运行配置与加载仍以 engine_router.yaml（P499）为唯一真源，本文件不改变运行时行为。
+engines_registry:
+  - module_id: engine_router
+    python_path: common.L4_0_engines.engine_router
+  - module_id: full_brain_engine
+    python_path: common.L4_0_engines.full_brain_engine
+  - module_id: llama_cpp_engine
+    python_path: common.L4_0_engines.llama_cpp_engine
+  - module_id: model_engine_base
+    python_path: common.L4_0_engines.model_engine_base
+  - module_id: openvino_engine
+    python_path: common.L4_0_engines.openvino_engine
+  - module_id: gpu_cohort_scheduler
+    python_path: common.L4_0_engines.hardware.gpu_cohort_scheduler
+  - module_id: gpu_component_gate
+    python_path: common.L4_0_engines.hardware.gpu_component_gate
+  - module_id: kv_cache_manager
+    python_path: common.L4_0_engines.inference.kv_cache_manager
+  - module_id: kv_latent_compressor
+    python_path: common.L4_0_engines.inference.kv_compress
+  - module_id: component_registry
+    python_path: common.L4_0_engines.system.component_registry
+  # [P777] 磁盘 Offload 调度器（系统服务；orchestrator run_forever 水位块持有）
+  - module_id: offload_scheduler
+    python_path: common.L4_0_engines.system.offload_scheduler
+  # [P990] 统一组件生命周期管理器（编排器；包装 offload_scheduler，不替换方法体）
+  - module_id: lifecycle_manager
+    python_path: common.L4_0_engines.system.lifecycle_manager
+  # P608 接活：standard_language_inference 能力（零匹配→新建）由 llama_cpp_engine 提供
+  - module_id: standard_language_inference
+    python_path: common.L4_0_engines.llama_cpp_engine
+  # worker 子进程能力模块（Llama() 唯一宿主；主进程不 import）
+  - module_id: llama_inference_worker
+    python_path: common.L4_0_engines.inference.llama_worker

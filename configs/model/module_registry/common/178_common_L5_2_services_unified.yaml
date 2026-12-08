@@ -1,0 +1,26 @@
+_meta:
+  shard: '178'
+  key: common.L5_2_services.unified
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: unified_pipeline_config_loader
+  python_path: common.L5_2_services.unified.pipeline.loader
+  class_name: UnifiedPipelineConfigLoader
+  module_type: submodule
+  description: UnifiedPipelineConfigLoader 模块
+  layer: 5
+  aliases:
+  - UnifiedPipelineConfigLoader
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: vocab_trainer_model_reg
+  python_path: common.L5_2_services.unified.vocabulary.manager.trainer
+  class_name: VocabTrainerModelReg
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=vocab_trainer_model_reg）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

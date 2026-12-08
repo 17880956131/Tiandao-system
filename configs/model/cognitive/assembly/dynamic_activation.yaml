@@ -1,0 +1,325 @@
+dynamic_activation:
+  # [P594] 装配预加载模式：verify_only=只验证组件可导入，不实例化（运行按需懒加载，
+  # 装配不再一次性加载成百上千组件到 CPU）；full=全量实例化（旧行为，CPU/内存开销大）。
+  # 关键消费点（sensory_motor/streaming_voice/get_component）已加 create_instance 懒加载兜底。
+  preload_mode: verify_only
+  # [P895-c] 感知/推理侧编解码器装配白名单（CognitiveMatrixCore.load_components_from_registry 消费）：
+  # 只装配名单内组件（251→95，裁 156 = auxiliary 84 + submodule 61 训练策略类 + monitor 11）。
+  # 判据：训练策略 Mixin 由 WholeBrainTrainingEngine 自装配（training_engine._STRATEGY_MIXIN_CLASSES），
+  # core 容器内属白装可裁；保留 core/encoder/decoder/processor/wiring/interface/bridge/executor/
+  # model/service/engine/evaluator/environment/orchestrator/storage/trainable_component 角色。
+  # 空/缺省=全量装配（零回归）。名称与 registry key 一致（含点全名）。
+  perception_component_whitelist:
+  - action_executor
+  - amygdala_emotion_module
+  - attention_network
+  - audio_encoder
+  - auditory_spike_train
+  - autonomous_perception_loop
+  - cerebellum_cmac_controller
+  - cognitive_conditioned_decoder
+  - cognitive_language_generator
+  - cognitive_moe_router
+  - common.L4_0_engines.audio.unified_audio_engine
+  - common.L4_1_models.multimodal.fusion.multimodal_real_data_trainable_component
+  - common_L4_0_engines_language_chinese_multimodal_aligner
+  - common_L4_0_engines_language_chinese_semantic_fusion
+  - common_L4_0_engines_language_llama_integration
+  - common_L4_0_engines_language_multimodal_fusion_gate
+  - common_L4_1_models_liquid_variants_vertical
+  - common_L4_1_models_matrix_variants_multimodal
+  - common_L4_1_models_matrix_variants_multimodal_components
+  - common_L4_1_models_neuro_cross_modal_flow
+  - concept_embedding
+  - consciousness_bridge
+  - consciousness_continuity_orchestrator
+  - consciousness_gate
+  - data_quality_gate
+  - decision_engine
+  - detection_semantic_encoder
+  - dopamine_reward_system
+  - encoder_alignment_layer
+  - evolution_engine
+  - feedback_learning_system
+  - gene_pool
+  - hilbert_consciousness
+  - hippocampus_module
+  - hybrid_vla_system_npu_vla
+  - jepa_encoder
+  - knowledge_reasoning
+  - language_cognition_bridge
+  - liquid_cognitive_bridge
+  - liquid_horizontal
+  - liquid_neuron_population
+  - liquid_vertical
+  - manus_tiangong_executor
+  - model_system_bridge
+  - neuro_tianwang
+  - oov_liquid_generator
+  - optimized_four_head_attention
+  - pinyin_scene_encoder
+  - population_manager
+  - pulse_encoder
+  - real_time_vision_encoder
+  - recursive_consciousness_core
+  - sana_adaptive_fusion_modulator
+  - sana_flow_matching_predictor
+  - sana_glumbconv_encoder
+  - selection_pressure
+  - self_assembling_model
+  - semantic_spike_encoder
+  - shared_environment
+  - snn_decoder
+  - snn_encoder
+  - spatial_gradient_attention
+  - speaker_embedding_extractor
+  - streaming_detection_chain
+  - terminal_orchestrator
+  - tianbing_army
+  - tiangong_executor
+  - tianji_bridge
+  - tianqun_environment
+  - tianqun_evolution
+  - tianqun_gene_pool
+  - tianqun_population
+  - tianqun_selection
+  - tianshu_embedding
+  - tianshu_reasoning
+  - tianwang_neuro
+  - touch_encoder
+  - touch_spike_train
+  - unified_neural_layer
+  - unified_neural_network
+  - unified_vla_model
+  - vision_encoder
+  - vision_generation_mixin
+  - vision_generative_model
+  - vision_localizer
+  - vision_shared_vae
+  - vision_understander
+  - visual_spike_train
+  - vla_system
+  - wi_fi_csi_component
+  - world_model_calibration
+  - yolo_visual_encoder
+  baseline_regions:
+  - world_model_system
+  - metacognition_system
+  core_regions:
+  - matrix_core
+  - attention_gating
+  - neuron_foundation
+  - amygdala_system
+  - cerebellum_system
+  - sleep_system
+  - liquid
+  # [P577] 标准语言模型链激活：真四头实例 common_L4_0_engines_language_four_head_transformer
+  # 装配在 'language' 脑区（此前 dormant，output 阶段从不收集）。照 P575 liquid 样板入 core 恒激活，
+  # 使其 output 阶段 invoke 契约可被 Step2 跨脑区收集到。注意：激活的是组件实际所在的 'language'
+  # 脑区，而非阶段清单里空的 'language_system'（后者 baseline 0 组件）。
+  - language
+  # [全量算法消费化接线激活] P575 三件套样板推广：S1 感知编码/S2 运动强化/S3 语言认知/S4 多模态
+  # 四片接线组件所在脑区统一入 core 恒激活（脑区清单出自活性矩阵分片建议，组件明细见专项文档）。
+  # 注意：metacognition_system 已在 baseline_regions 常驻，不重复列入。
+  - sensory_input
+  - encoding_cortex
+  - motor_system
+  - reinforcement_system
+  - executive_control
+  - matrix_processors
+  - knowledge_memory_system
+  - prefrontal_cortex
+  - auditory_cortex
+  - multimodal_association
+  - world_model_system
+  description: 按任务类型动态激活脑区网络
+  region_id_mapping:
+    amygdala_system: BR8
+    attention_gating: BR11
+    cerebellum_system: cerebellum
+    decision_system: BR9
+    encoding_cortex: BR2
+    knowledge_memory_system: BR7
+    language_system: BR6
+    matrix_processors: BR5
+    metacognition_system: BR17
+    motor_system: BR10
+    multimodal_association: BR4
+    reinforcement_system: BR12
+    sensory_input: BR1
+    world_model_system: BR13
+  # [P458] 脑区级并发池（P363 配置驱动）：脑区激活时按此创建线程/进程池，休眠时释放。
+  # type: none/thread/process；max_workers: 池容量；复用 concurrent.futures，不新建独立并发模块。
+  # autoscale: 负载驱动自动扩缩（target_high 超则扩、target_low 低则缩，step 为步长，max_workers_cap 为上限）。
+  region_parallelism:
+    world_model_system:
+      enabled: false  # 2026-10-08 关闭：减少并发
+      type: thread
+      max_workers: 1
+      autoscale:
+        enabled: false
+    sensory_input:
+      enabled: false  # 2026-10-08 关闭：减少并发
+      type: thread
+      max_workers: 1
+      autoscale:
+        enabled: false
+  task_modes:
+    action_execution:
+      baseline:
+      - knowledge_memory_system
+      description: 执行动作、操作桌面、具身交互
+      dormant:
+      - language_system
+      - world_model_system
+      primary:
+      - motor_system
+      - sensory_input
+      - encoding_cortex
+      secondary:
+      - decision_system
+      - reinforcement_system
+      - attention_gating
+    full_brain:
+      baseline:
+      - matrix_core
+      - neuron_foundation
+      description: 复杂多模态任务，全脑协同
+      dormant: []
+      primary:
+      - sensory_input
+      - encoding_cortex
+      - attention_gating
+      - multimodal_association
+      - language_system
+      - decision_system
+      - motor_system
+      - knowledge_memory_system
+      secondary:
+      - world_model_system
+      - metacognition_system
+      - reinforcement_system
+      - liquid_state_system
+      - brain_fluid_orchestrator
+      - matrix_processors
+      - executive_control
+    language_generation:
+      baseline:
+      - attention_gating
+      description: 写文本、回复、创作
+      dormant:
+      - motor_system
+      - sensory_input
+      primary:
+      - language_system
+      - knowledge_memory_system
+      - decision_system
+      secondary:
+      - world_model_system
+      - metacognition_system
+    language_understanding:
+      baseline:
+      - metacognition_system
+      description: 读文本、理解语义、问答
+      dormant:
+      - motor_system
+      - sensory_input
+      - reinforcement_system
+      primary:
+      - language_system
+      - knowledge_memory_system
+      - attention_gating
+      secondary:
+      - world_model_system
+      - multimodal_association
+    learning_training:
+      baseline:
+      - matrix_core
+      description: 学习新技能、训练、适应
+      dormant:
+      - motor_system
+      - language_system
+      primary:
+      - reinforcement_system
+      - neuron_foundation
+      - liquid_state_system
+      - knowledge_memory_system
+      secondary:
+      - decision_system
+      - metacognition_system
+      - brain_fluid_orchestrator
+    reasoning_planning:
+      baseline:
+      - attention_gating
+      description: 逻辑推理、规划、问题解决
+      dormant:
+      - motor_system
+      - sensory_input
+      primary:
+      - decision_system
+      - reasoning_engine
+      - knowledge_memory_system
+      - world_model_system
+      secondary:
+      - language_system
+      - metacognition_system
+    rest_default:
+      baseline:
+      - attention_gating
+      - encoding_cortex
+      - multimodal_association
+      - liquid_state_system
+      - executive_control
+      - sensory_input
+      - language_system
+      - decision_system
+      description: 空闲、白日梦、记忆巩固
+      dormant:
+      - motor_system
+      - reinforcement_system
+      primary:
+      - world_model_system
+      - knowledge_memory_system
+      - metacognition_system
+      secondary:
+      - matrix_core
+      - brain_fluid_orchestrator
+      - matrix_processors
+    sleep_consolidation:
+      baseline:
+      - world_model_system
+      - metacognition_system
+      description: 睡眠巩固、记忆整合、突触下调
+      dormant:
+      - motor_system
+      - sensory_input
+      - language_system
+      - decision_system
+      - attention_gating
+      - encoding_cortex
+      - multimodal_association
+      - reinforcement_system
+      - executive_control
+      primary:
+      - sleep_consolidation_system
+      - knowledge_memory_system
+      secondary:
+      - matrix_core
+      - brain_fluid_orchestrator
+      - liquid_state_system
+    visual_understanding:
+      baseline:
+      - world_model_system
+      description: 看图、识别、视觉推理
+      dormant:
+      - language_system
+      - motor_system
+      - reinforcement_system
+      primary:
+      - sensory_input
+      - encoding_cortex
+      - knowledge_memory_system
+      secondary:
+      - multimodal_association
+      - decision_system
+  version: '1.0'

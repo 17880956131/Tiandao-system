@@ -1,0 +1,41 @@
+# 品牌多代接入课程配置（P424 待办4 / 第七章设计）
+# 日期: 2026-09-30
+# 路由名: model_cognitive_generation_curriculum（配置路由自动扫描 configs/ 扁平化全下划线）
+
+curriculum:
+  enabled: true            # 总开关
+  temperature: 2.0         # 软标签温度（蒸馏平滑度）
+  hard_label_generation: "3.5"   # 最新代硬标签主监督（压制老代旧偏见）
+  alpha: 0.3               # 软标签损失权重（1-alpha 给硬标签 CE）
+  lazy_load: true          # 懒加载 teacher（16GB 显存按需开）
+
+  # 代际登记：model_ref 关联 language_model_tree.yaml 的模型条目（weights_path/维度/层数自动读取）
+  # supervision: soft=老代软标签蒸馏 / hard=最新代硬标签主监督
+  generations:
+    - id: qwen2.5-0.5b
+      brand: qwen
+      generation: "2.5"
+      model_ref: qwen2.5-0.5b
+      enabled: true
+      supervision: soft
+      weight: 0.25
+
+    - id: qwen3-0.6b
+      brand: qwen
+      generation: "3"
+      model_ref: qwen3-0.6b
+      enabled: false        # 显存按需开（Qwen3 有 QK-norm，runner 已支持）
+      supervision: soft
+      weight: 0.25
+
+    - id: qwen3.5-0.8b
+      brand: qwen
+      generation: "3.5"
+      model_ref: qwen3.5-0.8b
+      enabled: true
+      supervision: hard
+      weight: 0.5
+
+  # 符号域对齐（L1 零成本前提：三代同词表 → T5 活跃子词表一张通吃）
+  symbol_space: "vocab_compact_32k"   # id_map.json / active_ids.json / embedding.pt 所在目录名
+  id_map_path: "data/datasets/text/vocab/vocab_compact_32k/id_map.json"

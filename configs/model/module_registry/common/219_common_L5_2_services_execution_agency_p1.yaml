@@ -1,0 +1,26 @@
+_meta:
+  shard: 219_p1
+  key: common.L5_2_services.execution_agency
+  page: 1
+  total: 1
+  source: module_registry 增量写回（sharding.append_modules）
+modules:
+- module_id: execution_vm_orchestrator
+  python_path: common.L5_2_services.execution_agency.vm.orchestrator
+  class_name: ExecutionVMOrchestrator
+  module_type: submodule
+  description: ExecutionVMOrchestrator 模块
+  layer: 5
+  aliases:
+  - ExecutionVMOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: execution_node
+  python_path: common.L5_2_services.execution_agency.vm.orchestrator
+  class_name: ExecutionNode
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=execution_node）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

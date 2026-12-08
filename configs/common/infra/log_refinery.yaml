@@ -1,0 +1,80 @@
+# ═══════════════════════════════════════════════════════════════
+# 日志提纯与自检系统配置
+# ═══════════════════════════════════════════════════════════════
+# 版本: 1.0.0
+# 描述: 日志压缩/摘要/清理 + 健康检查 + 模型注入
+
+log_refinery:
+  # 全局开关
+  enabled: true
+
+  # 压缩配置
+  compression:
+    max_log_size_mb: 10        # 超过10MB压缩
+    max_log_age_days: 7       # 超过7天压缩
+    compress_level: 6          # zlib压缩级别 (1-9)
+    compress_formats:
+      - .log
+      - .txt
+      - .json
+      - .report
+
+  # 摘要配置
+  summarization:
+    enabled: true
+    max_summary_age_days: 30   # 摘要保留30天
+    extract_error_patterns: true
+    extract_warn_patterns: true
+    max_patterns_per_file: 10
+    max_content_length: 102400  # 最多读取100KB进行分析
+
+  # 清理配置
+  cleanup:
+    enabled: true
+    max_file_age_days: 90     # 90天后彻底删除
+    keep_compressed_days: 30   # 压缩文件保留30天
+    keep_summary_days: 30      # 摘要保留30天
+
+  # 健康检查配置
+  health_check:
+    enabled: true
+    check_interval_hours: 1   # 每小时检查
+    error_threshold: 10        # 错误阈值
+    warn_threshold: 50         # 警告阈值
+    health_score_weights:
+      error_rate: 0.3
+      log_size: 0.2
+      critical_issues: 0.3
+      trend: 0.2
+
+  # 模型注入配置
+  model_injection:
+    enabled: true
+    sample_interval_minutes: 60  # 每60分钟生成样本
+    max_samples_per_batch: 200
+    injection_types:
+      - error_pattern        # 错误模式
+      - health_trend         # 健康趋势
+      - optimization_action  # 优化动作
+
+  # 日志目录配置
+  log_directories:
+    system: logs/system
+    health: logs/health
+    training: logs/training
+    output: logs/output
+    cognitive: logs/cognitive
+    diagnostics: logs/diagnostics
+    self_check: logs/self_check
+    reflections: logs/reflections
+    reports: logs/reports
+
+  # 排除规则
+  exclude_patterns:
+    - "*.gz"
+    - "*.zip"
+    - "*.jpg"
+    - "*.png"
+    - "*.mp4"
+    - "*.pth"
+    - "*.npy"

@@ -1,0 +1,192 @@
+# -*- coding: utf-8 -*-
+# [P459] 权威脑区注册表 — 统一 A/B 两套脑区配置体系的"合法脑区名"唯一真源
+#
+# 背景：项目存在两套脑区配置，抽象层级不同，且无任何桥接/校验，导致偶发不对齐：
+#   A 体系 configs/model/brain_regions/*.yaml（33 文件，模型参数粒度，如 language/vision/world_model）
+#   B 体系 configs/model/cognitive/cognitive_matrix_assembly.yaml（认知组装粒度，如 world_model_system/sensory_input）
+#   两套命名空间几乎完全脱节（仅 4 个同名），且各自引用对方不存在的名字（孤儿名）。
+#
+# 本文件 = 唯一真源（P363 配置驱动）。所有脑区名必须先在此登记，否则：
+#   - brain_regions/*.yaml 加载器按本表校验文件名
+#   - cognitive_matrix_assembly.yaml 加载器按本表校验组件 brain_region 值
+#   - ConfigConsistencyChecker 增加"脑区名双向校验"检查项（启动即报）
+#
+# 层级说明：
+#   model    = A 体系（模型参数粒度脑区，L4 组件），由 BrainRegionConfigLoader 消费
+#   cognitive= B 体系（认知组装粒度脑区，认知矩阵装配），由 CognitiveComponentRegistry 消费
+#   alias    = 跨体系同义名（A 的 model 名 ↔ B 的 cognitive 名），用于识别"同一脑区的两种视角"
+_meta:
+  name: brain_region_registry
+  description: 权威脑区注册表（统一 A/B 两套脑区配置的合法名字）
+  date: 2026-10-02
+  version: '1.0'
+  total_model_regions: 33
+  total_cognitive_systems: 21
+
+# 校验开关（enabled=true 时，A/B 加载器对未登记的名字报错/告警）
+validation:
+  enabled: true
+  unknown_region: error      # error=报错拒绝 / warning=仅告警
+  missing_counterpart: warning  # 仅在表内声明"期望配对"但另一侧缺失时告警
+
+# ── A 体系（模型参数粒度）─ 由 brain_regions/_index.yaml shard_map 驱动 ──
+model_regions:
+  language: {layer: L4_1_models, source: language.yaml}
+  vision: {layer: L4_1_models, source: vision.yaml}
+  memory: {layer: L4_1_models, source: memory.yaml}
+  auditory: {layer: L4_1_models, source: auditory.yaml}
+  emotion: {layer: L4_1_models, source: emotion.yaml}
+  decision: {layer: L4_1_models, source: decision.yaml}
+  reasoning: {layer: L4_1_models, source: reasoning.yaml}
+  attention: {layer: L4_1_models, source: attention.yaml}
+  basal_ganglia: {layer: L4_1_models, source: basal_ganglia.yaml}
+  cerebellum: {layer: L4_1_models, source: cerebellum.yaml}
+  cognitive: {layer: L4_1_models, source: cognitive.yaml}
+  dream: {layer: L4_1_models, source: dream.yaml}
+  knowledge: {layer: L4_1_models, source: knowledge.yaml}
+  motor_cortex: {layer: L4_1_models, source: motor_cortex.yaml}
+  reinforcement_learning: {layer: L4_1_models, source: reinforcement_learning.yaml}
+  sensory: {layer: L4_1_models, source: sensory.yaml}
+  sleep: {layer: L4_1_models, source: sleep.yaml}
+  thalamus: {layer: L4_1_models, source: thalamus.yaml}
+  unified_latent_space: {layer: L4_1_models, source: unified_latent_space.yaml}
+  world_model: {layer: L4_1_models, source: world_model.yaml}
+  reward: {layer: L4_1_models, source: reward.yaml}
+  consciousness: {layer: L4_1_models, source: consciousness.yaml}
+  cognitive_matrix: {layer: L4_1_models, source: cognitive_matrix.yaml}
+  circuit: {layer: L4_1_models, source: circuit.yaml}
+  liquid: {layer: L4_1_models, source: liquid.yaml}
+  serotonin: {layer: L4_1_models, source: serotonin.yaml}
+  acetylcholine: {layer: L4_1_models, source: acetylcholine.yaml}
+  noradrenaline: {layer: L4_1_models, source: noradrenaline.yaml}
+  jepa: {layer: L4_1_models, source: jepa.yaml}
+  vision_localizer: {layer: L4_1_models, source: vision_localizer.yaml}
+  vision_processing: {layer: L4_1_models, source: vision_processing.yaml}
+  vision_understander: {layer: L4_1_models, source: vision_understander.yaml}
+  activation_policy: {layer: L4_1_models, source: activation_policy.yaml, is_policy: true}
+
+# ── B 体系（认知组装粒度）─ 由 cognitive_matrix_assembly.yaml 顶层 system 段驱动 ──
+cognitive_systems:
+  amygdala_system: {category: emotion}
+  attention_gating: {category: attention}
+  brain_fluid_orchestrator: {category: liquid}  # P465: 装配源头已声明+任务模式引用，补登记
+  cerebellum_system: {category: motor}
+  decision_system: {category: decision}
+  encoding_cortex: {category: perception}
+  executive_control: {category: cognition}
+  knowledge_memory_system: {category: memory}
+  language_system: {category: language}
+  liquid_state_system: {category: liquid}
+  matrix_core: {category: matrix}  # P465: core_regions 首项+装配源头已声明，补登记
+  matrix_processors: {category: matrix}
+  metacognition_system: {category: cognition}
+  motor_system: {category: motor}
+  multimodal_association: {category: perception}
+  neuron_foundation: {category: core}
+  reinforcement_system: {category: learning}
+  reasoning_engine: {category: cognition}  # P465: dynamic_activation 引用但未登记，补登记
+  sensory_input: {category: perception}
+  sleep_system: {category: sleep}
+  terminal_panel: {category: interface}
+  world_model_system: {category: world_model}
+
+# ── 跨体系同义名（同一脑区的两种视角，用于识别"A=B"而非孤儿）──
+# 仅登记明确对应的；其余脑区本就是不同抽象层级，不强行配对
+alias:
+  world_model: world_model_system
+  language: language_system
+  motor_cortex: motor_system
+  basal_ganglia: basal_ganglia  # 两边同名（cerebellum/thalamus 亦同名）
+  cerebellum: cerebellum_system
+  sleep: sleep_system
+  reinforcement_learning: reinforcement_system
+  reasoning: reasoning_engine  # P465: A 体系 reasoning ↔ B 体系 reasoning_engine
+
+# ── B 体系组件级细粒度脑区名白名单 ──
+# 这些是 cognitive_matrix_assembly.yaml 组件里 brain_region 字段的解剖级子区名
+# （如 precuneus/hippocampus/wernicke_area），属于 B 体系内部粒度，不属于 A 的 33 个模型脑区。
+# 登记为"已知合法名"，避免一致性检查误报为未登记；也作为将来扩展脑区时的候选池。
+component_regions:
+  amygdala: {}
+  amygdala_profiler: {}
+  angular_gyrus: {}
+  anterior_cingulate: {}
+  anterior_cingulate_cortex: {}
+  basal_ganglia_thalamic: {}
+  broca_area: {}
+  broca_wernicke: {}
+  cerebellar_cleaner: {}
+  cerebellar_optimization: {}
+  cochlea_a1: {}
+  corpus_callosum_knowledge: {}
+  corpus_callosum_memory: {}
+  cortical_microcircuit: {}
+  cortical_minicolumn: {}
+  cortical_surface: {}
+  dorsal_striatum_capacity: {}
+  dorsolateral_pfc: {}
+  dorsolateral_pfc_gene: {}
+  dorsolateral_pfc_integration: {}
+  entorhinal_cortex_input: {}
+  frontal_parietal_network: {}
+  frontopolar_cortex_evo: {}
+  globus_pallidus_isolation: {}
+  hippocampus: {}
+  hippocampus_ca3_ca1: {}
+  hippocampus_long_term: {}
+  hypothalamus_defense: {}
+  hypothalamus_regulation: {}
+  medial_prefrontal: {}
+  medial_temporal_lobe: {}
+  mtl_embedding: {}
+  mtl_neocortex: {}
+  neocortex: {}
+  occipital_v2_v5: {}
+  orbitofrontal_cortex: {}
+  parahippocampal: {}
+  parahippocampal_fusion: {}
+  parietal_lobe: {}
+  perirhinal_cortex: {}
+  posterior_cingulate: {}
+  posterior_parietal_visualizer: {}
+  precuneus: {}
+  prefrontal_basal: {}
+  prefrontal_consciousness: {}
+  prefrontal_cortex: {}
+  prefrontal_executive: {}
+  prefrontal_horn: {}
+  prefrontal_insula: {}
+  prefrontal_motor: {}
+  prefrontal_motor_planning: {}
+  prefrontal_planning: {}
+  prefrontal_pole_evolution: {}
+  prefrontal_shield: {}
+  prefrontal_thalamic_loop: {}
+  premotor_cortex: {}
+  premotor_cortex_exec: {}
+  presupplementary_motor: {}
+  primary_motor_cortex: {}
+  retina_v1: {}
+  sensory_transduction: {}
+  skin_s1: {}
+  sleep_wake_cycle: {}
+  striatum: {}
+  superior_temporal_gyrus: {}
+  supplementary_motor_area: {}
+  synapse_plasticity: {}
+  temporal_lobe: {}
+  temporal_pole_env: {}
+  temporoparietal_junction: {}
+  thalamic_consciousness: {}
+  thalamic_relay: {}
+  thalamic_reticular_nucleus: {}
+  thalamus_anomaly: {}
+  thalamus_spear: {}
+  v2_v3_neuro: {}
+  ventral_striatum_punishment: {}
+  ventrolateral_pfc: {}
+  ventrolateral_pfc_selection: {}
+  ventromedial_pfc: {}
+  ventromedial_pfc_security: {}
+  vta_dopamine: {}
+  wernicke_area: {}

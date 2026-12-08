@@ -1,0 +1,131 @@
+# Avatar Shell — VRM 原生角色壳配置
+# 定位：读取 SelfAvatarIdentity 实时参数，驱动 VRM 模型 morph target 与配色
+# 硬约束：配置驱动 L8（缺段/缺键 → 代码内置缺省，软失败绝不崩）
+
+avatar_shell:
+  # ── 资产路径 ──
+  vrm_path: "client/web/assets/AvatarSample_A.vrm"
+  # VRM mesh index（Face mesh，带 morph target 的那个）
+  face_mesh_index: 0
+  # Face mesh 内的 primitive index（0=主面，含嘴眼鼻）
+  face_primitive_index: 0
+
+  # ── 渲染组合 ──
+  # 隔离 widget 渲染路径已验证：头+头发+身体组合比例正确、无遮挡。
+  # 注意：生产 AvatarShellWindow 包装器整包启动仍受既有 0xC0000409 阻塞，本轮未处理、未验证。
+  render:
+    include_hair: true
+    include_body: true
+
+  # ── 窗口 ──
+  window:
+    width: 512
+    height: 512
+    x: 100
+    y: 100
+    frameless: true
+    translucent_background: true
+    always_on_top: true
+    # 初始缩放（模型归一化后尺寸适配）
+    camera_z: -2.5
+    fov_deg: 45.0
+
+  # ── 轮询 ──
+  poll_interval_ms: 150
+
+  # ── HSV → RGB 配色映射（hue/sat/light → 材质漫反射色）──
+  color_mapping:
+    # hue 是 0-360 度，sat/light 是 0-1
+    # 基础肤色色相偏移（叠加在 self hue 上）
+    skin_hue_offset: 0.0
+    # sat 映射到材质饱和度倍率
+    sat_multiplier: 0.6
+    # light 映射到材质明度倍率
+    light_multiplier: 0.5
+    # energy_base 影响高光强度
+    energy_specular: 0.3
+
+  # ── Face 参数 → VRM Morph Target 权重映射 ──
+  # 每个 face 参数 [0,1] 映射到指定 morph target 的权重
+  # morph_target_name 对应 Face mesh extras.targetNames 列表
+  # weight_formula: 简单线性映射 (value - 0.5) * 2 * max_weight，clamp [0,1]
+  # 即 0.5=中性（权重0），>0.5 正向，<0.5 反向
+  morph_mapping:
+    # ── 嘴部 ──
+    mouthSize:
+      morph: "Fcl_MTH_Large"
+      max_weight: 1.0
+      description: "嘴大 → Fcl_MTH_Large（嘴张开度）"
+    # ── 眼部 ──
+    eyeSize:
+      morph: "Fcl_EYE_Spread"
+      max_weight: 0.8
+      description: "眼大 → Fcl_EYE_Spread（眼睁开度）"
+    eyeBrightness:
+      morph: "Fcl_EYE_Natural"
+      max_weight: 0.5
+      description: "眼亮 → Fcl_EYE_Natural（自然眼态偏移）"
+    eyeSparkle:
+      morph: "Fcl_EYE_Highlight_Hide"
+      max_weight: -0.6
+      description: "神采→高光不隐藏（值越高权重越低=高光越亮）"
+    # ── 表情组（由 expression_bias + 认知态驱动）──
+    # 注意：expression_bias 是 0-1，需要结合情绪映射
+    # 这里映射 expression_bias → joy（正向情绪）
+    expression_bias_to_morph:
+      joy:
+        morph: "Fcl_ALL_Joy"
+        max_weight: 1.0
+        description: "expression_bias 高 → 喜悦表情"
+      sorrow:
+        morph: "Fcl_ALL_Sorrow"
+        max_weight: 1.0
+        description: "energy_base 低 → 悲伤表情（全脸：眉/眼/嘴）"
+        extra_morphs:
+          - morph: "Fcl_MTH_Down"
+            weight_scale: 0.8
+            description: "嘴角下压（sad 嘴型）"
+      angry:
+        morph: "Fcl_ALL_Angry"
+        max_weight: 0.7
+        description: "coherence 低 → 愤怒表情"
+      surprised:
+        morph: "Fcl_ALL_Surprised"
+        max_weight: 0.6
+        description: "energy_base 高 + coherence 波动 → 惊讶"
+    # ── 眨眼（blink 由定时器驱动，不来自 face 参数）──
+    auto_blink:
+      enabled: true
+      interval_ms: 3000
+      duration_ms: 150
+      morph: "Fcl_EYE_Close"
+      max_weight: 1.0
+
+  # ── 演示模式（主动方向：调用 derive_params 喂认知态）──
+  demo:
+    enabled: true
+    # EMA 收敛步数（evolve_alpha=0.08 → 30步收敛95%）
+    converge_steps: 30
+    # 认知态序列（模拟认知主循环），每个状态持续 N ms
+    # 第一轮=中性基线，第二轮=高能量happy，第三轮=低能量sad
+    cognitive_states:
+      - delay_ms: 2000
+        cognitive: {"emotion": "neutral", "energy": 0.5, "coherence": 0.6}
+        label: "neutral"
+      - delay_ms: 2000
+        cognitive: {"emotion": "happy", "energy": 0.9, "coherence": 0.8}
+        label: "happy_high_energy"
+      - delay_ms: 2000
+        cognitive: {"emotion": "sad", "energy": 0.2, "coherence": 0.3}
+        label: "sad_low_energy"
+    # 证据截图：在哪些状态时截图
+    evidence_capture:
+      - after_state: "neutral"
+        screenshot: "evidence_neutral.png"
+        snapshot_json: "snapshot_neutral.json"
+      - after_state: "happy_high_energy"
+        screenshot: "evidence_happy.png"
+        snapshot_json: "snapshot_happy.json"
+      - after_state: "sad_low_energy"
+        screenshot: "evidence_sad.png"
+        snapshot_json: "snapshot_sad.json"

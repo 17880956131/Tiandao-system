@@ -1,0 +1,56 @@
+# ═════════════════════════════════════════════════════════════════
+#  智能核心迭代压缩 — 管线配置（Phase 10-补丁18）
+#
+#  统一路径：本地蒸馏压缩(C) → QAT训练(B) → 量化压缩(A) → 世代入栈 → 精度验收
+#  关联文档: docs/design/智能核心迭代压缩专项方案.md
+#  复用: CognitiveWeightStack / TurboQuant(quant/core.py) / brain_train_chain
+# ═════════════════════════════════════════════════════════════════
+
+iterative_compression:
+  enabled: true
+  rounds: 3                    # 迭代轮数
+  bit_widths: [8, 4, 2]        # 每轮目标位宽（逐轮递减）
+  student_scale: 1.0           # 蒸馏学生架构缩放（1.0=同架构继承；<1 缩小参数量）
+  # quantizer: 内置对称 min-max（builtin，默认）| TurboQuant 两阶段最优量化（turboquant）
+  # 平滑切换：QAT fake-quant 与真实量化同算法，切换只改一处配置
+  quantizer: builtin
+  turboquant:                  # TurboQuant 权重适配参数（quantizer=turboquant 时生效）
+    vector_dim: 64             # 权重张量分块向量维度（PolarQuant 对 d 维向量量化）
+    seed: 42
+
+  model_factory: "language_component"   # "mlp"(默认演示) | "language_component"(真实全脑 e2e 容器：四头+认知矩阵+概念解码器)
+  task: "e2e"                           # "mlp" | "e2e"（真实组件=语义特征 [B,S,D]→logits；compression_hook 训练循环亦为 e2e）
+
+  # [P381] 模型维度（d_model/n_heads/vocab_size 等）全部走维度注册中心，
+  # 这里只保留训练超参数，不再硬编码模型维度，避免两处不一致。
+  e2e:
+    seq_len: 16
+    batch: 4
+
+  kd:                          # 本地蒸馏（教师=世代栈本地权重，非 Ollama）
+    temperature: 3.0           # KD 软标签温度
+    kd_weight: 9.0             # KL 蒸馏损失权重
+    distill_steps: 30          # 蒸馏训练步数（小规模验证用；全量接入全脑训练时由训练循环驱动）
+
+  qat:                         # 量化感知训练（STE 真前向量化：forward 量化域 / backward fp32 梯度）
+    steps: 50                  # 每轮 QAT 微调步数
+    lr: 1e-4
+    # [P556 阶段2] QAT 位宽对齐：0=跟随目标位宽（每轮在交付位宽上训练，消除
+    #   "8 位模拟 4 位交付"的 QAT 失效）；>0 时固定模拟位宽（兼容历史行为）
+    fake_quant_bits: 0         # 0=跟随目标位宽（默认）| 8/4/2=固定模拟位宽
+    seed: 42
+
+  noise:                       # 精度验收
+    max_ratio: 0.1             # 量化噪声阈值（‖Q−G‖/‖G‖ 超阈值 → 回 QAT 重试）
+    max_retry: 3               # 每轮最多 QAT 重试次数
+
+  stack:                       # 世代权重栈（复用 CognitiveWeightStack）
+    max_generations: 10
+    blend_method: weighted_sum
+    alpha_decay: 0.8
+    storage_mode: delta        # gen1 完整 + gen2+ 增量差异
+    delta_dtype: float16
+
+  output:
+    dir: data/weights/intelligent_core          # 智能核量化快照落盘目录
+    report: data/cache/iterative_compression_report.json

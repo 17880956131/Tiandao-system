@@ -1,0 +1,30 @@
+{
+  "name": "update_check_template",
+  "description": "系统更新检查模板",
+  "version": "1.0.0",
+  "author": "STC Framework",
+  "tags": ["automation", "update", "maintenance"],
+  "created_at": "2026-04-10 21:09:00",
+  "updated_at": "2026-04-10 21:09:00",
+  "definition": {
+    "tasks": [
+      {
+        "task_type": "update_check",
+        "name": "检查系统更新",
+        "description": "检查是否有可用的系统更新",
+        "priority": 1,
+        "parameters": {
+          "force_check": false
+        }
+      }
+    ],
+    "parameters": {
+      "force_check": {
+        "type": "boolean",
+        "required": false,
+        "default": false,
+        "description": "是否强制检查更新"
+      }
+    }
+  }
+}

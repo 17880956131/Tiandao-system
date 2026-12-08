@@ -1,0 +1,38 @@
+# 权重治理配置（WeightGovernanceHook）— 训练推理持续循环中的权重防膨胀机制
+# 2026-08-28 用户核心诉求：笔记本持续运行，推理训练同步循环，必须持续量化/压缩/稀疏/剪枝
+# 否则权重文件越来越大，笔记本扛不住。L8降级：任一环节失败仅warning不中断循环。
+enabled: true
+
+# ── 稀疏化（Sparsification）──
+# 幅值稀疏化：大权重矩阵中小于阈值的权重置零（mask方式，可逆）
+# 5000步内从0%线性提升到30%，之后维持30%
+sparsification:
+  enabled: true
+  interval_steps: 500          # 每500步执行一次稀疏化
+  target_sparsity: 0.30        # 目标稀疏度30%
+  ramp_steps: 5000              # 5000步线性提升到目标
+  min_weight_numel: 1024        # 小于1024参数的矩阵不稀疏化（避免小矩阵过度稀疏）
+
+# ── 剪枝（Pruning）──
+# 轻量结构化剪枝：四头注意力中低重要性头mask（可逆，不改变参数形状）
+# 10000步内从0%线性提升到10%
+pruning:
+  enabled: true
+  interval_steps: 1000         # 每1000步评估一次剪枝
+  target_prune_ratio: 0.10     # 目标剪枝10%注意力头
+  ramp_steps: 10000
+
+# ── 量化压缩（Quantization）──
+# 复用 WholeBrainCompressionHook（int8量化+蒸馏+QAT），每200步触发一次
+quantization:
+  enabled: true
+  interval_steps: 200          # 每200步触发一次量化压缩
+  # 实际压缩参数由 configs/services/training/unified_training.yaml compression 段控制（bits=8, quantizer=builtin）
+
+# ── Checkpoint清理（Cleanup）──
+# 只保留最近N个checkpoint/世代，防磁盘膨胀
+cleanup:
+  enabled: true
+  interval_steps: 500          # 每500步检查一次
+  keep_checkpoints: 5           # 保留最近5个checkpoint
+  keep_generations: 10          # 保留最近10个世代

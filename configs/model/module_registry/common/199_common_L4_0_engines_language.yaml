@@ -1,0 +1,273 @@
+_meta:
+  shard: '199'
+  key: common.L4_0_engines.language
+  page:
+  total: 7
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04；P156全脑架构对齐更新, 2026-08-31）
+modules:
+- module_id: common_L4_0_engines_language_four_head_transformer
+  python_path: common.L4_0_engines.language.four_head_model
+  module_type: trainable_component
+  # [P770] 与 language_system.yaml 的 four_head_language_model 指向同一类同一配置
+  # （运行期双实例各 1.62GB，探针实证逐字节相同）。合并去重：保留短 id 为 canonical，
+  # 本条目 enabled=false 仅停止重复实例化；条目保留可回退（规则V 保留回退路径）。
+  enabled: false
+  description: 四头Transformer语言模型（标准骨干+四头认知层+认知意识矩阵），实现TrainableComponent接口，P156全脑架构对齐；[P770] 已停用（与 four_head_language_model 重复注册）
+  status: implemented
+  brain_region: language
+  class_name: FourHeadLanguageModel
+  layer: 4
+  trainable: true
+  # [P577] invoke 契约接线（照 liquid_composed.yaml 样板）：把已装配但从不执行的四头骨干
+  # 挂到 output 阶段消费。method=forward；不设 input_key → _prepare_component_input 落到
+  # "forward(input_ids)" 分支（io_input_mixin L454），自动把 state['text'] 按 ord(c)%32000
+  # 编成 LongTensor 喂 embedding。output_key=language_latent 写回 state 供下游消费。
+  invoke:
+    method: forward
+    stage: output
+    output_key: language_latent
+  default_config:
+    vocab_size: 250000
+    d_model: 896
+    n_layers: 12
+    n_heads: 14
+    num_kv_heads: 2
+    d_ff: 4864
+    max_seq_len: 2048
+    cognitive_dim: 128
+    workspace_dim: 256
+    dropout: 0.1
+    num_loops: 1
+    # [P169] 硬件自适应配置
+    adaptive_depth_target: 12      # 目标总有效深度
+    adaptive_layer_mem_gb: 1.0     # 每层显存估算（GB）—— [P169-P415] 已改为自动估算(实测0.056GB/层)，此项仅作fallback
+    adaptive_mem_budget_ratio: 0.5 # 显存预算比例（用总显存的多少比例给语言区）
+- module_id: common_L4_0_engines_language_four_head_standard_block
+  python_path: common.L4_0_engines.language.four_head_standard_block
+  module_type: submodule
+  description: 标准Transformer骨干块（RoPE+GQA+SwiGLU；[P418] 增量KV cache，被 four_head_model 与 SelfAssemblingModel 共用）
+  status: implemented
+  brain_region: language
+  class_name: StandardTransformerBlock
+  layer: 4
+  trainable: false
+- module_id: common_L4_0_engines_language_chinese_multimodal_aligner
+  python_path: common.L4_0_engines.language.chinese.multimodal.aligner
+  module_type: wiring_node
+  description: 中文四模态对齐器（音/形/意/象形余弦相似度+象形联想构建），已实现
+  status: implemented
+  brain_region: language
+  class_name: ChineseMultimodalAligner
+  layer: 4
+- module_id: common_L4_0_engines_language_chinese_semantic_fusion
+  python_path: common.L4_0_engines.language.chinese.semantic.fusion
+  module_type: wiring_node
+  description: 中文多模态语义融合（音+形+意+象→融合波值+概念收敛验证），已实现
+  status: implemented
+  brain_region: language
+  class_name: ChineseSemanticFusion
+  layer: 4
+- module_id: common_L4_0_engines_language_llama_integration
+  python_path: common.L4_0_engines.language.llama.integration
+  module_type: wiring_node
+  description: llama.cpp工具集成（已降解为配置驱动薄壳，委托ToolIntegrationLoader），已实现
+  status: implemented
+  brain_region: language
+  class_name: apply_all_llama_integrations
+  layer: 4
+- module_id: common_L4_0_engines_language_multimodal_fusion_gate
+  python_path: common.L4_0_engines.language.multimodal.fusion.gate
+  module_type: wiring_node
+  description: 多模态融合门控（感知特征置信度加权融合），已实现
+  status: implemented
+  brain_region: language
+  class_name: MultimodalFusionGate
+  layer: 4
+- module_id: context_lifecycle_manager
+  python_path: common.L4_0_engines.language.context_lifecycle_manager
+  class_name: ContextLifecycleManager
+  module_type: submodule
+  description: ContextLifecycleManager 模块
+  layer: 4
+  aliases:
+  - ContextLifecycleManager
+  brain_region: language
+  auto_registered: true
+  status: infra_sink
+- module_id: pinyin_scene_encoder
+  python_path: common.L4_0_engines.language.pinyin
+  class_name: PinyinSceneEncoder
+  module_type: submodule
+  description: 拼音场景编码器（[P595] 补登记：assemble_list 已装配实例但分片查无；resolve+classdef 实证 src/common/L4_0_engines/language/pinyin.py:192）
+  status: active
+  brain_region: language
+  layer: 4
+  auto_registered: true
+- module_id: adaptive_mla_controller
+  python_path: common.L4_0_engines.language.adaptive_mla_controller
+  class_name: AdaptiveMLAController
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=adaptive_mla_controller）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: generation_snapshot
+  python_path: common.L4_0_engines.language.context_lifecycle_manager
+  class_name: GenerationSnapshot
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=generation_snapshot）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: cross_architecture_projection
+  python_path: common.L4_0_engines.language.cross_architecture_projection
+  class_name: CrossArchitectureProjection
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=cross_architecture_projection）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: rms_norm
+  python_path: common.L4_0_engines.language.four_head_model
+  class_name: RMSNorm
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=rms_norm）。同名异义：与 012 transformer.components RMSNorm 为不同实现，012 为主，此为 language 域变体
+  status: variant-of
+  layer: 4
+  auto_registered: true
+- module_id: language_model_node
+  python_path: common.L4_0_engines.language.language_model_tree
+  class_name: LanguageModelNode
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=language_model_node）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: era_moe_gate
+  python_path: common.L4_0_engines.language.era_moe_gate
+  class_name: EraMoEGate
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=era_moe_gate）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: latent_quantizer
+  python_path: common.L4_0_engines.language.latent_quantizer
+  class_name: LatentQuantizer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=latent_quantizer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: lo_ra_linear
+  python_path: common.L4_0_engines.language.lora_layer
+  class_name: LoRALinear
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=lo_ra_linear）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: mixed_precision_manager
+  python_path: common.L4_0_engines.language.mixed_precision_manager
+  class_name: MixedPrecisionManager
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=mixed_precision_manager）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: mla_latent_compressor
+  python_path: common.L4_0_engines.language.mla_attention
+  class_name: MLALatentCompressor
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=mla_latent_compressor）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: layer_shared_latent_cache
+  python_path: common.L4_0_engines.language.mla_shared_cache
+  class_name: LayerSharedLatentCache
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=layer_shared_latent_cache）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: multi_layer_loop_mapper
+  python_path: common.L4_0_engines.language.multi_layer_loop_mapper
+  class_name: MultiLayerLoopMapper
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=multi_layer_loop_mapper）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: third_party_weight_loader
+  python_path: common.L4_0_engines.language.third_party_weight_loader
+  class_name: ThirdPartyWeightLoader
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=third_party_weight_loader）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: audio_semantic_encoder
+  python_path: common.L4_0_engines.language.chinese.audio.encoder
+  class_name: AudioSemanticEncoder
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=audio_semantic_encoder）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: glyph_features
+  python_path: common.L4_0_engines.language.chinese.glyph.encoder
+  class_name: GlyphFeatures
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=glyph_features）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: semantic_concept_encoder
+  python_path: common.L4_0_engines.language.chinese.semantic.chinese.semantic.encoder
+  class_name: SemanticConceptEncoder
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=semantic_concept_encoder）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: multi_modal_data_generator
+  python_path: common.L4_0_engines.language.multimodal.data_generator
+  class_name: MultiModalDataGenerator
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=multi_modal_data_generator）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: audio_transformer_encoder
+  python_path: common.L4_0_engines.language.multimodal.transformer
+  class_name: AudioTransformerEncoder
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=audio_transformer_encoder）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: multimodal_fusion_gate
+  python_path: common.L4_0_engines.language.multimodal.fusion.gate
+  class_name: MultimodalFusionGate
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=multimodal_fusion_gate）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: qwen_bpe
+  python_path: common.L4_0_engines.language.tokenizer.qwen_bpe
+  class_name: QwenBPE
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=qwen_bpe）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: whole_brain_tokenizer
+  python_path: common.L4_0_engines.language.tokenizer.tokenizer
+  class_name: WholeBrainTokenizer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=whole_brain_tokenizer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

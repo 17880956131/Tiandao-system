@@ -1,0 +1,226 @@
+version: 1.0.0
+description: 天道系统动态维度自适应配置
+global:
+  base_dim: 512
+  large_dim: 768
+  small_dim: 256
+  attention_head_dim: 64
+  min_attention_heads: 4
+  max_attention_heads: 16
+  min_seq_len: 32
+  max_seq_len: 1024
+  default_seq_len: 512
+  default_hidden_dim: 2048
+  default_num_classes: 2
+  max_num_classes: 10000
+transformer:
+  standard:
+    d_model: 512
+    d_k: 64
+    d_v: 64
+    num_heads: 8
+    num_layers: 6
+    d_ff: 2048
+    dropout: 0.1
+    max_seq_len: 512
+  four_head:
+    d_model: 512
+    d_k: 64
+    num_heads: 8
+    num_layers: 6
+    d_ff: 2048
+    dropout: 0.1
+    max_seq_len: 512
+    intent_head_dim: 64
+    use_entropy_weight: true
+    intent_weight_range:
+      min: 0.05
+      max: 0.7
+      default: 0.3
+    num_loops: 4
+    use_loop_gate: true
+    adaptive_loops: false
+    max_loops: 8
+    use_virtual_width: false
+    num_virtual_slots: 8
+    num_access_slots: 2
+  large:
+    d_model: 768
+    d_k: 64
+    num_heads: 12
+    num_layers: 12
+    d_ff: 3072
+    dropout: 0.1
+    max_seq_len: 1024
+  small:
+    d_model: 256
+    d_k: 32
+    num_heads: 4
+    num_layers: 4
+    d_ff: 1024
+    dropout: 0.1
+    max_seq_len: 256
+  sparse:
+    window_size: 64
+    global_token_dim: 512
+neural:
+  mlp:
+    default_input_dim: 128
+    default_hidden_dims:
+    - 256
+    - 128
+    - 64
+    default_output_dim: 10
+    min_hidden_dim: 32
+    max_hidden_dim: 1024
+    dropout: 0.2
+  cnn:
+    default_input_channels: 3
+    default_conv_channels:
+    - 32
+    - 64
+    - 128
+    - 256
+    default_kernel_size: 3
+    default_fc_dims:
+    - 512
+    - 256
+    default_num_classes: 10
+  rnn:
+    default_input_dim: 128
+    default_hidden_dim: 256
+    default_num_layers: 2
+    default_output_dim: 128
+    bidirectional: false
+    rnn_type: lstm
+  gpt:
+    vocab_size: 50000
+    d_model: 512
+    num_heads: 8
+    num_layers: 6
+    d_ff: 2048
+    max_seq_len: 1024
+    dropout: 0.1
+spiking:
+  lif:
+    default_num_neurons:
+    - 256
+    - 128
+    - 64
+    threshold: 1.0
+    refractory_period: 5
+    decay_rate: 0.95
+    learning_rate: 0.01
+  snn:
+    input_dim: 128
+    hidden_dims:
+    - 256
+    - 128
+    output_dim: 10
+    spike_time_step: 1.0
+    max_spike_rate: 100
+cognitive:
+  knowledge_graph:
+    embedding_dim: 256
+    max_entities: 10000
+    max_relations: 100000
+    relation_dim: 128
+  world_model:
+    state_dim: 256
+    hidden_dim: 512
+    visual_dim: 512
+    language_dim: 768
+    physics_dim: 128
+  vla:
+    visual_dim: 512
+    language_dim: 768
+    action_dim: 128
+    hidden_dim: 1024
+    fusion_dim: 1024
+multimodal:
+  modality_dims:
+    visual: 512
+    audio: 256
+    touch: 128
+    imu: 64
+    text: 768
+    other: 128
+  fusion:
+    strategy: attention
+    fusion_dim: 1024
+    cross_modal_head_dim: 64
+    num_cross_heads: 8
+universal_subspace:
+  subspace_dim: 512
+  projection_depth: 2
+  num_projection_heads: 8
+  use_attention: true
+  adapter_dim: 256
+  bottleneck_dim: 128
+hardware_profiles:
+  high:
+    multiplier: 1.0
+    d_model: 768
+    num_heads: 12
+    num_layers: 12
+    batch_size: 32
+  medium:
+    multiplier: 0.75
+    d_model: 512
+    num_heads: 8
+    num_layers: 6
+    batch_size: 16
+  low:
+    multiplier: 0.5
+    d_model: 256
+    num_heads: 4
+    num_layers: 4
+    batch_size: 8
+task_adaptation:
+  nlu:
+    d_model: 768
+    num_heads: 12
+    dropout: 0.1
+  cv:
+    d_model: 512
+    num_heads: 8
+    dropout: 0.2
+  rl:
+    d_model: 256
+    num_heads: 4
+    dropout: 0.3
+  generation:
+    d_model: 768
+    num_heads: 12
+    num_layers: 12
+    max_seq_len: 1024
+  classification:
+    d_model: 256
+    num_heads: 4
+    num_layers: 4
+derivation_rules:
+  d_ff:
+    formula: d_model * 4
+    min: 1024
+    max: 8192
+  num_heads:
+    constraint: d_model % num_heads == 0
+    recommended: d_model // 64
+  d_k:
+    formula: d_model // num_heads
+    min: 16
+    max: 128
+  attention_head_dim:
+    formula: d_model // num_heads
+  hidden_dim:
+    formula: d_model * 2
+compatibility:
+  mappings:
+    hidden_size: d_model
+    embedding_dim: d_model
+    feature_dim: base_dim
+    num_units: num_heads
+    units: num_heads
+  legacy_paths:
+  - configs/model_config.yaml
+  - configs/current/transformer_params.json

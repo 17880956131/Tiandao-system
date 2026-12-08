@@ -1,0 +1,14 @@
+# [P278 §6.4] 工具调用轨迹记录配置
+# 定位：把工具桥接中"状态 → 工具调用(参数) → 观测"的外部交互轨迹
+#       (state, thought, action, observation) 落盘为可审计训练账本，
+#       并采集环境可验证奖励回灌 UtilitySignal —— 对应 P278 §七 外部交互轨迹、
+#       §6.4 步骤②「构造工具调用轨迹数据 → SFT → RLVR」的数据前置。
+# 硬约束：默认关（零回归，不改变现有工具桥接行为）/ 配置驱动 / L8 失败不阻塞生成 /
+#         落盘轻量（state/thought/observation 截断存储，不落原始大对象）
+tool_trajectory_recorder:
+  enabled: true                        # 轨迹记录开关（默认关：零回归）
+  path: data/cache/tool_trajectory.jsonl   # 轨迹落盘（可审计）
+  signal_source: tool_outcome           # 回灌 UtilitySignal 的信号源名
+  max_state: 200                        # state（状态/上下文）截断字符数
+  max_thought: 500                      # thought（触发工具调用的模型文本）截断
+  max_obs: 500                          # observation / args 截断字符数

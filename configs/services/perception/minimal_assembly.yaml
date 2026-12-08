@@ -1,0 +1,25 @@
+# [ss_fix3] 有界最小装配 profile —— 默认关闭，显式开启才按需装配。
+# 目标：在 mobile/轻量路径下，只装配「真实权重 encoder + verified 桥接」最小集合，
+#   分步可回滚；不装配全脑、不新建独立训练器/模块（规则A/P145）。
+# 纪律：路径走 config_router 路由 + path_canon.canonicalize；代码不硬编码数据/权重路径。
+# 默认 enabled=false：现有 mobile 默认行为零变化；只有显式置 true 才走最小装配。
+
+minimal_assembly:
+  enabled: false
+
+  # 最小装配组件白名单（注册表/既有引擎内的组件短名）。
+  components:
+    - vision_encoder
+
+  # verified 桥接（SamplingGate / HoldoutGate）是否随最小装配加载。
+  bridge:
+    enabled: true
+
+  # 帧来源：无实时摄像头硬件时走磁盘真实帧；source=disk 用 disk_path。
+  frame:
+    source: disk
+    disk_path: data/datasets/apple/processed/images/apple_image_0000_processed.png
+
+  # 内存硬线（整机 psutil 物理占用 %）；逼近即停并回滚，禁止硬塞。
+  memory:
+    hard_line_pct: 65.0

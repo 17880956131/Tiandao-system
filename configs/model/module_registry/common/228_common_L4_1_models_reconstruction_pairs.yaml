@@ -1,0 +1,199 @@
+# 任务 #87：自监督重构 backbone/head 与 TrainableComponent 对统一注册。
+# 这些文件经各自 assemble_* 工厂单例装配、trainable 接入统一计算图，历史上未进
+# module_registry 而触发 REG-001。本分片为手工真源，单文件单条目覆盖 18 个模块路径。
+_meta:
+  shard: '228'
+  key: common.reconstruction_pairs
+  page:
+  total: 18
+  source: '#87 自监督重构 backbone/trainable 对注册（手工真源，2026-12-07）'
+modules:
+# ── 梦境（L4_0_engines/cognitive/dream） ──
+- module_id: dream_reconstruction
+  python_path: common.L4_0_engines.cognitive.dream.time.dream_reconstruction
+  class_name: DreamReconstructionHead
+  module_type: submodule
+  description: P1052 梦境信号自监督重构头部（注入共享 DreamSignalBackbone）
+  layer: 4
+  aliases:
+  - DreamReconstructionHead
+  status: active
+  auto_registered: false
+- module_id: dream_reconstruction_trainable
+  python_path: common.L4_0_engines.cognitive.dream.time.dream_reconstruction_trainable
+  class_name: DreamReconstructionTrainable
+  module_type: submodule
+  description: P1052 梦境重构 TrainableComponent，接入统一计算图
+  layer: 4
+  aliases:
+  - DreamReconstructionTrainable
+  status: active
+  auto_registered: false
+# ── 图引擎（L4_1_models/cognitive/engine） ──
+- module_id: graph_reconstruction
+  python_path: common.L4_1_models.cognitive.engine.graph_reconstruction
+  class_name: GraphReconstructionHead
+  module_type: submodule
+  description: P1052 图引擎自监督重构头部（注入共享 GraphSignalBackbone）
+  layer: 4
+  aliases:
+  - GraphReconstructionHead
+  status: active
+  auto_registered: false
+- module_id: graph_reconstruction_trainable
+  python_path: common.L4_1_models.cognitive.engine.graph_reconstruction_trainable
+  class_name: GraphReconstructionTrainable
+  module_type: submodule
+  description: P1052 图引擎重构 TrainableComponent，接入统一计算图
+  layer: 4
+  aliases:
+  - GraphReconstructionTrainable
+  status: active
+  auto_registered: false
+# ── 情绪（L4_1_models/emotion） ──
+- module_id: emotion_reconstruction
+  python_path: common.L4_1_models.emotion.emotion_reconstruction
+  class_name: EmotionReconstructionHead
+  module_type: submodule
+  description: P1052 情绪自监督重构头部（注入共享 EmotionSignalBackbone）
+  layer: 4
+  aliases:
+  - EmotionReconstructionHead
+  status: active
+  auto_registered: false
+- module_id: emotion_reconstruction_trainable
+  python_path: common.L4_1_models.emotion.emotion_reconstruction_trainable
+  class_name: EmotionReconstructionTrainable
+  module_type: submodule
+  description: P1052 情绪重构 TrainableComponent，接入统一计算图
+  layer: 4
+  aliases:
+  - EmotionReconstructionTrainable
+  status: active
+  auto_registered: false
+# ── 神经递质（L4_1_models/neural） ──
+- module_id: neurotransmitter_reconstruction
+  python_path: common.L4_1_models.neural.neurotransmitter_reconstruction
+  class_name: NeurotransmitterReconstructionHead
+  module_type: submodule
+  description: P1052 神经递质自监督重构头部（共享信号底层 + 确定性调质目标码）
+  layer: 4
+  aliases:
+  - NeurotransmitterReconstructionHead
+  status: active
+  auto_registered: false
+- module_id: neurotransmitter_reconstruction_trainable
+  python_path: common.L4_1_models.neural.neurotransmitter_reconstruction_trainable
+  class_name: NeurotransmitterReconstructionTrainable
+  module_type: submodule
+  description: P1052 神经递质重构 TrainableComponent，接入统一计算图
+  layer: 4
+  aliases:
+  - NeurotransmitterReconstructionTrainable
+  status: active
+  auto_registered: false
+# ── 韵律意图（L4_1_models/sensory） ──
+- module_id: prosody_intent_reconstruction
+  python_path: common.L4_1_models.sensory.prosody_intent_reconstruction
+  class_name: ProsodyIntentReconstructionHead
+  module_type: submodule
+  description: P1052 韵律意图自监督重构头部（共享 conv backbone + 确定性目标码）
+  layer: 4
+  aliases:
+  - ProsodyIntentReconstructionHead
+  status: active
+  auto_registered: false
+- module_id: prosody_intent_reconstruction_trainable
+  python_path: common.L4_1_models.sensory.prosody_intent_reconstruction_trainable
+  class_name: ProsodyIntentReconstructionTrainable
+  module_type: submodule
+  description: P1052 韵律意图重构 TrainableComponent，接入统一计算图
+  layer: 4
+  aliases:
+  - ProsodyIntentReconstructionTrainable
+  status: active
+  auto_registered: false
+# ── 韵律（L4_1_models/sensory，P1051 首批） ──
+- module_id: prosody_reconstruction
+  python_path: common.L4_1_models.sensory.prosody_reconstruction
+  class_name: ProsodyReconstructionHead
+  module_type: submodule
+  description: P1051 韵律自监督重构头部（真实无标签语音，注入共享 ProsodyEncoderBackbone）
+  layer: 4
+  aliases:
+  - ProsodyReconstructionHead
+  status: active
+  auto_registered: false
+- module_id: prosody_reconstruction_trainable
+  python_path: common.L4_1_models.sensory.prosody_reconstruction_trainable
+  class_name: ProsodyReconstructionTrainable
+  module_type: submodule
+  description: P1051 韵律重构 TrainableComponent，接入统一计算图
+  layer: 4
+  aliases:
+  - ProsodyReconstructionTrainable
+  status: active
+  auto_registered: false
+# ── 突触可塑性（L4_1_models/snn/learning） ──
+- module_id: synaptic_reconstruction
+  python_path: common.L4_1_models.snn.learning.synaptic_reconstruction
+  class_name: SynapticPlasticityHead
+  module_type: submodule
+  description: P1052 突触可塑性自监督重构头部（注入共享 PlasticitySignalBackbone）
+  layer: 4
+  aliases:
+  - SynapticPlasticityHead
+  status: active
+  auto_registered: false
+- module_id: synaptic_reconstruction_trainable
+  python_path: common.L4_1_models.snn.learning.synaptic_reconstruction_trainable
+  class_name: SynapticPlasticityTrainable
+  module_type: submodule
+  description: P1052 突触可塑性重构 TrainableComponent，接入统一计算图
+  layer: 4
+  aliases:
+  - SynapticPlasticityTrainable
+  status: active
+  auto_registered: false
+# ── SNN 处理器（L4_1_models/snn） ──
+- module_id: snn_processor_reconstruction
+  python_path: common.L4_1_models.snn.snn_processor_reconstruction
+  class_name: SNNProcessorRoleHead
+  module_type: submodule
+  description: P1052 SNN 处理器双角色单例重构头部（收口 processor.py 重复控制器实例化）
+  layer: 4
+  aliases:
+  - SNNProcessorRoleHead
+  status: active
+  auto_registered: false
+- module_id: snn_processor_reconstruction_trainable
+  python_path: common.L4_1_models.snn.snn_processor_reconstruction_trainable
+  class_name: SNNProcessorReconstructionTrainable
+  module_type: submodule
+  description: P1052 SNN 处理器重构 TrainableComponent，接入统一计算图
+  layer: 4
+  aliases:
+  - SNNProcessorReconstructionTrainable
+  status: active
+  auto_registered: false
+# ── SpikingRNN（L4_1_models/snn） ──
+- module_id: spiking_rnn_reconstruction
+  python_path: common.L4_1_models.snn.spiking_rnn_reconstruction
+  class_name: SpikingRNNReconstructionHead
+  module_type: submodule
+  description: P1052 SpikingRNN 孤岛收口，真实脉冲约束自编码器重构头部
+  layer: 4
+  aliases:
+  - SpikingRNNReconstructionHead
+  status: active
+  auto_registered: false
+- module_id: spiking_rnn_reconstruction_trainable
+  python_path: common.L4_1_models.snn.spiking_rnn_reconstruction_trainable
+  class_name: SpikingRNNReconstructionTrainable
+  module_type: submodule
+  description: P1052 SpikingRNN 重构 TrainableComponent，接入统一计算图
+  layer: 4
+  aliases:
+  - SpikingRNNReconstructionTrainable
+  status: active
+  auto_registered: false

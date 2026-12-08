@@ -1,0 +1,50 @@
+# 规则分发拓扑（P432 v2：指针壳方案，配置驱动）
+# 唯一真源 = 根目录 PROJECT_RULES.md（唯一手工维护点，AI 会话可直接读取）。
+# v2 修正（P432 缺陷）：字节镜像需人工/脚本执行分发，AI 工具空间不会自动跑脚本 → 改为「指针壳」——
+#   各 AI 工具目录只放入口指针（指向根真源），AI 启动时读壳 → 读根 = 永远最新，零漂移、零维护。
+# 改规则：只改 PROJECT_RULES.md 即可，无需运行任何分发脚本；跑 check_rule_sync.py 仅作一致性校验/重建壳。
+# 2026-10-08 清理记录：曾移除 .cursor（当时目录零使用痕迹，Cursor 为联网闭源服务）与 .github/copilot-instructions.md
+#   （GitHub Copilot 无使用证据，联网闭源；.github/workflows CI 与壳无关，保留）——避免向未使用的外部网络 AI 分发项目规则。
+# 2026-11-05 决策变更：.cursor/rules/project_rules.md 已存在 v4.0 指针壳且 AGENTS.md 分发清单已含 .cursor
+#   （手工对齐 commit c52f1d9）；旧拓扑不含 .cursor 导致真源升级后该壳漂移无人管理 → 重新纳入分发拓扑，消除缺口。
+# 2026-11-09 拓扑升级：
+#   ① AGENTS.md 由 inject_section 改为 body_compare（正文比对类）——旧 inject_section 只校 RULE_INDEX 块头，
+#      对 720 行正文是否含 W/X/Y/Z 锚点不检查，恒通过；新类做规则集合比对 + 版本前缀比对 + 正文锚点比对。
+#   ② .trae/rules/project_rules.md 由 detail_docs 升为 shells/pointer（旧 43KB 详解正文漂移至 v1.31，
+#      已备份 tmp/注册规则_旧trae_project_rules_20261109.md，重建为指针壳）。
+#   ③ 新增 .github 两个分发点：copilot-instructions.md（Copilot 官方识别文件名）+ PROJECT_RULES.md
+#      （与 .trae/.cursor/.workbuddy 同名约定一致，供按文件名查找的工具/人读取）。
+
+source: PROJECT_RULES.md
+
+# 指针壳：脚本从真源自动生成（头部说明 + 相对路径指向真源 + 规则索引导航）。
+# 内容不含规则正文——只负责「告诉 AI 去哪里读规则」。
+shells:
+  - path: .trae/rules/PROJECT_RULES_ENTRY.md
+    note: Trae 规则入口（v2.4 起为指针壳，项目深度使用）
+    kind: pointer
+  - path: .trae/rules/project_rules.md
+    note: Trae 规则详解入口（2026-11-09 由旧详解正文重建为指针壳，旧详解备份 tmp/注册规则_旧trae_project_rules_20261109.md）
+    kind: pointer
+  - path: .cursor/rules/project_rules.md
+    note: Cursor 规则入口（指针壳，2026-11-05 纳入拓扑）
+    kind: pointer
+  - path: .workbuddy/PROJECT_RULES.md
+    note: WorkBuddy 规则（指针壳，memory 日记在用）
+    kind: pointer
+  - path: .github/copilot-instructions.md
+    note: GitHub Copilot 规则入口（Copilot 官方识别文件名）
+    kind: pointer
+  - path: .github/PROJECT_RULES.md
+    note: GitHub 侧同名约定指针壳（与 .trae/.cursor/.workbuddy 同名约定一致，供按 PROJECT_RULES.md 文件名查找的工具/人读取）
+    kind: pointer
+  - path: AGENTS.md
+    note: 豆包/通用 Agent 项目规则
+    kind: body_compare
+    placeholder: RULE_INDEX   # AGENTS.md 中 <!-- RULE_INDEX:START --> ... <!-- RULE_INDEX:END --> 区间
+
+# 详解文档：保留手工维护的详解正文（各文件有独立规则体系/历史修订史），
+# 脚本不覆盖正文，只报告真源版本供人工核对。
+detail_docs:
+  - path: .trae/rules/AGENT_RULES.md
+    note: AI 智能体通用强制规则范本（规则 A-Q 体系详解）

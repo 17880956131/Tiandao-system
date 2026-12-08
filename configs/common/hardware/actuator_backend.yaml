@@ -1,0 +1,18 @@
+# 智能执行后端配置（组件编排：pyserial 串口 / 虚拟底盘 L8 降级）
+# 定位：控制层执行出口的"组件选择器"——不是写驱动，而是编排现成组件：
+#   探测真实串口（pyserial 联网组件）→ 可用 → 串口路径（命令模板发送）；
+#   不可用/无设备 → L8 降级虚拟差速底盘（仿真闭环不中断）。
+# 硬约束：配置驱动 / L8 降级 / 默认关零回归 / L12（pyserial 一次性安装缓存，运行零网络）
+actuator_backend:
+  enabled: false              # 默认关零回归；真机接入时改 true
+  serial:
+    port: ""                  # COM 口（如 COM3）；空 = 自动降级虚拟底盘
+    baudrate: 115200          # 串口波特率
+    timeout: 0.2              # 读写超时（秒）
+    protocol: simple_line     # 协议：simple_line（每执行器一行命令）
+    cmd_templates:            # 执行器名 → 命令模板（{v}=归一化值，与 Arduino 固件约定）
+      left_wheel: "L{v:.2f}\n"
+      right_wheel: "R{v:.2f}\n"
+      pan: "P{v:.2f}\n"
+      tilt: "T{v:.2f}\n"
+  fallback: virtual           # 降级链：无串口/打开失败 → virtual（虚拟底盘）

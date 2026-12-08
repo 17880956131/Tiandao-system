@@ -1,0 +1,14 @@
+# KAN 可解释映射层配置（治理收尾 v1.2.0：KANLayer torch 化进 e2e 梯度）
+#
+# KANTorchLayer 作为 e2e_language_bridge 的辅助旁路：学习 f(sem_vec)≈compact（矩阵状态），
+# 输入/target 均 detach（KAN 单向逼近、不对四头/主链产生梯度干扰），KAN 参数经辅助损失
+# 真实参与 e2e 反向传播——B-spline 曲线可审计"哪个语义维 → 矩阵状态"。
+# L8：enabled=false 或异常 → 降级跳过（compute_e2e_loss 不加辅助项，不 crash）。
+kan_e2e:
+  enabled: true
+  # 辅助损失并入 e2e 总 loss 的权重（与 world_model_train.loss_weight 同级量）
+  loss_weight: 0.05
+  # 样条控制点数（三角基网格分辨率，越大拟合越细、参数量越大）
+  n_grid: 8
+  # coef 初始化随机种子（确定性复现）
+  seed: 42

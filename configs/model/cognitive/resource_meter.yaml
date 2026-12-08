@@ -1,0 +1,27 @@
+# [P74] 资源消耗计量反馈与限额告警（电能/流量/算力 三域统一）
+# 独立监控页: /api/resources + client/web/resources.html
+# 硬约束: 配置驱动 / L8 优雅降级 / L12 流量控制（防断网护栏）/ 诚实标注（电能算力为估算）
+resource_meter:
+  enabled: true
+  ledger_path: "data/cache/resources_usage.jsonl"
+  energy:                       # 电能域（估算口径，诚实标注）
+    method: "tdp_utilization"   # CPU 利用率 × TDP + token→J 复用 TokenMeter
+    tdp_watts: 45               # 本机 TDP 估算（默认笔记本 45W）
+    track_ollama: true          # 第三方 Ollama 进程电能/算力（进程 CPU 占用计入）
+  traffic:                      # 流量域（系统级真实计数，覆盖第三方/所有出口）
+    source: "net_io_counters"   # psutil.net_io_counters 系统级真相源
+    track_web_gateway: true     # 额外分解: WebFetchGateway 自主联网子计数
+  compute:                      # 算力域
+    flops_per_step_est: 900000000  # 训练步 FLOPs 估算（模型规模×2）
+    track_ollama_calls: true    # 第三方 Ollama 调用计数（教师/推理）
+  alarm:
+    warn_ratios: [0.6, 0.8, 0.95]   # 阶梯告警阈值
+    energy_kwh_day: 1.0         # 电能日限额（kWh）
+    traffic_mb_day: 5120.0      # 流量日限额（MB）= 5GB（50G 总量 10%，其余给其他应用）——超限自动停联网
+    compute_hours_day: 4.0      # 算力日限额（训练小时）
+    action: "block"             # block=超限自动停自主联网（用户拍板 2026-08-10）
+  network_gate:                 # [防断网护栏] 流量失控保护（昨晚断网事故根因治理）
+    enabled: true               # 已开启（用户拍板 2026-08-10）：超 5GB 自动停自主联网
+    stop_web_gateway: true      # 超限停 WebFetchGateway（自主联网）
+    stop_autonomous: true       # 超限停 AutonomousLoop 联网动作（P73 门控联动）
+    local_control_keep: true    # 本地控制（localhost 监控页/API）永不停——断网也能检查控制

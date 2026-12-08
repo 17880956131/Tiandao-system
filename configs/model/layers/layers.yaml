@@ -1,0 +1,159 @@
+layers_config:
+  version: '3.1'
+  description: Tiandao系统六层金字塔架构（L0外部依赖→L6业务层，与AGENT_RULES.md一致）
+  max_lines_per_file: 1000
+  structure:
+    # 命名说明：config_path 目录名沿用历史命名（目录 layerN 承载 order=N-1 的层，
+    # 例如 layers/layer5_engines/ 即 layer4(engines) 的配置目录），不改名以免破坏现有读取方。
+    # 新增 source_path 保证"找配置=找代码"：每层对应 src/common/LX_ 真实目录。
+    # config_path_status: present=目录已建 / pending=目录待建（配置暂散落 configs/ 根） / external=无独立配置目录
+    layer0:
+      name: adapters
+      description: L0 外部依赖封装与硬件适配（PyTorch, numpy, opencv, 摄像头, 音频等）
+      source_path: src/common/L0_0_adapters/
+      config_file: null
+      order: 0
+      config_type: folder
+      config_path: null
+      config_path_status: pending
+      config_note: 配置暂散落于 configs/ 根与 configs/common/hardware/，见 config_hierarchy_index.yaml L0_hardware_adapters
+      dependencies: []
+      forbidden_dependencies:
+      - definitions
+      - toolkit
+      - foundation
+      - engines
+      - runtime
+      - business
+    layer1:
+      name: definitions
+      description: L1 纯数据定义、常量、类型、枚举（无逻辑，纯声明）
+      source_path: src/common/L1_0_definitions/
+      config_file: null
+      order: 1
+      config_type: folder
+      config_path: null
+      config_path_status: pending
+      config_note: 配置暂散落于 configs/ 根，见 config_hierarchy_index.yaml L1_definitions
+      dependencies:
+      - adapters
+      forbidden_dependencies:
+      - toolkit
+      - foundation
+      - engines
+      - runtime
+      - business
+    layer2:
+      name: toolkit
+      description: L2 无状态工具函数、通用算法、路径管理、校验器、事件总线
+      source_path: src/common/L2_0_tools/
+      config_file: null
+      order: 2
+      config_type: folder
+      config_path: null
+      config_path_status: pending
+      config_note: 配置暂散落于 configs/ 根，见 config_hierarchy_index.yaml L2_tools
+      dependencies:
+      - adapters
+      - definitions
+      forbidden_dependencies:
+      - foundation
+      - engines
+      - runtime
+      - business
+    layer3:
+      name: foundation
+      description: L3 基类、抽象类、接口定义、mixins — 所有模块的继承根
+      source_path: src/common/L3_0_base/
+      config_file: null
+      order: 3
+      config_type: folder
+      config_path: null
+      config_path_status: pending
+      config_note: 配置暂散落于 configs/ 根与 configs/services/training/，见 config_hierarchy_index.yaml L3_base
+      dependencies:
+      - adapters
+      - definitions
+      - toolkit
+      forbidden_dependencies:
+      - engines
+      - runtime
+      - business
+    layer4:
+      name: engines
+      description: L4 模块层 — 认知/感知/记忆/训练/建模等功能域实现（C3模块）
+      source_path:
+      - src/common/L4_0_engines/
+      - src/common/L4_1_models/
+      config_file: layer5_engines.yaml
+      order: 4
+      config_type: folder
+      config_path: layers/layer5_engines/
+      config_path_status: present
+      dependencies:
+      - adapters
+      - definitions
+      - toolkit
+      - foundation
+      forbidden_dependencies:
+      - runtime
+      - business
+    layer5:
+      name: runtime
+      description: L5 应用层 — 启动入口、API、编排器、系统管理
+      source_path:
+      - src/common/L5_0_core/
+      - src/common/L5_1_system/
+      - src/common/L5_2_services/
+      config_file: layer6_runtime.yaml
+      order: 5
+      config_type: folder
+      config_path: layers/layer6_runtime/
+      config_path_status: present
+      dependencies:
+      - adapters
+      - definitions
+      - toolkit
+      - foundation
+      - engines
+      forbidden_dependencies:
+      - business
+    layer6:
+      name: business
+      description: L6 业务层 — C4同级独立业务系统（天网/天书/天兵/.../天眼 + 天道主系统）
+      source_path: src/systems/
+      config_file: null
+      order: 6
+      config_type: folder
+      config_path: null
+      config_path_status: external
+      config_note: C4 业务系统源码位于 src/systems/tianX/，无独立配置目录
+      dependencies:
+      - adapters
+      - definitions
+      - toolkit
+      - foundation
+      - engines
+      - runtime
+      forbidden_dependencies: []
+      note: C4 业务系统位于 src/systems/tianX/（非 tiandao 内部）。基类统一为 BaseBusinessSystem。
+  optimization:
+    folder_structure: true
+    split_large_files: true
+    updated_at: '2026-09-16'
+  pyramid_analysis:
+    note: 金字塔结构分析 — v18.0 审计（106死树变体文件已删除；7环循环全部断开归零；foundation 139个可继承基类已识别）
+    file_distribution:
+      layer0: 15
+      layer1: 45
+      layer2: 548
+      layer3: 186
+      layer4: 586
+      layer5: 63
+      layer6: 23
+    stability: improving
+    recommendation: layer4（engines）主导文件数586；layer2（toolkit）548文件需下沉甄别；变体爆炸概念8个仍需按SYSTEM_TREE_ARCHITECTURE.md §7下沉清单处理
+loading_rules:
+  max_lines: 1000
+  split_strategy: by_module_count
+  modules_per_file: 100

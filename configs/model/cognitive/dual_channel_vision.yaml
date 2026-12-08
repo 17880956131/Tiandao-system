@@ -1,0 +1,14 @@
+# 双通道视觉编码器配置（Phase 10-补丁14）
+# 视频思想落地：双通道架构让模型拥有两种"视角"（细节+语义）→ 特征融合
+dual_channel_vision:
+  enabled: true
+  detail_branch:
+    input_size: 32          # 帧缩放尺寸 32×32 灰度
+    conv_channels: [16, 32, 64]
+    hidden: 128
+  semantic_branch:
+    vocab: 128              # 初始标签词表（预注册 COCO 80 类，超限动态扩容）
+    embed_dim: 64
+    hidden: 128
+  fusion:
+    dim: 128                # 联合视觉表征维度（对齐感知语义 d_model 约定）

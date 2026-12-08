@@ -1,0 +1,254 @@
+version: "1.0.0"
+description: "功能装配注册表 - 用配置组合功能，不新建物理文件"
+
+# ======================================================================
+# 组件库 - 所有可复用的算法单元
+# ======================================================================
+components:
+  # 认知矩阵类
+  cognitive_matrix_unified:
+    class: CognitiveMatrixUnified
+    path: tiandao.L4_1_models.cognitive.matrix.variants.unified
+    inputs: [multimodal_features]
+    outputs: [cognitive_state]
+    dim: 128
+    description: "统一认知矩阵 - 聚合所有认知矩阵功能"
+
+  cognitive_matrix_multimodal:
+    class: RealTimeVisionEncoder
+    path: tiandao.L4_1_models.cognitive.matrix.variants.multimodal
+    inputs: [multimodal_input]
+    outputs: [multimodal_cognitive_state]
+    feature_dim: 256
+    description: "多模态认知循环 - 视觉+知识+想象+反馈闭环"
+
+  cognitive_matrix_feature:
+    class: FeatureExtractor
+    path: tiandao.L4_1_models.cognitive.matrix.feature_extraction
+    inputs: [raw_input]
+    outputs: [features]
+    description: "特征提取与评估"
+
+  cognitive_matrix_wave:
+    class: WaveProcessor
+    path: tiandao.L4_1_models.cognitive.matrix.wave_processing
+    inputs: [representation]
+    outputs: [wave_pattern]
+    description: "波生成与处理"
+
+  cognitive_matrix_spatio_temporal:
+    class: SpatioTemporalProcessor
+    path: tiandao.L4_1_models.cognitive.matrix.spatio_temporal
+    inputs: [visual_features, spatio_temporal_info]
+    outputs: [spatio_temporal_state]
+    description: "时空处理与状态生成"
+
+  cognitive_hallucination_detector:
+    class: HallucinationDetector
+    path: tiandao.L4_1_models.cognitive.matrix.hallucination_detection
+    inputs: [candidate_output, ground_truth]
+    outputs: [is_hallucination, confidence]
+    description: "幻觉检测"
+
+  cognitive_orchestrator:
+    class: CognitiveOrchestrator
+    path: tiandao.L4_1_models.cognitive.matrix.orchestrator
+    inputs: [multimodal_input]
+    outputs: [integrated_cognitive_state]
+    description: "认知矩阵编排器 - 协调各变体"
+
+  # 感知类
+  ttt_visual_encoder:
+    class: TTTVisualEncoder
+    path: tiandao.L4_1_models.transformer.ttt.visual.encoder
+    inputs: [visual_input]
+    outputs: [visual_features]
+    description: "TTT视觉编码器"
+
+  multimodal_fusion:
+    class: MultimodalIntegration
+    path: foundation.L3_0_base.models_multimodal.multimodal_integration
+    inputs: [vision_features, audio_features, text_features]
+    outputs: [fused_features]
+    description: "多模态融合"
+
+  # 记忆类
+  working_memory:
+    class: WorkingMemoryBuffer
+    path: tiandao.L4_1_models.cognitive.memory.working
+    inputs: [cognitive_state]
+    outputs: [memory_state]
+    capacity: 32
+    description: "工作记忆缓冲区"
+
+  # 验证类
+  triple_line_verification:
+    class: TripleLineVerification
+    path: tiandao.L4_1_models.cognitive.reasoning.triple_line_verification
+    inputs: [candidate_output]
+    outputs: [verified_output, confidence]
+    description: "三线验证系统"
+
+  # 注意门类
+  unified_attention:
+    class: UnifiedAttention
+    path: tiandao.L4_1_models.neural.architectures.attention
+    inputs: [query, key, value]
+    outputs: [attention_output]
+    description: "统一注意力机制"
+
+  # 神经计算类
+  thalamus:
+    class: Thalamus
+    path: tiandao.L4_1_models.neural.brain_core.thalamus
+    inputs: [multimodal_input]
+    outputs: [gated_output]
+    description: "丘脑 - 多源注意力门控"
+
+# ======================================================================
+# 功能包 - 组件的组合方式
+# ======================================================================
+features:
+  # 功能包1: 反幻觉问答
+  anti_hallucination_qa:
+    description: "三重验证的反幻觉问答系统"
+    category: "reasoning"
+    enabled: true
+    components:
+      - name: "perception"
+        component: "ttt_visual_encoder"
+      - name: "cognition"
+        component: "cognitive_matrix_unified"
+      - name: "memory"
+        component: "working_memory"
+      - name: "verification"
+        component: "triple_line_verification"
+    topology:
+      type: "sequential"
+      connections:
+        - from: "perception"
+          to: "cognition"
+        - from: "cognition"
+          to: "memory"
+        - from: "cognition"
+          to: "verification"
+        - from: "memory"
+          to: "verification"
+    training:
+      strategy: "end_to_end"
+      consistency_loss: true
+      layers: 3
+
+  # 功能包2: 多模态感知融合
+  multimodal_perception:
+    description: "多模态感知与融合系统"
+    category: "perception"
+    enabled: true
+    components:
+      - name: "vision"
+        component: "ttt_visual_encoder"
+      - name: "thalamus_gate"
+        component: "thalamus"
+      - name: "fusion"
+        component: "multimodal_fusion"
+      - name: "attention"
+        component: "unified_attention"
+    topology:
+      type: "parallel_with_fusion"
+      fusion_strategy: "gated_attention"
+      connections:
+        - from: "vision"
+          to: "thalamus_gate"
+        - from: "thalamus_gate"
+          to: "fusion"
+        - from: "fusion"
+          to: "attention"
+    training:
+      strategy: "layerwise_pretrain_then_finetune"
+      consistency_loss: false
+
+  # 功能包3: 认知矩阵多路径融合
+  cognitive_matrix_ensemble:
+    description: "认知矩阵多路径集成 - 统一+多模态+波动+时空"
+    category: "cognitive"
+    enabled: true
+    components:
+      - name: "feature_extractor"
+        component: "cognitive_matrix_feature"
+      - name: "spatio_temporal"
+        component: "cognitive_matrix_spatio_temporal"
+      - name: "wave_processor"
+        component: "cognitive_matrix_wave"
+      - name: "unified_matrix"
+        component: "cognitive_matrix_unified"
+      - name: "multimodal_matrix"
+        component: "cognitive_matrix_multimodal"
+      - name: "hallucination_check"
+        component: "cognitive_hallucination_detector"
+      - name: "orchestrator"
+        component: "cognitive_orchestrator"
+    topology:
+      type: "graph"
+      connections:
+        - from: "feature_extractor"
+          to: "spatio_temporal"
+        - from: "feature_extractor"
+          to: "wave_processor"
+        - from: "spatio_temporal"
+          to: "unified_matrix"
+        - from: "wave_processor"
+          to: "unified_matrix"
+        - from: "unified_matrix"
+          to: "multimodal_matrix"
+        - from: "multimodal_matrix"
+          to: "orchestrator"
+        - from: "orchestrator"
+          to: "hallucination_check"
+    training:
+      strategy: "progressive_layerwise"
+      consistency_loss: true
+      layers: 7
+      layer_groups:
+        - ["feature_extractor"]
+        - ["spatio_temporal", "wave_processor"]
+        - ["unified_matrix"]
+        - ["multimodal_matrix"]
+        - ["orchestrator", "hallucination_check"]
+
+  # 功能包4: 轻量认知模式
+  cognitive_lightweight:
+    description: "轻量认知模式 - 快速推理，低资源消耗"
+    category: "cognitive"
+    enabled: true
+    components:
+      - name: "feature_extractor"
+        component: "cognitive_matrix_feature"
+      - name: "unified_matrix"
+        component: "cognitive_matrix_unified"
+    topology:
+      type: "sequential"
+      connections:
+        - from: "feature_extractor"
+          to: "unified_matrix"
+    training:
+      strategy: "distill_from_ensemble"
+      teacher_feature: "cognitive_matrix_ensemble"
+      consistency_loss: false
+      layers: 2
+
+# ======================================================================
+# 拓扑类型说明
+# ======================================================================
+topology_types:
+  sequential:
+    description: "顺序执行 - 组件按顺序串联"
+    use_case: "流水线式处理"
+  parallel:
+    description: "并行执行 - 所有组件同时计算"
+    use_case: "多路径特征提取"
+  parallel_with_fusion:
+    description: "并行后融合 - 并行计算后统一融合"
+    use_case: "多模态融合、多专家系统"
+  graph:
+    description: "图拓扑 - 任意有向无环图"
+    use_case: "复杂认知架构"

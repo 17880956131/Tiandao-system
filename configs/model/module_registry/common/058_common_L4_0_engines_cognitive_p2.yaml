@@ -1,0 +1,721 @@
+_meta:
+  shard: 058_p2
+  key: common.L4_0_engines.cognitive
+  page: 2
+  total: 66
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: cognitive_nlg
+  python_path: common.L4_0_engines.cognitive.nlg.engine
+  class_name: CognitiveNLG
+  module_type: submodule
+  description: CognitiveNLG 模块
+  layer: 4
+  aliases:
+  - CognitiveNLG
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: language_cognition_bridge
+  python_path: common.L4_0_engines.cognitive.nlg.engine
+  class_name: LanguageCognitionBridge
+  module_type: submodule
+  description: LanguageCognitionBridge 模块
+  layer: 4
+  aliases:
+  - LanguageCognitionBridge
+  brain_region: language
+  auto_registered: true
+  status: active
+- module_id: closed_loop_orchestrator
+  python_path: common.L4_0_engines.cognitive.orchestrators.closed.loop.orchestrator
+  class_name: ClosedLoopOrchestrator
+  module_type: submodule
+  description: ClosedLoopOrchestrator 模块
+  layer: 4
+  aliases:
+  - ClosedLoopOrchestrator
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: reasoning_trace_collector
+  python_path: common.L4_0_engines.cognitive.orchestrators.closed.loop.orchestrator
+  class_name: ReasoningTraceCollector
+  module_type: submodule
+  description: ReasoningTraceCollector 模块
+  layer: 4
+  aliases:
+  - ReasoningTraceCollector
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L5_2_services_orchestrators_runtime_merge_orchestrator
+  python_path: common.L4_0_engines.cognitive.orchestrators.closed.loop.orchestrator
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: ClosedLoopOrchestrator
+  layer: 4
+- module_id: common_L5_2_services_orchestrators_tianbing_vm_orchestrator
+  python_path: common.L4_0_engines.cognitive.orchestrators.closed.loop.orchestrator
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: ClosedLoopOrchestrator
+  layer: 4
+- module_id: common_L5_2_services_orchestrators_tiandao_stc_orchestrator
+  python_path: common.L4_0_engines.cognitive.orchestrators.closed.loop.orchestrator
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: ClosedLoopOrchestrator
+  layer: 4
+- module_id: rsi_orchestrator
+  python_path: common.L4_0_engines.cognitive.orchestrators.rsi_orchestrator
+  class_name: RSIOrchestrator
+  module_type: submodule
+  description: RSIOrchestrator 模块
+  layer: 4
+  aliases:
+  - RSIOrchestrator
+  brain_region: cognitive
+  auto_registered: true
+  status: deprecated  # [P904] 边缘自我改进机制冻结：RSI 编排器被 serve_train/UnifiedTrainingOrchestrator 训练主载体替代（规则V/P750：替代关系=统一训练图），配置级停止消费，代码/权重保留可回退
+- module_id: common_L4_0_engines_cognitive_os_layer
+  python_path: common.L4_0_engines.cognitive.os.layer
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: layer
+  layer: 4
+- module_id: pe_field_cognitive_adapter
+  python_path: common.L4_0_engines.cognitive.pe_field.pe.field.cognitive.adapter
+  class_name: PEFieldCognitiveAdapter
+  module_type: submodule
+  description: PEFieldCognitiveAdapter 模块
+  layer: 4
+  aliases:
+  - PEFieldCognitiveAdapter
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: perception_pipeline_mixin
+  python_path: common.L4_0_engines.cognitive.perception.adapters.pipeline
+  class_name: PerceptionPipelineMixin
+  module_type: submodule
+  description: PerceptionPipelineMixin 模块
+  layer: 4
+  aliases:
+  - PerceptionPipelineMixin
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L4_0_engines_pipelines_perception_pipeline
+  python_path: common.L4_0_engines.cognitive.perception.adapters.pipeline
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: sensorimotor
+  class_name: PerceptionPipelineMixin
+  layer: 4
+- module_id: visual_perception_adapter
+  python_path: common.L4_0_engines.cognitive.perception.adapters.visual
+  class_name: VisualPerceptionAdapter
+  module_type: submodule
+  description: VisualPerceptionAdapter 模块
+  layer: 4
+  aliases:
+  - VisualPerceptionAdapter
+  brain_region: occipital
+  auto_registered: true
+  status: infra_sink
+- module_id: base_perception
+  python_path: common.L4_0_engines.cognitive.perception.base_perception
+  class_name: L4CognitivePerceptionBase
+  module_type: submodule
+  description: BasePerception 模块
+  layer: 4
+  aliases:
+  - BasePerception
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: user_matrix_encryptor
+  python_path: common.L4_0_engines.cognitive.perception.fire_source
+  class_name: UserMatrixEncryptor
+  module_type: submodule
+  description: UserMatrixEncryptor 模块
+  layer: 4
+  aliases:
+  - UserMatrixEncryptor
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: weight_checkpoint_store
+  python_path: common.L4_0_engines.cognitive.perception.fire_source
+  class_name: WeightCheckpointStore
+  module_type: submodule
+  description: WeightCheckpointStore 模块
+  layer: 4
+  aliases:
+  - WeightCheckpointStore
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: offline_queue
+  python_path: common.L4_0_engines.cognitive.perception.fire_source
+  class_name: OfflineQueue
+  module_type: submodule
+  description: OfflineQueue 模块
+  layer: 4
+  aliases:
+  - OfflineQueue
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: smart_cache_manager
+  python_path: common.L4_0_engines.cognitive.perception.fire_source
+  class_name: SmartCacheManager
+  module_type: submodule
+  description: SmartCacheManager 模块
+  layer: 4
+  aliases:
+  - SmartCacheManager
+  brain_region: sensorimotor
+  auto_registered: true
+  status: infra_sink
+- module_id: delta_synchronizer
+  python_path: common.L4_0_engines.cognitive.perception.fire_source
+  class_name: DeltaSynchronizer
+  module_type: submodule
+  description: DeltaSynchronizer 模块
+  layer: 4
+  aliases:
+  - DeltaSynchronizer
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: fire_source_orchestrator
+  python_path: common.L4_0_engines.cognitive.perception.fire_source
+  class_name: FireSourceOrchestrator
+  module_type: submodule
+  description: FireSourceOrchestrator 模块
+  layer: 4
+  aliases:
+  - FireSourceOrchestrator
+  brain_region: sensorimotor
+  auto_registered: true
+  status: infra_sink
+- module_id: audio_perception_loop
+  python_path: common.L4_0_engines.cognitive.perception.loops.audio
+  class_name: AudioPerceptionLoop
+  module_type: submodule
+  description: AudioPerceptionLoop 模块
+  layer: 4
+  aliases:
+  - AudioPerceptionLoop
+  brain_region: audio
+  auto_registered: true
+  status: pending_owner
+- module_id: acoustic_perception_loop
+  python_path: common.L4_0_engines.cognitive.perception.loops.audio
+  class_name: AcousticPerceptionLoop
+  module_type: submodule
+  description: AcousticPerceptionLoop 模块
+  layer: 5
+  aliases:
+  - AcousticPerceptionLoop
+  brain_region: audio
+  auto_registered: true
+  status: pending_owner
+- module_id: token_embedding_feedback
+  python_path: common.L4_0_engines.cognitive.perception.loops.cognition
+  class_name: TokenEmbeddingFeedback
+  module_type: submodule
+  description: TokenEmbeddingFeedback 模块
+  layer: 4
+  aliases:
+  - TokenEmbeddingFeedback
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: kg_matrix_back_bridge
+  python_path: common.L4_0_engines.cognitive.perception.loops.cognition
+  class_name: KGMatrixBackBridge
+  module_type: submodule
+  description: KGMatrixBackBridge 模块
+  layer: 4
+  aliases:
+  - KGMatrixBackBridge
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: cognitive_cross_attention
+  python_path: common.L4_0_engines.cognitive.perception.loops.cognition
+  class_name: CognitiveCrossAttention
+  module_type: submodule
+  description: CognitiveCrossAttention 模块
+  layer: 4
+  aliases:
+  - CognitiveCrossAttention
+  brain_region: attention
+  auto_registered: true
+  status: pending_owner
+- module_id: perception_cognition_loop
+  python_path: common.L4_0_engines.cognitive.perception.loops.cognition
+  class_name: PerceptionCognitionLoop
+  module_type: submodule
+  description: PerceptionCognitionLoop 模块
+  layer: 4
+  aliases:
+  - PerceptionCognitionLoop
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: sensory_cache
+  python_path: common.L4_0_engines.cognitive.perception.sensory_cache
+  class_name: SensoryCache
+  module_type: submodule
+  description: SensoryCache 模块
+  layer: 4
+  aliases:
+  - SensoryCache
+  brain_region: sensorimotor
+  auto_registered: true
+  status: infra_sink
+- module_id: subscription_state
+  python_path: common.L4_0_engines.cognitive.perception.subscription
+  class_name: SubscriptionState
+  module_type: submodule
+  description: SubscriptionState 模块
+  layer: 4
+  aliases:
+  - SubscriptionState
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: subscriber_status
+  python_path: common.L4_0_engines.cognitive.perception.subscription
+  class_name: SubscriberStatus
+  module_type: submodule
+  description: SubscriberStatus 模块
+  layer: 4
+  aliases:
+  - SubscriberStatus
+  brain_region: sensorimotor
+  auto_registered: true
+  status: pending_owner
+- module_id: perception_subscription_manager
+  python_path: common.L4_0_engines.cognitive.perception.subscription
+  class_name: PerceptionSubscriptionManager
+  module_type: submodule
+  description: PerceptionSubscriptionManager 模块
+  layer: 4
+  aliases:
+  - PerceptionSubscriptionManager
+  brain_region: sensorimotor
+  auto_registered: true
+  status: infra_sink
+- module_id: weight_gradient_projector
+  python_path: common.L4_0_engines.cognitive.perception.temporal_perception
+  class_name: WeightGradientProjector
+  module_type: submodule
+  description: WeightGradientProjector 模块
+  layer: 4
+  aliases:
+  - WeightGradientProjector
+  brain_region: temporal
+  auto_registered: true
+  status: missing
+- module_id: unified_perception_gradient_pipeline
+  python_path: common.L4_0_engines.cognitive.perception.temporal_perception
+  class_name: UnifiedPerceptionGradientPipeline
+  module_type: submodule
+  description: UnifiedPerceptionGradientPipeline 模块
+  layer: 4
+  aliases:
+  - UnifiedPerceptionGradientPipeline
+  brain_region: temporal
+  auto_registered: true
+  status: missing
+- module_id: temporal_consciousness_mixin
+  python_path: common.L4_0_engines.cognitive.perception.video.understanding.temporal
+  class_name: TemporalConsciousnessMixin
+  module_type: submodule
+  description: TemporalConsciousnessMixin 模块
+  layer: 4
+  aliases:
+  - TemporalConsciousnessMixin
+  brain_region: temporal
+  auto_registered: true
+  status: infra_sink
+- module_id: unified_perception_loop_phases_mixin
+  python_path: common.L4_0_engines.cognitive.perception_loop.phases
+  class_name: UnifiedPerceptionLoopPhasesMixin
+  module_type: submodule
+  description: UnifiedPerceptionLoopPhasesMixin 模块
+  layer: 4
+  aliases:
+  - UnifiedPerceptionLoopPhasesMixin
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: unified_perception_loop_verification_mixin
+  python_path: common.L4_0_engines.cognitive.perception_loop.verification
+  class_name: UnifiedPerceptionLoopVerificationMixin
+  module_type: submodule
+  description: UnifiedPerceptionLoopVerificationMixin 模块
+  layer: 4
+  aliases:
+  - UnifiedPerceptionLoopVerificationMixin
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: unified_perception_space
+  python_path: common.L4_0_engines.cognitive.perception_space.unified.perception.space.core
+  class_name: UnifiedPerceptionSpace
+  module_type: submodule
+  description: UnifiedPerceptionSpace 模块
+  layer: 4
+  aliases:
+  - UnifiedPerceptionSpace
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: pipeline_frequency_adapter
+  python_path: common.L4_0_engines.cognitive.pipeline.frequency.adapter
+  class_name: PipelineFrequencyAdapter
+  module_type: submodule
+  description: PipelineFrequencyAdapter 模块
+  layer: 4
+  aliases:
+  - PipelineFrequencyAdapter
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: cognitive_processor
+  python_path: common.L4_0_engines.cognitive.processor
+  class_name: CognitiveProcessor
+  module_type: submodule
+  description: CognitiveProcessor 模块
+  layer: 4
+  aliases:
+  - CognitiveProcessor
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_assembly
+- module_id: user_profile_manager
+  python_path: common.L4_0_engines.cognitive.profile.user.profile.manager
+  class_name: UserProfileManager
+  module_type: submodule
+  description: UserProfileManager 模块
+  layer: 4
+  aliases:
+  - UserProfileManager
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L1_0_definitions_permissions_permission_user_manager
+  python_path: common.L4_0_engines.cognitive.profile.user.profile.manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: UserProfileManager
+  layer: 4
+- module_id: common_L5_0_core_permissions_user_manager
+  python_path: common.L4_0_engines.cognitive.profile.user.profile.manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: UserProfileManager
+  layer: 4
+- module_id: reasoning_engine
+  python_path: common.L4_0_engines.cognitive.reasoning
+  class_name: ReasoningEngine
+  module_type: submodule
+  description: ReasoningEngine 模块（[D1归并] 与 222 分片 reasoning_engine 同义重复声明；真源=cognitive.reasoning 包__init__，消费声明以 222 为准，本条目保留可import）
+  layer: 4
+  aliases:
+  - ReasoningEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: active
+- module_id: physical_key_auth
+  python_path: common.L4_0_engines.cognitive.security.auth
+  class_name: PhysicalKeyAuth
+  module_type: submodule
+  description: PhysicalKeyAuth 模块
+  layer: 4
+  aliases:
+  - PhysicalKeyAuth
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: cost_estimator
+  python_path: common.L4_0_engines.cognitive.security.cost
+  class_name: CostEstimator
+  module_type: submodule
+  description: CostEstimator 模块
+  layer: 4
+  aliases:
+  - CostEstimator
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: async_parallel_engine
+  python_path: common.L4_0_engines.cognitive.security.engine
+  class_name: AsyncParallelEngine
+  module_type: submodule
+  description: AsyncParallelEngine 模块
+  layer: 4
+  aliases:
+  - AsyncParallelEngine
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: cognitive_instance
+  python_path: common.L4_0_engines.cognitive.security.instance
+  class_name: CognitiveInstance
+  module_type: submodule
+  description: CognitiveInstance 模块
+  layer: 4
+  aliases:
+  - CognitiveInstance
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: self_maintenance_system
+  python_path: common.L4_0_engines.cognitive.security.maintenance
+  class_name: SelfMaintenanceSystem
+  module_type: submodule
+  description: SelfMaintenanceSystem 模块
+  layer: 4
+  aliases:
+  - SelfMaintenanceSystem
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: isolated_service_matrix
+  python_path: common.L4_0_engines.cognitive.security.matrix
+  class_name: IsolatedServiceMatrixL422
+  module_type: submodule
+  description: IsolatedServiceMatrix 模块
+  layer: 4
+  aliases:
+  - IsolatedServiceMatrix
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: commercial_cognitive_platform
+  python_path: common.L4_0_engines.cognitive.security.platform
+  class_name: CommercialCognitivePlatform
+  module_type: submodule
+  description: CommercialCognitivePlatform 模块
+  layer: 4
+  aliases:
+  - CommercialCognitivePlatform
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: base_cognitive_strategy
+  python_path: common.L4_0_engines.cognitive.strategy.cognitive.strategy.base
+  class_name: BaseCognitiveStrategy
+  module_type: submodule
+  description: BaseCognitiveStrategy 模块
+  layer: 4
+  aliases:
+  - BaseCognitiveStrategy
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_assembly
+- module_id: cognitive_strategy_broker
+  python_path: common.L4_0_engines.cognitive.strategy.cognitive.strategy.broker
+  class_name: CognitiveStrategyBroker
+  module_type: submodule
+  description: CognitiveStrategyBroker 模块
+  layer: 4
+  aliases:
+  - CognitiveStrategyBroker
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: cognitive_strategy_registry
+  python_path: common.L4_0_engines.cognitive.strategy.cognitive.strategy.registry
+  class_name: CognitiveStrategyRegistry
+  module_type: submodule
+  description: CognitiveStrategyRegistry 模块
+  layer: 4
+  aliases:
+  - CognitiveStrategyRegistry
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: unified_cognitive_matrix
+  python_path: common.L4_0_engines.cognitive.strategy.unified.cognitive.strategy
+  class_name: UnifiedCognitiveMatrix
+  module_type: submodule
+  description: UnifiedCognitiveMatrix 模块
+  layer: 4
+  aliases:
+  - UnifiedCognitiveMatrix
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_0_engines_cognitive_tianlao_isolation_chamber
+  python_path: common.L4_0_engines.cognitive.isolation_layer.isolation.chamber
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: cognitive
+  class_name: chamber
+  layer: 4
+- module_id: no_pretrain_feature_extractor
+  python_path: common.L4_0_engines.cognitive.tracking.target.matrix.tracker_core
+  class_name: NoPretrainFeatureExtractor
+  module_type: submodule
+  description: NoPretrainFeatureExtractor 模块
+  layer: 4
+  aliases:
+  - NoPretrainFeatureExtractor
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: simple_optical_flow_predictor
+  python_path: common.L4_0_engines.cognitive.tracking.target.matrix.tracker_core
+  class_name: SimpleOpticalFlowPredictor
+  module_type: submodule
+  description: SimpleOpticalFlowPredictor 模块
+  layer: 4
+  aliases:
+  - SimpleOpticalFlowPredictor
+  brain_region: vision
+  auto_registered: true
+  status: pending_owner
+- module_id: simple_kalman_tracker
+  python_path: common.L4_0_engines.cognitive.tracking.target.matrix.tracker_core
+  class_name: SimpleKalmanTracker
+  module_type: submodule
+  description: SimpleKalmanTracker 模块
+  layer: 4
+  aliases:
+  - SimpleKalmanTracker
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: target_matrix_tracker_core
+  python_path: common.L4_0_engines.cognitive.tracking.target.matrix.tracker_core
+  class_name: TargetMatrixTrackerCore
+  module_type: submodule
+  description: TargetMatrixTrackerCore 模块
+  layer: 4
+  aliases:
+  - TargetMatrixTrackerCore
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: runtime_self_validator
+  python_path: common.L4_0_engines.cognitive.validator.runtime.self.validator_engine
+  class_name: RuntimeSelfValidator
+  module_type: submodule
+  description: RuntimeSelfValidator 模块
+  layer: 4
+  aliases:
+  - RuntimeSelfValidator
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: cognitive_wave_diff_analyzer
+  python_path: common.L4_0_engines.cognitive.wave_monitor.core
+  class_name: CognitiveWaveDiffAnalyzer
+  module_type: submodule
+  description: CognitiveWaveDiffAnalyzer 模块
+  layer: 4
+  aliases:
+  - CognitiveWaveDiffAnalyzer
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: cognitive_wave_monitor
+  python_path: common.L4_0_engines.cognitive.wave_monitor.core
+  class_name: CognitiveWaveMonitor
+  module_type: submodule
+  description: CognitiveWaveMonitor 模块
+  layer: 4
+  aliases:
+  - CognitiveWaveMonitor
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: wave_diff_visualizer
+  python_path: common.L4_0_engines.cognitive.wave_monitor.visualizer
+  class_name: WaveDiffVisualizer
+  module_type: submodule
+  description: WaveDiffVisualizer 模块
+  layer: 4
+  aliases:
+  - WaveDiffVisualizer
+  brain_region: occipital
+  auto_registered: true
+  status: pending_owner
+- module_id: image_render_bridge
+  python_path: common.L4_0_engines.cognitive.image_render_bridge
+  class_name: ImageRenderBridge
+  module_type: submodule
+  description: ImageRenderBridge 模块
+  layer: 4
+  aliases:
+  - ImageRenderBridge
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: video_render_bridge
+  python_path: common.L4_0_engines.cognitive.video_render_bridge
+  class_name: VideoRenderBridge
+  module_type: submodule
+  description: VideoRenderBridge 模块
+  layer: 4
+  aliases:
+  - VideoRenderBridge
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: whole_brain_benchmark
+  python_path: common.L4_0_engines.cognitive.benchmark.whole_brain_benchmark
+  class_name: WholeBrainBenchmark
+  module_type: submodule
+  description: WholeBrainBenchmark 模块
+  layer: 4
+  aliases:
+  - WholeBrainBenchmark
+  brain_region: cognitive
+  auto_registered: true
+  status: pending_owner
+- module_id: isolation_memory_bridge
+  python_path: common.L4_0_engines.cognitive.integrations.bridges.isolation_layer.memory
+  class_name: IsolationMemoryBridge
+  module_type: submodule
+  description: IsolationMemoryBridge 模块
+  layer: 4
+  aliases:
+  - IsolationMemoryBridge
+  brain_region: memory
+  auto_registered: true
+  status: pending_owner
+- module_id: memory_compression
+  python_path: common.L4_0_engines.cognitive.memory_compression
+  class_name: MemoryCompressor
+  module_type: submodule
+  description: '[P455] 长期记忆两层压缩：语义聚类记忆块 MemoryCompressor + MemoryRouter'
+  layer: 4
+  aliases:
+  - MemoryCompressor
+  - MemoryRouter
+  brain_region: memory
+  auto_registered: true
+  status: pending_owner

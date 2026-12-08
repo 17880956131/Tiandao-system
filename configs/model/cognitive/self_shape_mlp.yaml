@@ -1,0 +1,43 @@
+# SelfShapeMLP 配置（C 分期3 · 世界模型驱动形象 · Tier2 可学映射）
+# 目标：128 维 self latent → (15,14) 3D 高斯参数（数据驱动 MLP，可训练）。
+# 与渲染器共享公共接口：15 高斯 × 14 参数（position[3]+opacity[1]+scale[3]+rotation[4]+color[3]）= 210。
+#
+# P145：本组件只实现 train_step；优化器/训练循环由 WholeBrainTrainingEngine 统一管。
+# P102 诚实标注：当前教师为合成教师（self_shape 确定性输出蒸馏），质量待真实 3D 数据替换。
+#
+# 路由：configs/model/routes.yaml 需加  self_shape_mlp: configs/model/cognitive/self_shape_mlp.yaml
+# （自动扫描也会以 model_cognitive_self_shape_mlp 注册，但显式短名更稳）。
+
+self_shape_mlp:
+  enabled: true             # [P1003 续] 已训练（合成教师 self_shape，loss 0.2956→5e-5），启用后 /api/self/shape 用 MLP 而非规则占位
+  latent_dim: 128           # 与 self_latent / self_shape.yaml 严格对齐
+  num_gaussians: 15         # 15 部件 = 15 个 3D 高斯（不可改，渲染器共享接口）
+  gaussian_params: 14       # position[3]+opacity[1]+scale[3]+rotation[4]+color[3]
+
+  # ── MLP 结构（P363：hidden 层数/维度/激活全配置化）──
+  mlp:
+    hidden_dims: [256, 256, 128]   # latent128 → 256 → 256 → 128 → 210
+    activation: relu               # relu | tanh
+
+  # ── 教师（合成参照目标）──
+  teacher:
+    type: self_shape               # sd_bridge | self_shape
+    # 选 self_shape 的原因：sd_bridge 产 2D 图像 / CLIP[77,768] 文本特征，
+    # 项目内无 image→15×14 高斯的可微拟合管线，直接当教师成本过高；
+    # 故降级用 self_shape 确定性规则生成器输出当合成教师（蒸馏）。
+    reference_data: data/self_shape/mlp_reference.npz   # 走 path_canon.canonicalize
+    num_samples: 512               # 合成参照对数 N（tmp 脚本生成）
+    note: >-
+      合成占位训练数据：由 self_shape 确定性规则在 N 个随机 latent 上采样得到；
+      MLP 学习拟合该映射以验证 latent→高斯可学性，非真实解剖学/光学质量数据。
+
+  # ── 损失权重 ──
+  loss:
+    mse_weight: 1.0                # 主损失：pred vs 教师参照的 MSE
+    output_reg_weight: 0.0         # 输出 L2 正则（0=关；权重衰减由统一优化器管）
+
+  # ── 中性缺省（L8：enabled=false/缺键/异常 → 读 self_shape.yaml 生成）──
+  neutral:
+    source_config: self_shape       # body_parts + neutral 从 self_shape.yaml 读
+    # 缺省站姿：15 部件 position/scale 取 body_parts，opacity=neutral.opacity，
+    # rotation=[1,0,0,0]，color=neutral.color（与 SelfShapeGenerator._neutral_result 一致）。

@@ -1,0 +1,91 @@
+# 情绪标签统一配置 v1.0
+# 来源：从 8 处硬编码情绪标签统一为此配置文件
+# 消费方：qualia_memory.py, emotion_survival_engine.py, amygdala.py 等
+
+version: "1.0"
+description: "全脑模型情绪标签与偏好统一配置"
+
+emotions:
+  # 正性情绪
+  joy:
+    label: "joy"
+    chinese: "喜悦"
+    valence: 0.8
+    arousal: 0.7
+    preference: 0.5
+  interest:
+    label: "interest"
+    chinese: "兴趣"
+    valence: 0.5
+    arousal: 0.5
+    preference: 0.4
+  hope:
+    label: "hope"
+    chinese: "希望"
+    valence: 0.4
+    arousal: 0.4
+    preference: 0.2
+  relaxation:
+    label: "relaxation"
+    chinese: "放松"
+    valence: 0.3
+    arousal: 0.2
+    preference: 0.3
+  surprise:
+    label: "surprise"
+    chinese: "惊讶"
+    valence: 0.1
+    arousal: 0.8
+    preference: 0.3
+  positive:
+    label: "positive"
+    chinese: "正面"
+    valence: 0.4
+    arousal: 0.4
+    preference: 0.3
+
+  # 中性情绪
+  neutral:
+    label: "neutral"
+    chinese: "中性"
+    valence: 0.0
+    arousal: 0.2
+    preference: 0.0
+
+  # 负性情绪
+  sadness:
+    label: "sadness"
+    chinese: "悲伤"
+    valence: -0.6
+    arousal: 0.2
+    preference: -0.3
+  fear:
+    label: "fear"
+    chinese: "恐惧"
+    valence: -0.7
+    arousal: 0.8
+    preference: -0.4
+  anger:
+    label: "anger"
+    chinese: "愤怒"
+    valence: -0.6
+    arousal: 0.7
+    preference: -0.3
+  disgust:
+    label: "disgust"
+    chinese: "厌恶"
+    valence: -0.7
+    arousal: 0.5
+    preference: -0.5
+  concern:
+    label: "concern"
+    chinese: "担忧"
+    valence: -0.2
+    arousal: 0.3
+    preference: -0.1
+  negative:
+    label: "negative"
+    chinese: "负面"
+    valence: -0.4
+    arousal: 0.3
+    preference: -0.3

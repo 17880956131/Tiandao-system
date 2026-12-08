@@ -1,0 +1,547 @@
+metacognition_system:
+  brain_function: 前额叶 + 前扣带 + 丘脑 — 自我监控/意识/反思
+  brain_region: prefrontal_consciousness
+  components:
+  - brain_function: 前额叶-脑岛 — 递归意识核心（回光立镜五层存在架构）
+    brain_region: prefrontal_insula
+    capabilities:
+    - self_awareness
+    - recursive_cognition
+    class_name: RecursiveConsciousnessCore
+    class_path: common.L4_1_models.cognitive.cognition
+    default_config:
+      fingerprint_algorithm: xxhash
+    enabled: true
+    # [P583-S3 接线] 递归意识核心挂 matrix_core 阶段；输入由 IO 路由自动喂参，输出 recursive_consciousness
+    invoke:
+      method: forward
+      stage: matrix_core
+      output_key: recursive_consciousness
+    name: recursive_consciousness_core
+    priority: 140
+    role: core
+  - brain_function: 前额叶 — 自指状态指纹器（塔珀公式映射：高维自我状态→64bit紧凑指纹）
+    brain_region: prefrontal_cortex
+    capabilities:
+    - state_fingerprint
+    - self_reference
+    - fingerprint_comparison
+    class_name: SelfStateFingerprinter
+    class_path: common.L4_1_models.cognitive.fingerprint
+    default_config:
+      algorithm: xxhash
+    enabled: true
+    invoke:
+      input_key: state_dict
+      method: compute
+      output_key: self_state_fingerprint
+      stage: loss_compute
+    name: state_fingerprinter
+    priority: 140
+    role: auxiliary
+  - brain_function: 前扣带回 — 元认知内省器（系统看自己的唯一入口）
+    brain_region: anterior_cingulate
+    capabilities:
+    - introspection
+    - self_monitoring
+    - confidence_estimation
+    class_name: MetaCognitionIntrospector
+    class_path: common.L4_0_engines.cognitive.metacognition.introspector
+    default_config: null
+    enabled: true
+    invoke:
+      input_key: state
+      method: introspect
+      output_key: metacognition
+      stage: feedback
+    name: metacognition_introspector
+    priority: 141
+    role: auxiliary
+  - brain_function: 背外侧前额叶 — 递归自我改进器
+    brain_region: dorsolateral_pfc
+    capabilities:
+    - self_improvement
+    - recursive_optimization
+    class_name: RecursiveSelfImproverImprove
+    class_path: common.L4_1_models.cognitive.recursive.self.improver
+    default_config: null
+    enabled: false
+    name: recursive_self_improver
+    priority: 142
+    role: auxiliary
+  - brain_function: 腹内侧前额叶 — 反思引擎（闭环自我审视）
+    brain_region: ventromedial_pfc
+    capabilities:
+    - self_reflection
+    - closed_loop
+    class_name: TransformerReflectionEngine
+    class_path: common.L4_1_models.transformer.reflection.closed.loop
+    default_config: null
+    enabled: true
+    name: reflection_engine
+    priority: 143
+    role: auxiliary
+  - brain_function: 丘脑-皮层意识回路 — 意识连续性编排器
+    brain_region: thalamic_consciousness
+    capabilities:
+    - consciousness_continuity
+    - global_workspace
+    class_name: ConsciousnessContinuityOrchestrator
+    class_path: common.L4_0_engines.cognitive.consciousness.variants.continuity
+    default_config: null
+    enabled: true
+    name: consciousness_continuity_orchestrator
+    priority: 144
+    role: core
+  - brain_function: 前额叶 — 元认知层（注意力调节+置信度+监控）
+    brain_region: prefrontal_consciousness
+    capabilities:
+    - attention_modulation
+    - confidence_estimation
+    class_name: MetaCognitionLayer
+    class_path: common.L4_1_models.cognitive.meta_cognition.layer
+    default_config: null
+    enabled: true
+    name: meta_cognition_layer
+    priority: 145
+    role: auxiliary
+  - brain_function: 前扣带皮层 — 神经守护与流轨迹可逆性监控
+    brain_region: anterior_cingulate_cortex
+    capabilities:
+    - reversibility_check
+    - anomaly_detection
+    - trajectory_monitoring
+    class_name: NeuroGuard
+    class_path: systems.tianyan.neuro_guard
+    enabled: true
+    invoke:
+      input_key: neural_state
+      method: check_safety
+      output_key: guard_result
+      stage: metacognition_monitoring
+    name: tianyan_neuro_guard
+    priority: 146
+    role: monitor
+    trainable: false
+  - brain_function: 后顶叶皮层 — 神经活动可视化与插件管理
+    brain_region: posterior_parietal_visualizer
+    capabilities:
+    - neural_visualization
+    - plugin_management
+    - snapshot_rendering
+    class_name: VisualizerRegistry
+    class_path: systems.tianyan.visualizer
+    enabled: true
+    invoke:
+      input_key: brain_state
+      method: render_snapshot
+      output_key: visualization
+      stage: metacognition_monitoring
+    name: tianyan_visualizer
+    priority: 147
+    role: auxiliary
+    trainable: false
+  - brain_function: 眶额皮层 — 递归安全守护与规则约束检查
+    brain_region: orbitofrontal_cortex
+    capabilities:
+    - recursive_safety_check
+    - rule_enforcement
+    - guard_state_management
+    class_name: RecursiveSafetyGuard
+    class_path: common.L4_0_engines.safety.recursive.safety.guard
+    enabled: true
+    invoke:
+      input_key: action
+      method: check
+      output_key: guard_result
+      stage: metacognition_monitoring
+    name: tiangui_safety_guard
+    priority: 148
+    role: monitor
+    trainable: false
+  - brain_function: 额极演化中心 — 种群级演化策略与生命周期管理
+    brain_region: prefrontal_pole_evolution
+    capabilities:
+    - population_management
+    - evolution_scheduling
+    - multi_instance_orchestration
+    class_name: PopulationManager
+    class_path: systems.tianqun.population
+    default_config:
+      evaluation_interval: 100
+      population_size: 4
+    enabled: true
+    invoke:
+      input_key: global_state
+      method: tick
+      output_key: population_state
+      stage: metacognition_evolution
+    name: tianqun_population
+    priority: 149
+    role: orchestrator
+    trainable: false
+  - brain_function: 背外侧前额叶基因库 — 基因型存储与演化操作
+    brain_region: dorsolateral_pfc_gene
+    capabilities:
+    - gene_storage
+    - mutation
+    - crossover
+    class_name: GenePool
+    class_path: systems.tianqun.gene_pool
+    enabled: true
+    invoke:
+      input_key: assembler
+      method: extract_gene
+      output_key: gene_entry
+      stage: metacognition_evolution
+    name: tianqun_gene_pool
+    priority: 150
+    role: storage
+    trainable: false
+  - brain_function: 腹外侧前额叶选择区 — fitness评估与淘汰决策
+    brain_region: ventrolateral_pfc_selection
+    capabilities:
+    - fitness_evaluation
+    - natural_selection
+    - survival_ranking
+    class_name: SelectionPressure
+    class_path: systems.tianqun.selection
+    enabled: true
+    invoke:
+      input_key: population_states
+      method: evaluate_population
+      output_key: selection_result
+      stage: metacognition_evolution
+    name: tianqun_selection
+    priority: 151
+    role: evaluator
+    trainable: false
+  - brain_function: 额极皮层演化区 — 变异/交叉/新生演化驱动
+    brain_region: frontopolar_cortex_evo
+    capabilities:
+    - evolution_cycle
+    - mutation
+    - crossover
+    - speciation
+    class_name: EvolutionEngine
+    class_path: systems.tianqun.evolution
+    enabled: true
+    invoke:
+      input_key: population
+      method: run_evolution_cycle
+      output_key: evolution_result
+      stage: metacognition_evolution
+    name: tianqun_evolution
+    priority: 152
+    role: engine
+    trainable: false
+  - brain_function: 颞极环境区 — 刺激源循环与资源限制管理
+    brain_region: temporal_pole_env
+    capabilities:
+    - stimulus_generation
+    - resource_management
+    - scarcity_modulation
+    class_name: SharedEnvironment
+    class_path: systems.tianqun.environment
+    enabled: true
+    invoke:
+      input_key: null
+      method: tick
+      output_key: environment_state
+      stage: metacognition_evolution
+    name: tianqun_environment
+    priority: 153
+    role: environment
+    trainable: false
+  - brain_function: 示例模块
+    brain_region: prefrontal_cortex
+    capabilities:
+    - reasoning
+    - planning
+    class_name: ExampleModule
+    class_path: common.L2_0_tools.module_auto_base
+    default_config: {}
+    enabled: false
+    name: example_module
+    priority: 100
+    role: auxiliary
+  - brain_function: 装饰器示例
+    brain_region: hippocampus
+    capabilities: []
+    class_name: DecoratedModule
+    class_path: common.L2_0_tools.module_auto_base
+    default_config: {}
+    enabled: false
+    name: decorated_module
+    priority: 100
+    role: auxiliary
+  - brain_function: 背外侧前额叶整合区 — 系统间决策桥接
+    brain_region: dorsolateral_pfc_integration
+    capabilities: []
+    class_name: L4ModelSystemBridge
+    class_path: common.L4_0_engines.bridge.model_system_bridge
+    default_config: {}
+    enabled: true
+    name: model_system_bridge
+    priority: 100
+    role: bridge
+  - brain_function: 小脑优化区 — 代码精简与优化过滤
+    brain_region: cerebellar_optimization
+    capabilities: []
+    class_name: TiangongPonytailFilter
+    class_path: common.L4_0_engines.desktop.task_builder.ponytail.filter
+    default_config: {}
+    enabled: true
+    name: tiangong_ponytail_filter
+    priority: 100
+    role: auxiliary
+  - brain_function: 前运动皮层执行区 — 任务计划与工具调用
+    brain_region: premotor_cortex_exec
+    capabilities: []
+    class_name: ManusTiangongExecutor
+    class_path: common.L4_0_engines.pipelines.execution.tiangong
+    default_config: {}
+    enabled: true
+    name: manus_tiangong_executor
+    priority: 100
+    role: executor
+  - brain_function: 眶额皮层 — 递归安全守护与规则约束检查
+    brain_region: orbitofrontal_cortex
+    capabilities: []
+    class_name: RecursiveSafetyGuard
+    class_path: common.L4_0_engines.safety.recursive.safety.guard
+    default_config: {}
+    enabled: true
+    name: recursive_safety_guard
+    priority: 100
+    role: monitor
+  - brain_function: 丘脑异常检测区 — 认知异常检测与AI病毒识别
+    brain_region: thalamus_anomaly
+    capabilities: []
+    class_name: CognitiveAnomalyDetector
+    class_path: common.L4_0_engines.safety.security.ai.virus.defense
+    default_config: {}
+    enabled: true
+    name: cognitive_anomaly_detector
+    priority: 100
+    role: monitor
+  - brain_function: 下丘脑防御区 — AI病毒防御编排与主动对抗
+    brain_region: hypothalamus_defense
+    capabilities: []
+    class_name: AIVirusDefenseOrchestrator
+    class_path: common.L4_0_engines.safety.security.ai.virus.defense
+    default_config: {}
+    enabled: true
+    name: ai_virus_defense_orchestrator
+    priority: 100
+    role: auxiliary
+  - brain_function: 下丘脑调节区 — 自适应限流与DDoS检测
+    brain_region: hypothalamus_regulation
+    capabilities: []
+    class_name: AdaptiveRateLimiter
+    class_path: systems.tiandun.detector
+    default_config: {}
+    enabled: true
+    name: adaptive_rate_limiter
+    priority: 100
+    role: monitor
+  - brain_function: 杏仁核画像区 — 行为画像与余弦相似度异常检测
+    brain_region: amygdala_profiler
+    capabilities: []
+    class_name: BehaviorProfiler
+    class_path: systems.tiandun.detector
+    default_config: {}
+    enabled: true
+    name: behavior_profiler
+    priority: 100
+    role: monitor
+  - brain_function: 腹内侧前额叶 — 综合安全评分与威胁评级
+    brain_region: ventromedial_pfc_security
+    capabilities: []
+    class_name: SecurityScorer
+    class_path: systems.tiandun.detector
+    default_config: {}
+    enabled: true
+    name: security_scorer
+    priority: 100
+    role: auxiliary
+  - brain_function: 前额叶运动规划 — 任务监控与进度跟踪
+    brain_region: prefrontal_motor_planning
+    capabilities: []
+    class_name: WorkMonitor
+    class_path: systems.tiangong.work_monitor
+    default_config: {}
+    enabled: true
+    name: work_monitor
+    priority: 100
+    role: monitor
+  - brain_function: 腹侧纹状体 — 累犯模式检测与自适应信用衰减
+    brain_region: ventral_striatum_punishment
+    capabilities: []
+    class_name: RecidivismDetector
+    class_path: systems.tianlao.analyzer
+    default_config: {}
+    enabled: true
+    name: recidivism_detector
+    priority: 100
+    role: auxiliary
+  - brain_function: 背侧纹状体 — 隔离区容量预测与违规聚类
+    brain_region: dorsal_striatum_capacity
+    capabilities: []
+    class_name: CapacityPredictor
+    class_path: systems.tianlao.analyzer
+    default_config: {}
+    enabled: true
+    name: capacity_predictor
+    priority: 100
+    role: auxiliary
+  - brain_function: 颞极环境区 — 刺激源循环与资源限制管理
+    brain_region: temporal_pole_env
+    capabilities: []
+    class_name: SharedEnvironment
+    class_path: systems.tianqun.environment
+    default_config: {}
+    enabled: true
+    name: shared_environment
+    priority: 100
+    role: environment
+  - brain_function: 额极皮层演化区 — 变异/交叉/新生演化驱动
+    brain_region: frontopolar_cortex_evo
+    capabilities: []
+    class_name: EvolutionEngine
+    class_path: systems.tianqun.evolution
+    default_config: {}
+    enabled: true
+    name: evolution_engine
+    priority: 100
+    role: engine
+  - brain_function: 背外侧前额叶基因库 — 基因型存储与演化操作
+    brain_region: dorsolateral_pfc_gene
+    capabilities: []
+    class_name: GenePool
+    class_path: systems.tianqun.gene_pool
+    default_config: {}
+    enabled: true
+    name: gene_pool
+    priority: 100
+    role: storage
+  - brain_function: 额极演化中心 — 种群级演化策略管理
+    brain_region: prefrontal_pole_evolution
+    capabilities: []
+    class_name: PopulationManager
+    class_path: systems.tianqun.population
+    default_config: {}
+    enabled: true
+    name: population_manager
+    priority: 100
+    role: orchestrator
+  - brain_function: 腹外侧前额叶选择区 — fitness评估与淘汰决策
+    brain_region: ventrolateral_pfc_selection
+    capabilities: []
+    class_name: SelectionPressure
+    class_path: systems.tianqun.selection
+    default_config: {}
+    enabled: true
+    name: selection_pressure
+    priority: 100
+    role: evaluator
+  - brain_function: 内嗅皮层输入层 — 多源知识采集接入
+    brain_region: entorhinal_cortex_input
+    capabilities: []
+    class_name: KnowledgeCollector
+    class_path: systems.tianshu.collector
+    default_config: {}
+    enabled: true
+    name: knowledge_collector
+    priority: 100
+    role: auxiliary
+  - brain_function: 内侧颞叶概念嵌入层
+    brain_region: mtl_embedding
+    capabilities: []
+    class_name: ConceptEmbedding
+    class_path: systems.tianshu.embedding
+    default_config: {}
+    enabled: true
+    name: concept_embedding
+    priority: 100
+    role: encoder
+  - brain_function: 鼻周皮层 — 实体关系抽取
+    brain_region: perirhinal_cortex
+    capabilities: []
+    class_name: EntityRelationExtractor
+    class_path: systems.tianshu.extractor
+    default_config: {}
+    enabled: true
+    name: entity_relation_extractor
+    priority: 100
+    role: auxiliary
+  - brain_function: 海马旁回融合层 — 置信度累积+冲突检测
+    brain_region: parahippocampal_fusion
+    capabilities: []
+    class_name: KnowledgeFusionSys36
+    class_path: systems.tianshu.fusion
+    default_config: {}
+    enabled: true
+    name: knowledge_fusion
+    priority: 100
+    role: auxiliary
+  - brain_function: 前额叶角回 — 知识推理引擎
+    brain_region: prefrontal_horn
+    capabilities: []
+    class_name: ReasoningEngine
+    class_path: systems.tianshu.reasoning
+    default_config: {}
+    enabled: true
+    name: knowledge_reasoning
+    priority: 100
+    role: processor
+  - brain_function: 海马长时记忆 — 图数据库持久化
+    brain_region: hippocampus_long_term
+    capabilities: []
+    class_name: GraphStorage
+    class_path: systems.tianshu.storage
+    default_config: {}
+    enabled: true
+    name: graph_storage
+    priority: 100
+    role: auxiliary
+  - brain_function: 胼胝体记忆通路 — 天书↔认知矩阵双向同步
+    brain_region: corpus_callosum_memory
+    capabilities: []
+    class_name: CognitiveMatrixSync
+    class_path: systems.tianshu.sync
+    default_config: {}
+    enabled: true
+    name: cognitive_matrix_sync
+    priority: 100
+    role: auxiliary
+  - brain_function: V2/V3神经视觉层 — NeuroVAE变分神经编码
+    brain_region: v2_v3_neuro
+    capabilities: []
+    class_name: NeuroTianwang
+    class_path: systems.tianwang.neuro
+    default_config: {}
+    enabled: true
+    name: neuro_tianwang
+    priority: 100
+    role: encoder
+  - brain_function: 前扣带皮层 — 神经守护与流轨迹可逆性监控
+    brain_region: anterior_cingulate_cortex
+    capabilities: []
+    class_name: NeuroGuard
+    class_path: systems.tianyan.neuro_guard
+    default_config: {}
+    enabled: true
+    name: neuro_guard
+    priority: 100
+    role: monitor
+  - brain_function: 后顶叶皮层 — 神经活动可视化与插件管理
+    brain_region: posterior_parietal_visualizer
+    capabilities: []
+    class_name: VisualizerRegistry
+    class_path: systems.tianyan.visualizer
+    default_config: {}
+    enabled: true
+    name: visualizer_registry
+    priority: 100
+    role: auxiliary

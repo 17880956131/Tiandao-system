@@ -1,0 +1,82 @@
+# 全脑模型版本注册表 — 配置驱动的多版本管理
+# 联动: name_migration_map.json §version_diffraction (VERSION_DIFFRACTION 衍射条目)
+# 联动: model_registry.yaml (权重路径注册，本文件补充版本维度)
+# 联动: brand_config.yaml (品牌配置，与本文件正交：品牌是 display 层，版本是 model 层)
+#
+# 设计原则：
+#   1. 品牌与版本正交 — 切换品牌不影响版本，切换版本不影响品牌
+#   2. 多版本共存 — 同一 model_id 可注册多个版本，不覆盖
+#   3. 动态激活+优雅降级 — 版本不可用时降级到默认版本并 log warning
+#   4. 配置驱动 — 所有版本信息通过本文件配置，不硬编码
+
+version: "1.0"
+description: "全脑模型版本注册表 — 与 model_registry.yaml 互补"
+
+models:
+  # ── 全脑认知意识模型（WB-CCM） ──
+  - model_id: "whole_brain"
+    versions:
+      - version: "1.2"
+        label: "天道 v1.2"
+        brain_soul_class: "BrainSoul"
+        brain_soul_path: "whole_brain.interfaces.brain_soul.BrainSoul"
+        weight_key: "self_assembling_model"
+        default: true
+        status: active
+        description: "全脑认知意识模型 v1.2 — 当前主版本"
+
+      - version: "1.0"
+        label: "天道 v1.0"
+        brain_soul_class: "BrainSoul"
+        brain_soul_path: "whole_brain.interfaces.brain_soul.BrainSoul"
+        weight_key: "seed_models"
+        default: false
+        status: deprecated
+        deprecated_since: "2026-08-01"
+        replaced_by: "1.2"
+        description: "全脑认知意识模型 v1.0 — 旧版本，VERSION_ALIAS_REDIRECT 重定向到 1.2"
+
+      - version: "1.5-preview"
+        label: "天道 v1.5 预览"
+        brain_soul_class: "BrainSoul"
+        brain_soul_path: "whole_brain.interfaces.brain_soul.BrainSoul"
+        weight_key: "self_assembling_model"
+        default: false
+        status: experimental
+        description: "全脑认知意识模型 v1.5 预览版 — 实验性，不推荐生产使用"
+
+  # ── 天道 Mini（轻量版） ──
+  - model_id: "tiandao-mini"
+    versions:
+      - version: "1.0"
+        label: "天道 Mini"
+        brain_soul_class: "BrainSoul"
+        brain_soul_path: "whole_brain.interfaces.brain_soul.BrainSoul"
+        weight_key: "trunk_brain"
+        default: true
+        status: active
+        description: "天道 Mini v1.0 — 轻量版，CPU 可用"
+
+  # ── 天道 Omni（全量版） ──
+  - model_id: "tiandao-omni"
+    versions:
+      - version: "1.0"
+        label: "天道 Omni"
+        brain_soul_class: "BrainSoul"
+        brain_soul_path: "whole_brain.interfaces.brain_soul.BrainSoul"
+        weight_key: "core_model"
+        default: true
+        status: active
+        description: "天道 Omni v1.0 — 全量版，需 GPU"
+
+  # ── 天道 Pro（专业版，预占位） ──
+  - model_id: "tiandao-pro"
+    versions:
+      - version: "1.0"
+        label: "天道 Pro"
+        brain_soul_class: "BrainSoul"
+        brain_soul_path: "whole_brain.interfaces.brain_soul.BrainSoul"
+        weight_key: "core_model"
+        default: true
+        status: experimental
+        description: "天道 Pro v1.0 — 专业版，实验性，需高端 GPU"

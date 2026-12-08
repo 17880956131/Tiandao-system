@@ -1,0 +1,146 @@
+reinforcement_system:
+  brain_function: 基底神经节 + 腹侧被盖区(VTA) + 多巴胺通路 — 奖励驱动学习
+  brain_region: basal_ganglia
+  components:
+  - brain_function: 基底神经节 — 统一强化学习系统
+    brain_region: basal_ganglia
+    capabilities:
+    - reinforcement_learning
+    - policy_optimization
+    # [layer-gate 修复] 真实类名为 UnifiedRL（模块内无 UnifiedRLSystem，遗留类为 _LegacyRLSystem）
+    class_name: UnifiedRL
+    class_path: common.L4_1_models.reinforcement_learning.unified_rl
+    default_config: null
+    enabled: true
+    invoke:
+      input_key: state
+      method: update
+      output_key: rl_update
+      stage: feedback
+    name: unified_rl_system
+    priority: 120
+    role: auxiliary
+  - brain_function: 纹状体 — PPO-Clip 策略优化代理
+    brain_region: striatum
+    capabilities:
+    - ppo
+    - policy_gradient
+    class_name: PPOAgent
+    class_path: common.L4_1_models.reinforcement_learning.algorithms.policy_optimization
+    default_config:
+      action_dim: 64
+      state_dim: 128
+    enabled: true
+    # [P583统一验证修复] feedback 阶段消费 action_outcome；S2 契约移植自 module_registry/common/129（失效层）。
+    invoke:
+      input_key: action_outcome
+      method: forward
+      output_key: ppo_action_dist
+      stage: feedback
+    name: ppo_agent
+    priority: 121
+    role: auxiliary
+  - brain_function: 腹侧被盖区(VTA) — 内在动机奖励系统
+    brain_region: vta_dopamine
+    capabilities:
+    - intrinsic_motivation
+    - curiosity_driven
+    class_name: IntrinsicRewardSystem
+    class_path: common.L4_1_models.reinforcement_learning.motivation.intrinsic_reward
+    default_config:
+      action_dim: 64
+      state_dim: 128
+    enabled: true
+    name: intrinsic_reward_system
+    priority: 122
+    role: auxiliary
+  - brain_function: VTA多巴胺通路 — 奖励预测误差信号
+    brain_region: vta_dopamine
+    capabilities:
+    - reward_prediction
+    - dopamine_signaling
+    class_name: DopamineRewardSystem
+    class_path: common.L4_1_models.neural.brain_core
+    default_config: null
+    enabled: true
+    # [P583统一验证修复] feedback 阶段 action_outcome→奖励预测误差(RPE)；S2 契约移植自 124（失效层）。
+    invoke:
+      input_key: action_outcome
+      method: forward
+      output_key: dopamine_rpe
+      stage: feedback
+    name: dopamine_reward_system
+    priority: 123
+    role: core
+  - brain_function: 前额叶-基底节 — 分层强化学习子目标发现
+    brain_region: prefrontal_basal
+    capabilities:
+    - hierarchical_rl
+    - subgoal_discovery
+    class_name: SubgoalDiscovery
+    class_path: common.L4_1_models.reinforcement_learning.hierarchical_rl
+    default_config:
+      state_dim: 128
+    enabled: true
+    # [P583统一验证修复] decision 阶段子目标发现(分层RL)；S2 契约移植自 222（reference_only 失效层）。
+    invoke:
+      input_key: decision_state
+      method: forward
+      output_key: subgoal_scores
+      stage: decision
+    name: hierarchical_rl
+    priority: 124
+    role: auxiliary
+  - brain_function: 腹侧纹状体 — 累犯模式检测与自适应信用衰减
+    brain_region: ventral_striatum_punishment
+    capabilities:
+    - recidivism_detection
+    - violation_analysis
+    - credit_decay
+    class_name: RecidivismDetector
+    class_path: systems.tianlao.analyzer
+    enabled: true
+    invoke:
+      input_key: entity_id
+      method: analyze
+      output_key: recidivism_report
+      stage: reinforcement_evaluation
+    name: tianlao_recidivism
+    priority: 125
+    role: auxiliary
+    trainable: false
+  - brain_function: 背侧纹状体 — 隔离区容量预测与违规聚类
+    brain_region: dorsal_striatum_capacity
+    capabilities:
+    - capacity_prediction
+    - violation_clustering
+    class_name: CapacityPredictor
+    class_path: systems.tianlao.analyzer
+    enabled: true
+    invoke:
+      input_key: violation_history
+      method: predict_capacity
+      output_key: capacity_prediction
+      stage: reinforcement_evaluation
+    name: tianlao_capacity
+    priority: 126
+    role: auxiliary
+    trainable: false
+  - brain_function: 苍白球 — 违规实体隔离与惩戒执行
+    brain_region: globus_pallidus_isolation
+    capabilities:
+    - entity_isolation
+    - punishment_execution
+    - parole_management
+    class_name: TianlaoPrison
+    class_path: common.L5_0_core.security.ops.prison
+    enabled: true
+    invoke:
+      input_key: entity_id
+      method: imprison
+      output_key: isolation_status
+      stage: reinforcement_enforcement
+    name: tianlao_prison
+    priority: 127
+    role: auxiliary
+    trainable: false

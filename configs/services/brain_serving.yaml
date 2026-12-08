@@ -1,0 +1,87 @@
+# -*- coding: utf-8 -*-
+# [P1037] 对外标准服务接口配置 — 方向二「大脑 → 任意系统」
+#
+# 消费方：src/common/L5_2_services/api/servers/openai_compat.py
+#         （register_openai_compat_routes(app)，经 load_yaml_config("brain_serving") 读取）
+#
+# 设计约束（写死在配置里，代码零硬编码）：
+#   · 不新增监听端口 / 不新增 Flask 实例 —— 端点挂到既有 app（5050 chat、7860 dashboard），
+#     见 configs/services/server_ports.yaml openai_compat_server 段（P145 + 规则O/P484）。
+#   · 后端可切换：whole_brain（自研全脑推理入口 WholeBrainSystem.chat）
+#     或 provider（统一模型契约层 get_provider()，由 configs/model/model_providers.yaml
+#     的 active 决定具体后端）。外部调用方改配置即可切后端，代码零改动。
+#   · allow_placeholder_output=false：mock / mock_fallback 是契约层的零联网自检占位实现，
+#     不得冒充生产输出（与方向一 chat_helpers._provider_complete 的生产守卫同口径）。
+
+_meta:
+  description: "OpenAI 兼容入站服务（/v1/chat/completions、/v1/models、/health）配置"
+  owner: "L5_2_services/api/servers/openai_compat.py"
+  p_ref: "P1037"
+
+openai_compat:
+  # 总开关：false → register_openai_compat_routes 仍注册路由，但端点返回 503 disabled
+  enabled: true
+
+  # ── 后端路由 ──────────────────────────────────────────────
+  # whole_brain = 自研全脑推理入口（configs/model/parameter_pass.yaml
+  #               backend.model_inference.routing.primary_handler）
+  # provider    = 统一模型契约层（common.L3_0_base.base.model_provider.get_provider）
+  default_backend: whole_brain
+  fallback_backend: provider
+
+  # 占位实现守卫：false → active provider 为 mock/mock_fallback 且全脑不可用时，
+  # 返回 503 + 结构化 error（不冒充生产输出）；true 仅用于零联网回环自检
+  allow_placeholder_output: false
+
+  # ── 对外模型清单（GET /v1/models 的数据源）─────────────────
+  # 键 = 外部调用方在 body.model 里填的名字；value.backend 决定走哪条推理链
+  default_model_id: tiandao-whole-brain
+  models:
+    tiandao-whole-brain:
+      backend: whole_brain
+      owned_by: tiandao
+      description: "天道自研全脑认知模型（WholeBrainSystem.chat 推理入口）"
+    tiandao-provider:
+      backend: provider
+      owned_by: tiandao
+      description: "统一模型契约层后端（由 model_providers.yaml active 决定）"
+
+  # ── 生成参数默认值（body 未传时用这里，不在代码里硬编码）────
+  generation:
+    temperature: 0.7
+    top_p: 0.95
+    max_tokens: 512
+    # 单次请求最多接收的历史消息条数（超出只保留最近 N 条，防上下文膨胀）
+    max_input_messages: 32
+    # 单条消息 content 字符上限（超出 → 400，防超长请求打爆内存域，P866）
+    max_content_chars: 8000
+    teacher_enabled: true
+
+  # ── 鉴权（默认关闭：本机/内网调用；开启后要求 Authorization: Bearer <token>）──
+  auth:
+    enabled: false
+    header: Authorization
+    scheme: Bearer
+    # token 从环境变量读取，禁止把密钥写进配置文件
+    token_env: TIANDAO_SERVING_TOKEN
+
+  # ── 流式（SSE）────────────────────────────────────────────
+  # 本轮范围控制：SSE 未实现。stream=true 的请求返回 400 + code=stream_not_supported
+  # （而非静默返回非流式响应体，避免破坏 OpenAI 客户端协议预期）
+  stream:
+    enabled: false
+
+  # ── 健康检查 ──────────────────────────────────────────────
+  health:
+    # true = 仅当目标 app 尚无 /health 规则时才注册（已有则保留既有端点不覆盖，L8 降级）
+    register_if_absent: true
+
+  # ── booting 窗口等待装配（P496§12.9）──────────────────────
+  # Flask 先于全脑装配 ~2-3 分钟可达；窗口期 POST 不再立即降级 provider，
+  # 而是在 max_wait_s 内阻塞等待真实装配完成（Event 通知，多请求共享不忙等）。
+  # 实测本台冷启动 Flask可达→P477注册 ≈233s；max_wait 是上限不是固定等待——
+  # Event 在装配完成瞬间即唤醒，快 boot(120s) 不会空等满窗口。客户端超时须 ≥260s。
+  boot_wait:
+    enabled: true
+    max_wait_s: 240.0
+    notify_interval_s: 2.0

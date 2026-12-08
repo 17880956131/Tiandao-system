@@ -1,0 +1,20 @@
+# 系统侧 Ollama 桥接配置（补丁 — 阿里 Qwen 作第三方模型推理后端）
+# 定位：模型侧不需要第三方权重（文件只作准则）；系统侧用第三方模型做
+#       智能体系统能力增强（brain/think 兜底 + 深度思考链 CoT 生成）。
+# 复用不重造：底层调用 ollama_verify.ollama_generate（HTTP + 模型回退链）。
+# L8：Ollama 不可用/超时/异常 → chat() 返回 None，调用方走原降级路径。
+# P1 统一接入层（2026-08-20）：model/base_url 优先引用 model_endpoints.yaml
+#       注册表端点 local_qwen（消除「写死已删模型」断联），此处为兜底缺省。
+version: '1.0'
+description: 系统侧 Ollama 桥 — 配置驱动接入第三方模型（默认阿里 Qwen）
+ollama_bridge:
+  enabled: false                # [P525 自研回切 2026-10-09] 总开关 false=完全跳过 Ollama 路径
+                                #   （P560 曾置 true：系统侧推理依赖 ollama 运行时；自研链修复后
+                                #   降为可选兜底——Ollama 未运行时不再产生扫描噪音/接入失败日志。
+                                #   需要外部兜底时改回 true 并按需启动 ollama）
+  endpoint_ref: local_qwen      # P1：引用 model_endpoints.yaml 端点（base_url/model 由注册表提供）
+  base_url: http://localhost:11434
+  model: qwen2.5-coder:3b       # 兜底缺省（注册表 local_qwen 优先；qwen2.5-coder 编码快，Arc 核显 20-40 tok/s）
+  temperature: 0.3
+  max_tokens: 1024              # 调大：思考型兜底模型（qwen3.5）预算被 reasoning 吃光导致 content 为空
+  timeout_s: 120                # 调大：兜底为深度思考模型时 45s 不够（512 token 约 51.7s 实测）

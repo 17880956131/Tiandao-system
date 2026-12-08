@@ -1,0 +1,565 @@
+description: engines层的tools功能域
+domain: tools
+module_count: 44
+modules:
+  autoresearch_program_lexer:
+    dependencies: []
+    description: AutoResearch Program词法分析器 - 对标autoresearch program.md,自然语言→结构化变异策略,8种研究意图匹配(optimize/reduce_memory/improve_stability/speed_up/scale_up/architecture_search/hyperparam_tuning/ablation)+mutation权重自适应+约束提取
+    enabled: true
+    exports:
+    - AutoResearchProgramLexer
+    - ParsedIntent
+    - ProgramDoc
+    - ResearchIntent
+    input_from: atomic_model_switcher:output
+    layer: core
+    module_id: tiandao.L2_0_tools.engines_toolkit.autoresearch
+    order: 999
+    pipeline: default
+    python_path: common.L2_0_tools.engines_toolkit.autoresearch
+  code_simplification_ladder:
+    dependencies: []
+    description: Ponytail代码简化阶梯 - 对标Ponytail(DietrichGebert) 6-rung YAGNI决策层:0=YAGNI跳过1=stdlib替代2=native平台3=已安装依赖4=一行搞定5=最小可用+6类pattern注册表(stdlib/native/dependency/one-line/yagni/over-abstraction)+代码审计+token节约估算
+    enabled: true
+    exports:
+    - CodeSimplificationLadder
+    - RungLevel
+    - RUNG_DESCRIPTIONS
+    - CodeAuditFinding
+    - AuditReport
+    input_from: avatar_overlay:output
+    layer: core
+    module_id: tiandao.L2_0_tools.engines_toolkit.simplifier
+    order: 999
+    pipeline: default
+    python_path: common.L2_0_tools.engines_toolkit.simplifier
+  core_simulation_engine:
+    dependencies: []
+    description: LogLevel+EventLogger+PipelineStage 等13个类
+    enabled: true
+    exports: []
+    input_from: core_shannon_integration:output
+    layer: core
+    module_id: common.L4_0_engines.world.simulation.engine_core
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.world.simulation.engine_core
+  core_simulation_integration:
+    dependencies:
+    - tiandao.L5_0_core.claw_tool_system
+    description: simulation_integration模块
+    enabled: true
+    exports: []
+    layer: core
+    module_id: _UNAVAILABLE_simulation_integration
+    order: 999
+    pipeline: default
+    python_path: _UNAVAILABLE_simulation_integration
+  diffusion_model_bridge:
+    dependencies: []
+    description: 扩散模型桥接器(HuggingFace→ModelScope→HF-Mirror三源下载+4模型LCM-LoRA/SD-Turbo/SSD-1B/BK-SDM-Small+img2img帧预测+predict_frame_with_flow光流引导+条件文本注入+多源自动fallback)
+    enabled: true
+    exports:
+    - DiffusionModelBridge
+    - DiffusionModelType
+    - DownloadSource
+    - MODEL_REGISTRY
+    - MODELSCOPE_MAP
+    - download_model
+    - create_diffusion_bridge
+    - list_available_models
+    - demo_diffusion_info
+    input_from: device_manager:output
+    layer: core
+    module_id: common.L2_0_tools.engines_toolkit.diffusion.model_bridge
+    order: 12
+    pipeline: perception
+    python_path: common.L2_0_tools.engines_toolkit.diffusion.model_bridge
+  embodied_learn_loop:
+    dependencies:
+    - learn_orchestrator
+    - yolo_vision_chain
+    - visual_cognitive_closed_loop
+    - visual_cognitive_bridge
+    description: 具身学习闭环(EmbodiedLearnLoop)—物理环境物体检测学习四阶段:SEE_DETECT(Camera+YOLOVisionChain物体检测)→COG_BRIDGE(VisualToCognitiveBridge脉冲编码→认知矩阵注入)→VERIFY_LEARN(ClosedLoopVisualLearn三源对齐:视觉+KG+Web→差异检测→自适应校正)→WEB_LEARN(UnifiedLearnOrchestrator联网学习+KG注入);摄像头采集/合成帧自动降级;run_once单帧/run_continuous连续模式
+    enabled: true
+    exports:
+    - EmbodiedLearnLoop
+    - EmbodiedTrace
+    - EmbodiedStep
+    - SeenObject
+    - get_embodied_loop
+    layer: core
+    module_id: common.L4_0_engines.world.embodied.learn.loop
+    order: 15
+    pipeline: perception
+    python_path: common.L4_0_engines.world.embodied.learn.loop
+  environment_self_healer:
+    dependencies: []
+    description: 环境自愈引导器(启动时全量依赖检测+缺什么补什么+环境指纹) — DependencySeverity(CRITICAL/CORE/OPTIONAL三级)+诊断报告(missing/mismatch/by_severity/fingerprint/summary)+auto_heal(pip
+      install缺失包)+get_degradation_mode(→DegradationController集成)+compare_with_fingerprint(两台机器环境差异对比)+EnvironmentFingerprint(josn持久化到logs/output/)
+    enabled: true
+    exports:
+    - DependencySeverity
+    - DependencySpec
+    - EnvironmentFingerprint
+    - EnvironmentSelfHealer
+    - demo_environment_self_healer
+    input_from: embodied_learn_loop:output
+    layer: core
+    module_id: common.L4_0_engines.world.environment.self.healer
+    order: 16
+    pipeline: perception
+    python_path: common.L4_0_engines.world.environment.self.healer
+  joint_physical_inference:
+    dependencies: []
+    description: 联合物理推断器 - 对标EMMA Joint Inference,显式参数+隐式动力学+校准偏移同时推断,多假设统计验证
+    enabled: true
+    exports:
+    - JointPhysicalInference
+    - InferredPhysicalParams
+    - ParamSpec
+    - ParamType
+    input_from: inference_cache:output
+    layer: core
+    module_id: common.L4_0_engines.world.physics.joint.physical.inference
+    order: 20
+    pipeline: models
+    python_path: common.L4_0_engines.world.physics.joint.physical.inference
+  local_diffusion_engine:
+    dependencies: []
+    description: 本地扩散算法架构(非模型文件,纯算法!) - DiffusionNoiseScheduler(cosine/linear/VP βt+αt+ᾱt+σt)+DDIMSampler(x+t)DDPMSample
+      r+FlowGuidedDenoiser(光流warp→去噪目标→edge_guided/flow_warp/patch_nlm)+LocalDiffusionEngine(set_condition→DDIM去噪→下一帧)+在线训练(2帧warp误差SGD)
+    enabled: true
+    exports:
+    - NoiseSchedule
+    - DDIMSampler
+    - DDPMStepSampler
+    - FlowGuidedDenoiser
+    - LocalDiffusionEngine
+    - create_local_engine
+    - demo_local_diffusion
+    input_from: lightweight_incremental_backup:output
+    layer: core
+    module_id: common.L2_0_tools.engines_toolkit.diffusion.local.diffusion.engine
+    order: 5
+    pipeline: training
+    python_path: common.L2_0_tools.engines_toolkit.diffusion.local.diffusion.engine
+  module_integration:
+    dependencies: []
+    description: ModuleIntegrationManager(模块动态配置集成运行时引擎)—拓扑排序自动解析init_order+5套deployment
+      profiles(minimal/standard/full/embodied/headless)+热enable/disable(级联激活依赖链)+延迟加载(首次get()才import)+自动发现(扫描src/common/)+依赖注入(inject_all自动回调)+循环依赖检测
+    enabled: true
+    exports:
+    - ModuleIntegrationManager
+    - ModuleEntry
+    - ModuleStatus
+    - Profile
+    - LoadReport
+    - get_manager
+    input_from: module_id:output
+    layer: core
+    module_id: tiandao.L2_0_tools.engines_toolkit.integration
+    order: 14
+    pipeline: training
+    python_path: common.L2_0_tools.engines_toolkit.integration
+  physics_constrained_learner:
+    dependencies: []
+    description: 物理约束自监督学习器 - 对标EMMA,物理方程驱动零标签训练+RK4仿真+参数约束损失+5种标准物理系统模板
+    enabled: true
+    exports:
+    - PhysicsConstrainedLearner
+    - RK4Integrator
+    - PhysicsTemplates
+    input_from: performance_constrained_decoder:output
+    layer: core
+    module_id: common.L4_0_engines.world.physics.constrained.learner
+    order: 41
+    pipeline: models
+    python_path: common.L4_0_engines.world.physics.constrained.learner
+  python_syntax_graph:
+    dependencies:
+    - programming_learner
+    description: 'Python语法知识图谱: 26个语法节点+40条组合边, 语法组合器从概念规格编译生成代码, 为CodeGenerator注入语法组合第四层策略'
+    enabled: true
+    exports:
+    - PythonSyntaxGraph
+    - GrammarComposer
+    - SyntaxNode
+    - SyntaxEdge
+    - CompositionPath
+    layer: core
+    module_id: tiandao.L2_0_tools.engines_toolkit.syntax_graph.base
+    order: 26
+    pipeline: training
+    python_path: common.L2_0_tools.engines_toolkit.syntax_graph.base
+  realtime_demo:
+    dependencies: []
+    description: 实时摄像头捕获演示
+    enabled: true
+    exports:
+    - RealTimeDemo
+    input_from: ponytail_evolutionary_optimizer:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.realtime_demo
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.vision.realtime_demo
+  research_hypothesis_generator:
+    dependencies: []
+    description: 研究假设生成器 - 对标AutoResearch假设生成,4类假设(trend/cross_domain/gap/improvement)+4种跨领域模板(NLP↔CV/RL→任意/GNN→X)+趋势分析(hot_topics/rising_methods/key_datasets)+三线验证文献实证
+    enabled: true
+    exports:
+    - ResearchHypothesisGenerator
+    - ResearchHypothesis
+    - HypothesisReport
+    imports:
+    - paper_discovery_scanner
+    - paper_content_extractor
+    input_from: repr_world_model:output
+    layer: core
+    module_id: tiandao.L2_0_tools.engines_toolkit.research.hypothesis
+    order: 999
+    pipeline: default
+    python_path: common.L2_0_tools.engines_toolkit.research.hypothesis
+  research_program:
+    dependencies: []
+    description: 研究程序 - Tiandao对标autoresearch program.md的YAML配置驱动版本,研究目标→约束→变异偏好→审查策略
+    enabled: true
+    exports:
+    - ResearchProgram
+    - Constraints
+    - MutationPreferences
+    - ScoreWeights
+    - ReviewPolicy
+    input_from: real_web_fetcher:output
+    layer: core
+    module_id: tiandao.L2_0_tools.engines_toolkit.research.program
+    order: 47
+    pipeline: models
+    python_path: common.L2_0_tools.engines_toolkit.research.program
+  shape_aggregator_extended:
+    dependencies: []
+    description: 扩展形状聚合器—LayerBasedShapeRecognizer层式Hu矩形状识别
+    enabled: true
+    exports:
+    - LayerBasedShapeRecognizer
+    input_from: sensor_pool_orchestrator:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.shape_aggregation.extended
+    order: 6
+    pipeline: security
+    python_path: common.L4_0_engines.vision.shape_aggregation.extended
+  spacetime_aligner:
+    dependencies: []
+    description: 统一时空对齐管道 - 对标EMMA Unified Feature Pipeline,视频Kalman+音频STFT转RPM+图表曲线提取+三通道时空对齐→100D特征
+    enabled: true
+    exports:
+    - SpaceTimeAligner
+    - KalmanTracker
+    - AudioToRPMConverter
+    - ChartCurveExtractor
+    input_from: social_channel_adapter:output
+    layer: core
+    module_id: common.L4_0_engines.world.spacetime.aligner
+    order: 55
+    pipeline: models
+    python_path: common.L4_0_engines.world.spacetime.aligner
+  world_model_algorithms_farneback:
+    dependencies: []
+    description: Farneback
+    enabled: true
+    exports: []
+    layer: world_model
+    module_id: common.L4_0_engines.vision.optical_flow.algorithms.farneback
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.vision.optical_flow.algorithms.farneback
+  world_model_algorithms_lucas_kanade:
+    dependencies: []
+    description: LucasKanade
+    enabled: true
+    exports: []
+    input_from: world_model_algorithms_farneback:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.optical_flow.algorithms.lucas.kanade
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.vision.optical_flow.algorithms.lucas.kanade
+  world_model_algorithms_raft_cpu:
+    dependencies: []
+    description: RAFT_CPU
+    enabled: true
+    exports: []
+    input_from: world_model_algorithms_lucas_kanade:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.optical_flow.algorithms.raft.cpu
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.vision.optical_flow.algorithms.raft.cpu
+  world_model_algorithms_raft_gpu:
+    dependencies: []
+    description: RAFT_GPU
+    enabled: true
+    exports: []
+    input_from: world_model_algorithms_raft_cpu:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.optical_flow.algorithms.raft.gpu
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.vision.optical_flow.algorithms.raft.gpu
+  world_model_attention_block_extractor:
+    dependencies: []
+    description: AttentionBlockExtractor
+    enabled: true
+    exports: []
+    input_from: world_model_algorithms_raft_gpu:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.attention.block.extractor
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.vision.attention.block.extractor
+  world_model_attention_flow_integrator:
+    dependencies: []
+    description: OpticalFlowAttentionIntegrator
+    enabled: true
+    exports: []
+    input_from: world_model_attention_block_extractor:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.attention.flow.integrator
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.vision.attention.flow.integrator
+  world_model_attention_models:
+    dependencies: []
+    description: MotionPattern+AttentionLevel+AttentionBlock 等4个类
+    enabled: true
+    exports: []
+    input_from: world_model_attention_flow_integrator:output
+    layer: world_model
+    module_id: common.L1_0_definitions.types.vision.attention.attention_flow
+    order: 999
+    pipeline: default
+    python_path: common.L1_0_definitions.types.vision.attention.attention_flow
+  world_model_block_segmenter:
+    dependencies: []
+    description: BlockSegmenter
+    enabled: true
+    exports: []
+    input_from: world_model_attention_models:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.color_block.segmenter
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.vision.color_block.segmenter
+  world_model_block_tracker:
+    dependencies: []
+    description: BlockTracker
+    enabled: true
+    exports: []
+    input_from: world_model_block_segmenter:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.color_block.tracker
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.vision.color_block.tracker
+  world_model_calibration_bridge:
+    dependencies: []
+    description: 世界模型校准桥 - EMMA物理参数→世界模型校准,残差对齐+漂移检测+融合权重自适应+数字孪生一致性验证
+    enabled: true
+    exports:
+    - WorldModelCalibrationBridge
+    input_from: work_monitor:output
+    layer: core
+    module_id: common.L4_0_engines.vision.calibration.bridge
+    order: 72
+    pipeline: models
+    python_path: common.L4_0_engines.vision.calibration.bridge
+  world_model_color_block_codec:
+    dependencies: []
+    description: ColorBlock+EncodedFrame+DecodedFrame 等6个类
+    enabled: true
+    exports: []
+    input_from: world_model_block_tracker:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.color_block.codec
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.vision.color_block.codec
+  world_model_color_block_flow:
+    dependencies: []
+    description: ColorBlockFlowProcessor
+    enabled: true
+    exports: []
+    input_from: world_model_color_block_codec:output
+    layer: world_model
+    module_id: _UNAVAILABLE_color_block_flow
+    order: 999
+    pipeline: default
+    python_path: _UNAVAILABLE_color_block_flow
+  world_model_color_block_types:
+    dependencies: []
+    description: ColorSpace+ColorBlock+ColorBlockMotion
+    enabled: true
+    exports: []
+    input_from: world_model_color_block_flow:output
+    layer: world_model
+    module_id: common.L1_0_definitions.types.world.model.color.block.types
+    order: 999
+    pipeline: default
+    python_path: common.L1_0_definitions.types.world.model.color.block.types
+  world_model_config_loader:
+    dependencies: []
+    description: config_loader模块
+    enabled: true
+    exports: []
+    input_from: world_model_color_block_types:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.config_loader
+    order: 999
+    pipeline: default
+    python_path: common.L4_0_engines.vision.config_loader
+  world_model_layer_separator:
+    dependencies: []
+    description: LayerSeparator
+    enabled: true
+    exports: []
+    input_from: unified_pipeline_config_loader:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.layered_render.separator
+    order: 5
+    pipeline: knowledge
+    python_path: common.L4_0_engines.vision.layered_render.separator
+  world_model_layered_image_renderer:
+    dependencies: []
+    description: LayeredImageRenderer
+    enabled: true
+    exports: []
+    input_from: world_model_layer_separator:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.layered_render.image.renderer
+    order: 6
+    pipeline: knowledge
+    python_path: common.L4_0_engines.vision.layered_render.image.renderer
+  world_model_layered_shape_recognizer:
+    dependencies: []
+    description: LayeredShapeRecognizer
+    enabled: true
+    exports: []
+    input_from: world_model_layered_image_renderer:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.layered_render.shape.recognizer
+    order: 7
+    pipeline: knowledge
+    python_path: common.L4_0_engines.vision.layered_render.shape.recognizer
+  world_model_motion_analyzer:
+    dependencies: []
+    description: MotionAnalyzer
+    enabled: true
+    exports: []
+    input_from: world_model_layered_shape_recognizer:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.motion_analyzer
+    order: 8
+    pipeline: knowledge
+    python_path: common.L4_0_engines.vision.motion_analyzer
+  world_model_neural_renderer:
+    dependencies: []
+    description: NeuralRenderer
+    enabled: true
+    exports: []
+    input_from: world_model_motion_analyzer:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.neural_renderer
+    order: 9
+    pipeline: knowledge
+    python_path: common.L4_0_engines.vision.neural_renderer
+  world_model_optical_flow_predictor:
+    dependencies: []
+    description: OpticalFlowPredictor
+    enabled: true
+    exports: []
+    input_from: world_model_optical_flow_example:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.optical_flow.predictor
+    order: 11
+    pipeline: knowledge
+    python_path: common.L4_0_engines.vision.optical_flow.predictor
+  world_model_optical_flow_unified:
+    dependencies: []
+    description: OpticalFlowAlgorithm+OpticalFlowRepresentation+OpticalFlowConfig
+      等5个类
+    enabled: true
+    exports: []
+    input_from: world_model_optical_flow_predictor:output
+    layer: world_model
+    module_id: common.L1_0_definitions.types.vision.optical_flow_types
+    order: 12
+    pipeline: knowledge
+    python_path: common.L1_0_definitions.types.vision.optical_flow_types
+  world_model_real_time_visual_engine:
+    dependencies: []
+    description: RealTimeVisualEngine
+    enabled: true
+    exports: []
+    input_from: world_model_optical_flow_unified:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.realtime_engine.engine
+    order: 13
+    pipeline: knowledge
+    python_path: common.L4_0_engines.vision.realtime_engine.engine
+  world_model_shape_aggregator:
+    dependencies: []
+    description: ShapeAggregator
+    enabled: true
+    exports: []
+    input_from: world_model_real_time_visual_engine:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.shape_aggregation.aggregator
+    order: 14
+    pipeline: knowledge
+    python_path: common.L4_0_engines.vision.shape_aggregation.aggregator
+  world_model_shape_models:
+    dependencies: []
+    description: LayerType+ShapeCategory+LayerBlock 等5个类
+    enabled: true
+    exports: []
+    input_from: world_model_shape_aggregator:output
+    layer: world_model
+    module_id: common.L1_0_definitions.types.vision.shape.shape_models
+    order: 15
+    pipeline: knowledge
+    python_path: common.L1_0_definitions.types.vision.shape.shape_models
+  world_model_spacetime_fuser:
+    dependencies: []
+    description: SpacetimeFuser
+    enabled: true
+    exports: []
+    input_from: world_model_shape_models:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.spatio_temporal.fuser
+    order: 16
+    pipeline: knowledge
+    python_path: common.L4_0_engines.vision.spatio_temporal.fuser
+  world_model_spatio_temporal_evolution:
+    dependencies: []
+    description: SpatioTemporalEvolution
+    enabled: true
+    exports: []
+    input_from: world_model_spacetime_fuser:output
+    layer: world_model
+    module_id: common.L4_0_engines.vision.spatio_temporal.evolution
+    order: 17
+    pipeline: knowledge
+    python_path: common.L4_0_engines.vision.spatio_temporal.evolution
+  world_model_visual_frame_models:
+    dependencies: []
+    description: RenderMode+QualityLevel+VisualFrame 等4个类
+    enabled: true
+    exports: []
+    input_from: world_model_spatio_temporal_evolution:output
+    layer: world_model
+    module_id: common.L1_0_definitions.types.vision.frame.visual_frame
+    order: 18
+    pipeline: knowledge
+    python_path: common.L1_0_definitions.types.vision.frame.visual_frame

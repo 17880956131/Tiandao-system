@@ -1,0 +1,11 @@
+# 脑干调节器（Phase 10-补丁24-脑干）配置
+# 解剖学缺口补齐：RAS 网状激活 / 脑桥节律 / 延髓稳态 三部件 + rule/KAN 双实现
+# L8：任一源不可用 → 规则回退中性值，不 crash；L13：get_activation_report
+brainstem:
+  enabled: true
+  # 实现内核：rule（分段/阈值规则，零训练成本）| kan（样条可学习调节函数，可解释曲线）
+  implement: rule
+  # KAN 样条控制点数量（implement=kan 时生效）
+  kan_grid: 8
+  # 脑桥节律周期（秒）：内部时钟映射节律相位
+  clock_seconds: 3600

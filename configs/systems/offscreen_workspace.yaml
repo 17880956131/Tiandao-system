@@ -1,0 +1,10 @@
+# 离屏工作区配置（P733——数字人专属电脑完整版，P363 系统级）
+# 通道分流：训练侧帧步优先取离屏帧（images_source="offscreen"），
+# 无活动工作区时回退主桌面帧（"main"，P726 原路径）。
+offscreen_workspaces:
+  enabled: true
+  channel: chromium          # chromium | msedge（playwright）
+  headless: true             # 离屏渲染（无窗口，不抢焦点）
+  viewport_width: 1280
+  viewport_height: 720
+  default_workspaces: []     # 启动时自动创建的工作区列表（name/url），空=按需创建

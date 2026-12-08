@@ -1,0 +1,135 @@
+# [P690-3 2026-11-07] 多执行线共享工作区（常年 60+ 个他线未暂存改动）时，pre-commit
+# 默认的 "stash unstaged → 跑 hook → rollback 恢复" 流程在恢复阶段会撞上运行时数据
+# 文件的瞬时独占锁：data/pet_interactions/rollout.jsonl、data/virtual_desktop/state.json
+# 由 electron 桌面宠物（4 进程）周期性写入，checkout -- . 命中写入窗口即
+# "unable to unlink ... Invalid argument"，或判定 "Stashed changes conflicted with
+# hook auto-fixes" → 连续 7 次 COMMIT_EXIT=1（hook 内容本身全 PASS）。
+# 处置（[P1016-事故 2026-11-09] 修正——原"手工 stash 隔离"流程本身有害，已废止）：
+#   ❌ 禁止 `git stash push --keep-index -- <pathspec>` 手工隔离：实测在 78 个已暂存文件
+#      规模下会连同已暂存内容一起回退到 HEAD，并物理删除 13 个文件（PROJECT_RULES.md /
+#      AGENTS.md / .trae 壳 / .cursor 壳 / 8 个 configs yaml / 1 个 json），需从合并提交
+#      第二父整树 git checkout 恢复（本次事故已恢复并逐字节校验）。
+#   ✅ 正确做法：直接 `git commit -- <path>`（只提交指定路径；pre-commit 自带 stash 只
+#      作用于未暂存部分且恢复正常，已实测验证）。
+#   ✅ 若 pre-commit 自动 stash 仍撞运行时文件锁（electron 写 rollout.jsonl / state.json）
+#      → 先停 electron 桌宠再提交，而不是预 stash。
+#   ℹ️ 需要只读备份时用 `git stash create` 或 `git write-tree`（均不改工作区）。
+# 禁止用 --no-verify 绕过 hook。
+# 注：pre-commit 4.6.2 不识别顶层 default_stash 键（validate-config 报 unexpected），故不使用该键。
+# [P1017-续 2026-11-13 实测] 缓存目录是硬前提：默认 ~/.cache/pre-commit 落在 .venv Python 的
+# 可写范围之外，会以「sqlite readonly / pre-commit.log 与 .lock PermissionError」在**启动阶段**
+# 直接失败——与 git 版本、staged_files_only、git write-tree 均无关（原"必撞锁"归因已证伪）。
+# 处置：hook 自设 PRE_COMMIT_HOME=<repo>/.git/pc-home；`pre-commit install` 重装 hook 后
+# 必须重跑 `python scripts/install_precommit_hook.py`（幂等），否则改写被覆盖、提交再次全阻。
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+        stages: [manual]
+      - id: end-of-file-fixer
+        stages: [manual]
+      - id: check-yaml
+        stages: [manual]
+      - id: check-added-large-files
+        stages: [manual]
+      - id: check-merge-conflict
+        stages: [manual]
+      - id: check-toml
+        stages: [manual]
+      - id: debug-statements
+        stages: [manual]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.3.0
+    hooks:
+      - id: ruff
+        args: ["check", "--fix"]
+        stages: [manual]
+      - id: ruff-format
+        stages: [manual]
+
+  - repo: local
+    hooks:
+      - id: tiandao-duplicate-class
+        name: Tiandao Duplicate Class Checker (CI 阈值阻断)
+        entry: .venv/Scripts/python.exe scripts/detect_duplicate_classes.py --ci --max-exact 0 --max-subset 50 --warn-synonym-excess 100
+        language: system
+        types: [python]
+        pass_filenames: false
+        description: 🔴完全重复=0 / 🟠子集重复≤50 阻断提交；超量时运行 scripts/_cleanup_duplicate_classes.py 清理
+
+      - id: tiandao-check-imports
+        name: Tiandao Import Checker (循环依赖 + 单向依赖 + 重复检测)
+        entry: .venv/Scripts/python.exe scripts/check_import_cycles.py --quick
+        language: system
+        types: [python]
+        pass_filenames: false
+        description: 循环依赖和单向依赖违规阻断提交，重复实现仅警告
+
+      - id: tiandao-config-linkage
+        name: Tiandao Config Linkage Check (配置联动一致性)
+        entry: .venv/Scripts/python.exe scripts/config_linkage_check.py
+        language: system
+        files: ^configs/.*\.(yaml|yml)$
+        pass_filenames: false
+        description: 校验权重注册表、模型注册表、模块注册表之间的引用一致性
+
+      - id: tiandao-change-impact
+        name: Tiandao Change Impact Analysis (变更影响分析预警)
+        entry: .venv/Scripts/python.exe scripts/change_impact_analyzer.py
+        language: system
+        pass_filenames: false
+        verbose: true
+        description: 分析变更影响范围，提示风险等级和建议验证步骤
+
+      - id: tiandao-layer-taxonomy
+        name: Tiandao Layer Taxonomy & Path Gate (目录分类法冻结 + 路径硬编码)
+        entry: .venv/Scripts/python.exe scripts/check_layer_taxonomy.py
+        language: system
+        types: [python]
+        pass_filenames: false
+        description: 🔴新增目录重排/硬编码绝对路径阻断提交；存量违规见 scripts/layer_taxonomy_baseline.json（仅告警）
+
+      - id: tiandao-trainable-contract
+        name: Tiandao TrainableComponent Contract Gate (契约静态校验)
+        entry: .venv/Scripts/python.exe scripts/check_trainable_contract.py
+        language: system
+        types: [python]
+        pass_filenames: false
+        description: 🔴新增 TrainableComponent 契约违规（缺方法/自建优化器/自带 backward）阻断提交；存量违规见 scripts/trainable_contract_baseline.json（仅告警）
+
+      - id: tiandao-config-sync
+        name: Tiandao Config Sync Gate (配置-代码一致性，P363续)
+        entry: .venv/Scripts/python.exe scripts/config_sync.py --ci
+        language: system
+        pass_filenames: false
+        description: 🔴module_registry 登记与 src 源码事实不一致（丢失/可自愈/冲突>0）阻断提交；运行 python scripts/config_sync.py --fix 修复后重提
+
+      - id: tiandao-p-number-gate
+        name: Tiandao P-Number Gate (P 编号撞号 + 索引登记闸门，规则M强制)
+        entry: .venv/Scripts/python.exe scripts/allocate_p_number.py --ci
+        language: system
+        files: ^docs/validation/P\d+.*\.md$
+        pass_filenames: false
+        description: 🔴新增 P 文档真撞号（同 P{编号}_ 前缀已有文件）或主编号未登记统一索引阻断提交；撞号处置=改下一可用编号（python scripts/allocate_p_number.py --next）或登记 PxxxB，未登记=补登记 _P系列专项文档统一索引.md 后重提
+
+      - id: tiandao-bat-crlf
+        name: Tiandao BAT-CMD Line Ending Gate (批处理必须 CRLF)
+        entry: .venv/Scripts/python.exe scripts/check_bat_crlf.py
+        language: system
+        files: '\.(bat|cmd)$'
+        pass_filenames: false
+        description: 🔴bat/cmd 磁盘为 LF 时阻断提交；LF 会让 CMD 吞掉 rem 前缀把中文注释当命令执行（[2026-11-12] scripts/start_tiandao_service.bat 实测 CR=0 LF=31）
+
+      - id: tiandao-pipeline-status
+        name: Tiandao Pipeline Ledger Gate (管道声明≠实现，台账必须一致)
+        entry: .venv/Scripts/python.exe scripts/check_pipeline_status.py
+        language: system
+        files: '^(configs/systems/integration/module_integration\.yaml|scripts/check_pipeline_status\.py)$'
+        pass_filenames: false
+        description: 🔴resolved_pipelines 与 pipeline_implementation_status 必须一一对应（漏登/幽灵登记），status=running 必须有非空 evidence；P1035 对账结论，禁止用名字清单冒充已实现
+
+ci:
+  autoupdate_schedule: monthly

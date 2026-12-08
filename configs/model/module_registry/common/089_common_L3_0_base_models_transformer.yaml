@@ -1,0 +1,29 @@
+_meta:
+  shard: 089
+  key: common.L3_0_base.models_transformer
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: validation_dataset
+  python_path: common.L3_0_base.models_transformer.validation_framework
+  class_name: ValidationDataset
+  module_type: submodule
+  description: ValidationDataset 模块
+  layer: 3
+  aliases:
+  - ValidationDataset
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: four_head_attention_validator
+  python_path: common.L3_0_base.models_transformer.validation_framework
+  class_name: FourHeadAttentionValidator
+  module_type: submodule
+  description: FourHeadAttentionValidator 模块
+  layer: 3
+  aliases:
+  - FourHeadAttentionValidator
+  brain_region: attention
+  auto_registered: true
+  status: infra_sink

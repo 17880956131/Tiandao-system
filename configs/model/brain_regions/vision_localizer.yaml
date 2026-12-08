@@ -1,0 +1,34 @@
+component:
+  module_id: vision_localizer
+  python_path: common.L4_1_models.vision.vision_localizer_component
+  class_name: VisionLocalizerComponent
+  description: 视觉定位组件 - 从图像特征预测深度/视差
+  brain_region: vision
+  trainable: true
+  trainable_component: true
+params:
+  input_dim: 128
+  encoder_channels: 64
+  image_size: 64
+  baseline: 0.1
+wiring:
+  input_sources:
+  - visual_features
+  # P380: depth_map/confidence_map 是训练中间信号，不是跨脑区输出
+  # 最终汇合到 vision_latent 供下游使用
+  output_targets: []
+# P690 维度契约（配置化输入适配 P363）：
+#   train_step 读 batch["visual_features"][B,input_dim=128]；
+#   禁止回落 batch["state"][B,64]（input_proj=Linear(128->4096)，64!=128 报 4x64 vs 128x4096）。
+feed_contract:
+  train_step_key: visual_features   # 统一图喂 batch["visual_features"] [B,128]
+  expected_dim: 128
+  forward_expects: x               # (B, input_dim=128)
+training:
+  loss_type: smoothness+confidence_reg
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.1
+inference:
+  device: auto
+  batch_size: 2

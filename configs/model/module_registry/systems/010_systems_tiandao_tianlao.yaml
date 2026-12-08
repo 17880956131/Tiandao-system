@@ -1,0 +1,17 @@
+_meta:
+  shard: '010'
+  key: systems.tiandao.tianlao
+  page: null
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: _UNAVAILABLE_tianlao_memory_bridge
+  python_path: _UNAVAILABLE_tianlao_memory_bridge
+  module_type: submodule
+  description: 天牢记忆桥 - 文件层级存储+JSON索引+备份恢复+审计追踪
+  parent_id: tiandao.L5_2_services
+  brain_region: memory
+  class_name: tianlao_memory_bridge
+  layer: 4
+  deprecated: true
+  status: unavailable

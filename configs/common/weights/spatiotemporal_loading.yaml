@@ -1,0 +1,44 @@
+# 时空分片加载配置（时空分片加载专项方案 §四，2026-08-21 Phase 2 落地）
+# 原则：配置驱动 + 默认关 + L8 降级 + 硬约束 L4（每片 ≤500MB）
+
+# ── 时间分片（冷启动，Phase 1 已完成）────────────────────
+temporal_sharding:
+  enabled: false                  # 默认关闭，世代数 > 5 时启用
+  trigger_generation_count: 5
+  storage_mode: "delta"
+  incremental_blend: true
+  gradient_compute: true
+  memory_peak_models: 2
+
+# ── 空间分片（运行时推理，Phase 2 已落地机制，默认关）────
+spatial_sharding:
+  enabled: false                  # 默认关闭，单模型 > 5GB 时启用（当前 1.3GB）
+  trigger_model_gb: 5
+  max_loaded_layers: 3            # LRU 上限（最多同时在真实 device 的层数）
+  prefetch_next: false            # 后台预读（默认关，避免多线程复杂度；需要时开）
+  # 适用范围（差异化路径）：仅推理脑区（frozen），训练脑区不流式
+  apply_to_regions:
+    - "visual_cortex"
+    - "perception_entry"
+  exclude_regions:
+    - "language_system"
+    - "consciousness_matrix"
+
+# ── 专家级 MoE 分片稀疏激活（2026-08-21，默认关）────────
+expert_sharding:
+  enabled: false                  # 默认关闭；启用时走专家分片（ExpertShardedMoE）
+  shard_dir: "data/weights/moe_shards"   # 专家分片目录（expert_{i}.pt + router.pt）
+  max_mb: 500                     # 硬约束 L4：每专家片 ≤ 500MB
+  apply_to_regions:
+    - "executive_control"         # MoE 脑区（MixtureOfExperts 同脑区）
+  exclude_regions:
+    - "language_system"           # 训练脑区不流式
+
+# ── 训练路径（不流式）────────────────────────────────────
+training_path:
+  streaming: false
+  reason: "梯度贯穿需要完整计算图，流式会切断（硬约束 L23 + 训练约束）"
+  memory_governance: "训练内存优化专项方案"
+
+# ── 写入安全 ─────────────────────────────────────────────
+write_on_startup: false           # 启动时不修改配置

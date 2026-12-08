@@ -1,0 +1,25 @@
+# 词表增长器配置（P423 行轴 / EmbeddingGrower）
+# 触发：语料 OOV 高频统计（本轮）+ 学习树概念触发（P412 预留）
+meta:
+  name: vocab_grower
+  version: "1.0"
+  description: "活跃子词表行轴增长（老行保留 + 新行小方差），更新 T5 产物，装配层自动生效"
+
+grower:
+  enabled: true
+  compact_dir: "data/datasets/text/vocab/vocab_compact_32k"   # T5 产物目录（id_map/embedding/active_ids）
+  teacher_vocab_size: 151936                                    # Qwen 系老师词表（同 BPE 词表）
+  init_std_scale: 0.02                                          # 新行初始化：randn * (emb.std() * scale)
+  seed: 42                                                      # 可复现
+
+  # 语料 OOV 触发参数
+  corpus:
+    path: "data/datasets/text/corpus_zh_firefly.txt"            # 语料（每行一句）
+    top_k: 100                                                  # 单次增长候选上限
+    min_freq: 3                                                  # 最低出现频次
+    max_sentences: 20000                                         # 抽样句数上限（None=全量，约 64 万句）
+
+  # 学习树触发（P412 预留，回调注册后自动参与触发）
+  learning_tree:
+    enabled: false
+    note: "学习树新概念叶子 → 需要新符号 → 触发词表行增长（回调注册）"

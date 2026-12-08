@@ -1,0 +1,67 @@
+{
+  "version": "1.0",
+  "environment": "development",
+  "description": "天道系统统一注册编排配置文件",
+  "services": {
+    "action_planner": {
+      "enabled": true,
+      "module": "common.L5_2_services.orchestrators.action.planner",
+      "class": "ActionPlanner",
+      "dependencies": ["knowledge_graph"],
+      "description": "行动计划器"
+    },
+    "security": {
+      "enabled": true,
+      "module": "common.L5_0_core.security.defense.defense_core",
+      "class": "AISecurityDefenseCore",
+      "dependencies": [],
+      "description": "AI安全防御核心"
+    },
+    "cognitive_assessment": {
+      "enabled": true,
+      "module": "common.L5_2_services.cognitive.cognitive_assessment_service",
+      "class": "CognitiveAssessmentService",
+      "dependencies": [],
+      "description": "认知测评服务（P450 P3：客观题评分狼羊分级+自由文本偏差检测，客户端服务内容）"
+    }
+  },
+  "models": {
+    "knowledge_graph": {
+      "enabled": true,
+      "module": "common.L3_0_base.models_cognitive.kg.graph",
+      "class": "KnowledgeGraph",
+      "dependencies": [],
+      "description": "知识图谱模型"
+    },
+    "world_model": {
+      "enabled": true,
+      "module": "common.L3_0_base.base.world.model",
+      "class": "WorldModel",
+      "dependencies": ["knowledge_graph"],
+      "description": "世界模型"
+    }
+  },
+  "components": {
+    "config_manager": {
+      "enabled": true,
+      "module": "common.L5_1_system.config.centralized.config_manager",
+      "class": "CentralizedConfigManager",
+      "dependencies": [],
+      "description": "集中式配置管理器"
+    },
+    "system_monitor": {
+      "enabled": true,
+      "module": "common.L3_0_base.base.monitor.monitor",
+      "class": "SystemMonitor",
+      "dependencies": ["config_manager"],
+      "description": "系统监控组件"
+    },
+    "event_bus": {
+      "enabled": true,
+      "module": "common.L2_0_tools.event_bus",
+      "class": "EventBus",
+      "dependencies": [],
+      "description": "事件总线组件"
+    }
+  }
+}

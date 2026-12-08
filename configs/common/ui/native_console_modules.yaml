@@ -1,0 +1,75 @@
+# 天道原生管理台（PyQt5）模块清单
+# 配置驱动：增删改监控模块只改本文件，无需改 Python 代码
+# 每个模块按真实接口探测，状态对齐活性链：
+#   not_wired（未接线/404）/ no_data（已装配无数据）/ effective（有效）/ error（报错）
+# 数据真相唯一来源：后端 HTTP API，客户端不缓存回放、不造假
+
+version: "1.0"
+interface_name: "天道原生管理台"
+base_url: "http://127.0.0.1:7860"
+default_refresh_ms: 2000
+request_timeout_s: 4
+
+modules:
+  - id: system_status
+    name: 系统状态
+    layer: 系统
+    endpoint: /api/system/ping
+    writable: false
+    refresh_ms: 2000
+
+  - id: camera
+    name: 摄像头感知
+    layer: 感知
+    endpoint: /api/camera/status
+    writable: false
+    refresh_ms: 2000
+
+  - id: offload
+    name: 内存调度
+    layer: 系统
+    endpoint: /api/offload/status
+    writable: false
+    refresh_ms: 3000
+
+  - id: cognitive
+    name: 认知状态
+    layer: 认知
+    endpoint: /api/cognitive/status
+    writable: false
+    refresh_ms: 3000
+
+  - id: neural_activity
+    name: 神经活动
+    layer: 认知
+    endpoint: /api/neural/activity
+    writable: false
+    refresh_ms: 3000
+
+  - id: neural_load
+    name: 认知负荷
+    layer: 认知
+    endpoint: /api/neural/load
+    writable: false
+    refresh_ms: 3000
+
+  - id: training
+    name: 训练监控
+    layer: 训练
+    endpoint: /api/training/monitor
+    writable: false
+    refresh_ms: 4000
+
+  - id: realtime
+    name: 实时感知
+    layer: 感知
+    endpoint: /api/realtime/status
+    writable: false
+    refresh_ms: 4000
+
+  - id: model_settings
+    name: 模型设置
+    layer: 管理
+    endpoint: /api/console/model_providers
+    writable: true
+    refresh_ms: 5000

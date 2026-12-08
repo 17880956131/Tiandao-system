@@ -1,0 +1,222 @@
+# 规则登记表 — Phase 10-规则治理 P0-A（规则熵减治理对象）
+# [P0-A 规则熵减登记] 登记核心规则（硬约束+操作规则），status 状态化治理：
+#   active=在用 / merged=已并入他条（原文保留标注）/ dormant=零引用建议休眠（保留供历史参考）
+# ref_key 为代码/文档中的引用标识，RulesRefiner 按此统计引用频率。
+rules_registry:
+  hard_constraints:
+    - id: L8
+      name: 硬件池单例 _initialized/_started 防重复初始化
+      category: runtime
+      status: active
+      ref_key: L8
+      note: 动态激活基础设施
+    - id: L13
+      name: 训练循环注入 TiandaoCoreModel 端到端梯度贯穿
+      category: training
+      status: active
+      ref_key: L13
+      note: 训练链路地基
+    - id: L16
+      name: 新增连接加 wiring_rule，禁止新建 *_bridge.py/*_adapter.py
+      category: wiring
+      status: active
+      ref_key: L16
+      note: 接线规则（补丁15 强化为 R9）
+    - id: L18
+      name: SNN/矩阵训练 clip_grad_norm(1.0)+clamp(-1,1) 双保险
+      category: training
+      status: active
+      ref_key: L18
+      note: 梯度爆炸防护
+    - id: L20
+      name: 4-head 分散注入（W_Q/W_K/W_V 独立矩阵）
+      category: injection
+      status: active
+      ref_key: L20
+      note: 保留 W_I 意图头
+    - id: L21
+      name: FourHeadAttention 禁止 fallback nn.MultiheadAttention
+      category: model
+      status: active
+      ref_key: L21
+    - id: L22
+      name: W_I/intent_weight_net/intent_bias_mlp 不注入外部权重
+      category: injection
+      status: active
+      ref_key: L22
+    - id: L23
+      name: n_layers = max(1, min(spec, 6))
+      category: model
+      status: active
+      ref_key: L23
+    - id: L24
+      name: 语言权重作为世代快照注入，非静态加权平均
+      category: seeds
+      status: merged
+      merged_into: L34
+      ref_key: L24
+      note: 与 L34 语义重叠（注入方式 vs push 方式），并入 L34
+    - id: L25
+      name: 认知梯度 = 相邻世代权重差
+      category: seeds
+      status: active
+      ref_key: L25
+      note: 认知梯度定义
+    - id: L26
+      name: 三版本按发布世代 push 到 CognitiveWeightStack
+      category: seeds
+      status: merged
+      merged_into: L30
+      ref_key: L26
+      note: 与 L30/L35 重叠（发布时间排序），并入 L30
+    - id: L27
+      name: 认知梯度方向余弦和范数必须计算
+      category: seeds
+      status: active
+      ref_key: L27
+    - id: L29
+      name: 认知梯度形成文档化验证指标（JS/熵/分布差）
+      category: seeds
+      status: active
+      ref_key: L29
+    - id: L30
+      name: 世代顺序按发布时间（Qwen2.5→Qwen3→Qwen3.5）
+      category: seeds
+      status: active
+      ref_key: L30
+      note: 排序基准（吸收 L26/L35）
+    - id: L31
+      name: 保留世代快照而非合并
+      category: seeds
+      status: active
+      ref_key: L31
+    - id: L32
+      name: Top-10 不重叠 + JS 散度 > 0.6
+      category: seeds
+      status: active
+      ref_key: L32
+      note: L29 的具体量化阈值（非重复，保留）
+    - id: L34
+      name: 逐代 push 而非平均成静态权重集
+      category: seeds
+      status: active
+      ref_key: L34
+      note: 吸收 L24
+    - id: L35
+      name: 按发布时间排序，非大小/分数
+      category: seeds
+      status: merged
+      merged_into: L30
+      ref_key: L35
+      note: 与 L30 重叠，并入 L30
+    - id: L36
+      name: MoE 稀疏激活 + router + top-k=2
+      category: model
+      status: active
+      ref_key: L36
+      note: 能者上庸者下机制落地
+    - id: L37
+      name: 历史类重命名必须保留旧名别名
+      category: compat
+      status: active
+      ref_key: L37
+    - id: L38
+      name: L3 张量层合并注入已废弃，仅保留分散注入
+      category: injection
+      status: active
+      ref_key: L38
+    - id: L44
+      name: 认知梯度计算是权重差（∇C=W(n+1)-W(n)）纯数值
+      category: seeds
+      status: merged
+      merged_into: L25
+      ref_key: L44
+      note: 与 L25 完全重复（再声明），并入 L25
+
+  operational:
+    - id: OP-L66
+      name: 任务周期前构建联动文档（六要素）
+      category: cycle
+      status: active
+      ref_key: 联动文档
+      note: 周期联动规则
+    - id: OP-L69
+      name: 新增模块五道查重关卡（2026-08-14 新增第5关 detect_duplicate_classes）
+      category: before_op
+      status: active
+      ref_key: 查重关卡
+      note: 规则 A/J 强化——同名类子集重复必须提炼合并（2026-08-14 审计发现 15 组）
+    - id: OP-L70
+      name: _tmp_verify_*.py 验证后必须转正 pytest 或登记复现入口
+      category: after_op
+      status: active
+      ref_key: 验证转正
+      note: 2026-08-14 审计——一次性脚本无回归保护，src 4382 py vs tests 137（约 3% 覆盖）
+    - id: OP-L67
+      name: 跨周期链条 N-1←N→N+1
+      category: cycle
+      status: active
+      ref_key: 跨周期
+    - id: OP-L68
+      name: 联动文档注册索引
+      category: cycle
+      status: active
+      ref_key: 联动索引
+    - id: OP-查案例
+      name: 新方法前搜 docs/tasks 同类案例
+      category: before_op
+      status: merged
+      merged_into: OP-查索引
+      ref_key: 案例文档
+      note: 查证类规则，并入总入口
+    - id: OP-查复用
+      name: 新方法前搜 L2_0_tools 可复用实现
+      category: before_op
+      status: merged
+      merged_into: OP-查索引
+      ref_key: 可复用
+      note: 查证类规则，并入总入口
+    - id: OP-查索引
+      name: 操作前必查全文档联动索引
+      category: before_op
+      status: active
+      ref_key: 联动索引
+      note: 查证总入口（吸收 OP-查案例/OP-查复用 查证意图）
+
+    # [P145 2026-08-30] 独立模块与训练孤岛根治规则
+    - id: OP-P145-1
+      name: 禁止独立模块，新功能必须通过核心扩展点接入
+      category: architecture
+      status: active
+      ref_key: P145铁律1
+      note: 硬件扫描→scan_hardware，训练→WholeBrainTrainingEngine，服务→IntegrationOrchestrator
+    - id: OP-P145-2
+      name: 禁止独立训练器，组件实现TrainableComponent接口
+      category: training
+      status: active
+      ref_key: P145铁律2
+      note: 所有训练通过WholeBrainTrainingEngine统一调度，组件只提供train_step
+    - id: OP-P145-3
+      name: 禁止独立验证脚本，验证通过核心测试框架
+      category: validation
+      status: active
+      ref_key: P145铁律3
+      note: 取代OP-L70的验证后转正模式，直接禁止创建P*_verify*.py
+    - id: OP-P145-4
+      name: 禁止补丁脚本，核心代码通过Edit工具直接修改
+      category: development
+      status: active
+      ref_key: P145铁律4
+      note: 补丁仅用于一次性迁移，执行后立即删除
+    - id: OP-P145-5
+      name: 每次优化后运行架构审查工具
+      category: after_op
+      status: active
+      ref_key: 架构审查
+      note: python scripts/architecture_audit.py，通过标准=退出码0（CRITICAL=0 且 ERROR=0），且无新增WARNING；未注册模块（REG-001）为ERROR，存在即失败；重复实现（DUP-CLASS-001/DUP-FILE-001）引入基线闸门——基线内为WARNING，新增重复为ERROR并阻断，基线文件 configs/common/registries/dup_baseline.yaml，治理存量后以 --update-dup-baseline 重建
+    - id: OP-P145-6
+      name: AGENTS.md操作指南每次进入项目必读
+      category: before_op
+      status: active
+      ref_key: AGENTS.md
+      note: 项目根目录AGENTS.md包含核心架构铁律和检查清单

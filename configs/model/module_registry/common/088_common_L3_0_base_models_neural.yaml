@@ -1,0 +1,26 @@
+_meta:
+  shard: 088
+  key: common.L3_0_base.models_neural
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: base_liquid_neuron
+  python_path: common.L3_0_base.models_neural.base.liquid.neuron
+  class_name: BaseLiquidNeuron
+  module_type: submodule
+  description: BaseLiquidNeuron 模块
+  layer: 3
+  aliases:
+  - BaseLiquidNeuron
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L3_0_base_models_neural_universal_subspace_adapter
+  python_path: common.L3_0_base.models_neural.universal.subspace.adapter
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: neural
+  class_name: adapter
+  layer: 3

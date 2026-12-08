@@ -1,0 +1,23 @@
+# ═══════════════════════════════════════════════════════════
+#  开发环境 (development) — 仅存与 base.yaml 的差异
+#  加载: base.yaml + development.yaml
+# ═══════════════════════════════════════════════════════════
+
+_meta:
+  env: "development"
+  extends: "base.yaml"
+
+runtime:
+  debug: true
+  log_level: "DEBUG"
+  profiling: true
+
+performance:
+  device: "cpu"
+  precision: "fp32"
+  batch_size: 2
+  num_workers: 0
+
+telemetry:
+  enabled: true
+  metrics_interval_s: 10

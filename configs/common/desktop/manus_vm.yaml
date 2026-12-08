@@ -1,0 +1,10 @@
+# P76 系统侧真实手脚 — Manus VM 真实后端配置
+# 默认仿真零回归；real_backend=true 时 FS/Terminal/Editor 落到本地真实沙箱。
+# L12 流量控制：browser_allow_network 默认 false（不联网），开启后限流。
+manus_vm:
+  real_backend: false
+  sandbox_root: data/manus_workspace
+  terminal_timeout_s: 15
+  browser_allow_network: false
+  browser_rate_limit_min: 1
+  max_http_bytes: 262144

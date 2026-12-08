@@ -1,0 +1,48 @@
+# P927 四模态中文编码体系（音/形/意/象）装配注册声明（生产零启用）
+# 阶段一审计结论：四模态体系 status: implemented 但主链(training_step_mixin/whole_brain/unified_train_step)零调用
+#   → "已实现未装配"成立。本文件为配置化接入声明，enabled=false 时现有行为与提交前逐值一致。
+# 规则 Y：ChineseSemanticFusion 为规则波值融合(余弦对齐/象形联想) = 确定性机械逻辑 → 钢印化 is_trainable=false
+# 维度说明：融合输出 = CognitiveWaveState(energy/entropy/attention/dominant_freq_x/dominant_freq_y) 5D 波值，
+#   非 256D embedding；注入统一表征需 5D→256D 投影(待拍板)，本线仅注册声明，不擅自接线。
+chinese_four_modal_codec:
+  id: chinese_four_modal_codec
+  class: ChineseSemanticFusion
+  file: src/common/L4_0_engines/language/chinese/semantic/fusion.py
+  status: registered            # 仅注册，未启用
+  enabled: false                # 生产零启用
+  trainable: false              # 钢印：规则波值融合，不参与梯度
+  branches:
+    audio:  { file: src/common/L4_0_engines/language/chinese/audio/encoder.py,      provides: pinyin_phoneme }
+    glyph:  { file: src/common/L4_0_engines/language/chinese/glyph/chinese/glyph/encoder.py, class: GlyphSemanticEncoder, out_dim: 128 }
+    semantic: { file: src/common/L4_0_engines/language/chinese/semantic/chinese/semantic/encoder.py }
+    pictographic: { file: src/common/L4_0_engines/language/chinese/multimodal/aligner.py, class: ChineseMultimodalAligner }
+  fusion_output: CognitiveWaveState   # energy/entropy/attention/dominant_freq_x/dominant_freq_y (5D)
+  injection_plan:
+    target_bus_key: perception_chinese_fusion   # 拟注入 bus 键（非 unified_latent，因维度不一致）
+    projection_to_unified_latent_256: { status: pending_decision, note: "5D波值→256D投影待拍板，本线不擅自接线" }
+  provides: [chinese_four_modal_encode, chinese_semantic_fuse]
+  requires: []
+  quality_gate:
+    on_probe_error: reject      # 复用 P48-R2 退化闸门
+  note: "P927：enabled=false 时主链/tokenizer链(P274/P661/P770)行为与提交前逐值一致；融合内部自建 _glyph/_aligner 不受影响"
+
+# ── P928 验证线①：5D 波值独立进 bus 键（保留波值语义，不投影 256）──
+bus_key_wiring:
+  status: registered
+  enabled: false               # 零启用
+  bus_key: perception_chinese_fusion
+  payload: { value: wave5d, source: ChineseSemanticFusion, shape: [5] }
+  fields: [energy, entropy, attention, dominant_freq_x, dominant_freq_y]
+  consumers: none_registered   # 如实：P489吃[:64]/unified_latent_projector读unified_latent，本键暂无下游消费者
+
+# ── P929 项①：5D→256 可学投影头生产实现 + 注册（默认 registered/disabled 零启用）──
+wave_to_unified_head:
+  status: registered
+  enabled: false               # 零启用；启用前提=项③真实语义验证达标后单独拍板
+  file: src/common/L4_1_models/integrations/wave_to_unified_head.py
+  class: WaveToUnifiedHead
+  base: BaseTrainableComponent   # P0-2：train_step→TrainStepResult，loss 带 grad_fn
+  in_dim: 5
+  unified_dim: 256             # 对齐 unified_latent [B,256]
+  lr: 0.02
+  p297_isolation: true          # 验证阶段 tmp 探针合成数据，产物隔离不回流全脑权重

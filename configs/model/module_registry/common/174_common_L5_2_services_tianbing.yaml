@@ -1,0 +1,18 @@
+_meta:
+  shard: '174'
+  key: common.L5_2_services.tianbing
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: tianbing_vm_orchestrator
+  python_path: common.L5_2_services.execution_agency.vm.orchestrator
+  class_name: TianbingVMOrchestrator
+  module_type: submodule
+  description: TianbingVMOrchestrator 模块
+  layer: 5
+  aliases:
+  - TianbingVMOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

@@ -1,0 +1,43 @@
+{
+  "name": "default_training",
+  "description": "默认训练配置",
+  "datasets": [
+    {"name": "legalbench_corporate_lobbying", "path": "data/datasets/legalbench_corporate_lobbying", "file_patterns": ["*.jsonl"], "batch_size": 32, "max_samples": null, "enabled": true},
+    {"name": "livebench_reasoning", "path": "data/datasets/livebench_reasoning", "file_patterns": ["*.parquet"], "batch_size": 32, "max_samples": null, "enabled": true},
+    {"name": "transformers-metadata", "path": "data/datasets/transformers-metadata", "file_patterns": ["*.json"], "batch_size": 32, "max_samples": null, "enabled": true},
+    {"name": "VLFeedback", "path": "data/datasets/VLFeedback", "file_patterns": ["*.jsonl", "*.parquet"], "batch_size": 32, "max_samples": null, "enabled": true}
+  ],
+  "model": {
+    "model_type": "FinalOptimizedFourHeadAttention",
+    "d_model": 256,
+    "d_k": 32,
+    "num_heads": 8,
+    "lambda_intent": 0.3,
+    "use_entropy": true,
+    "weight_strategy": "HYBRID"
+  },
+  "training": {
+    "epochs": 10,
+    "learning_rate": 0.0005,
+    "weight_decay": 1e-05,
+    "batch_size": 32,
+    "validation_split": 0.1,
+    "shuffle": true,
+    "device": "auto"
+  },
+  "save": {
+    "checkpoint_dir": "data/checkpoints",
+    "model_dir": "data/weights",
+    "stats_dir": "data/training_stats",
+    "save_interval": 1,
+    "keep_checkpoints": 5,
+    "save_best_only": true
+  },
+  "monitor": {
+    "enable_logging": true,
+    "enable_metrics": true,
+    "log_interval": 10,
+    "tensorboard_enabled": false,
+    "wandb_enabled": false
+  }
+}

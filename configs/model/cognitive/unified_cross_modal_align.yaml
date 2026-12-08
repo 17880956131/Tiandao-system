@@ -1,0 +1,15 @@
+# [A阶段·机制对齐] 统一跨模态 latent 对齐层配置
+# 定位：把视/听/触感知语义、世界模型 JEPA latent、文本想象 latent、文本语义
+#       四种"对同一多模态状态的异质表征"投影到统一语义空间(align_dim)后两两余弦对齐，
+#       使其进入同一语义空间——读文本时脑内想象与真实感知/世界状态一致。
+# 与 modality_align.yaml(文字↔感知配对) 互补；本层做感知↔世界↔想象多元对齐，
+# 且视/听/触不再只吃 _percept_proj 的单一融合投影，改为单模态分别投影并参与对齐。
+# 硬约束：配置驱动 L8 优雅降级 / 参数入统一优化器(参数扩散) / 默认 enabled=true(零回归)
+unified_cross_modal_align:
+  enabled: true             # 接入统一训练（L8：任一源不可用即跳过该源）
+  loss_weight: 0.05         # 对齐 loss 并入 e2e_loss 的系数
+  align_dim: 128            # 统一语义空间维度（=d_model，四通道投影到该维）
+  use_text: true            # 源④：文本语义（BPE embedding）参与对齐
+  use_world: true           # 源②：世界模型 JEPA latent 作只读锚点参与对齐
+  use_imagine: true         # 源③：文本想象 latent（text→latent 可微投影）参与对齐
+  max_text_len: 32          # 文本锚点长度上限

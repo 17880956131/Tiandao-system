@@ -1,0 +1,29 @@
+id: whole_brain_int8
+type: whole_brain_joint
+status: completed
+description: P267 真int8存储·落盘：20 步，ckpt_int8=true（量化落盘）
+train:
+  steps: 20
+  ckpt_interval: 20
+  ckpt_int8: true
+  real_sensors: false
+  save: true
+  seed: 42
+  lr: 0.0001
+  intent_injection: true
+  intent_injection_alpha: 0.3
+  compression_enabled: false
+  compression_bits: 8
+completed_at: '2026-09-12 15:00:25'
+result:
+  steps: 20
+  loss_start: 17.549
+  loss_end: 11.424
+  loss_head: 18.006
+  loss_tail: 12.739
+  converged: true
+  components: 25
+  elapsed_s: 41
+  source: physical
+  resume: null
+  resume_base_step: 0

@@ -1,0 +1,136 @@
+# ==========================================================================
+# auto_scan_config.yaml — 模块自动扫描注册配置
+# ==========================================================================
+# 扫描规则：按目录 → layer → 依赖推断 → 自动注册到 module_integration.yaml
+# ==========================================================================
+
+auto_scanner:
+  enabled: true
+  # 扫描根目录（[品牌脱离] src 源码根；实际子目录见 scan_subdirs）
+  scan_root: "src"
+  # 目标配置文件
+  target_config: "configs/systems/integration/module_integration.yaml"
+  # 每次启动都执行（false=仅首次）
+  run_on_every_startup: true
+  # 启动写入保护：false=仅生成报告不写YAML
+  write_on_startup: false
+  # JSON报告输出路径
+  report_path: "logs/output/module_report.json"
+  # 语言模型组件加载白名单（空=自动推断models/目录）
+  # 注：主模型 = 全脑认知意识模型(WB-CCM)，由 DynamicBrainAssembler 装配22脑区129组件
+  #     此处仅控制自动扫描时纳入的"语言模型组件"白名单，非"主模型"
+  main_model_include: []
+  # 增量模式：已注册的模块不重复添加
+  incremental: true
+  # 最大新增模块警告阈值
+  max_new_per_run: 900
+
+  external:
+    enabled: true
+    scan_dirs:
+      - "src/common/external"
+    layer: external
+    description_prefix: "外部集成模块"
+
+  # 目录→layer映射（自动推断依赖）
+  dir_layer_map:
+    "src/common/core": { layer: core, dependencies: ["core"] }
+    "src/common/L5_0_core/backup": { layer: core, dependencies: ["core", "unified_backup_orchestrator"] }
+    "src/common/L4_1_models/cognitive": { layer: models, dependencies: ["models"] }
+    "src/common/L4_1_models/transformer": { layer: models, dependencies: ["models"] }
+    "src/common/L4_1_models/snn": { layer: models, dependencies: ["models"] }
+    "src/common/L4_1_models/neural": { layer: models, dependencies: ["models"] }
+    "src/common/L4_1_models/multimodal": { layer: models, dependencies: ["models"] }
+    "src/common/L4_1_models/cognitive/jepa_world_model": { layer: models, dependencies: ["models"] }
+    "src/common/L4_1_models/world_model": { layer: models, dependencies: ["models"] }
+    "src/common/L4_1_models/world_model/components": { layer: models, dependencies: ["models"] }
+    "src/common/L4_1_models/genetics": { layer: models, dependencies: ["models"] }
+    "src/common/hardware": { layer: core, dependencies: ["core"] }
+    "src/common/L5_2_services": { layer: service, dependencies: ["core"] }
+    "src/common/L5_2_services/datacollect": { layer: service, dependencies: ["core"] }
+    "src/common/world_model": { layer: core, dependencies: ["core"] }
+    "src/common/L5_1_system": { layer: system, dependencies: ["core"] }
+    "src/common/visual": { layer: core, dependencies: ["core"] }
+    "src/common/security": { layer: core, dependencies: ["core", "integrity_checker"] }
+    "src/common/inference_runtime": { layer: core, dependencies: ["core"] }
+    "src/common/storage_layer": { layer: core, dependencies: ["core"] }
+    "src/common/communication": { layer: core, dependencies: ["core"] }
+    "scripts": { layer: consciousness, dependencies: ["core", "models", "consciousness_ensemble"] }
+
+  # 需要扫描的子目录（大包逐文件扫描）
+  scan_subdirs:
+    - "src/common/core"
+    - "src/common/L5_0_core/backup"
+    - "src/common/L4_1_models/cognitive"
+    - "src/common/L4_1_models/transformer"
+    - "src/common/L4_1_models/snn"
+    - "src/common/L4_1_models/neural"
+    - "src/common/L4_1_models/multimodal"
+    - "src/common/L4_1_models/cognitive/jepa_world_model"
+    - "src/common/hardware"
+    - "src/common/world_model"
+    - "src/common/L4_1_models/world_model/components"
+    - "src/common/L5_2_services"
+    - "src/common/L5_2_services/datacollect"
+    - "src/common/security"
+    - "scripts"
+
+  # 排除规则
+  exclude:
+    patterns:
+      - "**/__pycache__/**"
+      - "**/__init__.py"
+      - "**/test_*.py"
+      - "**/*_test.py"
+      - "**/demo/**"
+      - "**/debug/**"
+      - "**/tmp/**"
+      - "**/examples/**"
+      - "**/diag_*.py"
+      - "**/fix_*.py"
+      - "**/check_*.py"
+      - "**/audit_*.py"
+      - "**/analyze_*.py"
+      - "**/verify_*.py"
+      - "**/start_*.py"
+    prefixes:
+      - "src/common/_"
+      - "src/common/visual/vis_"
+      - "src/common/visual/plotly_"
+      - "src/common/visual/algorithms_"
+      - "src/common/visual/config_"
+      - "src/common/visual/exporter"
+      - "src/common/visual/parser"
+      - "src/common/visual/renderer"
+      - "src/common/visual/graph_builder"
+      - "src/common/visual/lisp_"
+      - "src/common/visual/gene_"
+      - "src/common/visual/genetic_"
+      - "src/common/visual/architecture_"
+      - "src/common/visual/target_matrix_"
+      - "src/common/utils/"
+      - "src/common/L2_0_tools/"
+      - "src/common/templates/"
+      - "src/common/test"
+      - "src/common/debug"
+
+# ==========================================================================
+# weights — 权重/种子文件自动扫描注册（补丁19）
+# ==========================================================================
+# 与上方 auto_scanner 不同：auto_scanner 扫代码模块 → module_integration.yaml；
+# 本段扫权重目录（data/models/gguf/ 等）→ weight_registry.yaml components.seed_models。
+# 执行器：src/common/L2_0_tools/seeds/seed_auto_register.py
+weights:
+  enabled: true
+  # 扫描目录（相对项目根；递归发现 *.gguf/*.pt/*.safetensors）
+  scan_dirs:
+    - "data/models/gguf"
+    - "data/models"
+  # 目标注册表（seed_models 段自动追加新 source 条目）
+  target_registry: "configs/common/weights/weight_registry.yaml"
+  # 发现新种子即写回（false=仅生成差异报告，不落盘注册表）
+  write_on_scan: true
+  # 写回前备份原注册表为 weight_registry.yaml.bak
+  backup_before_write: true
+  # 扫描/写回报告输出
+  report_path: "data/reports/seed_auto_register_report.json"

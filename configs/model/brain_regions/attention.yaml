@@ -1,0 +1,36 @@
+component:
+  module_id: attention_network
+  python_path: common.L4_1_models.reasoning_attention_trainable
+  class_name: AttentionNetwork
+  description: 独立注意力组件（待实现，当前不可用）
+  brain_region: attention
+  trainable: false
+  trainable_component: false
+params:
+  input_dim: 256
+  d_model: 128
+  num_heads: 4
+wiring:
+  input_sources:
+  - vision_latent
+  - auditory_latent
+  - arousal_signal
+  - alertness_signal
+  - arousal_level
+  output_targets:
+  - attention_weights
+  modality: multimodal_fusion
+dims:
+  input_dim_ref: arch_dims.attention.input_dim
+  hidden_dim_ref: arch_dims.attention.hidden_dim
+  output_dim_ref: arch_dims.attention.output_dim
+
+training:
+  loss_type: reconstruction+sparsity
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.05
+inference:
+  device: xpu
+  batch_size: 2
+  attention_visualization: true

@@ -1,0 +1,9 @@
+version: "1.0.0"
+description: "天道系统分片存储配置"
+storage:
+  checkpoint_dir: "data/checkpoints"
+  weights_dir: "data/weights"
+  cache_dir: "data/cache"
+  max_cache_size_mb: 500
+  compression: "gzip"
+  auto_snapshot_interval: 100

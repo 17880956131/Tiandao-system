@@ -1,0 +1,10 @@
+# [P86] 推理经验三元组捕获配置
+# 定位：推理时 (上下文输入 + 输出 + 结果信号) 打包落盘可审计；
+#       结果门控（自听一致性 monitor.consistent）→ 一致的输出进自生成沉淀池
+#       （P85 低比例回流训练）；不一致/失败 → 不沉淀（失败侧走 ReflectionLoop 反思 P84）。
+# 硬约束：L8 捕获/沉淀失败 → 不影响推理 / 配置驱动 / 复用 P85 池与 P84 反思 /
+#         经验落盘轻量（感知仅存键/形状摘要，不落原始大数组）/
+#         L10 诚实（沉淀 source="experience" 标注）
+experience_recorder:
+  enabled: true                       # 经验捕获开关
+  path: data/cache/experience_triples.jsonl   # 三元组落盘（可审计）

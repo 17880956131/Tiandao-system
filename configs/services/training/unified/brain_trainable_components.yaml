@@ -1,0 +1,735 @@
+version: '1.0'
+description: 全脑代码层含可训练参数组件清单（Phase 7.1 盘点产物）
+# [P0-B16 联动断点修复-如实标注] 主训练路径（run_unified_step 统一优化器）默认
+# 覆盖仅 4 类：four_head_attention / cognitive_matrix_core /
+# consciousness_global_space（全局意识态）/ jepa_world_model（≈3.5M 参数）。
+# 但 37 组件并非"搁置不训练"，而是经以下两条激活路径被训练（覆盖口径以各优化器
+# 为准，非全量 39 进主语言优化器）：
+#   A. 完整装配（orchestrator 在岗）：unified_training.yaml whole_brain_chain.
+#      merge_into_language_graph=true → _ensure_whole_brain_optimizer 并入全脑
+#      优化器，collect_merge_features 注入 _whole_brain_forward 融合通道，语言 CE
+#      梯度经 hidden_fused 贯穿组件（真统一在岗）。
+#   B. 独立进程（orchestrator 不在岗）：train_window_step 独立窗口优化器单步训练。
+#   [编码已就绪] merge_loss_into_main=true 时 _discover_e2e_param_sources 把 37
+#      组件并入主链 _unified_optimizer 同图一次 backward；当前配置关闭（默认关零回归）。
+generated_at: '2026-08-02'
+stats:
+  # 权威脑区口径修正（2026-08-04）：21 → 22，见 docs/design/脑区清单与实现对照专项方案.md
+  # cognitive_matrix_assembly.yaml 顶层 26 section = 22 脑区 + 4 配置段
+  regions: 22
+  total: 126
+  trainable: 39
+  not_trainable: 87
+  import_fail: 0
+  # [P0-B16 如实覆盖标注] 主训练路径真实覆盖（主语言优化器 e2e 图）
+  main_train_coverage:
+    covered: [four_head_attention, cognitive_matrix_core, consciousness_global_space, jepa_world_model]
+    covered_params_m: 3.5
+    # [方向C 覆盖数统一 2026-08-25] 主训练路径"直接并入主语言优化器"仅上述 4 类，
+    # 但主训练循环（run_unified_step）经 _maybe_train_whole_brain_chain 协调全脑链——
+    # 全脑 37 可参与组件/14 脑区在同一循环被训练（依装配模式经全脑优化器
+    # merge_into_language_graph=true + orchestrator 在岗，或独立窗口优化器
+    # train_window_step，或 merge_loss_into_main=true 并入主链同图一次 backward）。
+    # 故"整体连带训练"已闭环；统一覆盖口径如下。coordinated_components=37 =
+    # enabled(44) - 登记跳过(7 not_trainable)，即实际 forward 成功并入训练图组件数。
+    coordinated_components: 37
+    coordinated_regions: 14
+    note: "run_unified_step 主语言优化器默认直接并入仅上述 4 类；主循环双链协调覆盖 37 可参与组件/14 脑区（全脑优化器 merge_into_language_graph=true + orchestrator 在岗，或独立窗口优化器 train_window_step，或 merge_loss_into_main=true 并入主链同图一次 backward——编码就绪，配置默认关），非搁置不训练"
+# [P543 包2] 装配一致性闸门（unified_bridge/auto_trainable_adapter.verify_assembly_manifest）
+# 生产唯一生效装配 = scan_assembler_components 扫运行时 DynamicBrainAssembler._regions。
+# 本闸门在扫描后对账：declared 集合必须全部出现 assembled，assembled 必须全部 ∈ declared∪excluded。
+# diff 非空 → 抛 assembly_manifest_mismatch 拒训（不 warning、不静默跳过）。
+assembly_gate:
+  enabled: true
+  fail_on_mismatch: true    # [P543 第3轮] 切 fail：declared 已回填 9 组件
+  declared:                # 期望进训练图的组件 basename 白名单（与 unified_training.yaml optimizer.trainable_groups 对齐）
+    - vision_encoder
+    - generative_vision_encoder
+    - imagination_drawing
+    - differentiable_brush_renderer
+    - pet_avatar_brush
+    - causal_reasoning_network
+    - neuro_visual_alignment
+    - neuro_align
+    - auditory_encoder
+  excluded: {}              # 运行时必然存在但不属声明清单的基础设施组件（键=basename，值=理由注释）
+
+# [P543 包3] 装配注入：brain_regions 已声明但未进 ComponentRegistry 的组件，
+# 由 training_step_mixin._p543_assemble_injected_components 三注册（trainable registry +
+# base registry + engine._trainable_components），使 P690 落盘遍历到它。
+# 与 AP3（_regions→优化器）是两个容器：本注入补的是落盘容器。
+assembly_injection:
+  auditory_encoder:
+    class_path: common.L4_1_models.audio.auditory_encoder
+    class_name: AuditoryEncoder
+    kwargs:
+      input_dim: 80
+      hidden_dim: 256
+      output_dim: 256
+    enabled: true
+    trainable: true   # 显式置 requires_grad=True（不靠全局回退）
+    lr: 1.0e-4
+components:
+  vision_encoder:
+    brain_region: sensory_input
+    class_path: common.L4_1_models.sensory.vision_encoder
+    class_name: VisionEncoderL425
+    kwargs:
+      enable_decoder: true
+    enabled: true
+  real_time_vision_encoder:
+    brain_region: sensory_input
+    class_path: common.L4_1_models.matrix.variants.multimodal_components
+    class_name: RealTimeVisionEncoder
+    kwargs: {}
+    enabled: true
+  audio_encoder:
+    brain_region: sensory_input
+    class_path: common.L4_1_models.sensory.variants.audio_models
+    class_name: AudioEncoder
+    kwargs: {}
+    enabled: true
+  touch_encoder:
+    brain_region: sensory_input
+    class_path: common.L4_1_models.perception.touch.encoder
+    class_name: TouchEncoder
+    kwargs:
+      enable_decoder: true
+    enabled: true
+  unified_neural_network:
+    brain_region: sensory_input
+    class_path: common.L4_1_models.neural.unified_neural_network
+    class_name: UnifiedNeuralNetwork
+    kwargs:
+      unified_dim: 128
+    enabled: true
+    # [2026-08-19 接口适配] 空 ModuleDict 无感知模块 → forward 返回空张量无梯度，登记跳过
+    adapter:
+      not_trainable: true
+      note: 空 sensory_modules 无可训练前向（需装配上下文注册模块）
+  visual_spike_train:
+    brain_region: sensory_input
+    class_path: common.L4_1_models.sensory.spike_encoding
+    class_name: VisualSpikeTrain
+    kwargs:
+      dim: 64
+      steps: 8
+      threshold: 0.4
+      decay: 0.85
+    enabled: true
+    # [2026-08-19 链路断联③] dim/steps 统一 64/8 对齐推理侧 e2e_language_bridge
+    # _percept_encoders（PERCEPT_SPIKE_DIM=64/PERCEPT_SPIKE_STEPS=8）——训练产物
+    # 形状与推理侧一致，推理侧方可加载训练权重（原 128/16 与推理侧 shape 不匹配）
+  auditory_spike_train:
+    brain_region: sensory_input
+    class_path: common.L4_1_models.sensory.spike_encoding
+    class_name: AuditorySpikeTrain
+    kwargs:
+      dim: 64
+      steps: 8
+      threshold: 0.4
+      decay: 0.9
+      refractory_period: 1
+    enabled: true
+  touch_spike_train:
+    brain_region: sensory_input
+    class_path: common.L4_1_models.sensory.spike_encoding
+    class_name: TouchSpikeTrain
+    kwargs:
+      dim: 64
+      steps: 8
+      threshold: 0.4
+      decay: 0.8
+    enabled: true
+  detection_bridge:
+    brain_region: sensory_input
+    class_path: common.L4_0_engines.infra.detect.bridge
+    class_name: DetectionBridge
+    kwargs:
+      dim: 128
+    enabled: true
+    # [2026-08-19 接口适配] 纯 numpy 桥接（无 nn 参数，bridge 仅 boxes/scores 计算），登记跳过
+    adapter:
+      not_trainable: true
+      note: 纯 numpy 逻辑桥接，无 torch 参数
+  jepa_encoder:
+    brain_region: encoding_cortex
+    class_path: common.L4_1_models.cognitive.jepa.world_model.jepa_encoder
+    class_name: JEPAEncoder
+    kwargs: {}
+    enabled: true
+    # [2026-08-19 接口适配] forward(visual_obs) 期望 (B, visual_dim=512)
+    adapter:
+      method: forward
+      kind: 2d_float
+      dim: auto
+  # [2026-08-27 双向对接·模型侧→系统侧桥接] TTT 视觉感知编码器
+  # 属 model-side 自建能力，经 adapter 桥接进统一训练图（保留测试时训练机制）。
+  # 说明：non-nn.Module（BaseModule，numpy 权重），无 parameters()，
+  #   → collect_trainable_params 不收集（不入梯度覆盖分母），仅作视觉特征源
+  #     encode 输出 global_feature 上抛（模型→系统）。
+  # 配置：默认全量 img_size=224/dim=384/depth=12 较重，桥接登记用轻量
+  #   dim=128/depth=4 防热循环拖慢；需全量权重复原默认即可。
+  # 双向契约：kind=np_hw3 (H,W,3) 单张图像，dim=img_size；extract=global_feature。
+  ttt_visual_encoder:
+    brain_region: encoding_cortex
+    class_path: common.L4_1_models.transformer.ttt.visual.encoder
+    class_name: TTTVisualPerceptionEncoder
+    kwargs:
+      img_size: 128
+      patch_size: 16
+      dim: 128
+      depth: 4
+      num_heads: 8
+      inner_lr: 1.0
+    enabled: true
+    adapter:
+      method: encode
+      kind: np_hw3
+      dim: 128
+      extract: global_feature
+  spiking_cnn:
+    brain_region: encoding_cortex
+    class_path: common.L4_1_models.snn.architectures.spiking_cnn
+    class_name: SpikingCNN
+    kwargs:
+      num_classes: 10
+      adaptive: false
+    enabled: true
+  spiking_rnn:
+    brain_region: encoding_cortex
+    class_path: common.L4_1_models.snn.architectures.spiking_rnn
+    class_name: SpikingRNN
+    kwargs:
+      input_size: 128
+      hidden_size: 256
+      output_size: 128
+    enabled: true
+  four_head_attention:
+    brain_region: attention_gating
+    class_path: common.L4_1_models.transformer.four.head.compat
+    class_name: FourHeadAttention
+    kwargs:
+      d_model: 128
+      d_k: 32
+      num_heads: 4
+    enabled: true
+    # [P2-B18 口径标注 2026-08-05] 认知意图分支（L22：W_I 保留给认知意识矩阵，
+    # 普通训练不激活）→ 从 V1 梯度覆盖分母排除——"声明可训练"与"排除梯度"并存
+    # 是设计决定（L22 硬约束：W_I 只由 e2e 意识路径驱动），如实标注为
+    # 不可经通用训练激活；统一优化器 run_unified_step 已包含 W_I（e2e 图内）。
+    exclude_grad_params:
+      - _inner.intent_weight
+      - _inner.reflection_weight
+      - _inner.cognitive_weight
+      - _inner.W_Q
+      - _inner.W_K
+      - _inner.W_I
+      - _inner.intent_bias_mlp
+  modular_attention:
+    brain_region: attention_gating
+    class_path: common.L4_1_models.transformer.variants.modular_attention
+    class_name: ModularAttention
+    kwargs: {}
+    enabled: true
+    # [2026-08-19 接口适配] forward(x) 期望 (B, S, d_model=512)
+    adapter:
+      method: forward
+      kind: 3d_seq
+      dim: auto
+  hilbert_consciousness:
+    brain_region: matrix_processors
+    class_path: common.L4_1_models.hilbert.consciousness_space
+    class_name: HilbertConsciousnessSpace
+    kwargs: {}
+    enabled: true
+  feedback_learning_system:
+    brain_region: matrix_processors
+    class_path: common.L4_1_models.matrix.variants.multimodal
+    class_name: FeedbackLearningSystem
+    kwargs:
+      cognitive_dim: 256
+      action_dim: 5
+      lr: 0.001
+    enabled: true
+  simplified_world_model:
+    brain_region: world_model_system
+    class_path: common.L3_0_base.models_cognitive.world_model.simplified
+    class_name: SimplifiedWorldModel
+    kwargs: {}
+    enabled: true
+    # [2026-08-19 接口适配] 无 forward；encode(observation np 图像) 返回 latent（需 ≥64 图像尺寸）
+    adapter:
+      method: encode
+      kind: np_hw3
+      dim: 64
+  unified_world_model:
+    brain_region: world_model_system
+    class_path: common.L4_1_models.world_model.models.unified
+    class_name: UnifiedWorldModel
+    kwargs: {}
+    enabled: true
+    # [2026-08-27 P0-3] B 模式自训练：组件自负 backward + clip_grad_norm，系统只统一 step
+    adapter:
+      train_method: train_sensory_step
+      kind: 2d_float
+      dim: 64
+  jepa_world_model:
+    brain_region: world_model_system
+    class_path: common.L4_1_models.world_model.models.lecun.world.model
+    class_name: JEPAWorldModel
+    kwargs: {}
+    enabled: true
+    # [2026-08-27 P0-3] B 模式自训练：真实编码 + 真实下一观测潜码目标（P0-1/P0-2）
+    adapter:
+      train_method: train_sensory_step
+      kind: 2d_float
+      dim: 64
+  simple_physics_engine:
+    brain_region: world_model_system
+    class_path: common.L4_1_models.cognitive.jepa.world_model.energy_model
+    class_name: SimplePhysicsEngine
+    kwargs:
+      physics_state_dim: 128
+    enabled: true
+    # [2026-08-19 具身运动闭环专项] 无 forward；step(physics_state, action, dt) 物理步进
+    # 双参数: state (B,128) + action (B,64)；dt 走 kwargs（默认 0.01）
+    adapter:
+      method: step
+      args:
+        - kind: 2d_float
+          dim: 128
+        - kind: 2d_float
+          dim: 64
+      kwargs:
+        dt: 0.01
+    # [2026-08-19 行动后果感知专项] 物理引擎学"输出反映行动后果"（环境变化幅度）：
+    # target = UtilitySignal.source_mean("action_outcome")；信号池空回退 train_target
+    train_target: 0.5
+    train_target_mode: action_outcome
+  multimodal_cognitive_matrix:
+    brain_region: multimodal_association
+    class_path: common.L4_1_models.matrix.variants.multimodal
+    class_name: MultimodalCognitiveMatrix
+    kwargs:
+      time_steps: 4  # [P118-修复] 统一为 arch_dims.core.time_steps=4（原10导致维度不一致）
+      entity_dim: 128  # [P118-修复] 统一为 arch_dims.core.entity_dim=128（原64）
+      relation_dim: 32
+      state_dim: 128
+    enabled: true
+    # [2026-08-19 接口适配] forward 期望 (B, total_dim=262144)；实测 CPU 分配 1TB 内存失败 → 登记跳过
+    adapter:
+      not_trainable: true
+      note: 262144 维矩阵输入 CPU 不可行（OOM 1TB）
+  multimodal_fusion:
+    brain_region: multimodal_association
+    class_path: common.L4_1_models.matrix.variants.multimodal
+    class_name: MultimodalFusionMultimodal
+    kwargs: {}
+    enabled: true
+    # 注意力投影分支在统一驱动训练中结构性梯度恒 0 → 从 V1 梯度覆盖分母排除
+    exclude_grad_params:
+      - query_proj
+      - key_proj
+  universal_subspace:
+    brain_region: multimodal_association
+    class_path: common.L4_1_models.neural.subspace.universal
+    class_name: UniversalSubspace
+    kwargs: {}
+    enabled: true
+    # [2026-08-19 接口适配] forward(inputs: Dict[SubspaceType, Tensor]) 枚举键输入（视觉投影 2048）
+    adapter:
+      method: forward
+      kind: 2d_float
+      key: __subspace__
+      dim: auto
+  mixture_of_experts:
+    brain_region: executive_control
+    class_path: common.L4_1_models.transformer.mix.of.experts
+    class_name: MixtureOfExperts
+    kwargs:
+      input_dim: 512
+      hidden_dim: 256
+      output_dim: 512
+      num_experts: 4
+      top_k: 2
+    enabled: true
+    # [2026-08-19 接口适配] forward(x) 期望 (B, input_dim=512)
+    adapter:
+      method: forward
+      kind: 2d_float
+      dim: auto
+  lif_neuron:
+    brain_region: neuron_foundation
+    class_path: common.L3_0_base.base.snn.lif_neuron
+    class_name: BaseLIFNeuron
+    kwargs:
+      input_dim: 128
+    enabled: true
+    # [2026-08-19 接口适配] BaseLIFNeuron 基类 forward 抛 NotImplementedError（需子类实现）
+    adapter:
+      not_trainable: true
+      note: 基类无 forward 实现（子类变体才可实现）
+  lif_neuron_array:
+    brain_region: neuron_foundation
+    class_path: common.L4_1_models.snn.component_set.variants.lif_neurons
+    class_name: LIFNeuronArray
+    kwargs:
+      num_neurons: 100
+      tau: 20.0
+      threshold: 1.0
+      refractory_period: 5.0
+    enabled: true
+    # [2026-08-22 训练稳定性专项] 状态型 SNN：①输出恒 0（无学习信号，审计证实）
+    # ②跨步前向 `Tensor that doesn't have storage`（SpikeFunction 张量 storage 复用）
+    #   导致配置驱动循环 Step11 崩溃→降级硬编码→二次 backward 崩。如实登记跳过。
+    adapter:
+      not_trainable: true
+      note: 状态型 SNN 输出恒0 + 跨步 storage 崩溃，登记跳过
+  adaptive_lif_neuron:
+    brain_region: neuron_foundation
+    class_path: common.L4_1_models.snn.component_set.variants.lif_neurons
+    class_name: AdaptiveLIFNeuron
+    kwargs: {}
+    enabled: true
+  stdp_learning:
+    brain_region: neuron_foundation
+    class_path: common.L4_1_models.neural.learning.stdp
+    class_name: STDPLearningRule
+    kwargs:
+      input_dim: 128
+      output_dim: 128
+      tau_pre: 20.0
+      tau_post: 20.0
+      a_plus: 0.01
+      a_minus: 0.012
+    enabled: true
+  self_assembling_model:
+    brain_region: language_system
+    class_path: common.L4_0_engines.modeling.self.assembling.model
+    class_name: SelfAssemblingModel
+    kwargs:
+      auto_load_weights: false
+      weight_path: ''
+    enabled: false  # 预训练种子辅助组件（GPT-2 结构 124M 参数）：与无权重冷启动基线冲突 + 超 L4 500MB，训练集合禁用
+  hermes_transformer:
+    brain_region: language_system
+    class_path: common.L4_1_models.transformer.variants.hermes
+    class_name: HermesTransformer
+    kwargs:
+      num_tokens: 32000
+      dim: 768
+      n_heads: 12
+      n_layers: 6
+      dropout: 0.1
+      max_seq_len: 4096
+    enabled: true
+  language_understanding_hub:
+    brain_region: language_system
+    class_path: common.L4_1_models.transformer.variants.language_hub
+    class_name: LanguageUnderstandingHub
+    kwargs: {}
+    enabled: false  # 内部集成 768 维语言模型 631MB 超 L4 500MB + forward 失败 + 与 hermes_transformer 功能重叠，训练集合禁用
+  unified_vla_model:
+    brain_region: motor_system
+    class_path: common.L4_1_models.cognitive.vla.core
+    class_name: UnifiedVLAModel
+    kwargs: {}
+    enabled: true
+    # [2026-08-19 接口适配] forward(visual, language) 双参数；维度自适应（推断 512/768）
+    adapter:
+      init: true
+      method: forward
+      args:
+        - kind: 2d_float
+          dim: auto
+        - kind: 2d_float
+          dim: auto
+      kwargs:
+        check_reasonableness: false
+      extract: action
+  action_executor:
+    brain_region: motor_system
+    class_path: common.L4_1_models.neural.special.motor_cortex
+    class_name: ActionExecutor
+    kwargs: {}
+    enabled: true
+  basal_ganglia:
+    brain_region: motor_system
+    class_path: common.L4_1_models.neural.brain_core
+    class_name: BasalGanglia
+    kwargs: {}
+    enabled: true
+  cerebellum:
+    brain_region: motor_system
+    class_path: common.L4_1_models.neural.brain_core
+    class_name: Cerebellum
+    kwargs: {}
+    enabled: true
+  motor_cortex:
+    brain_region: motor_system
+    class_path: common.L4_1_models.neural.special.motor_cortex
+    class_name: MotorCortex
+    kwargs: {}
+    enabled: true
+  unified_rl_system:
+    brain_region: reinforcement_system
+    class_path: common.L4_1_models.reinforcement_learning.unified_rl
+    class_name: UnifiedRLSystem
+    kwargs: {}
+    enabled: true
+  dopamine_reward_system:
+    brain_region: reinforcement_system
+    class_path: common.L4_1_models.neural.brain_core
+    class_name: DopamineRewardSystem
+    kwargs: {}
+    enabled: true
+  knowledge_transfer_engine:
+    brain_region: knowledge_memory_system
+    class_path: common.L4_1_models.neural.subspace.universal
+    class_name: KnowledgeTransferEngine
+    kwargs: {}
+    enabled: true
+    # [2026-08-19 接口适配] forward(x) 期望 (B, input_dim=512)
+    adapter:
+      method: forward
+      kind: 2d_float
+      dim: auto
+  bidirectional_distillation:
+    brain_region: knowledge_memory_system
+    class_path: common.L4_1_models.neural.learning.distillation
+    class_name: BidirectionalDistillationPipeline
+    kwargs: {}
+    enabled: true
+    # [2026-08-19 接口适配] teacher(256)/student(128) 维度不同，单输入无法同时驱动 → 登记跳过
+    adapter:
+      not_trainable: true
+      note: teacher/student 输入维度冲突（256 vs 128），单输入无法驱动
+  amygdala_emotion_module:
+    # [P707] 唯一真源标注（三证裁决：接口合规+loss结构存在=应训练，但目标退化 tgt 由 x 自身统计派生
+    #   [amygdala_trainable_mixin L114-124]，全缺时硬零 L104——目标修=专门开发留待，不擅改 loss 代码）。
+    #   双源声明：trainable_components.yaml:72 id=amygdala_emotion（仅声明无 file/class）与本键重复——
+    #   去重裁决=以本键（完整 class_path/kwargs）为唯一真源，tc.yaml 侧 redundant 待他线提交后删除（P707）。
+    brain_region: amygdala_system
+    class_path: common.L4_1_models.emotion.amygdala
+    class_name: AmygdalaEmotionModule
+    kwargs:
+      emotion_dim: 64
+      fast_path_enabled: true
+      td_alpha: 0.1
+      td_gamma: 0.9
+    enabled: true
+  cerebellum_cmac_controller:
+    brain_region: cerebellum_system
+    class_path: common.L4_1_models.cerebellum.cmac
+    class_name: CerebellumCMACController
+    kwargs:
+      input_dim: 64
+      output_dim: 64
+      learning_rate: 0.01
+      tile_count: 32
+      weight_count: 256
+    enabled: true
+  # [2026-08-21 孤岛接线] 唯一验证可训练的真实孤岛（nn.Module 8 参数）→ 登记进多模态联合脑区
+  mind_map_enhanced_fusion:
+    brain_region: multimodal_association
+    class_path: common.L4_1_models.multimodal.mind.map.enhanced.fusion
+    class_name: MindMapEnhancedFusion
+    kwargs: {}
+    enabled: true
+  # [2026-08-21 孤岛完善] 补默认参数后可实例化的真实组件 → 登记训练（统一训练图）
+  unified_neural_layer:
+    brain_region: neuron_foundation
+    class_path: common.L4_1_models.neural.unified.neural.network
+    class_name: UnifiedNeuralLayer
+    kwargs:
+      input_dim: 64
+      output_dim: 64
+    enabled: true
+  # [2026-08-27 setup_dims 适配] DynamicArchitecture 需先 setup_dims 建投影层才能 forward
+  # → 训练链 adapter 新增 setup_dims 前置调用，登记进统一训练图
+  dynamic_architecture:
+    brain_region: neuron_foundation
+    class_path: common.L4_1_models.neural.unified.neural.network
+    class_name: DynamicArchitecture
+    kwargs:
+      max_layers: 4
+      max_dim: 64
+    enabled: true
+    adapter:
+      kind: 2d_float
+      dim: 64
+      setup_dims:
+        input_dim: 64
+        output_dim: 64
+  low_rank_kv_compression:
+    brain_region: language_system
+    class_path: common.L4_1_models.transformer.variants.rope
+    class_name: LowRankKVCompression
+    kwargs:
+      d_model: 128
+      compress_ratio: 4
+    enabled: true
+    # [2026-08-27 实测修正] 源码实际为 forward(k, v) 双输入（非 (q,k,v) 三输入）——
+    # KV 压缩注意力为 nn.Module 含可训练参数，用 args 双输入适配接入训练图
+    adapter:
+      args:
+        - kind: 3d_seq
+          dim: 128
+        - kind: 3d_seq
+          dim: 128
+      note: forward(k, v) 双输入，args 传 (k,v) 序列输入
+  # [2026-08-21 全脑生图双轨·出口B] 模型侧自持生图：场景 latent → 图像（torch 可训练，进统一训练图）
+  image_decoder:
+    brain_region: multimodal_association
+    class_path: common.L4_1_models.multimodal.image_decoder
+    class_name: ImageDecoder
+    kwargs:
+      latent_dim: 128
+      image_size: 64
+      channels: 3
+    enabled: true
+  # [2026-08-21 全脑生图·想象强化] 模型侧"脑内预想"进统一训练图，与主链协同（不单独训练）
+  imagination_drawing_trainer:
+    brain_region: multimodal_association
+    class_path: common.L4_1_models.cognitive.painting.imagination_trainer
+    class_name: ImaginationDrawingTrainer
+    kwargs: {}
+    train_target_mode: input_norm   # 感知→想象耦合：预想向外部输入语义靠拢
+    enabled: true
+  # [2026-08-22 全脑视频双轨·出口B] 模型侧自持视频：意识态 → 帧序列 [B,T,3,H,W]
+  # （torch nn.Module 可训练，进统一训练图；对照 image_decoder 模式）
+  video_decoder:
+    brain_region: multimodal_association
+    class_path: common.L5_2_services.multimodal.decoder
+    class_name: VideoDecoder
+    kwargs:
+      state_dim: 256
+      num_frames: 8
+      output_size: [32, 32]
+    enabled: true
+  # [2026-08-27 numpy→torch 样板改造] GraphFusionLayer 已改 nn.Module 可训练版
+  # （Parameter 化 + forward(x, adjacency) 统一接口，schema 对齐当前 MultimodalConceptNode）
+  # → 登记进统一训练图（与原"归档孤岛/非 torch 不能训练"状态解耦）
+  graph_fusion_layer:
+    brain_region: multimodal_association
+    class_path: common.L4_1_models.multimodal.concept.graph.fusion.graph.fusion
+    class_name: GraphFusionLayer
+    kwargs:
+      embedding_dim: 64
+      num_layers: 2
+    enabled: true
+    adapter:
+      method: forward
+      kind: 2d_float
+      dim: auto
+
+  # [P118-P2 2026-08-29] P117听觉新能力接入全脑统一计算图
+  # 韵律意图头：pitch/energy/rate时间序列→20类意图分布
+  prosody_intent_head:
+    brain_region: auditory_cortex
+    class_path: common.L4_1_models.sensory.prosody_intent
+    class_name: ProsodyIntentHead
+    kwargs:
+      n_frames: 100
+      hidden_dim: 64
+      num_intents: 20
+    enabled: true
+    adapter:
+      method: forward
+      kind: 3d_float
+      dim: auto
+  # [P145 2026-11-23] 标准 TrainableComponent 适配器：替代 ProsodyIntentHead 的
+  # 独立训练循环（P360 孤岛），经 train_step 接入统一计算图；零第三方权重。
+  prosody_intent_trainable:
+    brain_region: auditory_cortex
+    class_path: common.L4_1_models.sensory.prosody_intent_trainable
+    class_name: ProsodyIntentTrainableComponent
+    kwargs:
+      n_frames: 100
+      hidden_dim: 64
+      num_intents: 20
+    enabled: true
+    trainable: true
+    adapter:
+      method: train_step
+      kind: 3d_float
+      dim: auto
+  # 说话人embedding：F0+MFCC统计+AudioEncoder→128维说话人向量
+  speaker_embedding_extractor:
+    brain_region: auditory_cortex
+    class_path: common.L4_1_models.sensory.speaker_embedding
+    class_name: SpeakerEmbeddingExtractor
+    kwargs:
+      embedding_dim: 128
+      n_mfcc_stats: 10
+    enabled: true
+    adapter:
+      method: extract
+      kind: 2d_float
+      dim: auto
+  # 听觉注意力门控：前额叶选择性注意，top-down条件驱动时频mask
+  auditory_attention_gate:
+    brain_region: prefrontal_cortex
+    class_path: common.L4_1_models.sensory.auditory_attention_gate
+    class_name: AuditoryAttentionGate
+    kwargs:
+      feature_dim: 256
+      cond_dim: 128
+      hidden_dim: 64
+    enabled: true
+    adapter:
+      method: forward
+      kind: 3d_float
+      dim: auto
+  # [P118-P1] 训练-推理编码器对齐层：SpikeTrain↔AudioEncoder特征空间对齐
+  encoder_alignment_layer:
+    brain_region: sensory_input
+    class_path: common.L4_1_models.sensory.encoder_alignment
+    class_name: EncoderAlignmentLayer
+    kwargs:
+      spike_dim: 64
+      cnn_dim: 256
+      align_dim: 128
+      spike_steps: 8
+    enabled: true
+    adapter:
+      method: forward
+      kind: 2d_float
+      dim: auto
+
+
+
+
+  # [P212-SIOF] LTC 液态神经元种群：n_neurons 纳入可增长位点（numpy→torch 重构后支持动态扩展）
+  liquid_neuron_population:
+    brain_region: neuron_foundation
+    class_path: common.L4_0_engines.research.liquid.neuron
+    class_name: LiquidNeuronPopulationTorch
+    kwargs:
+      n_neurons: 64
+      n_input: 32
+      tau_base: 20.0
+      inh_strength: -0.2
+    enabled: true
+    adapter:
+      method: forward
+      kind: 2d_float
+      dim: auto
+  semantic_spike_encoder:
+    brain_region: language_system
+    class_path: common.L4_1_models.snn.encoding.semantic_spike_encoder
+    class_name: SemanticSpikeEncoder
+    kwargs: {}
+    enabled: true
+  sensory_self_supervised:
+    brain_region: sensory_input
+    class_path: common.L2_0_tools.training.sensory_self_supervised
+    class_name: SensorySelfSupervisedComponent
+    kwargs:
+      flow_enabled: true   # [2026-10-26] 光流流式视觉接入：真实帧运动编码（OpticalFlowEncoder 复用，RAFT 优先）
+      flow_dim: 64
+    enabled: true
+    adapter:
+      not_trainable: true
+

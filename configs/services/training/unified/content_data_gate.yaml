@@ -1,0 +1,13 @@
+# [P616] 内容级数据门配置（默认保守：宁可漏判不误判）
+vision:
+  min_boxes: 1          # 至少 N 个检测框（置信度达 min_conf）
+  min_conf: 0.5         # 框置信度阈值
+  norm_epsilon: 1.0     # 特征范数次判据阈值（CPU 特征摘要）
+audio:
+  reserved: false       # [P656] 落地 P616 预留：非语音声学特征门激活
+  min_rms: 0.001        # RMS 能量阈值：拒绝数字静音(rms=0.0)/近零帧，接受真实声能
+                        # 依据：受控 440Hz/0.3 幅度音调实测 rms≈0.212；全零 WAV rms=0.0；
+                        # 0.001 比音调低两个数量级、远高于静音地板，保守不误判
+language:
+  reserved: false       # [P625] 本周期激活
+  min_chars: 5          # 转写文本最少字符数

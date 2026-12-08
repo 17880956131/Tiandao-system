@@ -1,0 +1,82 @@
+# 组合 Skill 编排配置 — 脑区工作流动态扩展 Phase 4
+#
+# 定义组合 Skill：将多个子 Skill 编排为一个复合 Skill。
+# 每个组合 Skill 通过 collaboration_type 决定执行策略。
+#
+# 设计文档: docs/design/脑区工作流动态扩展专项方案.md 第八章 Phase 4
+# 加载器: src/common/L4_0_engines/modeling/workflow/composite/loader.py
+
+version: "1.0.0"
+description: "组合 Skill 编排注册表 — 将多个子 Skill 编排为复合工作流"
+
+# 角色优先级（用于 hierarchical 模式，数字越小越底层）
+role_priorities:
+  input_processing: 0
+  perception: 1
+  feature_extraction: 1
+  core_cognition: 2
+  memory: 3
+  reasoning: 4
+  verification: 5
+  output_generation: 6
+
+composites:
+  # ── 组合 Skill 1: 种子到信息流编排 ──────────────────
+  # 链式流水线：种子注入 → 认知梯度计算 → 信息流推理
+  seed_to_flow:
+    name: "种子到信息流编排"
+    collaboration_type: "pipeline_with_feedback"
+    confidence_threshold: 0.7
+    max_iterations: 2
+    skill_slots:
+      - skill_id: "seed_injection"
+        role: "input_processing"
+        priority: 10
+        pass_input: true
+        fallback_passthrough: true
+      - skill_id: "cognitive_gradient"
+        role: "core_cognition"
+        priority: 20
+        pass_input: true
+        fallback_passthrough: true
+      - skill_id: "information_flow"
+        role: "output_generation"
+        priority: 30
+        pass_input: true
+        fallback_passthrough: false
+
+  # ── 组合 Skill 2: 双脑体审查+构建闭环 ──────────────────
+  # 链式流水线：构建审查 → 信息流（验证构建结果）
+  build_and_verify:
+    name: "构建验证闭环编排"
+    collaboration_type: "pipeline_with_feedback"
+    confidence_threshold: 0.8
+    max_iterations: 3
+    skill_slots:
+      - skill_id: "builder_reviewer"
+        role: "core_cognition"
+        priority: 10
+        pass_input: true
+        fallback_passthrough: false
+      - skill_id: "information_flow"
+        role: "verification"
+        priority: 20
+        pass_input: true
+        fallback_passthrough: true
+
+  # ── 组合 Skill 3: 并行感知决策 ──────────────────
+  # 并行投票：构建审查 和 信息流 并行执行，投票聚合
+  parallel_perceive_decide:
+    name: "并行感知决策编排"
+    collaboration_type: "parallel_voting"
+    skill_slots:
+      - skill_id: "builder_reviewer"
+        role: "reasoning"
+        priority: 10
+        pass_input: true
+        fallback_passthrough: true
+      - skill_id: "information_flow"
+        role: "perception"
+        priority: 20
+        pass_input: true
+        fallback_passthrough: true

@@ -1,0 +1,17 @@
+_meta:
+  shard: '043'
+  key: tiandao.L2_0_tools.performance_optimizer
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.optimizer.performance
+  python_path: common.L2_0_tools.optimizer.performance
+  module_type: submodule
+  description: performance optimizer 模块
+  parent_id: tiandao.L2_0_tools
+  brain_region: association
+  class_name: performance_optimizer
+  layer: 2
+  deprecated: true
+  status: infra_sink

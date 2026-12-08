@@ -1,0 +1,18 @@
+_meta:
+  shard: 096
+  key: common.L3_0_base.validator
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: runtime_validator_base
+  python_path: common.L3_0_base.validator.base
+  class_name: RuntimeValidatorBase
+  module_type: submodule
+  description: RuntimeValidatorBase 模块
+  layer: 3
+  aliases:
+  - RuntimeValidatorBase
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

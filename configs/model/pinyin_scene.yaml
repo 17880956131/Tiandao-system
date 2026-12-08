@@ -1,0 +1,215 @@
+# 场景条件化拼音/缩写词典（P439 O3/O4 落地）
+# 用途：场景消歧（同缩写不同场景→不同语义）+ 声调标注（带调拼音）+ 多音字消歧
+# 配置名（config_router 自动扫描注册）：model_pinyin_scene
+# 接入：src/common/L4_0_engines/language/pinyin.py
+#   - get_scene_dict() 加载本词典
+#   - abbreviate_to_full(abbr, scene) 场景条件化缩写解析
+#   - annotate_tone(text, scene) 带调拼音标注
+# 说明：本词典为 P439 输入法设计 D3/D4（缩写快输+声调预测）映射落地的最小数据集，
+#       后续扩展直接向各 scene 列表追加条目，无需改代码（配置驱动，规则 E）
+
+description: 场景条件化拼音/缩写-语义映射词典
+
+pinyin_scene:
+  version: "0.1"
+
+  # 场景缩写词典：同缩写在不同场景命中不同语义（演示 bhys 双义消歧）
+  scenes:
+    chat:
+      - abbr: bhys
+        pinyin: bu hao yi si
+        tone: bù hǎo yì si
+        text: 不好意思
+        score: 0.95
+      - abbr: xswl
+        pinyin: xiao si wo le
+        tone: xiào sǐ wǒ le
+        text: 笑死我了
+        score: 0.95
+      - abbr: yyds
+        pinyin: yong yuan de shen
+        tone: yǒng yuǎn de shén
+        text: 永远的神
+        score: 0.9
+      - abbr: zqsg
+        pinyin: zhen qing shi gan
+        tone: zhēn qíng shí gǎn
+        text: 真情实感
+        score: 0.9
+      - abbr: dbq
+        pinyin: dui bu qi
+        tone: duì bu qǐ
+        text: 对不起
+        score: 0.95
+      - abbr: nihao
+        pinyin: ni hao
+        tone: nǐ hǎo
+        text: 你好
+        score: 0.98
+      - abbr: xiexie
+        pinyin: xie xie
+        tone: xiè xie
+        text: 谢谢
+        score: 0.98
+      - abbr: wanan
+        pinyin: wan an
+        tone: wǎn ān
+        text: 晚安
+        score: 0.9
+      - abbr: xihuan
+        pinyin: xi huan
+        tone: xǐ huan
+        text: 喜欢
+        score: 0.95
+      - abbr: buxihuan
+        pinyin: bu xi huan
+        tone: bù xǐ huan
+        text: 不喜欢
+        score: 0.9
+      - abbr: mingbai
+        pinyin: ming bai
+        tone: míng bai
+        text: 明白
+        score: 0.9
+
+    office:
+      - abbr: bhys
+        pinyin: bei fen yu suan
+        tone: bèi fèn yù suàn
+        text: 备份预算
+        score: 0.8
+      - abbr: kpi
+        pinyin: guan jian ji xiao zhi biao
+        tone: guān jiàn jì xiào zhǐ biāo
+        text: 关键绩效指标
+        score: 0.95
+      - abbr: jd
+        pinyin: jin du
+        tone: jìn dù
+        text: 进度
+        score: 0.9
+      - abbr: xm
+        pinyin: xiang mu
+        tone: xiàng mù
+        text: 项目
+        score: 0.9
+      - abbr: wb
+        pinyin: wei kuan
+        tone: wěi kuǎn
+        text: 尾款
+        score: 0.85
+      - abbr: baobiao
+        pinyin: bao biao
+        tone: bào biǎo
+        text: 报表
+        score: 0.95
+      - abbr: huiyi
+        pinyin: hui yi
+        tone: huì yì
+        text: 会议
+        score: 0.95
+      - abbr: shenpi
+        pinyin: shen pi
+        tone: shěn pī
+        text: 审批
+        score: 0.9
+      - abbr: kaihui
+        pinyin: kai hui
+        tone: kāi huì
+        text: 开会
+        score: 0.9
+      - abbr: hetong
+        pinyin: he tong
+        tone: hé tong
+        text: 合同
+        score: 0.95
+      - abbr: shoukuan
+        pinyin: shou kuan
+        tone: shōu kuǎn
+        text: 收款
+        score: 0.85
+
+    study:
+      - abbr: sxd
+        pinyin: san jiao han shu
+        tone: sān jiǎo hán shù
+        text: 三角函数
+        score: 0.9
+      - abbr: yd
+        pinyin: yue du
+        tone: yuè dú
+        text: 阅读
+        score: 0.9
+      - abbr: yw
+        pinyin: yu wen
+        tone: yǔ wén
+        text: 语文
+        score: 0.95
+      - abbr: zt
+        pinyin: zhu ti
+        tone: zhǔ tí
+        text: 主题
+        score: 0.85
+      - abbr: kewen
+        pinyin: ke wen
+        tone: kè wén
+        text: 课文
+        score: 0.95
+      - abbr: zuoye
+        pinyin: zuo ye
+        tone: zuò yè
+        text: 作业
+        score: 0.95
+      - abbr: kaoshi
+        pinyin: kao shi
+        tone: kǎo shì
+        text: 考试
+        score: 0.98
+      - abbr: fuxi
+        pinyin: fu xi
+        tone: fù xí
+        text: 复习
+        score: 0.9
+      - abbr: gaokao
+        pinyin: gao kao
+        tone: gāo kǎo
+        text: 高考
+        score: 0.95
+      - abbr: zhishidian
+        pinyin: zhi shi dian
+        tone: zhī shi diǎn
+        text: 知识点
+        score: 0.85
+
+  # 多音字消歧（D4 声调信令：同形不同音 → 不同语义，按场景选读音）
+  polyphone:
+    - char: 行
+      readings:
+        - pinyin: xing
+          tone: xíng
+          sense: 行走/可行
+          scene: chat
+        - pinyin: hang
+          tone: háng
+          sense: 行业/行列
+          scene: office
+    - char: 好
+      readings:
+        - pinyin: hao
+          tone: hǎo
+          sense: 良好
+          scene: chat
+        - pinyin: hao
+          tone: hào
+          sense: 喜好
+          scene: study
+    - char: 还
+      readings:
+        - pinyin: hai
+          tone: hái
+          sense: 还有/仍然
+          scene: chat
+        - pinyin: huan
+          tone: huán
+          sense: 归还
+          scene: office

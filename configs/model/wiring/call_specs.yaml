@@ -1,0 +1,1517 @@
+# [P573续 P2] 统一监控消费通道配置（顶级保留键，非模块条目；
+# RuntimeCallOrchestrator 与 startup_config_scanner 显式跳过）。
+# 报告/心跳型接线在条目上标 output_sink: monitor 后，其返回值（dict/标量/
+# None 心跳）由 AuxReportSink（src/common/L2_0_tools/connectors/
+# aux_report_sink.py）同步真实消费：注入 monitor 优先，其次按 path 懒加载
+# 追加 JSONL，logger.info 始终输出。默认开：心跳报告低频（interval>=5），
+# 落盘是这些接线唯一的真实消费口（L5）；关闭置 enabled:false 则仅内存+日志。
+_sink_config:
+  enabled: true
+  jsonl: true
+  path: logs/metrics/aux_reports.jsonl
+deep_transformer:
+- call_site: forward_core
+  call_method: forward
+  call_args:
+    x: hidden
+    consciousness_state: consciousness_state
+    step: step_num
+  call_kwargs:
+    dynamic_depth: {}
+  call_condition:
+    interval: 1
+    aux_only: false
+  priority: 50
+  output_to_state: true
+  output_key: deep_hidden
+brain_fluid:
+- call_site: cognitive_post
+  call_method: tick
+  call_args:
+    freq_dict: brain_fluid_freq_dict
+  call_condition:
+    interval: 1
+    aux_only: true
+    requires:
+    - env_sensor
+  priority: 30
+  output_to_state: false
+  offline_only: true
+hippocampus:
+# [P573续 2026-10-13] 遗留死接线(P2)：主引擎无装配（P483 懒加载亦失败）；
+# store_episode(concepts:Dict) 形参与 call_args(hidden) 不匹配且返回 None，永不触发。
+- call_site: aux_post
+  call_method: store_episode
+  call_args:
+    hidden: hidden
+  call_condition:
+    interval: 3
+    aux_only: true
+  priority: 70
+  output_to_state: true
+  output_key: memory_encoded
+dopamine:
+- call_site: loss_compute
+  call_method: compute_rpe
+  call_args:
+    current_state_features: hidden_np
+    loss_improvement: lm_loss
+    novelty: world_surprise
+  call_condition:
+    interval: 1
+    aux_only: true
+  priority: 80
+  output_to_state: true
+  output_key: dopamine_reward
+thalamus:
+- call_site: encode_pre
+  call_method: forward
+  call_args:
+    text_features: sensory_context
+    vision_features: spiking_vis_feat
+    cognitive_features: hidden
+  call_kwargs:
+    arousal: 0.5
+    novelty: 0.2
+  call_condition:
+    interval: 1
+    aux_only: false
+  priority: 20
+  output_to_state: true
+  output_key: thalamus_output
+basal_ganglia:
+- call_site: cognitive_post
+  call_method: forward
+  call_args:
+    state: hidden
+    values: action_values
+  call_condition:
+    interval: 2
+    aux_only: true
+  priority: 60
+  output_to_state: false
+  output_key: selected_action
+  output_sink: monitor
+  offline_only: true
+cerebellum:
+- call_site: aux_post
+  call_method: forward
+  call_args:
+    motor_output: motor_command
+    sensory_feedback: sensory_context
+  call_condition:
+    interval: 3
+    aux_only: true
+  priority: 65
+  output_to_state: true
+  output_key: refined_motor
+cerebellum_predictor:
+- call_site: aux_post
+  call_method: forward
+  call_args:
+    current_state: hidden_np
+  call_kwargs:
+    do_predict: true
+  call_condition:
+    interval: 3
+    aux_only: true
+  priority: 64
+  output_to_state: true
+  output_key: cerebellar_prediction
+  module_alias: cerebellum_predictor
+motor_cortex:
+- call_site: aux_post
+  call_method: plan
+  call_args:
+    intention: intention_vec
+  call_condition:
+    interval: 5
+    aux_only: true
+  priority: 55
+  output_to_state: true
+  output_key: motor_command
+dream_time_model:
+- call_site: aux_post
+  status: disabled
+  call_method: explore
+  call_args:
+    memory: memory_encoded
+    concepts: combined_concepts
+  call_condition:
+    interval: 10
+    aux_only: true
+    requires:
+    - hippocampus
+  priority: 90
+  output_to_state: true
+  output_key: dream_output
+jepa_encoder:
+- call_site: cognitive_post
+  call_method: forward
+  call_args:
+    x: hidden
+  call_condition:
+    interval: 2
+    aux_only: true
+  priority: 40
+  output_to_state: true
+  output_key: jepa_encoding
+  offline_only: true
+universal_subspace:
+- call_site: cognitive_post
+  call_method: forward
+  call_args:
+    x: jepa_encoding
+  call_condition:
+    interval: 2
+    aux_only: true
+    requires:
+    - jepa_encoder
+  priority: 42
+  output_to_state: false
+  output_key: subspace_projection
+  output_sink: monitor
+  offline_only: true
+emotion_modulator:
+- call_site: cognitive_post
+  call_method: derive_emotion
+  call_args:
+    hidden: hidden
+    reward: dopamine_reward
+  call_condition:
+    interval: 1
+    aux_only: true
+    requires:
+    - dopamine
+  priority: 85
+  output_to_state: false
+  output_key: emotional_hidden
+  output_sink: monitor
+  offline_only: true
+spiking_cnn:
+- call_site: encode_pre
+  call_method: encode
+  call_args:
+    frame: sensory_context
+  call_condition:
+    interval: 1
+    aux_only: false
+  priority: 15
+  output_to_state: true
+  output_map:
+    spiking_vis_feat: 1
+    spiking_spikes: 2
+    spiking_firing_rates: 3
+multimodal_integration:
+- call_site: encode_pre
+  call_method: fuse_all
+  call_args:
+    vision: spiking_vis_feat
+    audio: audio_encoded
+  call_condition:
+    interval: 1
+    aux_only: false
+    requires:
+    - spiking_cnn
+    - audio_encoder
+  priority: 25
+  output_to_state: true
+  output_key: multimodal_feat
+snn_processor:
+- call_site: encode_pre
+  call_method: process
+  call_args:
+    data: spiking_vis_feat
+  call_kwargs:
+    data_type: generic
+  call_condition:
+    interval: 1
+    aux_only: true
+    requires:
+    - spiking_cnn
+  priority: 30
+  output_to_state: true
+  output_key: snn_output
+world_model_factory:
+- call_site: cognitive_post
+  call_method: create
+  call_args:
+    model_type: jepa_world_model
+  call_condition:
+    interval: 10
+    aux_only: true
+  priority: 50
+  output_to_state: false
+  output_key: world_model_instance
+  output_sink: monitor
+  offline_only: true
+four_head_attention:
+# [P573续 2026-10-13 P4] forward(x:deep_hidden) 返回 (result,info) tuple，info 是
+# dict 非张量；语义上是 deep_hidden 的注意力精修投影，但 lm_head/loss 真实消费的是
+# state["hidden"]（被 _run_deep_transformer_block 用 deep_hidden 覆盖后写入，
+# trainer_deep_transformer_mixin.py:79-85）。attended_hidden 此前无任何 state-key
+# 或 .py 消费方，硬接覆盖 state["hidden"] 会改训练数值且污染张量为 tuple；
+# AlignFC 同档判明（见下条）。语义判定为辅助投影/监控型产出，降级走 sink 通道：
+# output_to_state:false 不污染 state；output_sink:monitor 由 AuxReportSink 真实消费
+# （aux_report_sink.py:71-78 鸭子类型识别 tensor/tuple shape/dtype 落 JSONL）。
+- call_site: forward_core
+  call_method: forward
+  call_args:
+    x: deep_hidden
+  call_condition:
+    interval: 1
+    aux_only: false
+    requires:
+    - deep_transformer
+  priority: 55
+  output_to_state: false
+  output_key: attended_hidden
+  output_sink: monitor
+consciousness_bridge_hilbert:
+- call_site: encode_pre
+  call_method: compute_hilbert_state
+  module_alias: bridge
+  call_args:
+    sensory: sensory_context
+  call_condition:
+    interval: 1
+    aux_only: false
+  priority: 32
+  output_to_state: true
+  output_key: hilbert_energy
+  output_map:
+    hilbert_coherence: 0
+    hilbert_entropy: 1
+    hilbert_purity: 2
+    hilbert_state_vec: 3
+consciousness_bridge_vision:
+- call_site: encode_pre
+  call_method: fuse_concepts
+  call_args:
+    external_vector: sensory_context
+  call_condition:
+    interval: 1
+    aux_only: false
+  priority: 35
+  output_to_state: false
+consciousness_bridge_audio:
+- call_site: encode_pre
+  call_method: fuse_concepts
+  call_args:
+    external_vector: audio_context
+  call_condition:
+    interval: 1
+    aux_only: false
+  priority: 36
+  output_to_state: false
+consciousness_bridge_touch:
+- call_site: encode_pre
+  call_method: fuse_concepts
+  call_args:
+    external_vector: touch_context
+  call_condition:
+    interval: 1
+    aux_only: false
+  priority: 37
+  output_to_state: false
+# [P573续 2026-10-13] R1 已删除 consciousness_bridge_modulation.evolve：
+# trainer_step.py:336-337 每步直调 self.H.evolve(0.1)（runtime alias 本条目→H，
+# interval=1、dt=0.1 同频同参），spec 触发即二次 evolve 双时间步；直连后还做
+# 状态向量归一化。产出 consciousness_mod_vec 全仓无消费方，以直连为准。
+cognitive_matrix:
+- call_site: cognitive_post
+  status: disabled
+  call_method: update
+  call_args:
+    visual_feat: visual_feat_np
+    text_feat: text_feat_np
+  call_condition:
+    interval: 1
+    aux_only: false
+  priority: 45
+  output_to_state: false
+  module_alias: dual_cognitive
+working_memory:
+- call_site: cognitive_post
+  status: disabled
+  call_method: step
+  call_args: {}
+  call_condition:
+    interval: 1
+    aux_only: true
+  priority: 46
+  output_to_state: true
+  output_key: working_memory_vec
+dual_memory:
+- call_site: cognitive_post
+  status: disabled
+  call_method: integrate
+  call_args:
+    alpha: 0.6
+  call_condition:
+    interval: 1
+    aux_only: true
+  priority: 47
+  output_to_state: true
+  output_key: dual_memory_integrated
+gaba_network:
+- call_site: cognitive_post
+  call_method: step
+  call_args:
+    activations: hidden_np
+  call_condition:
+    interval: 1
+    aux_only: true
+  priority: 48
+  output_to_state: false
+  output_key: gaba_inhibited
+  output_sink: monitor
+  module_alias: gaba
+  offline_only: true
+stdp_learning:
+# [P573续 2026-10-13] 遗留死接线(P2)：alias→sleep_consolidation 但主引擎未装配
+# 该实例（仅 whole_brain 装配器有 sleep_consolidation_system），永不激活。
+- call_site: encode_pre
+  call_method: forward
+  call_args:
+    x: multimodal_feat
+  call_condition:
+    interval: 1
+    aux_only: true
+    requires:
+    - multimodal_integration
+  priority: 28
+  output_to_state: true
+  output_key: stdp_output
+generative_vision:
+# [P573续 2026-10-13] B类时序修复：aux_post→loss_compute
+# 原接线在 backward/optimizer.step 之后才执行，产出的 vision_recon_loss
+# 错过当步 loss 聚合（聚合只在 loss_compute 后、backward 前做）；且原入参
+# sensory_np 全仓无生产者，接线从未真正触发。迁入 loss_compute 后由
+# trainer_step.py 的 *_loss 自动扫描（cognitive_post_loss_weight 默认0.02）
+# 在 backward 前收进 loss_total 当步反传。
+- call_site: loss_compute
+  call_method: compute_recon_loss
+  call_args:
+    # loss_compute 时仅真实4D相机帧被注入 sensory_vision_frame；
+    # 无真实帧不注入→参数不足静默跳过，与迁移前行为一致，不伪造帧
+    x: sensory_vision_frame
+  call_condition:
+    interval: 5
+    aux_only: true
+  # 各 loss_compute 条目相互独立、纯加性进 loss_total，执行顺序无数值影响；
+  # 沿用原 75（dopamine=80/self_state_fingerprinter=82 之前）
+  priority: 75
+  output_to_state: true
+  output_key: vision_recon_loss
+  module_alias: vision_model
+align_fc:
+# [P573续 2026-10-13 P5] AlignFC 设计文档（align_fc.py:34-38）定位为"多模态感知
+# 特征维度对齐器"（vision[B,512]/audio[B,384]→[B,256]），本应在感知预处理层调用。
+# P4 实证 forward_core stage 以 x:deep_hidden 调用，AlignFCConfig.output_dim 默认
+# 256（_types.py:33）与 deep_hidden 末维不一致，硬接回流 state["hidden"] 会令
+# lm_head（trainer_deep_transformer_mixin.py:85）维度失配崩。P5 据设计意图迁回
+# encode_pre，入参改为 multimodal_feat（multimodal_integration 产出，
+# FusionWeightConfig.feature_dim=256，与 AlignFCConfig.input_dim=256 默认一致，
+# module_registry/common/201_core.yaml 未覆盖 input_dim）。
+# priority 58 在 encode_pre 段内为最大值，保证在 multimodal_integration(priority 25)
+# 产出 multimodal_feat 之后执行。aligned_hidden 仍无 state-key 或 .py 消费方，
+# 保持降级 sink 通道（与 four_head_attention 同档判明）；deep_transformer 入参
+# hidden 来源是 _run_deep_transformer_block 覆盖逻辑，非 align_fc 产出，故不回流。
+- call_site: encode_pre
+  call_method: forward
+  call_args:
+    x: multimodal_feat
+  call_condition:
+    interval: 1
+    aux_only: false
+    requires:
+    - multimodal_integration
+  priority: 58
+  output_to_state: false
+  output_key: aligned_hidden
+  output_sink: monitor
+fusion_weight:
+# [P573续 2026-10-13] 遗留死接线(P2)：注册项 pending_implementation 无
+# python_path 永不激活；且 fuse_features(features) 必需位置参数，现有 call_args 不足。
+- call_site: encode_pre
+  call_method: fuse_features
+  call_args: {}
+  call_kwargs:
+    vision: null
+    audio: null
+  call_condition:
+    interval: 1
+    aux_only: true
+  priority: 26
+  output_to_state: true
+  output_key: fused_features
+env_sensor:
+- call_site: sensor_acquire
+  status: disabled
+  call_method: sense
+  call_args:
+    text_hint: input_text
+  call_condition:
+    interval: 1
+    aux_only: true
+  priority: 5
+  output_to_state: true
+  output_key: env_sense_data
+field_energy:
+# [P573续 2026-10-13 P3-C] R1 镜像冗余删除：field_energy.analyze 已由
+# trainer_step.py:353 直接调用（self.field_energy.analyze(state_vec,
+# density_mat, basis, inv_basis)，4 个位置参数），cognitive_post 的
+# call_spec（仅 state_vec 1 个 kwarg）参数不匹配恒跳过（R5）；产出
+# field_energy_state 无人消费。模块已活于直接调用路径，本条删除。
+self_organizing:
+- call_site: aux_post
+  call_method: heartbeat
+  call_args: {}
+  call_condition:
+    interval: 10
+    aux_only: true
+  priority: 95
+  output_to_state: false
+# [P573续 2026-10-13] R1 已删除 godel_agent.decide_and_update：
+# trainer_step.py:393-395 直调 self.godel.decide_and_update(L, max_actions=2)，
+# 且带 not was_executed('godel_agent') 守卫，证明 spec/直连是二选一镜像。
+# 差异已核：spec 原以 interval=5、max_actions=1 在 spec 步替代直连；删除后
+# 统一由直连每步执行（max_actions=2）。产出 godel_decisions 全仓无消费方。
+config_integrator:
+# [P573续 2026-10-13] 遗留/心跳(P2)：注册项 status=unavailable、deprecated，
+# 永不激活；report() 属统计心跳型，config_report 无消费方。
+# [P573续 P2] 报告型统一收口：若未来激活，report() 返回值由 monitor sink 真实消费。
+- call_site: aux_post
+  call_method: report
+  call_args: {}
+  call_condition:
+    interval: 20
+    aux_only: true
+  priority: 98
+  output_to_state: true
+  output_key: config_report
+  output_sink: monitor
+feedback_learning_system:
+- call_site: cognitive_post
+  status: disabled
+  call_method: forward
+  call_args:
+    x: hidden
+  call_condition:
+    interval: 2
+    aux_only: true
+  priority: 55
+  output_to_state: true
+  output_key: feedback_output
+cognitive_moe_router:
+- call_site: cognitive_post
+  call_method: route
+  call_args: {}
+  call_kwargs:
+    top_k: 3
+  call_condition:
+    interval: 3
+    aux_only: true
+  priority: 50
+  output_to_state: false
+  output_key: moe_routing
+  output_sink: monitor
+  offline_only: true
+reflection_engine:
+# [P573续 2026-10-13] 遗留死接线(P2)：current_output←logits，而 _call_state
+# 从不注入 logits（仅 lm_loss/target_tokens），必需参数缺失恒跳过；ReflectionResult 亦无消费方。
+- call_site: aux_post
+  call_method: analyze_error
+  call_args:
+    current_output: logits
+    expected_output: target_tokens
+  call_condition:
+    interval: 5
+    aux_only: true
+  priority: 92
+  output_to_state: true
+  output_key: reflection_result
+brainstorm_engine:
+- call_site: aux_post
+  call_method: run
+  call_args: {}
+  call_kwargs:
+    num: 3
+  call_condition:
+    interval: 10
+    aux_only: true
+  priority: 96
+  output_to_state: true
+  output_key: brainstorm_ideas
+knowledge_graph:
+- call_site: cognitive_post
+  call_method: update_from_learned
+  call_args:
+    concept_name: hidden
+  call_condition:
+    interval: 3
+    aux_only: true
+  priority: 52
+  output_to_state: false
+  output_key: kg_result
+  output_sink: monitor
+  offline_only: true
+concept_projector:
+- call_site: cognitive_post
+  call_method: run_projection_cycle
+  call_args:
+    H: hilbert_state_vec
+  call_condition:
+    interval: 3
+    aux_only: true
+    requires:
+    - consciousness_bridge_hilbert
+  priority: 87
+  output_to_state: true
+  output_key: concept_projection
+  offline_only: true
+tts_voice_adapter:
+# [P573续 2026-10-13] 遗留死接线(P2)：consciousness_wave←state["wave"]，
+# wave 无生产者，必需参数缺失恒跳过。
+- call_site: aux_post
+  call_method: wave_to_voice
+  call_args:
+    consciousness_wave: wave
+  call_condition:
+    interval: 5
+    aux_only: true
+  priority: 90
+  output_to_state: true
+  output_key: voice_params
+# [P573续 2026-10-13] R1 已删除 self_state_fingerprinter.compute 与
+# completeness_boundary.check 两条：trainer.py:727-745 _run_boundary_detection
+# 已从 _extension_modules 取同实例直连（fp.compute 后 boundary.check，顺序一致，
+# 参数更完整：depth=step%17、state_dict 含 model_state_hash），由 godel_interval
+# 频控（默认5，与 spec interval=5 同频）。boundary 直连无去重守卫，spec 触发即
+# 双调用；fingerprint/boundary_result/self_state_fingerprint 均无消费方。
+reflection_signature:
+- call_site: aux_post
+  status: disabled
+  call_method: sign_reflection
+  call_args:
+    error_type: reflection_result.error_type
+    root_cause: reflection_result.root_cause
+  call_condition:
+    interval: 10
+    aux_only: true
+    requires:
+    - reflection_engine
+  priority: 93
+  output_to_state: true
+  output_key: reflection_signature
+web_fetcher:
+# [P573续 2026-10-13 P3-C] R1 镜像冗余删除：web_fetcher.fetch 已由
+# motor_cortex.py:536 直接调用（self.web_fetcher.fetch(query)，API_CALL
+# 模式真实消费），cognitive_post 的 call_spec 产出 web_fetch_result 无人
+# 读取。模块已活于 motor_cortex 直接调用路径，本条删除。
+touch_encoder:
+# [P573续 2026-10-13] R3 修复 output_map 类型炸弹：生产装配实例为
+# ensure_systems_mixin.py:189 的 TouchSpikeTrain，forward 返回 tuple(spikes,mem)，
+# 原 output_map 值为字符串，runtime_orchestrator.py:310 整型索引比较抛 TypeError，
+# 且输出处理无 per-spec try，会中断 loss_compute 后续 dopamine(prio80) 等条目。
+# 改为整数索引取 spikes 写 touch_encoding；该 key 暂无训练侧消费方（遗留 P2）。
+# 注意：touch_recon_loss 无真实产出者，TouchSpikeTrain 不产生重建损失，禁止伪造。
+- call_site: loss_compute
+  call_method: forward
+  call_args:
+    x: touch_context
+  call_condition:
+    interval: 1
+    aux_only: true
+    requires:
+    - consciousness_bridge_touch
+  priority: 78
+  output_to_state: true
+  output_map:
+    touch_encoding: 0
+env_curiosity_learner:
+# [P573续 2026-10-13] 遗留死接线(P2)：requires env_sensor 而 env_sensor 全仓无
+# 注册（其自身 spec 亦 disabled），前置永不满足；step() 为 report 型副作用方法。
+# [P573续 P2] 报告型统一收口：前置满足后 step() 的 report 返回 dict 由 sink 消费。
+- call_site: aux_post
+  call_method: step
+  call_condition:
+    interval: 50
+    aux_only: true
+    requires:
+    - env_sensor
+  priority: 95
+  output_to_state: true
+  output_key: env_curiosity_report
+  output_sink: monitor
+serotonin_stabilizer:
+- call_site: aux_post
+  call_method: forward
+  call_condition:
+    interval: 2
+    aux_only: true
+    requires: []
+  priority: 65
+  output_to_state: true
+  output_key: serotonin_output
+self_assembling_model:
+# [P573续 2026-10-13] 遗留真断点(P2)：生产 _extension_modules 有装配（bootstrap
+# L778），deep_hidden 存在时每 5 步真跑一次 32-token 生成+解码，文本 generated_text
+# 无人消费（纯浪费推理）；非主 forward 同方法镜像，不按 R1 删，建议业务侧决策下线。
+- call_site: aux_post
+  call_method: respond_from_cognitive_state
+  call_args:
+    cognitive_state: deep_hidden
+  call_kwargs:
+    max_new_tokens: 32
+    temperature: 0.7
+  call_condition:
+    interval: 5
+    aux_only: true
+  priority: 100
+  output_to_state: true
+  output_key: generated_text
+glutamate_excitatory:
+- call_site: encode_pre
+  call_method: forward
+  call_condition:
+    interval: 1
+    aux_only: false
+    requires: []
+  priority: 30
+  output_to_state: true
+  output_key: glutamate_excitatory_output
+acetylcholine_arousal:
+- call_site: encode_pre
+  call_method: forward
+  call_condition:
+    interval: 1
+    aux_only: false
+    requires: []
+  priority: 35
+  output_to_state: true
+  output_key: acetylcholine_arousal_output
+noradrenaline_alertness:
+- call_site: encode_pre
+  call_method: forward
+  call_condition:
+    interval: 1
+    aux_only: false
+    requires: []
+  priority: 25
+  output_to_state: true
+  output_key: noradrenaline_alertness_output
+occipital_visual_cortex:
+- call_site: encode_pre
+  call_method: forward
+  call_args:
+    visual_input: sensory_context
+  call_condition:
+    interval: 1
+    aux_only: false
+    requires: []
+  priority: 15
+  output_to_state: true
+  output_key: occipital_visual_cortex_output
+amygdala:
+- call_site: cognitive_post
+  call_method: encode_emotion
+  call_args:
+    sensory_input: hidden_np
+  call_condition:
+    interval: 2
+    aux_only: true
+  priority: 55
+  output_to_state: false
+  output_key: amygdala_emotion
+  output_sink: monitor
+  offline_only: true
+sleep_consolidation:
+# [P573续 2026-10-13] 遗留死接线(P2)：主引擎无装配；forward 仅 3 层 MLP 投影
+# （EWC/巩固在 tick/store_experience），sleep_consolidated 无消费方，名实不符。
+- call_site: aux_post
+  call_method: forward
+  call_args:
+    x: hidden
+  call_condition:
+    interval: 10
+    aux_only: true
+  priority: 60
+  output_to_state: true
+  output_key: sleep_consolidated
+cerebellum_cmac:
+- call_site: cognitive_post
+  call_method: forward
+  call_args:
+    x: hidden
+  call_condition:
+    interval: 3
+    aux_only: true
+  priority: 50
+  output_to_state: true
+  output_key: cerebellum_corrected
+  offline_only: true
+vision_encoder:
+# [P573续 2026-10-13] 遗留假活(P2)：vision_features 无生产者→恒传 None→
+# encode 返回零向量(vision_encoder.py:499-503)，vision_encoded 为假数据且无消费方。
+- call_site: encode_pre
+  call_method: encode
+  call_args:
+    x: vision_features
+  call_condition:
+    interval: 1
+    aux_only: true
+  priority: 20
+  output_to_state: true
+  output_key: vision_encoded
+audio_encoder:
+- call_site: encode_pre
+  call_method: forward
+  call_args:
+    x: audio_context
+  call_condition:
+    interval: 1
+    aux_only: true
+  priority: 21
+  output_to_state: true
+  output_key: audio_encoded
+pulse_encoder:
+- call_site: encode_pre
+  call_method: encode
+  call_args:
+    x: cognitive_features
+  call_condition:
+    interval: 2
+    aux_only: true
+  priority: 22
+  output_to_state: true
+  output_key: pulse_encoded
+lif_neuron_array:
+- call_site: cognitive_post
+  call_method: forward
+  call_args:
+    x: pulse_encoded
+  call_condition:
+    interval: 2
+    aux_only: true
+  priority: 35
+  output_to_state: true
+  output_key: lif_spikes
+  offline_only: true
+adaptive_lif_neuron:
+- call_site: cognitive_post
+  call_method: forward
+  call_args:
+    x: lif_spikes
+  call_condition:
+    interval: 2
+    aux_only: true
+  priority: 36
+  output_to_state: false
+  output_key: adaptive_lif_spikes
+  output_sink: monitor
+  offline_only: true
+horizontal_liquid:
+- call_site: cognitive_post
+  call_method: process
+  call_args:
+    x: hidden
+  call_condition:
+    interval: 2
+    aux_only: true
+  priority: 40
+  output_to_state: true
+  output_key: horizontal_liquid_state
+  offline_only: true
+vertical_liquid:
+- call_site: cognitive_post
+  call_method: process
+  call_args:
+    x: hidden
+  call_condition:
+    interval: 2
+    aux_only: true
+  priority: 41
+  output_to_state: true
+  output_key: vertical_liquid_state
+  offline_only: true
+liquid_coordination:
+- call_site: cognitive_post
+  call_method: coordinate
+  call_args:
+    horizontal_state: horizontal_liquid_state
+    vertical_state: vertical_liquid_state
+  call_condition:
+    interval: 2
+    aux_only: true
+  priority: 42
+  output_to_state: true
+  output_key: liquid_coordinated
+  offline_only: true
+liquid_cognitive_bridge:
+- call_site: cognitive_post
+  call_method: forward
+  call_args:
+    x: liquid_coordinated
+  call_condition:
+    interval: 3
+    aux_only: true
+  priority: 43
+  output_to_state: false
+  output_key: liquid_bridge_output
+  output_sink: monitor
+  offline_only: true
+hilbert_space:
+- call_site: forward_core
+  call_method: forward
+  call_args:
+    input_vec: consciousness_state
+  call_condition:
+    interval: 1
+    aux_only: true
+  priority: 45
+  output_to_state: true
+  output_key: hilbert_updated
+teacher_consciousness_injector:
+# [P573续 2026-10-13] 遗留死接线(P2)：inject_topic(topic) 必需参数，无 call_args
+# 恒跳过；教师注入应由教学流程按主题驱动，非训练循环心跳。
+- call_site: aux_post
+  call_method: inject_topic
+  call_condition:
+    interval: 1
+    aux_only: true
+    requires: []
+  priority: 90
+  output_to_state: true
+  output_key: teacher_consciousness_injector_output
+teacher_round_table_bridge:
+# [P573续 2026-10-13] 遗留死接线(P2)：teach_topic(topic) 必需参数，无 call_args
+# 恒跳过；圆桌教学应由教学流程按主题驱动。
+- call_site: aux_post
+  call_method: teach_topic
+  call_condition:
+    interval: 1
+    aux_only: true
+    requires: []
+  priority: 92
+  output_to_state: true
+  output_key: teacher_round_table_bridge_output
+model_system_bridge:
+# [P573续 2026-10-13] 遗留死接线(P2)：infer(text) 必需参数，无 call_args 恒跳过。
+- call_site: aux_post
+  call_method: infer
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: model_system_bridge_output
+tiangong_ponytail_filter:
+- call_site: aux_post
+  call_method: filter_code
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: tiangong_ponytail_filter_output
+cleansing_scanner:
+- call_site: aux_post
+  call_method: scan_and_clean
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: cleansing_scanner_output
+manus_tiangong_executor:
+- call_site: aux_post
+  status: disabled
+  call_method: execute
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: manus_tiangong_executor_output
+recursive_safety_guard:
+- call_site: aux_post
+  call_method: pre_generation_check
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: recursive_safety_guard_output
+cognitive_anomaly_detector:
+- call_site: aux_post
+  call_method: _detect
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: cognitive_anomaly_detector_output
+ai_virus_defense_orchestrator:
+- call_site: aux_post
+  status: disabled
+  call_method: defend
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: ai_virus_defense_orchestrator_output
+hilbert_consciousness_space:
+- call_site: cognitive_post
+  call_method: forward
+  call_condition:
+    interval: 1
+    aux_only: false
+    requires: []
+  priority: 40
+  output_to_state: false
+  output_key: hilbert_consciousness_space_output
+  output_sink: monitor
+  offline_only: true
+unified_rl_system:
+# [P573续 2026-10-13] 遗留死接线(P2)：forward(state) 必需参数，无 call_args 恒跳过；
+# (action_logits,value) 无训练侧消费方，RL 另有独立 train_sensory_step 通道。
+- call_site: aux_post
+  call_method: forward
+  call_condition:
+    interval: 1
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: unified_rl_system_output
+ppo_agent:
+- call_site: aux_post
+  status: disabled
+  call_method: forward
+  call_condition:
+    interval: 1
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: ppo_agent_output
+intrinsic_reward_system:
+- call_site: aux_post
+  status: disabled
+  call_method: forward
+  call_condition:
+    interval: 1
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: intrinsic_reward_system_output
+brain_fluid_orchestrator:
+- call_site: cognitive_post
+  call_method: tick
+  call_condition:
+    interval: 1
+    aux_only: false
+    requires: []
+  priority: 40
+  output_to_state: false
+  output_key: brain_fluid_orchestrator_output
+  output_sink: monitor
+  offline_only: true
+semantic_spike_encoder:
+# [P573续 2026-10-13] 遗留死接线(P2)：encode(semantic_vector) 为必需位置参数，
+# 本条目无 call_args，参数不足静默跳过，从未触发。
+- call_site: encode_pre
+  call_method: encode
+  call_condition:
+    interval: 1
+    aux_only: false
+    requires: []
+  priority: 19
+  output_to_state: true
+  output_key: semantic_spike_encoder_output
+tianlao_prison:
+- call_site: aux_post
+  status: disabled
+  call_method: imprison
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: tianlao_prison_output
+tiandun_shield:
+- call_site: aux_post
+  status: disabled
+  call_method: check
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: tiandun_shield_output
+tianmao_spear:
+- call_site: aux_post
+  status: disabled
+  call_method: probe
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: tianmao_spear_output
+# [P573续 P2] 以下治理/安防/演化为"报告/心跳型"批：返回值为统计/判定报告，
+# 原写 state 的 *_output 键无任何消费方（静态审计 L5断）。统一标
+# output_sink: monitor，由 AuxReportSink 真实消费（计数+JSONL+日志），
+# 不为每条报告写单独消费代码。原 state 写入口径暂保留（零行为变化）。
+tianbing_army:
+- call_site: aux_post
+  call_method: deploy
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: tianbing_army_output
+  output_sink: monitor
+tianbing_scheduler:
+- call_site: aux_post
+  call_method: enqueue
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: tianbing_scheduler_output
+  output_sink: monitor
+adaptive_rate_limiter:
+- call_site: aux_post
+  call_method: check_rate
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: adaptive_rate_limiter_output
+  output_sink: monitor
+behavior_profiler:
+# [P573续 P2] update_profile 实际返 None（systems/defense_chain/detector.py:218
+# 纯内部画像聚合），原 output_to_state:true 的 behavior_profiler_output 永远不会
+# 被写入（orchestrator 有 result is not None 守卫）。改 false 去悬空声明，
+# 调用本身由 sink 以心跳事件真实消费。
+- call_site: aux_post
+  call_method: update_profile
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: false
+  output_sink: monitor
+security_scorer:
+- call_site: aux_post
+  call_method: compute_score
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: security_scorer_output
+  output_sink: monitor
+work_monitor:
+- call_site: aux_post
+  call_method: assign_task
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: work_monitor_output
+  output_sink: monitor
+recidivism_detector:
+- call_site: aux_post
+  call_method: analyze
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: recidivism_detector_output
+  output_sink: monitor
+capacity_predictor:
+- call_site: aux_post
+  call_method: predict_overflow
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: capacity_predictor_output
+  output_sink: monitor
+shared_environment:
+# [P573续 P2] tick() 实际返 None（systems/evolution_community/environment.py:113
+# 纯内部 _global_tick/资源更新），原 output 键永不写入，改 false；调用由 sink
+# 以心跳事件真实消费。
+- call_site: aux_post
+  call_method: tick
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: false
+  output_sink: monitor
+evolution_engine:
+- call_site: aux_post
+  call_method: run_evolution_cycle
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: evolution_engine_output
+  output_sink: monitor
+gene_pool:
+- call_site: aux_post
+  call_method: extract_gene
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: gene_pool_output
+  output_sink: monitor
+population_manager:
+- call_site: aux_post
+  call_method: tick
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: population_manager_output
+  output_sink: monitor
+selection_pressure:
+- call_site: aux_post
+  call_method: evaluate_population
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: selection_pressure_output
+  output_sink: monitor
+knowledge_collector:
+- call_site: aux_post
+  call_method: collect
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: knowledge_collector_output
+  output_sink: monitor
+concept_embedding:
+- call_site: aux_post
+  call_method: init_from_hash
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: concept_embedding_output
+  output_sink: monitor
+entity_relation_extractor:
+- call_site: aux_post
+  call_method: extract_entities
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: entity_relation_extractor_output
+  output_sink: monitor
+knowledge_fusion:
+- call_site: aux_post
+  call_method: merge_confidence
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: knowledge_fusion_output
+  output_sink: monitor
+knowledge_reasoning:
+- call_site: aux_post
+  call_method: answer_query
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: knowledge_reasoning_output
+  output_sink: monitor
+graph_storage:
+- call_site: aux_post
+  call_method: get_relations_of
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: graph_storage_output
+  output_sink: monitor
+cognitive_matrix_sync:
+- call_site: aux_post
+  call_method: tick
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: cognitive_matrix_sync_output
+  output_sink: monitor
+tianwang_mcp_gateway:
+- call_site: aux_post
+  status: disabled
+  call_method: handle_mcp_request
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: tianwang_mcp_gateway_output
+neuro_tianwang:
+- call_site: aux_post
+  status: disabled
+  call_method: encode_visual
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: neuro_tianwang_output
+neuro_guard:
+- call_site: aux_post
+  call_method: check
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: neuro_guard_output
+  output_sink: monitor
+visualizer_registry:
+- call_site: aux_post
+  status: disabled
+  call_method: render_snapshot
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: visualizer_registry_output
+vision_generative_model:
+# [P573续 2026-10-13] A类重复接线删除：原 aux_post train_step 条目已移除。
+# train_step 是 WholeBrainTrainingEngine 独占接口——bootstrap_adapter.py:601
+# register_as_trainable_component() 入 ComponentRegistry，引擎
+# whole_brain_component_mixin.py:409 统一调 train_step 并自行 backward；
+# aux_post 再触发属于同步重复训练。且原 call_args 为嵌套 dict，
+# RuntimeCallOrchestrator._build_kwargs 约定B对嵌套 dict 取 hash 会抛
+# TypeError，曾在 step%10==0 时中断整个 aux_post stage 后续条目。
+# 步末出帧/落盘仍由下方 inference stage 两条接线负责。
+- call_site: inference
+  call_method: generate
+  call_args:
+    initial_image: sensory_tensor
+  call_kwargs:
+    num_frames: 4
+    mode: video
+    use_distilled: true
+  call_condition:
+    interval: 50
+    aux_only: false
+  priority: 77
+  output_to_state: true
+  output_key: generated_video_frames
+  module_alias: vision_generative_model
+- call_site: inference
+  call_method: save_generated_output
+  call_args:
+    frames: generated_video_frames
+  call_condition:
+    interval: 50
+    aux_only: false
+  priority: 78
+  output_to_state: false
+  module_alias: vision_generative_model
+
+example_module:
+- call_site: cognitive_post
+  status: disabled
+  call_method: process
+  call_condition:
+    interval: 5
+    aux_only: false
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: example_module_output
+decorated_module:
+- call_site: aux_post
+  status: disabled
+  call_method: __call__
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: decorated_module_output
+hypothesis_reasoner:
+# [P573续 2026-10-13] 遗留死接线(P2)：requires multi_hypothesis_world_model+
+# causal_reasoning，后者全仓无注册→永不满足；且类未定义 __call__（nn.Module 无
+# forward），一旦触发即 NotImplementedError。假设验证链应由推理业务流程驱动。
+- call_site: loss_compute
+  call_method: __call__
+  call_condition:
+    interval: 1
+    aux_only: false
+    requires:
+    - multi_hypothesis_world_model
+    - causal_reasoning
+  priority: 75
+  output_to_state: true
+  output_key: hypothesis_reasoner_output
+wifi_csi:
+# [P573续 2026-10-13] 遗留死接线(P2)：requires em_field 全仓无注册，永不满足；
+# 生产组件注册名为 wi_fi_csi_component/wifi_encoder（ensure_systems_mixin.py:162），
+# 与本键名不匹配；调用名 __call__ 亦非类显式方法。
+- call_site: loss_compute
+  call_method: __call__
+  call_condition:
+    interval: 1
+    aux_only: false
+    requires:
+    - em_field
+  priority: 77
+  output_to_state: true
+  output_key: wifi_csi_output
+multi_hypothesis_world_model:
+# [P573续 2026-10-13] 遗留死接线(P2)：requires wifi_csi+causal_reasoning 均不可
+# 解析→永不满足；类未定义 __call__（无 forward），触发即 NotImplementedError。
+- call_site: loss_compute
+  call_method: __call__
+  call_condition:
+    interval: 1
+    aux_only: false
+    requires:
+    - wifi_csi
+    - causal_reasoning
+  priority: 76
+  output_to_state: true
+  output_key: multi_hypothesis_world_model_output
+# [P573续 P2] 以下 6 条为纯统计心跳（get_summary/get_statistics/get_stats），
+# 返回统计 dict，原 *_output 键无消费方（L5断）；统一标 output_sink: monitor，
+# 统计值由 AuxReportSink 计数/落盘/日志真实消费。
+game_theory_integrator:
+- call_site: aux_post
+  call_method: get_summary
+  call_condition:
+    interval: 5
+    aux_only: true
+    requires: []
+  priority: 100
+  output_to_state: true
+  output_key: game_theory_integrator_output
+  output_sink: monitor
+hal_tuner:
+- call_site: aux_post
+  call_method: get_statistics
+  call_condition:
+    interval: 10
+    aux_only: true
+    requires: []
+  priority: 90
+  output_to_state: true
+  output_key: hal_tuner_output
+  output_sink: monitor
+recursive_evolution_governor:
+- call_site: aux_post
+  call_method: get_statistics
+  call_condition:
+    interval: 10
+    aux_only: true
+    requires: []
+  priority: 90
+  output_to_state: true
+  output_key: recursive_evolution_governor_output
+  output_sink: monitor
+genetic_algorithm_accelerator:
+- call_site: aux_post
+  call_method: get_stats
+  call_condition:
+    interval: 10
+    aux_only: true
+    requires: []
+  priority: 90
+  output_to_state: true
+  output_key: ga_accelerator_output
+  output_sink: monitor
+ponytail_evolutionary_optimizer:
+- call_site: aux_post
+  call_method: get_statistics
+  call_condition:
+    interval: 10
+    aux_only: true
+    requires: []
+  priority: 90
+  output_to_state: true
+  output_key: ponytail_evo_optimizer_output
+  output_sink: monitor
+architecture_evolution_engine:
+- call_site: aux_post
+  call_method: get_summary
+  call_condition:
+    interval: 10
+    aux_only: true
+    requires: []
+  priority: 90
+  output_to_state: true
+  output_key: architecture_evolution_engine_output
+  output_sink: monitor

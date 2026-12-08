@@ -1,0 +1,24 @@
+# [P1052-说话人收口批] 真实说话人识别（speaker identification）数据配置。
+# 说话人标签由 RAVDESS 真实文件名的演员段派生（24 个真实演员，01..24），
+# 替代 #28 原 SAPI 虚拟 rate/pitch 说话人的循环论证。
+# 对应 loader（common.L4_1_models.sensory.speaker_identification_dataset）
+# 与可训练组件（common.L4_1_models.sensory.speaker_identification_trainable）
+# 均不创建独立优化器/训练循环（loader 无参数/优化器），属数据管线 + 标准 TrainableComponent。
+# 数据目录被 .gitignore 忽略，运行时经 path_canon.canonicalize 规范化，禁止源码写绝对路径。
+speaker:
+  logical_name: speaker_identification
+  num_speakers: 24
+  target_sr: 16000
+  n_mels: 80
+  n_frames: 100          # mel 统一裁剪/填充到 100 帧（约 1s）
+  test_ratio: 0.2
+  seed: 2026
+
+  # 唯一真实数据源：RAVDESS 真实 wav（1440），每个真实演员 60 段，完全平衡
+  # 文件名以 '-' 分段（0 基索引）：
+  #   0 模态 / 1 声道 / 2 情绪码 / 3 强度 / 4 语句 / 5 重复 / 6 演员(01..24)
+  ravdess:
+    root: data/datasets/ravdess_wav/RAVDESS_audio
+    glob: "**/*.wav"
+    speaker_field_index: 6     # 演员段 → 真实说话人标签
+    emotion_field_index: 2     # 情绪段仅用于诚实分源诊断，不作训练目标

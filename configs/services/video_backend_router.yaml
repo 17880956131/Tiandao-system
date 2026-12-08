@@ -1,0 +1,47 @@
+# 视频/数字人三槽路由配置（本地 AvatarShell / Vidu 异步 / Vidu 实时）。
+# 密钥不写本文件：运行时从环境变量 VIDU_API_KEY 读取（PowerShell:
+#   $env:VIDU_API_KEY = 'vda_...'；持久化请用用户级环境变量）。
+# 预算为硬闸：任何云端槽估算成本超过剩余预算即拒绝发起，默认不授权付费。
+video_backend_router:
+  # 总预算（元）。0 = 未授权云端付费，仅本地零成本槽可用；
+  # 需要云端时由用户显式调高，路由器不会自行突破。
+  budget: 0
+  spent: 0
+  cost_rates:
+    # S2 实时官方口径约 $0.02/2 秒，按汇率 7.2 折合约 4.32 元/分钟。
+    realtime_per_minute: 4.32
+    # 异步文生视频按任务单价，按实际所选模型资源包单价填写。
+    async_per_task: 0
+  local_available: true
+
+  # 云端槽工厂配置（延迟构建；kind 与 targets.py 注册槽一致）。
+  slot_configs:
+    vidu_video_generation:
+      kind: vidu_video_generation
+      fallback: degraded
+      settings:
+        base_url: https://api.vidu.com
+        default_model: viduq3-turbo
+    vidu_realtime_avatar:
+      kind: vidu_realtime_avatar
+      fallback: degraded
+      settings:
+        # 国内 Key 必须用国内 host；海外 Key 改 https://api.vidu.com。
+        base_url: https://api.vidu.cn
+        default_model: vidu-s2
+        default_call_mode: audio
+
+# 实时 S2-Avatar 会话参数（创建 live 时的默认值，单独段供业务读取）。
+vidu_realtime:
+  base_url: https://api.vidu.cn
+  api_key_env: VIDU_API_KEY
+  create_path: /live/s_avatar/realtime
+  ws_path: /live/ws/live/connect
+  default_model: vidu-s2
+  default_call_mode: audio
+  models:
+    - vidu-s1
+    - vidu-s2
+    - vidu-s3
+  # image_uri 必须真实可公网访问，否则平台返回 500；不连 RTC 推流不计费。
+  billed_only_when_publishing: true

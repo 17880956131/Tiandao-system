@@ -1,0 +1,12 @@
+domain: system
+description: engines层的system功能域
+module_count: 84
+modules: {}
+sub_files:
+- engines_system_part1.yaml
+- engines_system_part2.yaml
+split_info:
+  original_module_count: 84
+  split_count: 2
+  max_lines_per_file: 1000
+note: 配置已拆分为 2 个文件

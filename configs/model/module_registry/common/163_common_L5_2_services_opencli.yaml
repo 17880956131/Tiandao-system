@@ -1,0 +1,79 @@
+_meta:
+  shard: '163'
+  key: common.L5_2_services.opencli
+  page:
+  total: 7
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: dual_mode_adapter
+  python_path: common.L5_2_services.opencli.runtime.adapter
+  class_name: DualModeAdapter
+  module_type: submodule
+  description: DualModeAdapter 模块
+  layer: 5
+  aliases:
+  - DualModeAdapter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: manifest_cache
+  python_path: common.L5_2_services.opencli.runtime.core
+  class_name: ManifestCache
+  module_type: submodule
+  description: ManifestCache 模块
+  layer: 5
+  aliases:
+  - ManifestCache
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: lifecycle_hook_bus
+  python_path: common.L5_2_services.opencli.runtime.hooks
+  class_name: LifecycleHookBus
+  module_type: submodule
+  description: LifecycleHookBus 模块
+  layer: 5
+  aliases:
+  - LifecycleHookBus
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: open_cli_patterns_engine
+  python_path: common.L5_2_services.opencli.runtime.runtime
+  class_name: OpenCLIPatternsEngine
+  module_type: submodule
+  description: OpenCLIPatternsEngine 模块
+  layer: 5
+  aliases:
+  - OpenCLIPatternsEngine
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: output_formatter
+  python_path: common.L5_2_services.opencli.runtime.core
+  class_name: OutputFormatter
+  module_type: submodule
+  description: OutputFormatter 模块
+  layer: 5
+  aliases:
+  - OutputFormatter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L5_2_services_opencli_integration
+  python_path: common.L5_2_services.opencli.integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: integration
+  layer: 5
+- module_id: common_L5_2_services_opencli_runtime_runtime_adapter
+  python_path: _UNAVAILABLE_runtime_adapter
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: unavailable
+  deprecated: true
+  brain_region: association
+  class_name: runtime_adapter
+  layer: 5

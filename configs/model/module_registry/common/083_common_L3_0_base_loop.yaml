@@ -1,0 +1,29 @@
+_meta:
+  shard: 083
+  key: common.L3_0_base.loop
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: unified_cognitive_loop
+  python_path: common.L3_0_base.loop.cognitive
+  class_name: UnifiedCognitiveLoopCognitiveL5
+  module_type: submodule
+  description: UnifiedCognitiveLoop 模块
+  layer: 3
+  aliases:
+  - UnifiedCognitiveLoop
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink
+- module_id: unified_cognitive_loop_cognitive
+  python_path: common.L3_0_base.loop.cognitive
+  class_name: UnifiedCognitiveLoopCognitive
+  module_type: submodule
+  description: UnifiedCognitiveLoopCognitive 模块
+  layer: 3
+  aliases:
+  - UnifiedCognitiveLoopCognitive
+  brain_region: cognitive
+  auto_registered: true
+  status: infra_sink

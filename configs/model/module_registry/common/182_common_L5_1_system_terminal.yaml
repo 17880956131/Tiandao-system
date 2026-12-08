@@ -1,0 +1,29 @@
+_meta:
+  shard: '182'
+  key: common.L5_1_system.terminal
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: terminal_orchestrator
+  python_path: common.L5_1_system.terminal.orchestrator.terminal_orchestrator
+  class_name: TerminalOrchestrator
+  module_type: submodule
+  description: TerminalOrchestrator 模块
+  layer: 5
+  aliases:
+  - TerminalOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: active
+- module_id: session_snapshotter
+  python_path: common.L5_1_system.terminal.snapshot.session_snapshotter
+  class_name: SessionSnapshotter
+  module_type: submodule
+  description: SessionSnapshotter 模块
+  layer: 5
+  aliases:
+  - SessionSnapshotter
+  brain_region: association
+  auto_registered: true
+  status: active

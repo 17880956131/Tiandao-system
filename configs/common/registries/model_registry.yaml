@@ -1,0 +1,97 @@
+# 天道系统模型注册表
+# 由 WeightRegistry 在加载时读取
+version: "1.0.0"
+description: "模型注册表"
+
+models:
+  # ── 全脑认知核心模型 ──
+  self_assembling_model:
+    type: "torch"
+    path: "data/weights/separated/self_assembling_model/weights.pt"
+    aliases: ["自组装模型", "SAM", "语言核心"]
+    brain_region: "broca_wernicke"
+    weight_registry_key: "self_assembling_model"
+    note: "语言系统核心，512-dim"
+
+  core_model:
+    type: "torch"
+    path: "data/weights/core/tiandao_main.pt"
+    aliases: ["认知核心", "core", "tiandao_main"]
+    brain_region: "matrix_core"
+    weight_registry_key: "core_model"
+    note: "认知矩阵核心权重（small）"
+
+  trunk_brain:
+    type: "torch"
+    path: "data/checkpoints/trunk_brain.pt"
+    aliases: ["主脑干", "脑干模型"]
+    brain_region: "brain_stem"
+    weight_registry_key: "trunk_brain"
+    note: "主脑干模型，含vision/cerebellum/sleep组件"
+
+  language_hub:
+    type: "torch"
+    path: "data/weights/language_hub_init.pt"
+    aliases: ["语言中枢", "语言枢纽"]
+    brain_region: "wernicke_area"
+    weight_registry_key: "language_hub"
+    note: "语言中枢初始化权重"
+
+  multimodal_encoder:
+    type: "torch"
+    path: "data/weights/multimodal_encoder.pt"
+    aliases: ["多模态编码器", "多模态融合"]
+    brain_region: "temporoparietal_junction"
+    weight_registry_key: "multimodal_encoder"
+    note: "多模态编码器权重"
+
+  self_evolving:
+    type: "torch"
+    path: "self_evolving/tiandao_main.pt"
+    aliases: ["自进化模型"]
+    brain_region: "prefrontal_cortex"
+    weight_registry_key: "self_evolving"
+    status: "corrupted"
+    note: "自进化主模型（文件损坏）"
+
+  seed_models:
+    type: "gguf"
+    path: "data/models/gguf/"
+    aliases: ["种子模型", "教师模型", "Qwen", "Qwen2.5-0.5B", "Qwen3-0.6B", "Qwen3.5-0.8B"]
+    brain_region: "external"
+    weight_registry_key: "seed_models"
+    note: "三版本迭代叠加种子（Qwen2.5-0.5B + Qwen3-0.6B + Qwen3.5-0.8B）+ mmproj 视觉投影"
+
+  yolo_models:
+    type: "torch"
+    path: "data/models/yolo/weights/"
+    aliases: ["YOLO", "目标检测模型"]
+    brain_region: "occipital_lobe"
+    weight_registry_key: "yolo_models"
+    note: "外部YOLO目标检测模型集合"
+
+  # ── 原有模型 ──
+  cognitive_matrix:
+    type: "numpy"
+    path: "data/weights/core/cognitive_matrix.npy"
+    aliases: ["认知矩阵", "cog_matrix"]
+
+  yolo_v8:
+    type: "torch"
+    path: "data/weights/plugins/yolo_v8/model.pt"
+    aliases: ["YOLO", "目标检测"]
+
+  four_head_transformer:
+    type: "torch"
+    path: "data/weights/plugins/transformer/model.pt"
+    aliases: ["四头Transformer", "transformer"]
+
+  online_weights:
+    type: "numpy"
+    path: "data/weights/current/online_weights.npy"
+    aliases: ["在线权重"]
+
+  inference:
+    type: "onnx"
+    path: "data/weights/plugins/inference/model.onnx"
+    aliases: ["推理模型"]

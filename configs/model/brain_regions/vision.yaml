@@ -1,0 +1,60 @@
+component:
+  module_id: vision_generative_model
+  python_path: common.L4_1_models.vision.generative.vision_generative_model
+  class_name: VisionGenerativeModel
+  description: 视觉生成模型VAE+流匹配
+  brain_region: vision
+  trainable: true
+  trainable_component: true
+# [P429 2026-09-30] 已接入统一训练（unified_training.yaml enabled: true）；
+# P373 五项接口齐全，train_step 支持视频端到端/图像编解码/基础生成三级训练，
+# 无 images/videos/image_flat 输入时安全降级零 loss；推理 device=xpu、batch_size=2（低影响参数）
+params:
+  state_dim: 128
+  vision_latent_dim: 64
+  image_size: 64
+wiring:
+  input_sources:
+  - camera
+  - random_image
+  output_targets:
+  - vision_latent
+  - reconstructed_image
+training:
+  loss_type: mse+flow_matching
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.1
+inference:
+  device: xpu
+  batch_size: 2
+  generation_mode: video   # [P573-fix] 与 call_specs.yaml mode:video 对齐
+  num_frames: 16
+
+# [P427] 视觉岔路接口（配置驱动，默认关闭）
+# latent 来源：SharedLatentSpace["vision_latent"]（vision_generative_model 输出 64 维）
+# 注意：认知意识矩阵门控声明 vision:256，与实际 64 维不匹配 → 组装器会跳过并记录，
+#       投影适配属于对齐训练阶段（P426/P427 待办），接口阶段不硬投影。
+language_branch:
+  enabled: false
+  target_source: vision
+  latent_key: vision_latent
+  latent_dim: 64
+
+# [P573] PixelUMM 像素级统一接口（配置驱动，默认开启——数据流主路径）
+# 模式：图像 16×16 patch / 视频 tubelet_frames 帧 tubelet → 单层线性投影直连主干
+# 开启后 encode_flat() 优先路由到像素接口（encode_patches），
+# input_projection 整图展平投影降为历史回退路径；回退方式：enabled: false
+pixel_interface:
+  enabled: true         # 默认开启，像素接口为数据流主路径（P573 本能设计）
+  patch_size: 16        # 图像 patch 边长（PixelUMM 对齐）
+  tubelet_frames: 4     # 视频 tubelet 帧数（PixelUMM 对齐）
+
+# [2026-11-07] 屏幕捕获双后端：dxcam 主用(GPU Desktop Duplication) + mss 自动回退
+# 统一返回 RGB 三通道 ndarray（修 mss BGRA 隐性 R/B 对调）；独立 worker 进程隔离堆崩溃
+screen_capture:
+  backends: [dxcam, mss]   # 优先级顺序
+  fps_limit: 30            # worker 限流帧率
+  fail_threshold: 3        # 连续失败 N 帧即切 mss
+  recovery_probe_sec: 15   # 回退后每隔多少秒再探 dxcam
+  worker_timeout_ms: 500   # 主进程从队列取帧超时

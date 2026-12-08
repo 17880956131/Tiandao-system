@@ -1,0 +1,380 @@
+# =============================================================================
+# 天道系统 — 统一动态导入配置
+# 禁止预编码导入 (from .xxx import), 所有子模块依赖由此文件声明。
+# 由 common.L2_0_tools.importer.dynamic 在运行时解析。
+# =============================================================================
+version: "4.0.0"
+description: "统一动态导入 — 断绝子模块间预编码依赖 + 9个扁平主文件夹"
+
+defaults:
+  root: "src/common"
+  project_root: "."
+  import_mode: "lazy"  # lazy | eager
+
+# ---------------------------------------------------------------------------
+# 包目录 → 模块映射
+# 每行声明一个依赖方向: source_file → target_file, 以及可用的导出符号
+# ---------------------------------------------------------------------------
+groups:
+
+  # === core/ 目录 (81条依赖全部在此声明) ===
+  "core.wave_monitor":
+    python_path: "common.L1_0_definitions.types.wave_monitor"
+    exports:
+      CognitiveWaveState: "CognitiveWaveState"
+
+  "core.prototype_convergence":
+    python_path: "common.L4_0_engines.cognitive.convergence.prototype_convergence"
+    exports:
+      PrototypeConvergenceTracker: "PrototypeConvergenceTracker"
+      PrototypeState: "PrototypeState"
+
+  "core.concept_label_bridge":
+    python_path: "common.L4_0_engines.cognitive.integrations.bridges.concept.label"
+    exports:
+      ConceptLabelRegistry: "ConceptLabelRegistry"
+
+  "core.cognitive_kernel":
+    python_path: "common.L4_0_engines.cognitive.kernel.cognitive_kernel"
+    exports:
+      CognitiveKernel: "CognitiveKernel"
+      SystemState: "SystemState"
+
+  "core.unified_separated_architecture":
+    python_path: "common.L4_0_engines.cognitive.architecture.unified.separated.architecture"
+    exports:
+      CognitiveSystem: "CognitiveSystem"
+
+  "core.stable_inheritance_system":
+    python_path: "common.L4_0_engines.evolution.stable.inheritance.system"
+    exports:
+      StableInheritanceSystem: "StableInheritanceSystem"
+
+  "core.deployment_tier":
+    # P37 修复：原指向 common.L5_0_core.core.deployment_tier（模块不存在，动态解析静默失败
+    # → supercomputer_adapter 的 CrossDeviceBridge / hal 的 DeploymentTierSelector 全部解析不到）
+    # 正本统一收拢到 L4_0_engines/infra/deployment/tier.py
+    python_path: "common.L4_0_engines.infra.deployment.tier"
+    exports:
+      HardwareProber: "HardwareProber"
+      HALParameterSpace: "HALParameterSpace"
+      HardwareProfile: "HardwareProfile"
+      DeploymentTierSelector: "DeploymentTierSelector"
+      CrossDeviceBridge: "CrossDeviceBridge"
+
+  "core.environment_health_monitor":
+    python_path: "common.L4_0_engines.infra.environment.health.monitor"
+    exports:
+      EnvironmentHealthMonitor: "EnvironmentHealthMonitor"
+
+  "core.offspring_hatchery":
+    python_path: "common.L4_0_engines.evolution.variants.offspring_hatchery"
+    exports:
+      gene_sequence_to_dna: "gene_sequence_to_dna"
+      OffspringHatchery: "OffspringHatchery"
+
+  "core.patch_manager":
+    python_path: "common.L4_0_engines.infra.patching.patch_manager"
+    exports:
+      PatchManager: "PatchManager"
+
+  "core.game_theory_integrator":
+    python_path: "common.L4_0_engines.evolution.game_theory.game.theory.integrator"
+    exports:
+      GameTheoryIntegrator: "GameTheoryIntegrator"
+
+  "core.model_evolution_system":
+    python_path: "_UNAVAILABLE_common.L5_0_core.core.model_evolution_system"
+    exports:
+      ModelEvolutionSystem: "ModelEvolutionSystem"
+
+  "core.hot_swap_registry":
+    python_path: "common.L4_0_engines.infra.hot_reload.hot.swap.registry"
+    exports:
+      HotSwapRegistry: "HotSwapRegistry"
+
+  "core.parallel_evaluator":
+    python_path: "common.L2_0_tools.training.evaluation.parallel_evaluator"
+    exports:
+      ParallelEvaluator: "ParallelEvaluator"
+
+  "core.cognitive_fitness_evaluator":
+    python_path: "common.L4_0_engines.cognitive.fitness.cognitive.fitness.evaluator"
+    exports:
+      CognitiveFitnessEvaluator: "CognitiveFitnessEvaluator"
+
+  "core.knowledge_distiller":
+    python_path: "common.L4_0_engines.knowledge.distiller"
+    exports:
+      KnowledgeDistiller: "GeneWeightDistiller"
+
+  "core.cognitive_distillation":
+    python_path: "common.L4_0_engines.cognitive.distillation.cognitive_distillation"
+    exports:
+      CognitiveDistillationController: "CognitiveDistillationController"
+
+  "core.weight_manager":
+    python_path: "common.L2_0_tools.modeling.weights.core.manager"
+    exports:
+      WeightManager: "WeightManager"
+
+  "core.reproduction_desire_manager":
+    python_path: "common.L4_0_engines.cognitive.evolution.reproduction.desire.manager"
+    exports:
+      ReproductionDesireManager: "ReproductionDesireManager"
+
+  "core.parent_offspring_lifecycle":
+    python_path: "common.L4_0_engines.evolution.parent.offspring.lifecycle"
+    exports:
+      ParentOffspringLifecycle: "ParentOffspringLifecycle"
+
+  "core.cognitive_strategy_broker":
+    python_path: "common.L4_0_engines.cognitive.strategy.cognitive.strategy.broker"
+    exports:
+      CognitiveStrategyBroker: "CognitiveStrategyBroker"
+
+  "core.value_imprint":
+    python_path: "common.L4_0_engines.infra.values.value_imprint"
+    exports:
+      ValueImprint: "ValueImprint"
+      build_default_axioms: "build_default_axioms"
+
+  "core.cognitive_filter":
+    python_path: "common.L4_0_engines.cognitive.filters.cognitive_filter"
+    exports:
+      CognitiveFilter: "CognitiveFilter"
+
+  "core.stc_think_critique":
+    python_path: "common.L5_2_services.stc.think.critique"
+    exports:
+      TemplateBuilder: "TemplateBuilder"
+
+  "core.tiandao_stc_orchestrator":
+    python_path: "common.L5_2_services.whole_brain_system.stc.orchestrator"
+    exports:
+      TiandaoSTCOrchestrator: "TiandaoSTCOrchestrator"
+
+  "core.stc_tool_registry":
+    python_path: "common.L4_0_engines.infra.stc.tool.registry"
+    exports:
+      ToolRegistry: "ToolRegistry"
+      IntentRouter: "IntentRouter"
+      FeedbackOptimizer: "FeedbackOptimizer"
+
+  "core.parameter_overlay_engine":
+    python_path: "common.L4_0_engines.modeling.parameters.overlay.engine"
+    exports:
+      ParameterOverlayEngine: "ParameterOverlayEngine"
+      OverlayScale: "OverlayScale"
+
+  "core.target_matrix_tracker_core":
+    python_path: "common.L4_0_engines.cognitive.tracking.target.matrix.tracker_core"
+    exports:
+      TargetMatrixTrackerCore: "TargetMatrixTrackerCore"
+
+  "core.model_export_pipeline":
+    python_path: "_UNAVAILABLE_common.L3_0_base.core.model_export_pipeline"
+    exports:
+      ModelExporter: "ModelExporter"
+
+  "core.tiandao_security_orchestra":
+    python_path: "common.L5_0_core.security.ops.shield"
+    exports:
+      TiandunShield: "TiandunShield"
+
+  "core.ai_virus_defense":
+    python_path: "common.L4_0_engines.safety.security.ai.virus.defense"
+    exports:
+      AIVirusDefenseOrchestrator: "AIVirusDefenseOrchestrator"
+
+  "core.metacognition/introspector":
+    python_path: "common.L4_0_engines.cognitive.metacognition.introspector"
+    exports:
+      MetaCognitionIntrospector: "MetaCognitionIntrospector"
+
+  "core.autonomous_safety_protocol":
+    python_path: "_UNAVAILABLE_common.L5_0_core.core.autonomous_safety_protocol"
+    exports:
+      AutonomousSafetyProtocol: "AutonomousSafetyProtocol"
+
+  "core.code_execution_sandbox":
+    python_path: "common.L4_0_engines.infra.code.execution.sandbox"
+    exports:
+      CodeExecutionSandbox: "CodeExecutionSandbox"
+
+  "core.evolution_velocity_limiter":
+    python_path: "common.L4_0_engines.evolution.velocity.limiter"
+    exports:
+      EvolutionVelocityLimiter: "EvolutionVelocityLimiter"
+
+  "core.path_constants":
+    python_path: "common.L5_0_core.path_constants"
+    exports:
+      PATH_REGISTRY_FILE: "PATH_REGISTRY_FILE"
+      OUTPUT_DIR: "OUTPUT_DIR"
+
+  # === models/cognitive/ 目录 ===
+  "cognitive.feature_slice":
+    python_path: "common.L3_0_base.models_cognitive.slice.feature"
+
+  "cognitive.web_learning_event":
+    python_path: "common.L3_0_base.models_cognitive.web_learning.event"
+
+  "cognitive.attn_hardware":
+    python_path: "common.L4_1_models.attention.utils.hardware"
+
+  "cognitive.kg_slice_manager":
+    python_path: "common.L3_0_base.models_cognitive.kg.slice_manager"
+
+  "cognitive.kg_slice_overlay_query":
+    python_path: "common.L3_0_base.models_cognitive.kg.slice.overlay.query"
+
+  "cognitive.kg_source_layer":
+    python_path: "common.L3_0_base.models_cognitive.kg.source_layer"
+
+  "cognitive.time_travel_engine":
+    python_path: "common.L3_0_base.models_cognitive.time.travel_engine"
+
+  "cognitive.slice_composer":
+    python_path: "common.L3_0_base.models_cognitive.slice.composer"
+
+  "cognitive.slice_manager":
+    python_path: "common.L3_0_base.models_cognitive.kg.slice_manager"
+
+  "cognitive.knowledge_tracer":
+    python_path: "common.L3_0_base.models_cognitive.kg.tracer"
+
+  "cognitive.response_composer":
+    python_path: "common.L3_0_base.models_cognitive.response_composer"
+
+  "cognitive.time_coordinate_engine":
+    python_path: "common.L3_0_base.models_cognitive.time.coordinate_engine"
+
+  "cognitive.cognitive_vulnerability":
+    python_path: "common.L3_0_base.models_cognitive.cognitive.vulnerability"
+
+  "cognitive.attn_residual":
+    python_path: "common.L4_1_models.attention.utils.residual"
+
+  "cognitive.attn_transformer":
+    python_path: "common.L4_1_models.attention.variants.transformer"
+
+  "cognitive.attn_main":
+    python_path: "common.L4_1_models.attention.variants.unified"
+
+  "cognitive.attn_fourhead":
+    python_path: "common.L4_1_models.transformer.four.head.compat"
+
+  "cognitive.arch_types":
+    python_path: "_UNAVAILABLE_common.L1_0_definitions.types.arch_types"
+
+  "cognitive.arch_learning":
+    python_path: "common.L4_1_models.cognitive.arch.learning"
+
+  "cognitive.arch_process":
+    python_path: "common.L4_1_models.cognitive.arch.process"
+
+  "cognitive.arch_main":
+    python_path: "common.L4_1_models.cognitive.arch.main"
+
+  "cognitive.arch_init":
+    python_path: "common.L4_1_models.cognitive.arch.init"
+
+  "cognitive.liquid_pca":
+    python_path: "common.L4_1_models.liquid.variants.pca"
+
+  "cognitive.liquid_horizontal":
+    python_path: "common.L4_1_models.liquid.variants.horizontal"
+
+  "cognitive.liquid_vertical":
+    python_path: "common.L4_1_models.liquid.variants.vertical"
+
+  "cognitive.liquid_coordination":
+    python_path: "common.L4_1_models.liquid.variants.coordination"
+
+  "cognitive.liquid_neurons":
+    python_path: "common.L4_1_models.liquid.variants.neurons"
+
+  "cognitive.kg_tamper_detector":
+    python_path: "common.L4_1_models.cognitive.kg.tamper.detector"
+
+  "cognitive.kg_conflict_arbiter":
+    python_path: "common.L3_0_base.models_cognitive.kg.conflict_arbiter"
+
+  "cognitive.triple_line_verification":
+    python_path: "common.L4_1_models.cognitive.triple.line.verification"
+
+  "cognitive.bidirectional_loop_components":
+    python_path: "common.L4_1_models.cognitive.bidirectional.loop.components"
+
+  "cognitive.integration_flow_config":
+    python_path: "common.L4_1_models.cognitive.integration.flow.config"
+
+  "cognitive.integration_types":
+    python_path: "common.L1_0_definitions.types.integration_types"
+
+  "cognitive.integration_helpers":
+    python_path: "common.L4_1_models.cognitive.integration.helpers"
+
+  "cognitive.model_fusion":
+    python_path: "common.L4_1_models.cognitive.optimization.model_fusion"
+
+  "cognitive.action_planner":
+    python_path: "common.L4_1_models.cognitive.action_planner"
+
+  "cognitive.cognitive_integrator":
+    python_path: "common.L4_1_models.cognitive.protocol.integrator"
+
+  "cognitive.decision_types":
+    python_path: "common.L1_0_definitions.types.decision_types"
+
+  # === models/neural/ 目录 ===
+  "neural.universal_subspace":
+    python_path: "common.L4_1_models.neural.subspace.universal"
+
+  "neural.model_subspace_integration":
+    python_path: "common.L4_1_models.neural.model.subspace.integration"
+
+  # === models/transformer/ 目录 ===
+  "transformer.sana_attention":
+    python_path: "common.L4_1_models.transformer.variants.sana"
+
+  "transformer.transformer_base":
+    python_path: "common.L4_1_models.transformer.base"
+
+  # === 扁平文件夹 (已断绝相互依赖) ===
+  "predictor":
+    python_path: "common.L4_0_engines.vision.optical_flow.predictor"
+    note: "CPU级分支预测 — GShare+Tournament+BTB+Markov+投机执行+闭环+分支优化"
+
+  "sandbox":
+    python_path: "common.L5_2_services.code_execution.sandbox"
+    note: "算法推演沙盒 — 自举生成+AST审核+100次验证+自动注册"
+
+  "refine":
+    python_path: "common.L4_0_engines.infra.refine"
+    note: "参数分片+提纯 — 时间窗存储+500MB分片+渐进加载+后台精炼"
+
+  "guard":
+    python_path: "common.L4_0_engines.safety.guard"
+    note: "天道守卫 — EMA防熔断+检查点回滚+自愈恢复 三层防护"
+
+  "liquid":
+    python_path: "common.L4_1_models.liquid"
+    note: "液态神经元网络 — LTC自适应τ+STDP拓扑演化+多网络桥接"
+
+  "vision":
+    python_path: "common.L4_0_engines.vision.shared.vision"
+    note: "扁平文件夹, 子模块间零预编码导入"
+
+  "detect":
+    python_path: "common.L4_0_engines.infra.detect"
+    note: "扁平文件夹, 子模块间零预编码导入"
+
+  "language":
+    python_path: "common.L5_2_services.language.tokenizer"
+    note: "扁平文件夹, 子模块间零预编码导入"
+
+  "security":
+    python_path: "common.L4_0_engines.safety.security"
+    note: "扁平文件夹, 子模块间零预编码导入"

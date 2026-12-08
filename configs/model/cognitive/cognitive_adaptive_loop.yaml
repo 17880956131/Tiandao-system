@@ -1,0 +1,18 @@
+# 认知矩阵自适应波传播循环配置（P492，语言区 P182 机制扩散）
+#
+# 【作用】把语言区 adaptive_loops（按输入复杂度动态调整循环次数）扩散到认知矩阵
+# 波传播：_wave_evolve 的 steps 从固定值改为按状态复杂度动态计算。
+#
+# 【安全】adaptive_loops 默认 false —— 不改变现有波传播行为（steps 保持调用方传入，
+# 数学等价）；置 true 才启用自适应循环。配置走 config_router（P327），由
+# adaptive_wave_mixin._init_adaptive_wave 懒加载，加载失败回退默认（不阻塞）。
+#
+# 【参数】
+#   adaptive_loops: bool   是否启用自适应波传播循环（默认 false）
+#   min_steps / max_steps: 波传播步数下限/上限（复杂度映射区间）
+#   smoothing: float       训练时步数平滑因子（抑制逐 tick 抖动，0~1）
+adaptive_loop:
+  adaptive_loops: false
+  min_steps: 1
+  max_steps: 4
+  smoothing: 0.6

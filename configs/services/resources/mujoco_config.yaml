@@ -1,0 +1,35 @@
+# Mujoco物理引擎配置
+
+# 物理参数
+physics:
+  gravity: 9.8
+  friction: 0.95
+  bounciness: 0.7
+  timestep: 0.001
+
+# 环境设置
+environment:
+  model_path: "configs/services/resources/mujoco/default_model.xml"
+  width: 800
+  height: 600
+
+# 渲染设置
+rendering:
+  enabled: true
+  fps: 30
+  quality: "high"
+
+# 模拟设置
+simulation:
+  max_steps: 10000
+  timeout: 30.0
+  collision_detection: "continuous"
+
+# 物体配置
+objects:
+  default_mass: 1.0
+  default_size: 0.2
+  colors:
+    sphere: [0, 1, 0, 1]
+    box: [1, 0, 0, 1]
+    cylinder: [0, 0, 1, 1]

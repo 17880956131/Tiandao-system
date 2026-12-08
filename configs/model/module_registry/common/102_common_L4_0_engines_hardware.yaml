@@ -1,0 +1,224 @@
+modules:
+- module_id: hardware_knowledge_graph
+  python_path: common.L4_0_engines.hardware.aware.encoder
+  class_name: HardwareKnowledgeGraph
+  module_type: submodule
+  description: HardwareKnowledgeGraph 模块
+  layer: 4
+  aliases:
+  - HardwareKnowledgeGraph
+  brain_region: knowledge
+  auto_registered: true
+- module_id: multi_device_pipeline
+  python_path: common.L4_0_engines.hardware.compute.adaptive.compute.pipeline
+  class_name: MultiDevicePipeline
+  module_type: submodule
+  description: MultiDevicePipeline 模块
+  layer: 4
+  aliases:
+  - MultiDevicePipeline
+  brain_region: infra
+  auto_registered: true
+- module_id: compute_backend
+  python_path: common.L4_0_engines.hardware.compute.backend
+  class_name: ComputeBackend
+  module_type: submodule
+  description: ComputeBackend 模块
+  layer: 4
+  aliases:
+  - ComputeBackend
+  brain_region: infra
+  auto_registered: true
+- module_id: heterogeneous_scheduler
+  python_path: common.L4_0_engines.hardware.compute.dynamic.compute.engine.runtime
+  class_name: HeterogeneousScheduler
+  module_type: submodule
+  description: HeterogeneousScheduler 模块
+  layer: 4
+  aliases:
+  - HeterogeneousScheduler
+  brain_region: infra
+  auto_registered: true
+- module_id: mutation_aware_compiler
+  python_path: common.L4_0_engines.hardware.compute.dynamic.compute.engine.runtime
+  class_name: MutationAwareCompiler
+  module_type: submodule
+  description: MutationAwareCompiler 模块
+  layer: 4
+  aliases:
+  - MutationAwareCompiler
+  brain_region: infra
+  auto_registered: true
+- module_id: dynamic_compute_engine
+  python_path: common.L4_0_engines.hardware.compute.dynamic.compute.engine.runtime
+  class_name: DynamicComputeEngine
+  module_type: submodule
+  description: DynamicComputeEngine 模块
+  layer: 4
+  aliases:
+  - DynamicComputeEngine
+  brain_region: infra
+  auto_registered: true
+- module_id: gpu_memory_pool
+  python_path: common.L4_0_engines.hardware.compute.dynamic.compute.engine_core
+  class_name: GPUMemoryPool
+  module_type: submodule
+  description: GPUMemoryPool 模块
+  layer: 4
+  aliases:
+  - GPUMemoryPool
+  brain_region: memory
+  auto_registered: true
+- module_id: adaptive_kernel
+  python_path: common.L4_0_engines.hardware.compute.dynamic.compute.engine_core
+  class_name: AdaptiveKernel
+  module_type: submodule
+  description: AdaptiveKernel 模块
+  layer: 4
+  aliases:
+  - AdaptiveKernel
+  brain_region: infra
+  auto_registered: true
+- module_id: node_partitioner
+  python_path: common.L4_0_engines.hardware.compute.supercomputer_adapter
+  class_name: NodePartitioner
+  module_type: submodule
+  description: NodePartitioner 模块
+  layer: 4
+  aliases:
+  - NodePartitioner
+  brain_region: infra
+  auto_registered: true
+- module_id: supercomputer_adapter
+  python_path: common.L4_0_engines.hardware.compute.supercomputer_adapter
+  class_name: SupercomputerAdapter
+  module_type: submodule
+  description: SupercomputerAdapter 模块
+  layer: 4
+  aliases:
+  - SupercomputerAdapter
+  brain_region: infra
+  auto_registered: true
+- module_id: super_deploy_orchestrator
+  python_path: common.L4_0_engines.hardware.compute.supercomputer_adapter
+  class_name: SuperDeployOrchestrator
+  module_type: submodule
+  description: SuperDeployOrchestrator 模块
+  layer: 4
+  aliases:
+  - SuperDeployOrchestrator
+  brain_region: infra
+  auto_registered: true
+- module_id: device_manager
+  python_path: common.L4_0_engines.hardware.device.manager
+  class_name: DeviceManager
+  module_type: submodule
+  description: DeviceManager 模块
+  layer: 4
+  aliases:
+  - DeviceManager
+  brain_region: hardware
+  auto_registered: true
+- module_id: neuromorphic_backend
+  python_path: common.L4_0_engines.hardware.neuromorphic.backend
+  class_name: NeuromorphicBackend
+  module_type: submodule
+  description: NeuromorphicBackend 模块
+  layer: 4
+  aliases:
+  - NeuromorphicBackend
+  brain_region: hardware
+  auto_registered: true
+- module_id: neural_graph_builder
+  python_path: common.L4_0_engines.hardware.neuromorphic.neural_graph_builder
+  class_name: NeuralGraphBuilder
+  module_type: submodule
+  description: NeuralGraphBuilder 模块
+  layer: 4
+  aliases:
+  - NeuralGraphBuilder
+  brain_region: neural
+  auto_registered: true
+- module_id: neural_node
+  python_path: common.L4_0_engines.hardware.neuromorphic.neural_graph_ir
+  class_name: NeuralNode
+  module_type: submodule
+  description: NeuralNode 模块
+  layer: 4
+  aliases:
+  - NeuralNode
+  brain_region: neural
+  auto_registered: true
+- module_id: synaptic_edge
+  python_path: common.L4_0_engines.hardware.neuromorphic.neural_graph_ir
+  class_name: SynapticEdge
+  module_type: submodule
+  description: SynapticEdge 模块
+  layer: 4
+  aliases:
+  - SynapticEdge
+  brain_region: neural
+  auto_registered: true
+- module_id: neural_dataflow_graph
+  python_path: common.L4_0_engines.hardware.neuromorphic.neural_graph_ir
+  class_name: NeuralDataflowGraph
+  module_type: submodule
+  description: NeuralDataflowGraph 模块
+  layer: 4
+  aliases:
+  - NeuralDataflowGraph
+  brain_region: neural
+  auto_registered: true
+- module_id: unified_sensor_pool
+  python_path: common.L4_0_engines.hardware.sensors.sensor.pool.orchestrator
+  class_name: UnifiedSensorPool
+  module_type: submodule
+  description: UnifiedSensorPool 模块
+  layer: 4
+  aliases:
+  - UnifiedSensorPool
+  brain_region: sensorimotor
+  auto_registered: true
+- module_id: pictographic_neural_encoder
+  python_path: common.L4_0_engines.hardware.sensors.sensor.pool.orchestrator
+  class_name: PictographicNeuralEncoder
+  module_type: submodule
+  description: PictographicNeuralEncoder 模块
+  layer: 4
+  aliases:
+  - PictographicNeuralEncoder
+  brain_region: sensorimotor
+  auto_registered: true
+- module_id: hardware_token_manager
+  python_path: common.L4_0_engines.hardware.sensors.sensor.pool.orchestrator
+  class_name: HardwareTokenManager
+  module_type: submodule
+  description: HardwareTokenManager 模块
+  layer: 4
+  aliases:
+  - HardwareTokenManager
+  brain_region: sensorimotor
+  auto_registered: true
+- module_id: unified_hardware_pool
+  python_path: common.L4_0_engines.hardware.unified.hardware.pool
+  class_name: UnifiedHardwarePool
+  module_type: submodule
+  description: UnifiedHardwarePool 模块
+  layer: 4
+  aliases:
+  - UnifiedHardwarePool
+  brain_region: hardware
+  auto_registered: true
+- module_id: snn_action_generator
+  python_path: common.L4_0_engines.hardware.snn.action.generator
+  class_name: SNNActionGenerator
+  module_type: submodule
+  description: SNNActionGenerator 模块
+  layer: 4
+  aliases:
+  - SNNActionGenerator
+  brain_region: neural
+  auto_registered: true
+_meta:
+  total: 22
+  auto_gen_watermark: 5338418ce8e9cc5d9aa9910c964ce559f3677edbeb23fcf178491805af237960

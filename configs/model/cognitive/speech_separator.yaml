@@ -1,0 +1,12 @@
+# [P106] DSP 语音分离器配置（零训练，感知前处理组件）
+# 鸡尾酒会问题前处理：混合音频 → 基频检测 + 谐波分组 → 说话人数量/分离摘要。
+# 默认关零回归（L8：关闭/失败 → 调用方 STT 直吃混合音）。
+speech_separator:
+  enabled: false          # 默认关（配置驱动；开启后感知管道音频先过分离器）
+  min_freq: 80            # F0 搜索下限（Hz）
+  max_freq: 400           # F0 搜索上限（Hz）
+  f0_threshold: 0.35      # 归一化自相关 F0 峰值阈值
+  speaker_merge_ratio: 0.85  # F0 聚类合并阈值（相近基频归同一说话人）
+  hop_ms: 10              # 分析帧步进（ms）
+  frame_ms: 40            # 分析帧长（ms）
+  min_voice_frames: 3     # 判定有效说话人的最少语音帧数

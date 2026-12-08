@@ -1,0 +1,201 @@
+# ════════════════════════════════════════════════════════════════
+# 联网网关配置 (WebFetchGateway)
+# 设计原则: 与 device_manager.yaml 一致, YAML 驱动, 非硬编码
+# 所有联网参数从此文件读取, 代码仅做加载和兜底
+# ════════════════════════════════════════════════════════════════
+
+# ── 全局策略 ──────────────────────────────────────────────────
+# 所有联网入口 (RealWebFetcher / KGActiveExplorer / worker 等)
+# 共享同一限流计数器, 避免多入口各自独立消耗流量
+gateway:
+  # 全局限流: 每分钟最多发起 N 次联网请求
+  # [R7.2] 6 → 1：AB 结合策略最低流量应急口（B）。默认几乎不联网，
+  # 仅用户/后期网络测试显式需要时可用；后期大量联网（查询资料/ARC-AGI 测试）
+  # 时切到 learning 剖面（12/min）即可，无需改这里。
+  rate_limit_per_min: 1
+  # 每日流量预算 (bytes), 超过后停止联网
+  daily_budget_bytes: 1073741824    # 1 GB = 1024^3 bytes
+  # 请求去重窗口 (秒): 短时间内相同查询只发一次
+  dedup_window: 30.0
+  # 缓存 TTL (秒): 查询结果缓存有效期
+  cache_ttl: 7200               # 2 小时
+  # 缓存条目上限
+  max_cache_size: 500
+  # 是否启用 gzip 压缩传输
+  use_gzip: true
+
+  # ── 训练专用频控 ──
+  # 训练期间：每 N 秒最多处理一次联网请求（比全局更严格）
+  training_process_interval: 1800     # 1800秒 = 30分钟
+  # 训练期间采样：每 N 个训练步骤才尝试一次联网
+  training_sample_interval: 50
+  # 训练期间单次最大查询数（每次触发联网最多查几个概念）
+  training_max_queries_per_trigger: 2
+  # 训练期间全局累计流量上限（超过后训练阶段彻底断网）
+  training_total_budget_bytes: 1073741824   # 1 GB
+
+# ── 结果裁剪 ──────────────────────────────────────────────────
+# 控制每次联网返回的数据大小, 减少流量消耗
+result_trimming:
+  # summary 最大字符数
+  max_summary_len: 500
+  # 最多保留的 snippet 条数
+  max_snippets: 2
+  # 每条 snippet 最大字符数
+  max_snippet_len: 150
+  # 最多保留的 URL 条数
+  max_urls: 3
+
+# ── 搜索后端 ──────────────────────────────────────────────────
+# 联网搜索的多级回退策略
+backends:
+  # 优先级 0: Bing (国内可达, 无需 API 密钥, 零依赖正则解析)
+  # 背景: DDG/Wikipedia 为境外域名, 部分网络环境不可达(timeout)导致联网不可用;
+  #       实测必应(www.bing.com)国内可达且有真实结果, 故置最高优先级
+  bing:
+    enabled: true
+    max_results: 3              # 每次查询最多获取 3 条结果
+    timeout: 8.0                # 请求超时 (秒)
+
+  # 优先级 1: DuckDuckGo (免费, 无需 API 密钥; 需安装 ddgs/duckduckgo_search 库)
+  duckduckgo:
+    enabled: true
+    max_results: 2              # 每次查询最多获取 2 条结果
+    timeout: 8.0                # 请求超时 (秒)
+
+  # 优先级 2: Wikipedia API (结构化数据, 免费)
+  wikipedia:
+    enabled: true
+    max_results: 2              # 搜索结果数
+    timeout: 8.0
+    summary_max_len: 500        # 摘要最大字符数
+    use_generator: true         # 使用 generator 合并搜索+摘要为 1 次请求
+
+  # 优先级 3: AnySearch API (需 API 密钥)
+  anysearch:
+    enabled: false              # 默认禁用, 需配置 api_key
+    max_results: 2
+    timeout: 15.0
+    api_key: ""                 # 留空则不使用
+
+  # 优先级 4: OwnThink KG API (中文知识图谱)
+  ownthink:
+    enabled: true
+    timeout: 8.0
+
+# ── 缓存分类体系 ──────────────────────────────────────────────
+# 联网结果按语义类型分类, 不同类型有不同的 TTL
+# 避免新闻类数据缓存过久, 实体类数据频繁重查
+cache_classification:
+  # 是否启用缓存分类
+  enabled: true
+
+  # 语义去重: 提取核心实体作为缓存键, 避免重复查询
+  # "苹果是什么" → 核心实体 "苹果" → 命中 "苹果" 的缓存
+  semantic_dedup: true
+
+  # 停用词列表 (查询时去除这些词, 提取核心实体)
+  stopwords:
+    - "是什么"
+    - "是什么意思"
+    - "是什么东西"
+    - "介绍一下"
+    - "告诉我"
+    - "请问"
+    - "什么是"
+    - "解释一下"
+    - "了解一下"
+    - "查一下"
+    - "搜一下"
+    - "的"
+    - "了"
+    - "吗"
+    - "呢"
+    - "啊"
+
+  # 分类规则: 按关键词匹配自动分类
+  categories:
+    # 实体知识: 人/物/地/组织等, 变化慢, TTL 长
+    entity:
+      keywords: ["是什么", "是谁", "什么是", "定义", "概念", "百科", "介绍"]
+      ttl: 604800              # 7 天 (秒)
+      description: "实体知识 (人/物/地/组织)"
+
+    # 概念属性: 事物的特征/属性, 中等变化频率
+    concept_attribute:
+      keywords: ["特征", "属性", "特点", "性质", "功能", "用途", "颜色", "大小", "形状"]
+      ttl: 259200              # 3 天
+      description: "概念属性 (特征/属性)"
+
+    # 事实信息: 事件/数据/统计, 变化较快
+    fact:
+      keywords: ["最新", "现在", "目前", "今天", "2024", "2025", "数据", "统计", "报告"]
+      ttl: 86400               # 1 天
+      description: "事实信息 (事件/数据)"
+
+    # 新闻资讯: 时效性最强, TTL 最短
+    news:
+      keywords: ["新闻", "热点", "头条", "发生了什么", "最近", "刚刚"]
+      ttl: 1800                # 30 分钟
+      description: "新闻资讯 (时效性)"
+
+    # 默认: 未匹配到分类的查询
+    default:
+      ttl: 7200                # 2 小时 (与 gateway.cache_ttl 一致)
+      description: "通用查询"
+
+# ── 环境自适应剖面 ────────────────────────────────────────────
+# 参考 device_manager.yaml 的 profiles 机制
+# 不同场景下自动调整联网策略
+profiles:
+  # 默认模式: 平衡流量与信息量（[R7.2] 与顶层一致降为 1/min = 最低流量应急口）
+  default:
+    rate_limit_per_min: 1
+    daily_budget_bytes: 1073741824    # 1 GB
+    max_summary_len: 500
+    max_snippets: 2
+    max_urls: 3
+
+  # 学习模式: 放宽限制, 允许更多联网以加速知识积累（[R7.2] 保留：后期联网查资料/网络测试用）
+  learning:
+    rate_limit_per_min: 12
+    daily_budget_bytes: 1073741824   # 1 GB (硬上限)
+    max_summary_len: 800
+    max_snippets: 3
+    max_urls: 5
+
+  # 省流模式: 严格限制, 最小流量消耗
+  low_traffic:
+    rate_limit_per_min: 3
+    daily_budget_bytes: 104857600    # 100 MB
+    max_summary_len: 200
+    max_snippets: 1
+    max_urls: 2
+
+  # 训练模式: 训练期间最严格的限流, 防止流量耗尽
+  training:
+    rate_limit_per_min: 2
+    daily_budget_bytes: 1073741824   # 1 GB (硬上限)
+    max_summary_len: 300
+    max_snippets: 1
+    max_urls: 2
+
+  # 离线模式: 完全禁止联网
+  offline:
+    rate_limit_per_min: 0
+    daily_budget_bytes: 0
+    max_summary_len: 0
+    max_snippets: 0
+    max_urls: 0
+
+# ── 推理优先机制 ──────────────────────────────────────────────
+# 遇到未知事物时, 先用内部知识推理, 推理置信度足够高则跳过联网
+reasoning_first:
+  # 推理置信度阈值: 超过此值跳过联网
+  confidence_threshold: 0.85
+  # 是否启用 KG 类比推理
+  enable_kg_analogy: true
+  # 是否启用第一人称提示推理
+  enable_first_person_hint: true
+  # 是否启用语义分解推理
+  enable_semantic_decomposition: true

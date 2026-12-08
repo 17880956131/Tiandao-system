@@ -1,0 +1,183 @@
+# 统一 API 注册表
+# 动态注册/分配/注销 API 端点 — 配置驱动, 无硬编码路由
+# ─────────────────────────────────────────────────────────────
+
+description: "天道系统统一API注册表 v1.0 — 配置驱动路由注册"
+version: "1.0.0"
+
+# 全局设置
+global:
+  host: "0.0.0.0"
+  port: 5000
+  cors: true
+  metrics_enabled: true
+
+# 端点分组 — Flask 路由从 groups[].endpoints[] 自动注册
+groups:
+  # ── 基础组 ──
+  - name: core
+    description: "核心端点 — 健康检查 + 指标"
+    enabled: true
+    endpoints:
+      - path: "/health"
+        methods: ["GET"]
+        handler: "handle_health"
+        description: "健康检查 — 返回服务状态和模式"
+        auth: false
+        rate_limit: false
+        enabled: true
+
+      - path: "/metrics"
+        methods: ["GET"]
+        handler: "handle_metrics"
+        description: "Prometheus 指标导出 — loop/cognitive/experience/kg/weights/bridge"
+        auth: false
+        rate_limit: false
+        enabled: true
+
+  # ── 感知组 ──
+  - name: perception
+    description: "感知端点 — 摄像头→检测→认知"
+    enabled: true
+    endpoints:
+      - path: "/perceive"
+        methods: ["POST"]
+        handler: "handle_perceive"
+        description: "单轮感知循环 — UnifPerceptionLoop.run_one_cycle"
+        config:
+          confidence_threshold: 0.25
+        auth: false
+        rate_limit: true
+        rate_limit_rps: 5
+        enabled: true
+
+      - path: "/perceive/status"
+        methods: ["GET"]
+        handler: "handle_perceive_status"
+        description: "感知循环状态 — tick/history/认知能量/验证分数"
+        auth: false
+        rate_limit: false
+        enabled: true
+
+  # ── 学习组 ──
+  - name: learning
+    description: "学习端点 — 经验/KG/权重"
+    enabled: true
+    endpoints:
+      - path: "/learn"
+        methods: ["POST"]
+        handler: "handle_learn"
+        description: "手动学习 — 输入概念+反馈→权重更新"
+        config:
+          alpha: 0.99
+        auth: false
+        rate_limit: true
+        rate_limit_rps: 3
+        enabled: true
+
+      - path: "/learn/export"
+        methods: ["GET"]
+        handler: "handle_export"
+        description: "导出知识库 — KG事实+权重快照+经验统计"
+        auth: true
+        rate_limit: false
+        enabled: true
+
+      - path: "/learn/kg/pending"
+        methods: ["GET"]
+        handler: "handle_kg_pending"
+        description: "KG待确认事实列表"
+        auth: false
+        rate_limit: false
+        enabled: true
+
+      - path: "/learn/kg/confirm"
+        methods: ["POST"]
+        handler: "handle_kg_confirm"
+        description: "人工确认KG候选事实"
+        auth: true
+        rate_limit: false
+        enabled: true
+
+  # ── 系统管理组 ──
+  - name: admin
+    description: "系统管理端点"
+    enabled: true
+    endpoints:
+      - path: "/system/info"
+        methods: ["GET"]
+        handler: "handle_system_info"
+        description: "系统信息 — 版本/模式/模块状态/桥接状态"
+        auth: false
+        rate_limit: false
+        enabled: true
+
+      - path: "/system/status"
+        methods: ["GET"]
+        handler: "handle_system_status"
+        description: "系统状态 — 所有子系统 get_status/get_stats 汇总"
+        auth: false
+        rate_limit: false
+        enabled: true
+
+      - path: "/system/modules"
+        methods: ["GET"]
+        handler: "handle_modules_list"
+        description: "已注册模块列表 — module_integration.yaml 导出"
+        auth: false
+        rate_limit: false
+        enabled: true
+
+  # ── 模型桥接组 ──
+  - name: bridge
+    description: "模型桥接端点 — 已实现模型状态"
+    enabled: true
+    endpoints:
+      - path: "/bridge/status"
+        methods: ["GET"]
+        handler: "handle_bridge_status"
+        description: "桥接状态 — optical_flow/world_model/reflection/meta_learning"
+        auth: false
+        rate_limit: false
+        enabled: true
+
+  # ── 全脑模型组（新增 2026-08-01） ──
+  # 联动: configs/model/model_versions.yaml (版本注册表)
+  # 联动: configs/common/brand/brand_config.yaml (品牌配置)
+  # 联动: docs/design/全脑模型版本化与API统一专项方案.md
+  - name: brain
+    description: "全脑模型端点 — 统一推理 + 模型列表 + 品牌配置"
+    enabled: true
+    endpoints:
+      - path: "/api/brain/think"
+        methods: ["POST"]
+        handler: "handle_brain_think"
+        description: "全脑模型统一推理 — 支持模型/版本选择，请求体含 model/version 字段"
+        auth: false
+        rate_limit: true
+        rate_limit_rps: 5
+        enabled: true
+
+      - path: "/api/brain/models"
+        methods: ["GET"]
+        handler: "handle_brain_models"
+        description: "可用模型版本列表 — 前端动态拉取，不再硬编码"
+        auth: false
+        rate_limit: false
+        enabled: true
+
+      - path: "/api/brand/config"
+        methods: ["GET"]
+        handler: "handle_brand_config"
+        description: "品牌配置 — 前端动态拉取品牌信息（display_name/canonical_name 等）"
+        auth: false
+        rate_limit: false
+        enabled: true
+
+# 可选端点 — 不在活跃组内, 需手动启用
+optional_endpoints:
+  - path: "/perceive/live"
+    methods: ["GET"]
+    handler: "handle_perceive_live"
+    description: "连续感知循环 — 摄像头实时帧→N轮循环 (SSE流)"
+    enabled: false

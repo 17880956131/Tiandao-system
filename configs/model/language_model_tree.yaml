@@ -1,0 +1,233 @@
+﻿# 语言模型树配置 — 管理多个第三方模型权重
+# 日期: 2026-09-15
+
+meta:
+  name: language_model_tree
+  version: "1.0"
+  description: "天道系统语言模型树，管理多个第三方模型权重，支持世代循环加载"
+  target_architecture: "FourHeadLanguageModel.StandardTransformerBlock"
+
+# 模型列表
+models:
+  # === Qwen系列 ===
+  - name: qwen2.5-0.5b
+    brand: qwen
+    generation: "2.5"
+    weights_path: "data/models/llm/qwen_gguf/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf"
+    mapping_config: "configs/common/weight_migration/qwen_standard_mapping.yaml"
+    hidden_dim: 896
+    num_layers: 24
+    vocab_size: 151936
+    file_format: "gguf"
+    quantization: "q4_k_m"
+
+  - name: qwen3-0.6b
+    brand: qwen
+    generation: "3"
+    weights_path: "data/models/llm/qwen_gguf/Qwen3-0.6B-Q4_K_M.gguf"
+    mapping_config: "configs/common/weight_migration/qwen_standard_mapping.yaml"
+    hidden_dim: 1024
+    num_layers: 28
+    vocab_size: 151936
+    file_format: "gguf"
+    quantization: "q4_k_m"
+
+  - name: qwen3.5-0.8b
+    brand: qwen
+    generation: "3.5"
+    weights_path: "data/models/llm/qwen_gguf/Qwen_Qwen3.5-0.8B-Q3_K_M.gguf"
+    mapping_config: "configs/common/weight_migration/qwen_standard_mapping.yaml"
+    hidden_dim: 1024
+    num_layers: 28
+    vocab_size: 151936
+    file_format: "gguf"
+    quantization: "q3_k_m"
+
+  # === Laya 决策模型系列（P414）===
+  - name: laya-multilingual
+    brand: laya
+    generation: "multilingual"
+    weights_path: "data/models/hf/hub/models--convaiinnovations--laya-multilingual/model.safetensors"
+    mapping_config: "configs/common/weight_migration/laya_standard_mapping.yaml"
+    hidden_dim: 768
+    num_layers: 22
+    vocab_size: 256000
+    file_format: "safetensors"
+    model_type: "decision_encoder"  # 决策编码器，不是生成语言模型
+    load_mode: "bridge"  # [P415] 外挂桥接模式
+    bridge_class: "common.L4_0_engines.training.learning_tree.laya_bridge.LayaDecisionBridge"
+    frozen: true  # 全部冻结，只训练投影层和决策头
+    has_act_head: false
+
+  - name: laya-typed-decisions
+    brand: laya
+    generation: "typed-decisions"
+    weights_path: "data/models/hub/laya-typed-decisions/model.safetensors"
+    mapping_config: "configs/common/weight_migration/laya_standard_mapping.yaml"
+    hidden_dim: 1024
+    num_layers: 28
+    load_mode: "bridge"  # [P415] 外挂桥接模式
+    bridge_class: "common.L4_0_engines.training.learning_tree.laya_bridge.LayaDecisionBridge"
+    vocab_size: 50283
+    file_format: "safetensors"
+    model_type: "decision_encoder"  # 决策编码器 + 预训练 act_head
+    frozen: true
+    has_act_head: true  # 有预训练决策头，直接用
+
+  # === DeepSeek系列 ===
+  - name: deepseek-r1-1.5b
+    brand: deepseek
+    generation: "r1"
+    weights_path: "data/models/gguf/deepseek/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf"
+    mapping_config: "configs/common/weight_migration/qwen_standard_mapping.yaml"
+    hidden_dim: 1536
+    num_layers: 28
+    vocab_size: 151936
+    file_format: "gguf"
+    quantization: "q4_k_m"
+
+  # === MiniMax系列（注意：是视频生成模型，不是语言模型！） ===
+  - name: minimax-h3
+    brand: minimax
+    generation: "h3"
+    weights_path: "data/models/gguf/minimax/MiniMax-H3-ref2va-Q2_K.gguf"
+    mapping_config: "configs/weight_migration/minimax_h3_mapping.yaml"  # 待实现（世界模型方向）
+    hidden_dim: 5376
+    num_layers: 50
+    vocab_size: 151936
+    file_format: "gguf"
+    quantization: "q2_k"
+    sharded: true  # 已分片
+    shard_pattern: "MiniMax-H3-ref2va-Q2_K.gguf.smallpart*"
+    model_type: "world_model_video"  # 世界模型/视频生成模型，不是语言模型！
+    status: "待适配_世界模型"  # 架构不兼容语言区域，待接入世界模型
+
+  # === 视觉检测模型 ===
+  - name: yolo-detection
+    brand: yolo
+    generation: "v8"
+    weights_path: "data/models/yolo/weights/"
+    model_type: "vision_detection"
+    load_mode: "bridge"
+    bridge_class: "common.L4_1_models.vision.bridges.yolo_bridge.YoloDetectionBridge"  # 待实现
+    frozen: true
+    status: "ready"
+
+  # === 图像生成模型 ===
+  - name: stable-diffusion-v1.5
+    brand: stability
+    generation: "v1.5"
+    weights_path: "data/models/stable-diffusion-v1-5/"
+    model_type: "image_generation"
+    load_mode: "bridge"
+    bridge_class: "common.L4_1_models.vision.generative.sd_bridge.StableDiffusionBridge"  # 待实现
+    frozen: true
+    status: "ready"
+
+  # === 视频控制模型 ===
+  - name: pp-vctrl-5b
+    brand: paddlepaddle
+    generation: "vctrl"
+    weights_path: "data/models/PP-VCtrl-5B/"
+    model_type: "video_control"
+    load_mode: "bridge"
+    bridge_class: ""  # [P424] 原指向已 deprecate 的 PPVCtrlBridge（类不存在），清空待 OmniCrossModalFusion 接入后再填
+    frozen: true
+    status: "deprecated_待评估"  # [T1] 旧桥接类已 deprecate（改走 OmniCrossModalFusion），模型文件仅 0.8MB 占位，暂不参与 ready 加载
+
+  # === 语音合成模型 ===
+  - name: piper-tts-zh
+    brand: piper
+    generation: "zh-huayan"
+    weights_path: "data/models/piper/zh_CN-huayan-medium.onnx"
+    model_type: "tts"
+    load_mode: "bridge"
+    bridge_class: "common.L4_1_models.audio.tts.piper_bridge.PiperTTSBridge"  # [2026-11-17] 已收敛为薄适配层，委托唯一引擎 third_party_tts（不再独立加载 PiperVoice）
+    frozen: true
+    status: "ready"
+
+  # === 文本嵌入模型 ===
+  - name: embeddinggemma-300m
+    brand: google
+    generation: "gemma-300m"
+    weights_path: "data/models/embedding/embeddinggemma-300m-Q4_0.gguf"
+    model_type: "embedding"
+    load_mode: "bridge"
+    bridge_class: "common.L4_0_engines.language.embedding.embedding_bridge.EmbeddingBridge"  # 待实现
+    frozen: true
+    status: "ready"
+
+# 加载策略
+loading_strategy:
+  default_generation: "2.5"  # 默认加载世代
+  default_brand: "qwen"  # 默认品牌
+  default_model: "qwen2.5-0.5b"  # 默认加载模型（最小）
+  generation_cycle: true  # 启用世代循环加载
+  max_loaded_models: 1  # 同时加载的最大模型数（显存限制）
+  lazy_load: true  # 懒加载，只在需要时加载
+
+# 认知统筹
+cognitive_orchestration:
+  enabled: true
+  brand_weight: 0.3  # 品牌损失权重
+  generation_weight: 0.3  # 世代损失权重
+  model_weight: 0.4  # 模型损失权重
+  dominant_selection: "loss_min"  # 主导模型选择策略: loss_min / gradient_max / ensemble
+
+# 参数扩散
+# [P481] 学习本能：自研语言区把学到的表示扩散到其他脑区（认知矩阵/多模态/世界模型/视觉/听觉），默认开启。
+# 版权边界：是否加载第三方权重种子由 pretrained.enabled 独立管控（默认关，合规），与本扩散解耦；
+# 种子关时 standard_hidden_states 天然是自研表示（SelfAssemblingModel 实时自学习产出），扩散合规。
+parameter_diffusion:
+  enabled: true  # [P481] 学习本能，默认开（扩散自研语言区表示）；第三方种子版权由 pretrained.enabled 管
+  target_regions:
+    - cognitive_matrix  # 认知意识矩阵
+    - multimodal_alignment  # 多模态对齐层
+    - world_model  # 世界模型
+    - visual_cortex  # 视觉皮层
+    - auditory_cortex  # 听觉皮层
+  diffusion_strength: 0.1  # 扩散强度
+  diffusion_interval: 5  # [P702] 适配真实训练节奏（触发5步/热身8步），原100永不触发
+  era_moe_gate:
+    enabled: true  # [P507] 世代 MoE 门控（配置式注册 + 单例惰性装配）
+    gate_train_interval: 4  # [P507] gate 训练间隔（步数）——独立于扩散间隔；
+                            # 真实训练节奏为启动热身（Phase4a 8 步），interval=100 永远触发不到，
+                            # 独立间隔默认 4（热身步数内可触发验证）；4 专家前向 × 间隔=开销可控（GPU 已恢复）
+    cognition:  # [P511] Phase 2 认知监控（模型认知矩阵——复用 expert_batch_losses 零成本测量）
+      enabled: true
+      file: data/state/model_cognition.json
+      eval_interval: 20    # 世代评估间隔（gate 训练步数）
+      ema_alpha: 0.3       # current_loss EMA 平滑（0.3 新值权重）
+      underperform_factor: 1.15  # 落后 dominant 15%+ 且 samples≥min_samples → 标记 underperforming
+      min_samples: 20      # 评估所需最少测量次数（避免早期误判）
+
+  # [P846] P818 B 线多语义流扩散接线（DeepSeek 系 + Qwen 系各自投影进 diffused 流）
+  # [P849] 正式开启（enabled=true）——三关全过：P846 接线 + P847 入训练循环 + P848 收敛达标。
+  #   P848 B 方案 RMS 归一已写回引擎 diffuse_multi_stream 作标定前置（step0 21.89→0.588）。
+  #   kill switch：false=单源回退（原生产行为），true=多源进链。
+  # 三前置复用（P826 已探针验证）：EMA alpha=0.3 / underperform_factor=1.15 /
+  #   min_samples=20 均对齐本文件 era_moe_gate.cognition（不另创新阈值）。
+  # 已知冲突（P849 如实标注）：max_loaded_models=1 与双源 GGUF 同时驻留冲突——
+  #   生产 boot 后若真实触发，须按顺序加载/CPU offload 评估，本线不绕过。
+  multi_stream:
+    enabled: true           # [P849] 正式开启（三关全过）；false=单源回退，true=多源进链
+    ema_alpha: 0.3          # 门控 EMA 平滑（复用 era_moe_gate P511）
+    underperform_factor: 1.15  # 门控落后 dominant 15%+ 且 samples≥min → underperforming
+    min_samples: 20
+    streams:                # 多语义流声明（dim=各源 hidden，allowed_regions=族隔离脑区）
+      deepseek:             # DeepSeek-R1-1.5B 系（hidden≈1536；Q4≈1066MB）
+        dim: 1536
+        family: deepseek
+        weight: 1.0
+        allowed_regions: [cognitive_matrix, multimodal_alignment, world_model]
+      qwen:                 # Qwen2.5-0.5B 系（hidden=896；Q4≈379MB）
+        dim: 896
+        family: qwen
+        weight: 0.4
+        allowed_regions: [visual_cortex, auditory_cortex]
+
+# 验证
+validation:
+  check_loading: true  # 检查加载结果
+  check_cognitive_stats: true  # 检查认知统计
+  report_missing: true  # 报告缺失模型

@@ -1,0 +1,16 @@
+# [P746] 系统状态感知源配置（第二层 P372——系统↔模型级：感知数据管线）
+# 背景：OS 内核数据接通智能体感知→模型内核（系统状态感知源）。
+# OSAL 系统指标（CPU/内存/存储/网络）原只服务系统层，未进感知批次；
+# 本配置把系统状态作为第四感知源接入 P726 批次（batch["os_state"]，
+# 与屏幕帧/操作/网络文本并列），并供状态聚合"系统健康度"段读取。
+enabled: true            # 采集注入总开关——P746 实证后保持 true；异常降级 debug 日志，不破坏训练循环
+interval_steps: 20       # 采集间隔（训练步数）——屏幕帧每 10 步，系统状态低频每 20 步
+metrics_whitelist:       # 指标白名单（P363 配置化——增删指标不改代码）
+  - cpu
+  - memory
+  - storage
+  - network
+max_entries: 5          # 滚动缓冲最大条目数（批次注入条目列表/状态聚合读取窗口）
+aggregator_health: true  # 状态聚合"系统健康度"段开关（AgentStateAggregator.summarize 输出）
+# 诚实边界：前台窗口/进程 Top 未接入——ProcessQueryMixin 仅提供进程存在性/终止/
+# 命令行查询，不提供前台窗口与进程 CPU 排行；按用户架构确认口径如实降级为四类采集。

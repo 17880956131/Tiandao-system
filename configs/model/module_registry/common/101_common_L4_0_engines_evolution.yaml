@@ -1,0 +1,720 @@
+_meta:
+  shard: '101'
+  key: common.L4_0_engines.evolution
+  page:
+  total: 56
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: ai_safety_constraint_orchestrator
+  python_path: common.L4_0_engines.evolution.ai.safety.constraint.orchestrator
+  class_name: AISafetyConstraintOrchestrator
+  module_type: submodule
+  description: AISafetyConstraintOrchestrator 模块
+  layer: 4
+  aliases:
+  - AISafetyConstraintOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: base_evolution_component
+  python_path: common.L4_0_engines.evolution.base
+  class_name: BaseEvolutionComponent
+  module_type: submodule
+  description: BaseEvolutionComponent 模块
+  layer: 4
+  aliases:
+  - BaseEvolutionComponent
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: session_state_manager
+  python_path: common.L4_0_engines.evolution.continuous.consciousness
+  class_name: SessionStateManager
+  module_type: submodule
+  description: SessionStateManager 模块
+  layer: 5
+  aliases:
+  - SessionStateManager
+  brain_region: memory
+  auto_registered: true
+  status: infra_sink
+- module_id: internal_message_bus
+  python_path: common.L4_0_engines.evolution.continuous.consciousness
+  class_name: InternalMessageBus
+  module_type: submodule
+  description: InternalMessageBus 模块
+  layer: 4
+  aliases:
+  - InternalMessageBus
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: continuous_learner
+  python_path: common.L4_0_engines.evolution.continuous.learner
+  class_name: ContinuousLearner
+  module_type: submodule
+  description: ContinuousLearner 模块
+  layer: 4
+  aliases:
+  - ContinuousLearner
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: game_theory_integrator
+  python_path: common.L4_0_engines.evolution.game_theory.game.theory.integrator
+  class_name: GameTheoryIntegrator
+  module_type: submodule
+  description: GameTheoryIntegrator 模块
+  layer: 4
+  aliases:
+  - GameTheoryIntegrator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: genetic_isolation_evaluator
+  python_path: common.L4_0_engines.evolution.genetic.isolation.evaluator
+  class_name: GeneticIsolationEvaluator
+  module_type: submodule
+  description: GeneticIsolationEvaluator 模块
+  layer: 4
+  aliases:
+  - GeneticIsolationEvaluator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: genetic_system
+  python_path: common.L4_0_engines.evolution.genetics.genetic_system
+  class_name: GeneticSystem
+  module_type: submodule
+  description: GeneticSystem 模块
+  layer: 4
+  aliases:
+  - GeneticSystem
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: delta_gated_fitness
+  python_path: common.L4_0_engines.evolution.lse.evolution.enhancer
+  class_name: DeltaGatedFitness
+  module_type: submodule
+  description: DeltaGatedFitness 模块
+  layer: 4
+  aliases:
+  - DeltaGatedFitness
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: parent_offspring_lifecycle
+  python_path: common.L4_0_engines.evolution.parent.offspring.lifecycle
+  class_name: ParentOffspringLifecycle
+  module_type: submodule
+  description: ParentOffspringLifecycle 模块
+  layer: 4
+  aliases:
+  - ParentOffspringLifecycle
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: ponytail_evolutionary_optimizer
+  python_path: common.L4_0_engines.evolution.ponytail.evolutionary.optimizer
+  class_name: PonytailEvolutionaryOptimizer
+  module_type: submodule
+  description: PonytailEvolutionaryOptimizer 模块
+  layer: 4
+  aliases:
+  - PonytailEvolutionaryOptimizer
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: recursive_evolution_governor
+  python_path: common.L4_0_engines.evolution.recursive.evolution.governor
+  class_name: RecursiveEvolutionGovernor
+  module_type: submodule
+  description: RecursiveEvolutionGovernor 模块
+  layer: 4
+  aliases:
+  - RecursiveEvolutionGovernor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: autonomous_trigger
+  python_path: common.L4_0_engines.evolution.self.improvement.autonomous
+  class_name: AutonomousTrigger
+  module_type: submodule
+  # [语义正名 2026-11-09] 本轮为正名非新组件：本类=闲置调度触发器（确定性机械：
+  # 计时器+定时任务表+状态条件机），非内驱/好奇心/自主动机；should_trigger_autonomous()
+  # 返回固定提示载荷不参与数值决策。真内驱=training/learning_tree/curiosity_engine.py（未接线）。
+  description: 闲置调度触发器（确定性机械：闲置计时器+PRIORITY_TASKS定时任务表+状态条件机，非内驱决策）
+  layer: 4
+  aliases:
+  - AutonomousTrigger
+  brain_region: association
+  auto_registered: true
+  status: active
+- module_id: agent_state_aggregator
+  python_path: common.L4_0_engines.evolution.self.improvement.agent_state
+  class_name: AgentStateAggregator
+  module_type: submodule
+  description: 数字人状态感知聚合器（离屏活动/操作轨迹/情感/前台——P734）
+  layer: 4
+  aliases:
+  - AgentStateAggregator
+  brain_region: association
+  auto_registered: true
+  status: active
+- module_id: state_action_loop
+  python_path: common.L4_0_engines.evolution.self.improvement.agent_state
+  class_name: StateActionLoop
+  module_type: submodule
+  description: 主动行动闭环（状态+规则触发→离屏动作/汇报——P734）
+  layer: 4
+  aliases:
+  - StateActionLoop
+  brain_region: association
+  auto_registered: true
+  status: active
+- module_id: training_log_replay
+  python_path: common.L4_0_engines.evolution.self_evolving.self.evolving.pipeline
+  class_name: TrainingLogReplay
+  module_type: submodule
+  description: TrainingLogReplay 模块
+  layer: 4
+  aliases:
+  - TrainingLogReplay
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: auto_verifier
+  python_path: common.L4_0_engines.evolution.self_improve.self.improve
+  class_name: AutoVerifier
+  module_type: submodule
+  description: AutoVerifier 模块
+  layer: 4
+  aliases:
+  - AutoVerifier
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: common.L4_0_engines.evolution.self_improve.self.improvement.__init__
+  python_path: common.L4_0_engines.evolution.self_improve.self.improvement
+  class_name: TiandaoSelfImprovement
+  module_type: submodule
+  description: TiandaoSelfImprovement 模块
+  layer: 4
+  aliases:
+  - TiandaoSelfImprovement
+  - tiandao_self_improvement
+  brain_region: association
+  auto_registered: true
+  status: pending_assembly
+- module_id: four_layer_memory
+  python_path: common.L4_0_engines.evolution.self_improve.self.improvement.engine
+  class_name: FourLayerMemory
+  module_type: submodule
+  description: FourLayerMemory 模块
+  layer: 4
+  aliases:
+  - FourLayerMemory
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: layer1_index
+  python_path: common.L4_0_engines.evolution.self_improve.self.improvement.memory
+  class_name: Layer1Index
+  module_type: submodule
+  description: Layer1Index 模块
+  layer: 4
+  aliases:
+  - Layer1Index
+  brain_region: memory
+  auto_registered: true
+  status: pending_owner
+- module_id: hardware_prober
+  python_path: common.L4_0_engines.evolution.self_improve.self.optimizing.hal
+  class_name: HardwareProber
+  module_type: submodule
+  description: HardwareProber 模块
+  layer: 4
+  aliases:
+  - HardwareProber
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: stable_inheritance_system
+  python_path: common.L4_0_engines.evolution.stable.inheritance.system
+  class_name: StableInheritanceSystem
+  module_type: submodule
+  description: StableInheritanceSystem 模块
+  layer: 4
+  aliases:
+  - StableInheritanceSystem
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: epigenetic_state
+  python_path: common.L4_0_engines.evolution.variants.epigenetic
+  class_name: EpigeneticState
+  module_type: submodule
+  description: EpigeneticState 模块
+  layer: 4
+  aliases:
+  - EpigeneticState
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: multi_fitness_evaluator
+  python_path: common.L4_0_engines.evolution.variants.fitness
+  class_name: MultiFitnessEvaluator
+  module_type: submodule
+  description: MultiFitnessEvaluator 模块
+  layer: 4
+  aliases:
+  - MultiFitnessEvaluator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: gene_bank
+  python_path: common.L4_0_engines.evolution.variants.genebank
+  class_name: GeneBank
+  module_type: submodule
+  description: GeneBank 模块
+  layer: 4
+  aliases:
+  - GeneBank
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: lse_fitness_wrapper
+  python_path: common.L4_0_engines.evolution.variants.lse
+  class_name: LSEFitnessWrapper
+  module_type: submodule
+  description: LSEFitnessWrapper 模块
+  layer: 4
+  aliases:
+  - LSEFitnessWrapper
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: adaptive_mutator
+  python_path: common.L4_0_engines.evolution.variants.mutator
+  class_name: AdaptiveMutator
+  module_type: submodule
+  description: AdaptiveMutator 模块
+  layer: 4
+  aliases:
+  - AdaptiveMutator
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: offspring_hatchery
+  python_path: common.L4_0_engines.evolution.variants.offspring_hatchery
+  class_name: OffspringHatchery
+  module_type: submodule
+  description: OffspringHatchery 模块
+  layer: 4
+  aliases:
+  - OffspringHatchery
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: evolution_engine
+  python_path: common.L4_0_engines.evolution.variants.pipeline
+  class_name: EvolutionEngine
+  module_type: submodule
+  description: EvolutionEngine 模块
+  layer: 4
+  aliases:
+  - EvolutionEngine
+  brain_region: association
+  auto_registered: true
+  status: active
+- module_id: signal_extractor
+  python_path: common.L4_0_engines.evolution.variants.signals
+  class_name: SignalExtractor
+  module_type: submodule
+  description: SignalExtractor 模块
+  layer: 4
+  aliases:
+  - SignalExtractor
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: velocity_tracker
+  python_path: common.L4_0_engines.evolution.velocity.limiter
+  class_name: VelocityTracker
+  module_type: submodule
+  description: VelocityTracker 模块
+  layer: 4
+  aliases:
+  - VelocityTracker
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: consciousness_loop
+  python_path: common.L4_0_engines.evolution.continuous.consciousness
+  class_name: L5C4ConsciousnessLoop
+  module_type: submodule
+  description: ConsciousnessLoop 模块
+  layer: 4
+  aliases:
+  - ConsciousnessLoop
+  brain_region: consciousness
+  auto_registered: true
+  status: pending_assembly
+- module_id: tree_guided_mutator
+  python_path: common.L4_0_engines.evolution.lse.evolution.enhancer
+  class_name: TreeGuidedMutator
+  module_type: submodule
+  description: TreeGuidedMutator 模块
+  layer: 4
+  aliases:
+  - TreeGuidedMutator
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: meta_evolution_predictor
+  python_path: common.L4_0_engines.evolution.lse.evolution.enhancer
+  class_name: MetaEvolutionPredictor
+  module_type: submodule
+  description: MetaEvolutionPredictor 模块
+  layer: 4
+  aliases:
+  - MetaEvolutionPredictor
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: delta_gated_ema
+  python_path: common.L4_0_engines.evolution.lse.evolution.enhancer
+  class_name: DeltaGatedEMA
+  module_type: submodule
+  description: DeltaGatedEMA 模块
+  layer: 4
+  aliases:
+  - DeltaGatedEMA
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: lse_evolution_enhancer
+  python_path: common.L4_0_engines.evolution.lse.evolution.enhancer
+  class_name: LSEEvolutionEnhancer
+  module_type: submodule
+  description: LSEEvolutionEnhancer 模块
+  layer: 4
+  aliases:
+  - LSEEvolutionEnhancer
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: weight_stack_pipeline
+  python_path: common.L4_0_engines.evolution.self_evolving.self.evolving.pipeline
+  class_name: WeightStackPipeline
+  module_type: submodule
+  description: WeightStackPipeline 模块
+  layer: 4
+  aliases:
+  - WeightStackPipeline
+  brain_region: learning
+  auto_registered: true
+  status: infra_sink
+- module_id: self_organizing_system
+  python_path: common.L4_0_engines.evolution.self_evolving.self.evolving.pipeline
+  class_name: SelfOrganizingSystem
+  module_type: submodule
+  description: SelfOrganizingSystem 模块
+  layer: 4
+  aliases:
+  - SelfOrganizingSystem
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: recursive_deployer
+  python_path: common.L4_0_engines.evolution.self_improve.self.improve
+  class_name: RecursiveDeployer
+  module_type: submodule
+  description: RecursiveDeployer 模块
+  layer: 4
+  aliases:
+  - RecursiveDeployer
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: recursion_guard
+  python_path: common.L4_0_engines.evolution.self_improve.self.improve
+  class_name: RecursionGuardImprove
+  module_type: submodule
+  description: RecursionGuard 模块
+  layer: 4
+  aliases:
+  - RecursionGuard
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: plan_execute_verify
+  python_path: common.L4_0_engines.evolution.self_improve.self.improvement.engine
+  class_name: PlanExecuteVerify
+  module_type: submodule
+  description: PlanExecuteVerify 模块
+  layer: 4
+  aliases:
+  - PlanExecuteVerify
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: layer2_facts
+  python_path: common.L4_0_engines.evolution.self_improve.self.improvement.memory
+  class_name: Layer2Facts
+  module_type: submodule
+  description: Layer2Facts 模块
+  layer: 4
+  aliases:
+  - Layer2Facts
+  brain_region: memory
+  auto_registered: true
+  status: pending_owner
+- module_id: layer3_sop
+  python_path: common.L4_0_engines.evolution.self_improve.self.improvement.memory
+  class_name: Layer3SOP
+  module_type: submodule
+  description: Layer3SOP 模块
+  layer: 4
+  aliases:
+  - Layer3SOP
+  brain_region: memory
+  auto_registered: true
+  status: pending_owner
+- module_id: layer4_session_archive
+  python_path: common.L4_0_engines.evolution.self_improve.self.improvement.memory
+  class_name: Layer4SessionArchive
+  module_type: submodule
+  description: Layer4SessionArchive 模块
+  layer: 4
+  aliases:
+  - Layer4SessionArchive
+  brain_region: memory
+  auto_registered: true
+  status: pending_owner
+- module_id: hal_parameter_space
+  python_path: common.L4_0_engines.evolution.self_improve.self.optimizing.hal
+  class_name: HALParameterSpace
+  module_type: submodule
+  description: HALParameterSpace 模块
+  layer: 4
+  aliases:
+  - HALParameterSpace
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: hal_tuner
+  python_path: common.L4_0_engines.evolution.self_improve.self.optimizing.hal
+  class_name: HALTuner
+  module_type: submodule
+  description: HALTuner 模块
+  layer: 4
+  aliases:
+  - HALTuner
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: hardware_experience_db
+  python_path: common.L4_0_engines.evolution.self_improve.self.optimizing.hal
+  class_name: HardwareExperienceDB
+  module_type: submodule
+  description: HardwareExperienceDB 模块
+  layer: 4
+  aliases:
+  - HardwareExperienceDB
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: self_migration_engine
+  python_path: common.L4_0_engines.evolution.self_improve.self.optimizing.hal
+  class_name: SelfMigrationEngine
+  module_type: submodule
+  description: SelfMigrationEngine 模块
+  layer: 4
+  aliases:
+  - SelfMigrationEngine
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: lse_weight_merge
+  python_path: common.L4_0_engines.evolution.variants.lse
+  class_name: LSEWeightMerge
+  module_type: submodule
+  description: LSEWeightMerge 模块
+  layer: 4
+  aliases:
+  - LSEWeightMerge
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: lse_mutation_advisor
+  python_path: common.L4_0_engines.evolution.variants.lse
+  class_name: LSEMutationAdvisor
+  module_type: submodule
+  description: LSEMutationAdvisor 模块
+  layer: 4
+  aliases:
+  - LSEMutationAdvisor
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: cooling_off_enforcer
+  python_path: common.L4_0_engines.evolution.velocity.limiter
+  class_name: CoolingOffEnforcer
+  module_type: submodule
+  description: CoolingOffEnforcer 模块
+  layer: 4
+  aliases:
+  - CoolingOffEnforcer
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: evolution_rollback
+  python_path: common.L4_0_engines.evolution.velocity.limiter
+  class_name: EvolutionRollback
+  module_type: submodule
+  description: EvolutionRollback 模块
+  layer: 4
+  aliases:
+  - EvolutionRollback
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: evolution_velocity_limiter
+  python_path: common.L4_0_engines.evolution.velocity.limiter
+  class_name: EvolutionVelocityLimiter
+  module_type: submodule
+  description: EvolutionVelocityLimiter 模块
+  layer: 4
+  aliases:
+  - EvolutionVelocityLimiter
+  brain_region: learning
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_0_engines_evolution_engine
+  python_path: common.L4_0_engines.evolution.engine
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: engine
+  layer: 4
+- module_id: common_L4_0_engines_evolution_integration
+  python_path: common.L4_0_engines.evolution.integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: integration
+  layer: 4
+- module_id: common_L4_0_engines_evolution_self_improvement_integration
+  python_path: common.L4_0_engines.evolution.self.improvement.integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: learning
+  class_name: integration
+  layer: 4
+- module_id: l4_evolution_consciousness_loop
+  python_path: common.L4_0_engines.evolution.continuous.consciousness
+  class_name: L4EvolutionConsciousnessLoop
+  module_type: submodule
+  description: L4EvolutionConsciousnessLoop 模块
+  layer: 4
+  aliases:
+  - L4EvolutionConsciousnessLoop
+  brain_region: consciousness
+  auto_registered: true
+  status: pending_owner
+- module_id: whole_brain_self_improvement
+  python_path: common.L4_0_engines.evolution.self_improve.self.improvement
+  class_name: WholeBrainSelfImprovement
+  module_type: submodule
+  description: WholeBrainSelfImprovement 模块
+  layer: 4
+  aliases:
+  - WholeBrainSelfImprovement
+  brain_region: learning
+  auto_registered: true
+  status: pending_assembly
+- module_id: component_region_spec
+  python_path: common.L4_0_engines.evolution.growth_component_specs
+  class_name: ComponentRegionSpec
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=component_region_spec）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: self_incremental_orchestrator
+  python_path: common.L4_0_engines.evolution.growth_orchestrator
+  class_name: SelfIncrementalOrchestrator
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=self_incremental_orchestrator）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: population_evolution_orchestrator
+  python_path: common.L4_0_engines.evolution.growth_population
+  class_name: PopulationEvolutionOrchestrator
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=population_evolution_orchestrator）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: self_incremental_runtime
+  python_path: common.L4_0_engines.evolution.growth_runtime
+  class_name: SelfIncrementalRuntime
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=self_incremental_runtime）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: optimization_engine
+  python_path: common.L4_0_engines.evolution.optimization_engine
+  class_name: OptimizationEngine
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=optimization_engine）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: safety_incident
+  python_path: common.L4_0_engines.evolution.ai.safety.constraint.orchestrator
+  class_name: SafetyIncident
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=safety_incident）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: enhanced_genetic_system
+  python_path: common.L4_0_engines.evolution.genetics.enhanced.genetic.system
+  class_name: EnhancedGeneticSystem
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=enhanced_genetic_system）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: optimization_metrics
+  python_path: common.L4_0_engines.evolution.ponytail.evolutionary.optimizer
+  class_name: OptimizationMetrics
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=optimization_metrics）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: triple_verification_verdict
+  python_path: common.L4_0_engines.evolution.recursive.evolution.governor
+  class_name: TripleVerificationVerdict
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=triple_verification_verdict）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: velocity_violation
+  python_path: common.L4_0_engines.evolution.velocity.limiter
+  class_name: VelocityViolation
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=velocity_violation）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

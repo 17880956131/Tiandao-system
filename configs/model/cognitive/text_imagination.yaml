@@ -1,0 +1,17 @@
+# 读文本脑内多模态想象桥配置（读文本脑内多模态想象专项 v1.0）
+# 打通 [文本语义 → 场景 latent → 脑内画卷 → 感知确认] 的多模态想象链路。
+# 审计结论：当前读文本不触发想象（G1）/ 想象力为文本创意（G2）/ latent 随机无耦合（G3）。
+# 本桥：文本语义经可微投影得场景 latent（替代随机初始化），ImageDecoder 预想画卷，
+# VisionEncoder 感知确认 → MSE=grounding_loss（语义锚·主锚，可微进统一训练图）。
+# L8 全降级、L13 报告（沿用想象力网关纪律）。
+version: '1.0'
+description: 读文本脑内多模态想象 — 文本语义→场景latent→脑内画卷→感知确认闭环
+text_imagination:
+  enabled: true
+  seed: 42
+  latent_dim: 128         # 场景 latent 维度（与 ImageDecoder 对齐）
+  image_size: 64          # 脑内画卷边长（ImageDecoder image_size）
+  channels: 3             # 画卷通道（RGB）
+  consistency_weight: 1.0 # 感知确认锚（grounding_loss）权重 λ
+  device: cpu             # 感知确认编码器/解码器运行设备（cpu 轻量，预训练冻结）
+  audio_bus_enabled: false # 音频想象预留槽（接口预留，本专项未实现，保持 false）

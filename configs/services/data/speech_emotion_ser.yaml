@@ -1,0 +1,41 @@
+# [P1052-监督SER批] 真实语音情感识别（SER）数据配置。
+# 仅声明真实数据定位与标签映射；对应 loader（common.L4_1_models.sensory.speech_emotion_dataset）
+# 与可训练组件（common.L4_1_models.sensory.speech_emotion_trainable）均不创建独立优化器、
+# 不做独立 backward（数据 loader 无参数/优化器），属数据管线 + 标准 TrainableComponent。
+# 数据目录均被 .gitignore 忽略，运行时经 path_canon.canonicalize 规范化，禁止源码写绝对路径。
+ser:
+  logical_name: speech_emotion_ser
+  # 6 类目标，与 AudioEncoder.EMOTION_LABELS 顺序严格一致
+  labels: [neutral, happy, sad, angry, surprised, fearful]
+  target_sr: 16000
+  n_mels: 80
+  n_frames: 100          # mel 统一裁剪/填充到 100 帧（约 1s）
+  test_ratio: 0.2
+  seed: 2026
+
+  # 数据源 1：6 情绪目录（300 段真实人声，已核实非合成），标签由目录名真实派生
+  emotion_pool:
+    root: data/datasets/audio
+    glob: "*.wav"
+    label_from: folder
+    folders:
+      neutral: 0
+      happy: 1
+      sad: 2
+      angry: 3
+      surprise: 4   # 目录名 surprise → 头标签 surprised
+      fear: 5       # 目录名 fear → 头标签 fearful
+
+  # 数据源 2：RAVDESS 真实 wav（1440），文件名第 3 段为情绪码 01..08
+  # 仅纳入与 6 类一一对应的情绪码；calm(02)/disgust(07) 无干净 6 类目标，排除不硬映射
+  ravdess:
+    root: data/datasets/ravdess_wav/RAVDESS_audio
+    glob: "**/*.wav"
+    label_field_index: 2
+    code_to_label:   # RAVDESS 情绪码 → 6 类头索引
+      1: 0   # neutral
+      3: 1   # happy
+      4: 2   # sad
+      5: 3   # angry
+      8: 4   # surprised
+      6: 5   # fearful

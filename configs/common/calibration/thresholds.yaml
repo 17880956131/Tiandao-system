@@ -1,0 +1,12 @@
+# 模型校准阈值配置
+# 被 cognitive_matrix_assembly.yaml § world_model_calibration 引用
+
+world_model:
+  prediction_error_threshold: 0.15
+  confidence_threshold: 0.7
+  anomaly_threshold: 2.0
+
+calibration:
+  min_samples: 10
+  update_interval: 100
+  decay_factor: 0.99

@@ -1,0 +1,61 @@
+# Whisper-Small Encoder → 全脑听觉区 AudioEncoder 参数映射
+# [P415] 音频区域 direct_inject 落地：外部 whisper 权重初始化全脑听觉前端
+# 日期: 2026-09-29
+#
+# 结构对齐说明：
+#   whisper-small encoder: conv1(80→768) + conv2(768→768) + 12层transformer + ln_post(768)
+#   全脑 AudioEncoder:      conv1(80→512) + conv2(512→512) + conv3(512→256) + BN + SER头
+#
+# 可映射部分（conv 前端，参数初始化扩散）：
+#   - whisper conv1 → 全脑 conv1（输出维 768→512 采样）
+#   - whisper conv2 → 全脑 conv2（输入/输出维 768→512 采样）
+#
+# 不映射部分（结构无落点，保持随机初始化）：
+#   - whisper 12 层 transformer（全脑听觉区为纯卷积架构）
+#   - whisper ln_post
+#   - 全脑 conv3（无对应源层）
+#
+# transformer 语义能力由 bridge 模式（WhisperASRBridge）承接：
+#   whisper encoder 完整输出 768 → 投影层 → 全脑 128 维认知矩阵（训练时可学）
+
+meta:
+  name: whisper_standard_mapping
+  version: "1.0"
+  description: "Whisper-Small Encoder 到全脑听觉区 AudioEncoder 的 conv 前端参数映射"
+  compatible_models:
+    - whisper-small
+  target_architecture: "AudioEncoder (sensory/variants/audio_models.py)"
+  source_format: "safetensors (transformers/openai-whisper)"
+
+# 参数名映射（源 safetensors 键 → 全脑 AudioEncoder 键）
+parameter_mapping:
+  # === conv 前端（dim_sample 维度采样：768→512）===
+  # 全脑 AudioEncoder conv_layers: 0=conv1, 3=conv2, 6=conv3（中间是 BN/ReLU）
+  "model.encoder.conv1.weight": "conv_layers.0.weight"   # [768,80,3] → [512,80,3]
+  "model.encoder.conv1.bias": "conv_layers.0.bias"       # [768] → [512]
+  "model.encoder.conv2.weight": "conv_layers.3.weight"   # [768,768,3] → [512,512,3]
+  "model.encoder.conv2.bias": "conv_layers.3.bias"       # [768] → [512]
+
+# 维度处理
+dimension_projection:
+  enabled: true
+  strategy: "dim_sample"  # 均匀采样（保首尾）：conv 通道维 768→512
+  note: "通用 CrossArchitectureProjection 面向 Linear 层；conv 通道采样用 dim_sample 专用实现"
+
+# 层数映射
+layer_mapping:
+  strategy: "skip_unmatched"  # transformer/ln_post 无落点，跳过（保持随机初始化）
+  max_target_layers: 0
+
+# 加载策略
+loading_strategy:
+  strict: false
+  skip_unknown: true
+  log_missing: true
+  partial_load_allowed: true
+
+# 验证
+validation:
+  check_shapes: true
+  report_missing: true
+  report_unexpected: true

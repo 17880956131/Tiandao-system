@@ -1,0 +1,423 @@
+version: '1.1'
+description: 训练推理循环配置 - 配置驱动的全脑模型持续学习闭环（添加推理和回流配置）
+loop:
+  replay_buffer_size: 512
+  train_interval_steps: 8
+  batch_size: 16
+  learning_rate: 0.001
+  max_steps: 0
+  checkpoint_interval: 1000
+  gradient_clipping: true
+  max_grad_norm: 1.0
+sensory_input:
+  vision_encoder:
+    enabled: true
+    task_type: image_reconstruction
+    description: 通过图像重建进行自监督学习，从零开始生长视觉权重
+    decoder:
+      enabled: true
+      image_size: 64
+      feature_dim: 128
+      hidden_dims:
+      - 256
+      - 512
+      activation: relu
+      output_activation: sigmoid
+    training:
+      loss_type: mse
+      loss_weight: 1.0
+      learning_rate: 0.001
+    data_collection:
+      source: camera
+      camera_index: 0
+      frame_interval: 1
+      max_frames_per_cycle: 8
+  audio_encoder:
+    enabled: true
+    task_type: audio_reconstruction
+    description: 通过mel频谱图重建进行自监督学习，从零开始生长听觉权重
+    model:
+      input_dim: 80
+      hidden_dim: 512
+      output_dim: 256
+      sample_rate: 16000
+    decoder:
+      enabled: true
+      mel_time_steps: 100
+      feature_dim: 256
+      hidden_dims:
+      - 512
+      - 256
+      activation: relu
+      output_activation: sigmoid
+    training:
+      loss_type: mse
+      loss_weight: 1.0
+      learning_rate: 0.001
+    data_collection:
+      source: microphone
+      sample_rate: 16000
+      duration: 1.0
+      n_mels: 80
+      max_chunks_per_cycle: 8
+  touch_encoder:
+    enabled: true
+    task_type: touch_reconstruction
+    description: 通过触觉信号重建进行自监督学习
+    decoder:
+      enabled: true
+      feature_dim: 128
+    training:
+      loss_type: mse
+      loss_weight: 1.0
+    data_collection:
+      source: synthetic
+    input_dim: 64
+    hidden_dim: 128
+    output_dim: 256
+language_system:
+  four_head_language_model:
+    enabled: true
+    task_type: causal_language_modeling
+    description: 通过因果语言建模进行自监督学习，从零开始生长语言权重
+    model:
+      vocab_size: 2000
+      d_model: 384
+      n_layers: 3
+      n_heads: 4
+      num_kv_heads: 2
+      d_ff: 1536
+      max_seq_len: 128
+      cognitive_dim: 64
+      d_intent: 128
+      workspace_dim: 128
+      dropout: 0.1
+    tokenizer:
+      type: character
+      special_tokens:
+        pad: <pad>
+        unk: <unk>
+        bos: <bos>
+        eos: <eos>
+        mask: <mask>
+    training:
+      loss_type: cross_entropy
+      loss_weight: 1.0
+      learning_rate: 0.001
+      label_smoothing: 0.0
+    data_collection:
+      source: synthetic
+      synthetic_patterns:
+      - The cat sits on the mat.
+      - Dogs run in the park.
+      - Birds fly in the sky.
+      - Fish swim in the water.
+      - The sun shines bright today.
+      - I love learning new things.
+      max_samples_per_cycle: 8
+multimodal_alignment:
+  enabled: true
+  description: 多模态对齐 - 用语言作为桥梁连接视觉和听觉
+  method: language_bridge
+  language_bridge:
+    vision_to_text:
+      enabled: false
+      model: image_captioning
+    text_to_audio:
+      enabled: false
+      model: text_to_speech
+    shared_semantic_space:
+      enabled: true
+      dimension: 256
+      visual_dim: 128
+      language_dim: 256
+      audio_dim: 256
+      use_layer_norm: true
+      use_activation: true
+  contrastive:
+    enabled: true
+    temperature: 0.05
+    negative_samples: 8
+    alignment_weight: 1.0
+    weights:
+      visual_language: 1.0
+      language_audio: 1.0
+      visual_audio: 0.5
+  training:
+    align_after_self_supervised: true
+    align_interval: 0
+    include_alignment_in_total_loss: true
+    e2e_training:
+      enabled: true
+      description: 端到端多模态对齐训练 - 所有编码器一起优化
+      visual_encoder: true
+      audio_encoder: true
+      language_model: true
+      semantic_space: true
+      learning_rate: 0.0002
+      reset_state_before_alignment: true
+hardware_adaptive:
+  enabled: true
+  description: 根据硬件资源自动调整模型配置
+  auto_detect: true
+  thresholds:
+    gpu_memory:
+      small: 4.0
+      medium: 8.0
+      large: 16.0
+      xlarge: 32.0
+    cpu_cores:
+      small: 4
+      medium: 8
+      large: 16
+    ram:
+      small: 8.0
+      medium: 16.0
+      large: 32.0
+  strategy:
+    d_model:
+      small: 128
+      medium: 384
+      large: 512
+      xlarge: 768
+    n_layers:
+      small: 1
+      medium: 3
+      large: 4
+      xlarge: 8
+    batch_size:
+      small: 4
+      medium: 8
+      large: 16
+      xlarge: 32
+weight_management:
+  hot_switch:
+    enabled: true
+    description: 训练过程中支持权重热切换，不中断推理
+  quantization:
+    enabled: false
+    description: 训练后对权重进行量化压缩，减少显存占用
+    bits: 8
+  sparsification:
+    enabled: false
+    description: 训练后对权重进行稀疏化，减少计算量
+    sparsity: 0.5
+  pruning:
+    enabled: false
+    description: 训练后对模型进行剪枝，移除不重要的参数
+    pruning_ratio: 0.3
+monitoring:
+  loss_monitoring:
+    enabled: true
+    window_size: 100
+    alert_threshold: 0.01
+  performance_monitoring:
+    enabled: true
+    metrics:
+    - tokens_per_second
+    - frames_per_second
+    - memory_usage
+    - gpu_utilization
+  checkpoint:
+    enabled: true
+    interval: 1000
+    max_checkpoints: 5
+    save_best_only: false
+enabled_regions:
+- sensory_input.vision_encoder
+- sensory_input.audio_encoder
+- language_system.four_head_language_model
+disabled_regions:
+- sensory_input.touch_encoder
+validation_status:
+  vision_encoder:
+    validated: true
+    validation_date: '2026-09-01'
+    result: 图像重建自监督训练成功，损失下降97.06%
+  audio_encoder:
+    validated: true
+    validation_date: '2026-09-01'
+    result: mel频谱图重建自监督训练成功，损失下降99.33%
+  four_head_language_model:
+    validated: true
+    validation_date: '2026-09-01'
+    result: 因果语言建模自监督训练成功，损失下降93.54%
+  trimodal_joint:
+    validated: true
+    validation_date: '2026-09-01'
+    result: 视觉+听觉+语言三模态联合自监督训练成功，总参数21M
+  multimodal_alignment:
+    validated: true
+    validation_date: '2026-09-01'
+    result: 端到端多模态对齐训练成功，200步训练0次失败，对齐损失下降2.6%
+    e2e_training:
+      validated: true
+      visual_encoder: true
+      audio_encoder: true
+      language_model: true
+      semantic_space: true
+      alignment_loss下降: 2.6%
+      training_failures: 0
+inference:
+  enabled: true
+  description: 推理阶段配置 - 实时数据采集和特征提取
+  use_no_grad: true
+  batch_size: 1
+  reset_state_before_infer: true
+  feature_extraction:
+    vision:
+      enabled: true
+      method: encode_flat
+      output_dim: 128
+    audio:
+      enabled: true
+      method: encode
+      output_dim: 256
+    language:
+      enabled: true
+      method: forward
+      feature_type: hidden_states_mean
+      output_dim: 256
+  data_collection:
+    store_raw_data: true
+    raw_data_types:
+    - visual_frame
+    - audio_mel
+    - text_token_ids
+    timestamp: true
+reflow:
+  enabled: true
+  description: 推理到训练的回流机制配置
+  buffer:
+    type: replay_buffer
+    size: 512
+    sampling_strategy: random
+    min_samples_for_training: 16
+  data_flow:
+    inference_to_buffer: true
+    buffer_to_training: true
+    training_to_model: true
+    model_to_inference: true
+  unified_computation_graph:
+    enabled: true
+    description: 推理和训练使用统一的计算图配置
+    shared_encoder: true
+    shared_feature_extraction: true
+    training_reextract_features: true
+    state_management:
+      reset_before_training: true
+      reset_before_alignment: true
+      reset_before_inference: true
+language:
+  num_loops: 4
+  adaptive_loops: false
+standard_language:
+  enabled: true
+  description: P226 标准语言层 — 加载第三方预训练权重（DeepSeek-R1-Distill-Qwen-1.5B，Qwen架构）作为语言区域标准层
+    [P505收敛：原指向Qwen2.5-0.5B文件缺失，改指现有模型]
+  # [P907§十 懒装载] 协调器准入不装 1.5B 常驻(fp32 反量化 ~6GB)，系统内存 73-75% → ~56% 以打开 P895-b 训练门。
+  # 训练消费点(P392 hidden 提取 / P481 embedding fallback / component-mixin 语言兜底)均 is-not-None 守卫，
+  # 模型未挂即 graceful skip；four_head 预训练切片(20MB)仍在准入期恢复保训练非随机初始化；
+  # 真实推理走 LlamaCppEngine 子进程(已懒启动、主进程零 llama_cpp)，不碰主进程 6GB；
+  # 主进程 standard_language_generate(P892 采样,默认关)被显式请求时才按需挂载本 1.5B。
+  lazy_mount: true
+  mount_on: inference_request   # train_need | inference_request（当前训练消费点已 graceful skip，恒走 inference_request）
+  four_head_cache_init: true     # 准入期仍从装配缓存 four_head 切片(~20MB BF16)恢复预训练初始化
+  model_path: data/models/gguf/deepseek/DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf
+  model_format: gguf
+  tokenizer:
+    type: qwen_bpe
+    path: data/vocab/qwen_bpe/tokenizer.json
+  architecture:
+    arch_family: qwen
+    num_kv_heads: 2
+    feed_forward_length: 4864
+    rope_freq_base: 1000000.0
+    tie_embeddings: true
+  generation:
+    max_new_tokens: 80
+    temperature: 0.7
+    top_k: 40
+    use_chat_template: true
+  training:
+    frozen: true
+    description: 标准层冻结不参与训练，仅用于推理和意图提取
+  collaboration:
+    mode: intent_extraction
+    description: 标准层提取意图→四头层认知注入→标准层生成
+alignment_audit:
+  enabled: true
+  description: 世代级对齐审计 — 防止世代进化闭环（P192）滑向不可控RSI
+  audit_interval_steps: 1000
+  interpretability_snapshot:
+    enabled: true
+    description: 保留每代推理路径的可解释性快照（思维链样本+激活模式）
+    samples_per_snapshot: 8
+    storage_path: data/checkpoints/audit/interpretability/
+    retain_last_n_generations: 5
+  behavior_deviation:
+    enabled: true
+    description: 检测推理行为相对上一代的偏差（防止伪装思考路径）
+    metrics:
+    - action_distribution_kl
+    - reasoning_path_diversity
+    - safety_threshold_breach
+    alert_threshold: 0.15
+  value_alignment:
+    enabled: true
+    description: 价值对齐评估（目标对齐 vs 价值对齐 二分法，参考Pachocki）
+    target_alignment:
+      test_cases: configs/alignment/test_cases/target.yaml
+      pass_threshold: 0.95
+    value_alignment:
+      test_cases: configs/alignment/test_cases/value.yaml
+      pass_threshold: 0.85
+    failure_action: degrade_warn
+  block_next_generation_on_failure: true
+inference_scheduler:
+  enabled: true
+  description: 连续批处理推理调度器（P356，2026-10-08 下沉恢复）— 请求队列+KV块池+迭代级调度
+  kernel_backend: auto          # [P87x 基因式预留] auto/std + 未来 flashmla/deepgemm/deepep
+                                # （当前硬件无 SM100/昇腾 950 → 恒回退 std；未来硬件到位+实现挂载即自动激活）
+  max_batch_size: 4
+  max_seq_len: 256
+  kv_block_size: 16
+  kv_num_blocks: 64
+  max_queue_size: 32
+  temperature: 0.8
+  top_k: 50
+  max_new_tokens: 64
+  # [P99x 2026-11-05] 停止符配置化（规则Y：停止判定=机械钢印，清单登记于此）
+  # 原调度器硬编码 id==2 判 EOS——字符词表 id=2 实为 <bos>，真 EOS=3。
+  eos_token_ids: [3]                    # 当前装配的字符四头模型停止符；装配 Qwen 时改为 [151645, 151643]
+  qwen_eos_token_ids: [151645, 151643]  # Qwen 词表停止符（<|im_end|>=151645 + <|endoftext|>=151643），Qwen 手动生成循环读
+# [P998 2026-11-05] 推理验算机械钢印（规则Y：搜索/剪枝/回溯调度=机械，写死不可学）
+# 景观=inference_verifier（unified_training.yaml 注册）；enabled 初始 false——
+# 装配+单测达标后开启（分布式/系统机制上线决策原则）；无验算器恒降级纯采样。
+inference_verification:
+  enabled: false            # 初始关闭：先装配+单测达标，再开启
+  candidate_n: 3            # 候选采样数（钢印）
+  prune_threshold: 0.6      # verify_score 剪枝阈值（低于即剪，钢印）
+  max_backtrack: 2          # 全灭时回溯重生成轮数上限（钢印）
+  temperature: 0.9          # 候选采样温度（高于主路径，钢印）
+  # [P99x] verify_weight 死配置已删除：选优纯 verify_score argmax，调度器 get_result
+  # 不返回 logprob/hidden，融合权重无消费方；待 hidden 语义级候选表示通道落地后再登记。
+  fallback: pure_sampling   # 无验算器/未装配 → 降级纯采样（零行为变化）
+  # [P998 停止判据实验落地 2026-11-05] 验算得分提前停止（"算够就停"）：
+  # 机制验证成立（tmp/verify_stop_experiment：等/更高正确率下省 token 26.56%，
+  # A 可处理子集省 52.27%；省 token→省 KV Cache→省内存，内存→算力置换）。
+  # enabled 初始 false（数据真实性闸门：合成机制验证不构成真实证据，真实收益待
+  # P998 转正验收达标后开启；与 inference_verification.enabled 双保险，零行为变化）。
+  stop_by_verifier_score:
+    enabled: false            # 默认关闭（双保险：inference_verification.enabled 亦 false）
+    score_threshold: 0.8      # 验算得分达标即提前终止（实验阈值，钢印）
+    block_tokens: 8           # 每 N 个新 token 验算一次（钢印）
+    max_new_tokens: 128       # 启用时候选放开长度上限（替代固定 64 兜底，防死循环）
+autonomous_trigger:
+  enabled: true
+  interval_s: 60
+  min_buffer_samples: 32
+  max_steps_per_trigger: 5
+  reason: auto_data_gate
+tokenizer_wiring:
+  enabled: true

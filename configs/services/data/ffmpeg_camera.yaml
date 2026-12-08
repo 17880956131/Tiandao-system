@@ -1,0 +1,18 @@
+# [P1052-相机诊断批] ffmpeg(DirectShow) 真实摄像头取帧配置。
+# 对应模块 common.L4_0_engines.hardware.unified.hardware.ffmpeg_camera：
+# 无可训练参数、无优化器、无 backward，属数据管线组件而非训练孤岛（规则 P145）。
+# OpenCV 在当前断开会话无法枚举相机，改用独立 ffmpeg 经 DirectShow 取真实帧。
+# 数据集目录被 .gitignore 忽略，运行时经 path_canon.canonicalize 规范化，
+# 禁止源码内写绝对路径。
+camera:
+  # DirectShow 设备名（与 ffmpeg -list_devices 一致）；另一个为 "XiaoMi WebCam"
+  device: "UGREEN Camera 1080P"
+  # 留空 → 自动探测 PATH/默认 ffmpeg
+  ffmpeg_path: ""
+  # 输出经 scale 缩放（设备原生 1920x1080，缩到 320x240 控内存/体积）
+  width: 320
+  height: 240
+  timeout_s: 15
+dataset:
+  logical_name: camera_capture
+  root: data/datasets/camera_capture

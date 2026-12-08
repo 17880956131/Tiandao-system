@@ -1,0 +1,25 @@
+# 模型驱动执行编排配置（模型是操作主体：扫描硬件→模型自己编写驱动适配→沙箱验证→门控→加入使用）
+# 定位：把控制层"组件编排"升级为"模型驱动编排"——系统扫描硬件报告，本地模型
+#      （ollama qwen，L12 零流量）按专门 system_prompt 生成串口驱动适配配置，
+#      沙箱门控（端口白名单/模板安全字符/可格式化/mock 冒烟）通过后写入
+#      actuator_backend.yaml 并由 SmartActuatorBackend 加载接管。
+# 诚实边界：模型生成的是"配置+命令模板"（薄适配），协议栈仍用现成组件（pyserial）；
+#           当前操作主体=qwen 代跑验证链路，全脑主模型长大后热替换接管。
+# 硬约束：配置驱动 / L8 降级（ollama 不可达、输出垃圾、验证失败→如实不写配置）/
+#         默认关零回归 / 审计可回滚（写入前自动备份 .bak_model_driven）。
+model_driven_actuator:
+  enabled: false              # 默认关零回归；启用后 run() 才执行闭环
+  ollama:
+    model: qwen2.5:latest     # 本地模型（L12 零网络；qwen 代跑验证轨）
+    temperature: 0.1          # 低温度保结构化输出
+    max_tokens: 256
+  system_prompt: ""           # 空 = 使用内置 DEFAULT_SYSTEM_PROMPT（JSON 生成约束）
+  port_patterns:              # 端口白名单（沙箱门控）
+    - "^COM\\d+$"
+    - "^/dev/tty[A-Za-z0-9_\\-]+$"
+  allowed_actuators:          # 执行器名白名单
+    - left_wheel
+    - right_wheel
+    - pan
+    - tilt
+  actuator_yaml: ""           # 空 = configs/common/hardware/actuator_backend.yaml

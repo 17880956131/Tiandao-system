@@ -1,0 +1,18 @@
+_meta:
+  shard: 019
+  key: common.L2_0_tools.async_storage
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.async_storage
+  python_path: common.L2_0_tools.async_storage
+  module_type: submodule
+  description: async storage 模块
+  parent_id: tiandao.L2_0_tools
+  brain_region: association
+  class_name: async_storage
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.async_storage
+  status: infra_sink

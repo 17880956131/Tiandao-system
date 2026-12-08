@@ -1,0 +1,50 @@
+# ============================================================
+#  tianjie — 天劫系统配置
+#  描述: 天劫 (Tianjie) — 清洗/扫描业务系统
+#  基线: TianJieScanner 权重清洗、文件扫描、数据净化
+#  组件数: 1
+# ============================================================
+
+system:
+  name: tianjie
+  chinese_name: 天劫
+  version: "1.0.0"
+  description: 清洗/扫描业务系统
+  layer: L6
+  type: c4_system
+  base_class: BaseBusinessSystem
+  entry_class: TianjieSystem
+  entry_file: systems/tianjie/__init__.py
+  active: true
+  components: 1
+
+components:
+  scanner:
+    name: scanner
+    chinese_name: 清洗扫描器
+    description: TianJieScanner — 清洗扫描统一编排器；权重清洗、文件扫描、数据净化
+    exports:
+      - TianJieScanner
+      - SplitFile
+      - TianJieReport
+      - WeightFile
+    python_path: systems.tianjie.scanner
+    enabled: true
+    config:
+      scan_type: full
+      auto_clean: false
+
+capabilities:
+  - weight_cleaning
+  - file_scanning
+  - data_purification
+  - security_audit
+
+dependencies:
+  upstream:
+    - tiandao
+  downstream:
+    - tiandun
+    - tianmao
+
+init_order: 10

@@ -1,0 +1,47 @@
+_meta:
+  shard: '184'
+  key: common.L1_0_definitions.config
+  page: null
+  total: 5
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L1_0_definitions_config_forgetting_config
+  python_path: common.L1_0_definitions.config.forgetting_config
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: forgetting_config
+  layer: 1
+- module_id: common_L1_0_definitions_config_integrator
+  python_path: common.L1_0_definitions.config.integrator
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: integrator
+  layer: 1
+- module_id: common_L1_0_definitions_config_manager
+  python_path: common.L1_0_definitions.config.manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: manager
+  layer: 1
+- module_id: common_L1_0_definitions_config_module_registry_config_loader
+  python_path: common.L1_0_definitions.config.module_registry.config_loader
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: infra
+  class_name: config_loader
+  layer: 1
+- module_id: common_L5_2_services_deployment_tier_manager
+  python_path: common.L1_0_definitions.config.manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: manager
+  layer: 1

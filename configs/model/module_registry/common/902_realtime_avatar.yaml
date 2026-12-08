@@ -1,0 +1,51 @@
+_meta:
+  shard: '902'
+  key: common.L5_2_services.realtime_avatar
+  page:
+  total: 1
+  source: 断点c 补齐：本地LLM + 口型 + 语音闭环 + VRM 渲染端到端实时闭环装配（2026-12-01）
+modules:
+- module_id: realtime_avatar_runtime
+  python_path: common.L5_2_services.realtime_avatar.assembly
+  class_name: RealtimeAvatarRuntime
+  module_type: service
+  description: 端到端实时数字人编排；按序装配 thinker/口型/语音环/窗口，预热常驻、键盘打断、内存与延迟观测、截图存证；只接线不造模型
+  layer: 5
+  aliases:
+  - RealtimeAvatarRuntime
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: lip_sync_tts
+  python_path: common.L5_2_services.realtime_avatar.assembly
+  class_name: LipSyncTTS
+  module_type: submodule
+  description: StreamingTTS 子类化；合成记句、monotonic 起点对齐，把句子/wav/起点喂给口型服务，不改既有 TTS 文件
+  layer: 5
+  aliases:
+  - LipSyncTTS
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: realtime_voice_loop
+  python_path: common.L5_2_services.realtime_avatar.assembly
+  class_name: RealtimeVoiceLoop
+  module_type: submodule
+  description: VoiceLoop 子类化；挂载口型联动 TTS，句尾复位口型，interrupt 停 TTS+复位口型+回声门回 listening（键盘打断，非声学抢话）
+  layer: 5
+  aliases:
+  - RealtimeVoiceLoop
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: realtime_avatar_window
+  python_path: common.L5_2_services.realtime_avatar.assembly
+  class_name: RealtimeAvatarWindow
+  module_type: submodule
+  description: AvatarShellWindow 子类化；不启动 demo，轮询保留 ident→ParamMapper 基础 morph，嘴部键以口型服务为准合并
+  layer: 5
+  aliases:
+  - RealtimeAvatarWindow
+  brain_region: association
+  auto_registered: true
+  status: pending_owner

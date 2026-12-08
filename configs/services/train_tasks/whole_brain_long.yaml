@@ -1,0 +1,29 @@
+id: whole_brain_long
+type: whole_brain_joint
+status: completed
+description: P268 长时程压测：80 步联合训练，P266 在线压缩每 20 步触发（gs=20/40/60），P267 int8 存档每 40 步落盘（gs=40/80），验证多轮训练→压缩→再训练循环稳定
+train:
+  steps: 80
+  real_sensors: false
+  save: true
+  seed: 42
+  lr: 0.0001
+  intent_injection: true
+  intent_injection_alpha: 0.3
+  compression_enabled: true
+  compression_bits: 8
+  ckpt_interval: 40
+  ckpt_int8: true
+completed_at: '2026-09-12 15:35:02'
+result:
+  steps: 80
+  loss_start: 14.265
+  loss_end: 15.933
+  loss_head: 15.995
+  loss_tail: 15.016
+  converged: true
+  components: 25
+  elapsed_s: 276
+  source: physical
+  resume: null
+  resume_base_step: 0

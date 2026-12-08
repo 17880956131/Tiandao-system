@@ -1,0 +1,28 @@
+# 自组装模型规格（SelfAssemblingModel 的 model_spec）— P1033 配置化
+# ============================================================================
+# 背景：SelfAssemblingModel 原构造路径 `SelfAssemblingModel()` 不传 model_spec，
+#       全靠硬件档位推断；叠加 TIANDAO_SKIP_HW_DETECT=1（P403 防 XPU 崩溃）后
+#       拿默认 HardwareProfile → 走 hw_d_model=128 / 1 层最低档（约 2.4M 参数）。
+# 本文件显式声明规格，绕过档位推断；P403 的 SKIP_HW_DETECT 保持不动
+# （它防的是"模型自检硬件后自己搬到 XPU 上崩溃"，与本文件无关）。
+#
+# 实测（2026-11-11）：
+#   d_model 128 / 1 层  → 2.4M   （现状，语言 loss 1.49~5.99 波动、输出乱码）
+#   d_model 512 / 6 层  → 53.5M  （本配置）
+#   d_model 384 / 6 层  → 30.9M  （备选，更省 CPU）
+#
+# 词表说明（P274 铁律）：全脑语言侧恒用 unified char 词表，**本文件不声明 vocab_size**。
+#   词表容量由 configs/model/language_vocab.yaml + vocab_config.get_vocab_capacity() 决定，
+#   当前 = 2085（已对齐 tokenizer 实际词表，见 P1033 词表对齐护栏）。
+#   禁止在此写 BPE 大词表（会造成 bridge(2085) 与 SAM(BPE) 词表分叉）。
+# ============================================================================
+model_spec:
+  d_model: 512
+  n_heads: 8
+  n_layers: 6
+  num_kv_heads: 8
+  head_dim: 64
+  feed_forward_length: 2048
+  rope_freq_base: 10000.0
+  tie_embeddings: true
+  attention_bias: true

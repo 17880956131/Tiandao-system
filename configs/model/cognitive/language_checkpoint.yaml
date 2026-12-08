@@ -1,0 +1,20 @@
+# 语言权重持久化与推理加载配置（Phase 10-补丁6 P0-1）
+# 审计实锤（Phase 10-补丁5）：词表统一后（训练/推理均 2048），但推理 core 仍是
+# 新建随机实例——8ep×600 训练产物（四头/矩阵/全局意识态）未持久化加载 → 生成乱码。
+# 本配置驱动训练产物落盘 + 推理加载闭环。
+#
+# [2026-08-22 统一计算图修正] 用户决策：language_bridge*.pt 是"测试阶段单独管线"
+# 构建的测试权重，不是生产权重。统一计算图（音频/视频/图像/语言同一计算图统一
+# 训练推理）的语言能力由全脑统一权重（SelfAssemblingModel 语言 head，语言损失加权
+# ×2.0 随全脑训练）承担，不加载测试管线产物 → enabled=false（L8 降级，零回归）。
+# 测试权重文件保留归档（data/checkpoints/language_bridge*.pt），仅测试脚本可用。
+# [2026-10-08 闭环修正] 决策前提已变：data/checkpoints/language_bridge.pt 现由统一
+# 训练引擎（WholeBrainTrainingEngine 220 步真实训练）世代产物（gen_001 核心切片
+# four_head int8 量化，10.8MB）转换而来，与旧"测试阶段单独管线"权重无关。
+# 恢复 enabled=true 闭合"训练→落盘→推理加载→语言表达"链路（用户四步专项第 4 点）。
+version: '1.0'
+description: 训练产物（四头+认知矩阵+全局意识态）→ checkpoint 落盘 → 推理加载
+language_checkpoint:
+  enabled: true                     # [2026-10-08] 统一训练引擎世代产物 → 推理加载闭环
+  checkpoint_path: data/checkpoints/language_bridge.pt   # 训练产物落盘（可加载）
+  auto_load: true                # 推理时自动加载（core/bridge 初始化后）

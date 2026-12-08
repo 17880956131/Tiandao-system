@@ -1,0 +1,23 @@
+component:
+  module_id: cognitive_matrix
+  python_path: common.L4_1_models.matrix.variants.multimodal
+  class_name: MultimodalCognitiveMatrix
+  description: 多模态认知矩阵 - 跨模态融合
+  brain_region: cognitive_matrix
+  trainable: true
+  trainable_component: true
+params:
+  time_steps: 10
+  entity_dim: 64
+  relation_dim: 32
+  state_dim: 256
+wiring:
+  input_sources:
+  - vision_latent
+  - auditory_latent
+  - unified_latent_256
+  - liquid_output
+  output_targets:
+  - multimodal_state
+training:
+  learning_rate: 0.0001

@@ -1,0 +1,9 @@
+# 占位点审计配置 — Phase 10-占位治理（四态分类）
+# [P0-占位治理登记] 占位点禁止裸存在：必须带四态标注——
+#   pending 待实现（有消费方+前置满足）/ superseded 已被取代（有消费+被新方案/同名真实实现取代）
+#   / awaiting 前置未满足（有消费+依赖前置未到）/ deprecated 废弃封锁（无消费+无价值/被真实实现取代）
+placeholder_audit:
+  enabled: true
+  scan_dirs:
+    - src
+  exclude: []

@@ -1,0 +1,307 @@
+﻿# ══════════════════════════════════════════════════════════════
+#  天道系统 — 主干训练管道配置 v2.0
+#  唯一权威配置来源。驱动 TiandaoTrunkPipeline 构建和运行。
+#
+#  架构: 感知分支 → 融合合并 → 主干模型 → 认知验证 → 损失反馈
+# ══════════════════════════════════════════════════════════════
+
+version: "2.1"
+description: "天道单主干训练管道 — 配置驱动多模态认知训练"
+
+# ══════════════════════════════════════════════════════════════
+# 架构引用 (v4.2 统一优化 — 联动 _model_architecture.yaml + _pipelines.yaml)
+# ══════════════════════════════════════════════════════════════
+_meta:
+  architecture: configs/modules/_model_architecture.yaml
+  architecture_desc: "121个模块, 8层仿人脑架构 — 感知→关注→验证→认知→记忆→循环→自动化→执行"
+  pipelines_config: configs/modules/_pipelines.yaml
+  pipelines_desc: "7条运行时管道 + end_to_end_training 训练管道"
+  unified_loader: tiandao.L5_0_core.unified.pipeline.loader
+  replaces: null   # trunk_pipeline.yaml 保持独立作为训练桥，不再被其他配置替代
+
+# ══════════════════════════════════════════════════════════════
+#  双通道感知架构
+#
+#  通道1: 具身感知 (摄像头)
+#    摄像头看物理世界 — 房间/人/物体/光线/颜色
+#    持续输入, coherence趋稳, 提供环境上下文
+#    数据流: CameraFrame → VisionEncoder → 128D phys_vec
+#
+#  通道2: 工作空间 (虚拟屏)
+#    虚拟屏操作GUI/写代码/浏览 — 仅在需要时激活
+#    按需触发, entropy趋高, 执行具体任务
+#    数据流: ScreenFrame → text_tokenize → workspace_vec
+#
+#  融合: 0.7×phys + 0.2×proprio + 0.1×workspace
+#    具身感知始终主导意识状态
+#    工作空间仅在操作时提供任务上下文
+# ══════════════════════════════════════════════════════════════
+
+perception:
+  embodied:
+    source: camera
+    description: "摄像头实时物理环境感知"
+    vec_dim: 128
+    weight: 0.7
+    continuous: true
+  proprioceptive:
+    source: psutil
+    description: "本体感知 (CPU/内存/磁盘状态)"
+    vec_dim: 128
+    weight: 0.2
+    continuous: true
+  workspace:
+    source: virtual_screen
+    description: "工作空间 (仅在GUI操作时激活)"
+    vec_dim: 128
+    weight: 0.1
+    continuous: false
+    trigger: on_action
+    # 持续模式 (v4.3): 当用户在工作空间时，虚拟屏持续以低帧率反馈
+    continuous_background: false
+    background_fps: 1.0              # 每秒1帧低刷新率，不消耗主推理带宽
+
+# ══ 动态融合权重 (v4.3) ══
+# FusionWeight 将替代硬编码的 0.7/0.2/0.1，在实际感知向量可用时动态计算。
+fusion_weights:
+  enabled: true
+  python_path: common.L4_1_models.core.fusion_weight
+  init_method: get_fusion_weight
+  modalities: ["embodied", "proprioceptive", "workspace"]
+  fallback_static: [0.7, 0.2, 0.1]  # 仅在FusionWeight不可用时使用
+  learnable: true
+  temperature: 1.0
+
+# ══ 训练超参数 ══
+training:
+  lr: 0.001
+  weight_decay: 0.00001
+  grad_clip: 1.0
+  batch_size: 8
+  max_seq_len: 128
+  epochs: 10
+  device: auto  # [P403] 先在cpu上跑通！然后再慢慢迁到xpu上！
+  merge_dim: 256
+  log_interval: 10
+  save_interval: 100
+
+# ══ 优化器 ══
+optimizer:
+  kind: AdamW
+  betas: [0.9, 0.999]
+  scheduler: cosine_warm_restarts
+  T_0: 400
+  eta_min_factor: 0.05
+
+# ══ 数据管道 ══
+# [P573续 2026-10-13 审计实锤] 本段 pending_wiring（声明未接线）：src 全仓无任何
+# 代码读取 data.sources（max_total_samples/sources 零消费）。P394 后主训练走
+# WholeBrainTrainingEngine + RealtimeTrainingData（realtime_training_data.yaml
+# corpus_path），5 数据源已于 2026-10-13 经 import_files 导入该链路。
+# 启用下列开关仅是配置声明，不产生训练效果；接线后方可生效。
+data:
+  _status: pending_wiring
+  sources:
+    # 国内中文数据集 (v4.3 — 优先使用本地中文数据)
+    - path: "data/datasets/chinese_daily/**/*.jsonl"
+      type: jsonl
+      max_samples: 5000
+      enabled: true
+    - path: "data/datasets/chinese_qa/**/*.jsonl"
+      type: jsonl
+      max_samples: 5000
+      enabled: true
+    - path: "data/datasets/chinese_sentiment/**/*.jsonl"
+      type: jsonl
+      max_samples: 5000
+      enabled: true
+    - path: "data/datasets/synthetic/**/*.txt"
+      type: txt
+      max_samples: 5000
+      enabled: true
+    # 原始数据集路径（[P573续 2026-10-13] 启用：5 源目录均经实存校验
+    # （VLFeedback 19 文件含完整 9 分片 parquet / livebench 3 / legalbench 6 /
+    # apple 54 / benchmarks 77）；VLFeedback merged_images.zip 分卷残缺，
+    # 仅文本 parquet 可读，图像模组待合并后再评估）
+    - path: "data/datasets/VLFeedback/**/*.parquet"
+      type: parquet
+      max_samples: 5000
+      enabled: true
+    - path: "data/datasets/livebench_reasoning/**/*.parquet"
+      type: parquet
+      max_samples: 5000
+      enabled: true
+    - path: "data/datasets/legalbench_corporate_lobbying/**/*.jsonl"
+      type: jsonl
+      max_samples: 5000
+      enabled: true
+    - path: "data/datasets/apple/**/*.txt"
+      type: txt
+      max_samples: 5000
+      enabled: true
+    - path: "data/datasets/benchmarks/**/*.jsonl"
+      type: jsonl
+      max_samples: 2000
+      enabled: true
+  max_total_samples: 10000
+  validation_split: 0.1
+  shuffle: true
+
+# ══ 分支定义 (可插拔) ══
+branches:
+  vision_encoder:
+    module_id: vision_encoder
+    python_path: common.L4_1_models.sensory.vision_encoder
+    class_name: VisionEncoder
+    role: vision
+    trainable: true
+    lr_scale: 0.5
+    loss_weight: 1.0
+    enabled: true
+    args: {model_type: "lightweight"}
+
+  audio_encoder:
+    module_id: audio_encoder
+    python_path: common.L4_1_models.sensory.variants.audio_models
+    class_name: AudioEncoder
+    role: audio
+    trainable: true
+    lr_scale: 0.5
+    loss_weight: 1.0
+    enabled: true
+    args: {n_mels: 80, hidden_dim: 512, output_dim: 256}
+
+  touch_encoder:
+    module_id: touch_encoder
+    python_path: common.L4_1_models.perception.touch.encoder
+    class_name: TouchEncoder
+    role: touch
+    trainable: true
+    lr_scale: 0.3
+    loss_weight: 0.5
+    enabled: true
+
+  text_encoder:
+    module_id: text_encoder
+    python_path: common.L2_0_tools.training.trunk_utils
+    class_name: TextBranch_Internal
+    role: text
+    trainable: true
+    lr_scale: 0.8
+    loss_weight: 1.0
+    enabled: true
+    args: {vocab_size: 256, embed_dim: 64, hidden_dim: 128}
+
+# ══ 主干模型 ══
+trunk:
+  module_id: tiandao_core_model
+  python_path: common.L4_0_engines.modeling
+  class_name: SelfAssemblingModel
+  trainable: true
+  lr_scale: 1.0
+  args: {task: "general"}
+  fallback: SimpleTrunk_Internal
+
+# ══ 认知验证 (可插拔, 参与训练循环) ══
+cognition:
+  consciousness_bridge:
+    module_id: consciousness_bridge
+    python_path: common.L4_1_models.matrix.variants.multimodal
+    class_name: ConsciousnessBridge
+    enabled: true
+    trainable: true
+    lr_scale: 0.6
+    args: {d_model: 128, hilbert_dim: 64, entity_dim: 64, relation_dim: 32, state_dim: 128}
+
+  triple_verification:
+    # 注意: 此模块是 DualLineTrainingOrchestrator (双线训练编排器)
+    # 不要与 cognitive_matrix_assembly.yaml 中的 triple_validator (TripleLineVerification) 混淆
+    # 两者是不同的组件: 前者是训练编排器, 后者是三线验证算法
+    module_id: triple_verification
+    python_path: common.L5_2_services.orchestrators.dual.line.verification.orchestrator
+    class_name: DualLineTrainingOrchestrator
+    enabled: true
+    trainable: false
+
+  hilbert_bridge:
+    module_id: hilbert_bridge
+    python_path: common.L4_1_models.hilbert.consciousness_space
+    class_name: CognitiveHilbertBridge
+    enabled: true
+    trainable: true
+    lr_scale: 0.5
+    args: {hilbert_dim: 64}
+
+  # [P583 S4 接线] 多模态关联/世界模型片——fusion 阶段前向消费组件（纯前向接入统一计算图，
+  # trainable:false 不强制梯度训练；真正的可训练组件由 unified_training 对应段按维度配置驱动）。
+  # 与上面 consciousness_bridge/triple_verification/hilbert_bridge 互不影响。
+  multimodal_fusion_consumers:
+    module_id: multimodal_fusion
+    python_path: common.L4_1_models.matrix.variants.multimodal
+    class_name: MultimodalFusionMultimodal
+    enabled: true
+    trainable: false
+    role: multimodal_association
+    consumers:
+      - graph_fusion_layer
+      - image_decoder
+      - mind_map_enhanced_fusion
+      - multimodal_fusion
+      - video_decoder
+      - imagination_drawing_trainer
+
+# ══ 训练阶段 (顺序执行) ══
+phases:
+  - id: perception_alignment
+    description: "感知编码→投影对齐"
+    steps_per_epoch: 50
+    loss_weights:
+      vision_recon: 0.3
+      audio_recon: 0.3
+      touch_recon: 0.2
+      cross_align: 0.2
+
+  - id: core_language
+    description: "核心语言+意识桥训练"
+    steps_per_epoch: 100
+    loss_weights:
+      lm_loss: 0.5
+      contrastive_loss: 0.15
+      reconstruction_loss: 0.1
+      consciousness_loss: 0.15
+      convergence_loss: 0.1
+
+  - id: verification
+    description: "三线验证+Hilbert空间调制"
+    steps_per_epoch: 30
+    loss_weights:
+      triple_consistency: 0.4
+      hilbert_coherence: 0.3
+      cognitive_energy: 0.2
+      verification_stability: 0.1
+
+  - id: knowledge_injection
+    description: "知识图谱注入+创意桥接"
+    steps_per_epoch: 20
+    loss_weights:
+      kg_embedding: 0.4
+      concept_alignment: 0.3
+      creativity_diversity: 0.2
+      meta_learning: 0.1
+
+# ══ 训练后分离输出 ══
+exports:
+  weights_dir: "data/weights/per_module"
+  params_path: "data/params/trunk_params.json"
+  memory_path: "data/memory/trunk_memories.json"
+  checkpoint_dir: "data/checkpoints"
+  checkpoint_prefix: "trunk"
+
+# ══ 实时引擎集成 (SystemOrchestrator Phase 4) ══
+live:
+  enabled: true
+  interval_s: 5.0
+  auto_save: true
+  cognitive_hook: true
+  infra/scheduler_hook: true
+  memory_consolidation: false

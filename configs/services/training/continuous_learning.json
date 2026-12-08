@@ -1,0 +1,80 @@
+{
+  "version": "1.1.0",
+  "description": "持续学习配置 — 支持实时增量学习、灾难性遗忘防护、知识蒸馏与记忆回放",
+
+  "enabled": true,
+  "mode": "incremental",
+
+  "strategies": {
+    "replay_buffer": {
+      "enabled": true,
+      "buffer_size": 10000,
+      "sample_per_step": 32,
+      "replay_ratio": 0.3,
+      "priority_sampling": true
+    },
+    "ewc": {
+      "enabled": true,
+      "lambda": 5000.0,
+      "fisher_sample_size": 200,
+      "importance_threshold": 1e-6
+    },
+    "knowledge_distillation": {
+      "enabled": true,
+      "temperature": 4.0,
+      "alpha": 0.5,
+      "teacher_update_interval": 1000
+    },
+    "progressive_networks": {
+      "enabled": false,
+      "max_columns": 5,
+      "freeze_old_columns": true
+    }
+  },
+
+  "task_management": {
+    "max_tasks": 100,
+    "task_similarity_threshold": 0.85,
+    "auto_detect_new_tasks": true,
+    "task_boundary_detection": "performance_drop",
+    "performance_drop_threshold": 0.15
+  },
+
+  "memory_consolidation": {
+    "enabled": true,
+    "consolidation_interval": 3600,
+    "sleep_mode": {
+      "enabled": true,
+      "dream_steps": 100,
+      "replay_from_buffer": true,
+      "hippocampal_replay_ratio": 0.7
+    },
+    "synaptic_consolidation": {
+      "enabled": true,
+      "consolidation_rate": 0.01,
+      "decay_rate": 0.001
+    }
+  },
+
+  "catastrophic_forgetting_protection": {
+    "enabled": true,
+    "min_accuracy_retention": 0.85,
+    "protection_strength": "medium",
+    "monitor_tasks": ["vision", "audio", "motor", "language"]
+  },
+
+  "metrics": {
+    "track_bwt": true,
+    "track_fwt": true,
+    "track_accuracy_per_task": true,
+    "track_forgetting_rate": true,
+    "evaluation_interval": 500
+  },
+
+  "checkpoints": {
+    "save_per_task": true,
+    "save_interval_steps": 1000,
+    "max_checkpoints_per_task": 5,
+    "path": "data/checkpoints/continuous_learning/"
+  }
+}

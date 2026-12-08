@@ -1,0 +1,303 @@
+# ══════════════════════════════════════════════════════
+# 天道系统 — Foundation 基类注册表 + 概念映射
+#
+# 权威配置：所有 foundation 基类、概念别名、继承关系在此集中管理
+# 开发新功能前必须查阅此文件或运行：
+#   python scripts/list_foundation_baseclasses.py
+#   python scripts/check_function_mapping.py -q "关键词"
+#
+# 联动文件：
+#   1. src/common/L2_0_tools/function_aliases_data.py — 从此加载 FUNCTION_ALIASES
+#   2. scripts/list_foundation_baseclasses.py — 从此加载基类分类表
+#   3. configs/common/registries/alias_registry.yaml — 概念重复检测（互补）
+#   4. configs/model/module_registry/ — 模块ID注册（互补）
+#
+# 维护规范：
+#   - 新增基类 → 在对应 category 下添加条目
+#   - 新增概念别名 → 在 aliases 字段添加（中英文、缩写、旧名）
+#   - 基类路径变更 → 更新 path 字段
+# ══════════════════════════════════════════════════════
+
+_meta:
+  version: "1.1"
+  description: "Foundation 基类注册表 + 概念映射 — 配置驱动，消除硬编码"
+  total_baseclasses: 44
+  total_aliases: 60
+  features:
+    - submod: 子包注册表字段，支持 __getattr__ 懒加载自动发现
+    - alias_system: 概念别名系统，防止命名逃逸查重
+
+# ─────────────────────────────────────────────────────
+# 基类分类表 — 按领域分组
+# ─────────────────────────────────────────────────────
+
+baseclasses:
+
+  # === 核心基础 (core) ===
+  core:
+    description: "所有模块的根基类"
+    items:
+      BaseModule:
+        path: foundation/base_module.py
+        desc: "所有模块的根基类"
+        aliases: [基类模块, 模块基类, base class, ModuleBase]
+      BaseStage:
+        path: foundation/base_stage.py
+        desc: "管道阶段基类"
+        aliases: [Stage, PipelineStage]
+      BaseDataProcessor:
+        path: foundation/base_data_processor.py
+        desc: "数据处理器基类"
+        aliases: [DataProcessor, 数据处理, processor]
+      BaseSingleton:
+        path: foundation/base_singleton.py
+        desc: "单例模式基类"
+        aliases: [Singleton, 单例, SingletonMeta, LazyModuleLoader]
+      BaseConfigLoader:
+        path: foundation/base_config_loader.py
+        desc: "配置加载器基类"
+        aliases: [ConfigLoader, 配置加载]
+
+  # === 模型与算法 (model) ===
+  model:
+    description: "神经网络/模型/算法相关基类"
+    items:
+      BaseWorldModel:
+        path: foundation/base_world_model.py
+        desc: "世界模型基类（encoder+dynamics）"
+        aliases: [WorldModel, 世界模型, IWorldModel, AbstractWorldModel, WorldModelBase]
+      BaseEncoder:
+        path: foundation/base_encoder.py
+        desc: "统一编码器基类（视觉/音频/文本/脉冲/语义/多模态）"
+        aliases: [Encoder, 编码器, 编码器基类, VisualEncoder, AudioEncoder, TextEncoder, SpikeEncoder, SemanticEncoder, MultimodalEncoder]
+      BaseDecoder:
+        path: foundation/base_decoder.py
+        desc: "统一解码器基类（文本/视觉/音频/视频/图像/多模态）"
+        aliases: [Decoder, 解码器, 解码器基类, TextDecoder, VisualDecoder, AudioDecoder, VideoDecoder, ImageDecoder, MultiModalDecoder]
+      BaseAttention:
+        path: foundation/base_attention.py
+        desc: "统一注意力基类（多头/稀疏/因果/窗口）"
+        aliases: [Attention, 注意力, 注意力基类, MultiHeadAttention, SparseAttention, FourHeadAttention, CrossModalAttention, AttentionBase]
+      BaseCognitiveModule:
+        path: foundation/base_cognitive_module.py
+        desc: "认知模块基类（感知/记忆/推理/决策）"
+        aliases: [CognitiveModule, 认知模块, 认知基类, CognitiveBase]
+      BaseOptimizer:
+        path: foundation/base_optimizer.py
+        desc: "优化器基类（梯度/进化/超参/结构）"
+        aliases: [Optimizer, 优化器, 优化基类, ConvergenceOptimizer, LaptopOptimizer, CognitiveMatrixOptimizer]
+      BaseScheduler:
+        path: foundation/base_scheduler.py
+        desc: "调度器基类（任务/事件/资源/学习率）"
+        aliases: [Scheduler, 调度器, 调度基类, TaskScheduler, CurriculumScheduler, AdaptiveScheduler, WeightSyncScheduler]
+      BaseReasoner:
+        path: foundation/base_reasoner.py
+        desc: "推理器基类（Stub/Ollama/LocalModel）"
+        aliases: [Reasoner, 推理器, 推理基类, OllamaReasoner, LocalModelReasoner, StubReasoner]
+      BaseAgent:
+        path: foundation/base_agent.py
+        desc: "Agent执行代理基类"
+        aliases: [Agent, Agent基类, 执行代理, ExecAgent]
+      BaseTrainer:
+        path: foundation/base_trainer.py
+        desc: "训练器基类"
+        aliases: [Trainer, 训练器, 训练基类, UnifiedTrainingLoop]
+      BasePerception:
+        path: foundation/base_perception.py
+        desc: "感知基类"
+        aliases: [Perception, 感知, 感知基类, PerceptionBase]
+      BaseVisionEncoder:
+        path: foundation/vision_encoder.py
+        desc: "视觉编码器专用基类"
+        aliases: [VisionEncoder, 视觉编码器, VisionEncoderBase]
+      BaseNeuralLayer:
+        path: foundation/base_neural_layer.py
+        desc: "神经网络层基类（MLP/Transformer/CNN）"
+        aliases: [NeuralLayer, 神经网络层, NeuralNetworkLayer, BaseNeuralNetwork]
+      BaseNeuralNetwork:
+        path: foundation/base_neural_layer.py
+        desc: "神经网络基类"
+        aliases: [NeuralNetwork, 神经网络, NeuralBase]
+      BaseNeuron:
+        path: foundation/base_neuron.py
+        desc: "神经元基类"
+        aliases: [Neuron, 神经元, NeuronBase, NeuronActivationMonitor]
+      UnifiedTrainingLoop:
+        path: foundation/unified_training_loop.py
+        desc: "统一训练循环"
+        aliases: [TrainingLoop, 训练循环, TrainingPipeline]
+      AutoregressiveGeneratorMixin:
+        path: foundation/base_autoregressive.py
+        desc: "自回归生成Mixin"
+        aliases: [Autoregressive, 自回归, GeneratorMixin, ARGenerator]
+
+  # === SNN 脉冲神经网络 (snn) ===
+  snn:
+    description: "脉冲神经网络算法族基类"
+    items:
+      BaseSpikingNeuralNetwork:
+        path: foundation/base_snn.py
+        desc: "SNN模型基类"
+        aliases: [SNN, 脉冲神经网络, SpikingNN, SpikingBase]
+      BaseLIFNeuron:
+        path: foundation/models_snn/base_lif_neuron.py
+        submod: models_snn
+        desc: "LIF神经元基类（7变体）"
+        aliases: [LIF, LIFNeuron, LIF神经元, LIFLayer, LIFBase, NumPyLIFNeuron, AdaptiveLIFNeuron]
+      BaseLiquidNeuron:
+        path: foundation/models_neural/base_liquid_neuron.py
+        submod: models_neural
+        desc: "Liquid神经元基类（6变体）"
+        aliases: [Liquid, LiquidNeuron, Liquid神经元, LiquidBase, LiquidNeuronODE, LiquidTimeConstantNeuron]
+      BasePlasticityRule:
+        path: foundation/models_snn/base_plasticity_rule.py
+        submod: models_snn
+        desc: "突触可塑性规则基类（5变体）"
+        aliases: [STDP, Plasticity, 可塑性规则, STDPLearningRule, STDPLayer, PlasticityBase]
+
+  # === 认知系统 (cognitive) ===
+  cognitive:
+    description: "认知核心/元认知/JEPA相关基类"
+    items:
+      BaseCognitiveCore:
+        path: foundation/cognitive_core.py
+        desc: "认知核心（全局状态机）"
+        aliases: [CognitiveCore, 认知核心, CognitiveState, CognitiveStateField]
+      BaseJEPAEncoder:
+        path: foundation/models_cognitive/base_jepa_encoder.py
+        submod: models_cognitive
+        desc: "JEPA编码器基类（5变体）"
+        aliases: [JEPA, JEPAEncoder, JEPA编码器, JEPABase, MultiModalJEPAEncoder, PerceptionJEPAEncoder]
+      BaseMetaCognition:
+        path: foundation/models_cognitive/base_meta_cognition.py
+        submod: models_cognitive
+        desc: "元认知基类（7变体）"
+        aliases: [MetaCognition, 元认知, MetaCognitionBase, MetaCognitionFramework, MetaCognitionIntrospector]
+      BaseCognitiveAxis:
+        path: foundation/base_cognitive_axis.py
+        desc: "认知轴基类"
+        aliases: [CognitiveAxis, 认知轴, AxisBase]
+      BaseGatekeeper:
+        path: consciousness/gatekeeper.py
+        desc: "意识门控抽象基类（三线验证→门控决策→意识准入；TRN动态阈值）"
+        aliases: [Gatekeeper, 门控基类, 意识门控, 准入门控, GateBase, GateDecision]
+
+  # === 系统架构 (system) ===
+  system:
+    description: "C4业务系统/安全/记忆/生命周期相关基类"
+    items:
+      BaseBusinessSystem:
+        path: foundation/base_business_system.py
+        desc: "C4业务系统基类（11个天字系统）"
+        aliases: [BusinessSystem, 业务系统, C4系统, 天字系统, TianwangSystem, TianshuSystem, TianbingSystem]
+      BaseSecurityModule:
+        path: foundation/base_security_module.py
+        desc: "安全模块基类"
+        aliases: [SecurityModule, 安全模块, SecurityBase, ThreatSeverity, Offender]
+      BaseMemorySystem:
+        path: foundation/memory_system.py
+        desc: "记忆系统基类"
+        aliases: [MemorySystem, 记忆系统, MemoryBase, MemoryItem, MemoryType]
+      BaseEntityManager:
+        path: foundation/base_entity_manager.py
+        desc: "实体管理器基类"
+        aliases: [EntityManager, 实体管理器, EntityBase]
+      BaseLifecycleManager:
+        path: foundation/base_lifecycle.py
+        desc: "生命周期管理基类"
+        aliases: [LifecycleManager, 生命周期, LifecycleBase, LifecycleState, LifecycleEntity]
+      BaseToolRegistry:
+        path: foundation/tool_registry.py
+        desc: "工具注册表基类"
+        aliases: [ToolRegistry, 工具注册, ToolBase, BaseTool, FunctionTool]
+      BaseToolIntegrator:
+        path: foundation/base_tool_integrator.py
+        desc: "工具集成器基类"
+        aliases: [ToolIntegrator, 工具集成器, ToolIntegratorBase]
+
+  # === Mixin 混入 (mixin) ===
+  mixin:
+    description: "可混入的功能组件"
+    items:
+      BaseStatefulMixin:
+        path: foundation/base_stateful_mixin.py
+        desc: "状态机Mixin"
+        aliases: [StatefulMixin, 状态机, StateMixin]
+      ConsciousnessModulatedMixin:
+        path: foundation/base_consciousness_modulated.py
+        desc: "意识调制Mixin"
+        aliases: [ConsciousnessMixin, 意识调制, ConsciousModulated]
+      SensoryCodecMixin:
+        path: foundation/base_sensory_codec.py
+        desc: "感知编解码Mixin"
+        aliases: [SensoryCodec, 感知编解码, SensoryMixin]
+      DecoderContractMixin:
+        path: foundation/base_decoder_contract.py
+        desc: "解码器统一契约Mixin（供 nn.Module 优先的解码器复用）"
+        aliases: [DecoderContract, 解码器契约, DecoderMixin]
+      SensoryTrainerMixin:
+        path: foundation/base_sensory_trainer.py
+        desc: "感知训练Mixin"
+        aliases: [SensoryTrainer, 感知训练]
+      ModuleMixin:
+        path: foundation/base_mixin.py
+        desc: "模块Mixin"
+        aliases: [Mixin, 混入]
+
+# ─────────────────────────────────────────────────────
+# 概念别名映射 — 同概念不同命名
+# ─────────────────────────────────────────────────────
+
+concept_aliases:
+
+  # 认知系统
+  cognitive_matrix:
+    aliases: [认知矩阵, cognitive matrix, ConsciousCognitiveMatrix, 意识矩阵, CognitiveMatrix]
+  cognitive_loop:
+    aliases: [认知循环, cognitive loop, closed loop, 闭环, CognitiveLoop]
+  consciousness:
+    aliases: [意识, consciousness, 意识场, ConsciousnessField]
+  meta_cognition:
+    aliases: [元认知, meta cognition, MetaCognition, 自我认知, SelfCognition]
+  recursive_cognition:
+    aliases: [递归认知, recursive cognition, 递归, recursive]
+
+  # 模型与训练
+  self_assembling_model:
+    # 注：主模型 = 全脑认知意识模型(WB-CCM)，SelfAssemblingModel 只是脑区13(language_system)的一个组件
+    # 已移除"主模型"/"main model"别名，避免与全脑架构冲突
+    aliases: [自组装模型, SelfAssemblingModel, TiandaoCoreModel]
+  world_model:
+    aliases: [世界模型, world model, WorldModel, JEPA, LecunWorldModel]
+  snn:
+    aliases: [脉冲神经网络, SNN, spiking neural network, SpikingRNN, SpikingCNN]
+  training:
+    aliases: [训练, training, train, TrainingLoop, SNNTrainer]
+  weight_persistence:
+    aliases: [权重持久化, weight persistence, StorageLayer, safetensors, checkpoint]
+
+  # 感知与多模态
+  vision:
+    aliases: [视觉, vision, visual, VisionEncoder, 视觉编码器]
+  audio:
+    aliases: [音频, audio, AudioEncoder, 音频编码器]
+  multimodal:
+    aliases: [多模态, multimodal, MultiModal, 融合, fusion]
+  chinese_encoder:
+    aliases: [中文编码, chinese encoder, GlyphEncoder, SemanticEncoder, AudioSemanticEncoder]
+
+  # Agent 与推理
+  agent_runtime:
+    aliases: [Agent运行时, AgentRuntime, agent runtime, ReAct]
+  reasoner:
+    aliases: [推理器, reasoner, BaseReasoner, OllamaReasoner, LocalModelReasoner]
+  tool_executor:
+    aliases: [工具执行器, tool executor, ParallelToolExecutor]
+
+  # 安全与防御
+  security:
+    aliases: [安全, security, SecurityModule, 安全模块]
+  sandbox:
+    aliases: [沙箱, sandbox, SecuritySandbox, 隔离]
+  safety_guard:
+    aliases: [安全守卫, safety guard, RecursiveSafetyGuard]

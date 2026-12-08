@@ -1,0 +1,25 @@
+# [P1052-闭环能力批] predict-act-verify 闭环数据配置（generate-act-verify，非 RL）。
+# 猜：由真实 wav 的确定性均值 log-mel 给出具体情绪类；核对：独立的目录名真实标签。
+# 对应引擎（common.L3_0_base.loop.predict_act_verify）。数据目录被 .gitignore 忽略，
+# 运行时经 path_canon.canonicalize 规范化，禁止源码写绝对路径；无第三方、无 randn/合成。
+pav:
+  logical_name: predict_act_verify
+  labels: [neutral, happy, sad, angry, surprised, fearful]
+  target_sr: 16000
+  n_mels: 80
+  n_frames: 100
+  seed: 2026
+  # 核对前预测台账（真实文件 I/O，gitignored）
+  ledger_path: data/loop_ledger/predict_act_verify_predictions.jsonl
+
+  # 真实人声六情绪池（300 段，各 50，已核实非合成）；标签由目录名真实派生（独立核对源）
+  audio_pool:
+    root: data/datasets/audio
+    glob: "*.wav"
+    folders:
+      neutral: 0
+      happy: 1
+      sad: 2
+      angry: 3
+      surprise: 4
+      fear: 5

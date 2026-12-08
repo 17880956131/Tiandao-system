@@ -1,0 +1,59 @@
+# 信号变化检测阈值配置
+# 用于DeltaChangeDetector和DebounceFilter
+
+delta_detection:
+  # 光流场变化检测
+  flow_field:
+    threshold: 0.005
+    window: 1
+    mode: absolute  # absolute | relative
+    
+  # 三线评估差距检测
+  triple_gap:
+    threshold: 0.005
+    window: 1
+    kg_weight: 0.4
+    tf_weight: 0.35
+    nn_weight: 0.25
+    
+  # 收敛监控
+  convergence:
+    threshold: 0.15
+    window: 3
+    mode: persistent  # persistent | instant
+    # 持续满足条件才切换状态
+    
+  # 认知状态变化检测
+  cognitive_state:
+    energy_threshold: 0.05
+    attention_threshold: 0.03
+    entropy_threshold: 0.02
+    
+  # 漂移检测
+  drift:
+    # 漂移阈值 (单位: 每步)
+    trajectory_threshold: 0.01
+    # 早期窗口比例
+    early_window_ratio: 0.25
+    # 是否漂移判断
+    is_drifting_threshold: 0.01
+    
+# 防抖配置
+debounce:
+  # 通用防抖
+  default:
+    window: 3
+    mode: persistent
+    threshold: 0.1
+    
+  # 状态转换防抖
+  state_transition:
+    window: 5
+    mode: majority_vote
+    threshold: 0.5
+    
+  # 高频信号防抖
+  high_frequency:
+    window: 10
+    mode: exponential_moving_average
+    ema_alpha: 0.3

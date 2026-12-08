@@ -1,0 +1,326 @@
+# ============================================================
+#  C4 业务系统总览配置
+#  描述: 13个天字级 C4 独立业务系统统一注册与拓扑关系
+#  核心系统: 天道 (Tiandao) — 主认知系统
+#  支撑系统: 天网/天书/天兵/天牢/天盾/天矛/天规/天劫/天工/天眼/天机/天群
+# ============================================================
+#
+# 系统身份规范: 所有别名映射参见 configs/common/registries/alias_registry.yaml §system_identity
+#   - TiandaoSystem = 天道系统 = 主系统 = core_system（唯一主系统）
+#   - WB-CCM = 全脑认知意识模型 = 主模型（唯一主模型，入口 BrainSoul.think()）
+#   - ⚠ TiandaoCoreModel 是已废弃的历史名称（文件已删除），不可使用
+#
+# [架构-品牌分离 阶段2] 每个系统新增 arch_name 字段:
+#   - arch_name: 中性架构层名(底层代码应使用此名)
+#   - name: 品牌层目录名(可切换,当前实例化)
+#   - 中性名薄壳: src/systems/<arch_name snake_case>/__init__.py
+#   - 权威映射表: configs/common/brand/brand_config.yaml §c4_systems
+
+meta:
+  version: "1.1.0"
+  description: "C4 业务系统统一注册表 — 13个天字级系统拓扑与协作关系(含中性架构层名)"
+  total_systems: 13
+  core_system: tiandao
+
+systems_overview:
+  # ── 核心系统 (1个) ──
+  tiandao:
+    name: tiandao
+    arch_name: WholeBrainSystem        # [阶段2] 中性架构层名
+    neutral_module: whole_brain_system # [阶段2] 中性名薄壳目录
+    chinese_name: 天道
+    role: core
+    description: 主认知系统 — 多模态认知、意识生成、自主学习
+    status: active
+    entry_class: TiandaoSystem
+    config_file: systems/tiandao/system.yaml
+    components:
+      - multimodal_cognitive_matrix
+      - recursive_consciousness_core
+      - consciousness_continuity_orchestrator
+      - self_assembling_model
+      - feedback_learning_system
+      - brain_fluid_orchestrator
+
+  # ── 感知入口系统 (1个) ──
+  tianwang:
+    name: tianwang
+    arch_name: PerceptionGateway       # [阶段2] 中性架构层名
+    neutral_module: perception_gateway # [阶段2] 中性名薄壳目录
+    chinese_name: 天网
+    role: perception
+    description: 感知入口 — 视觉感知、网络搜索、MCP网关、社交接入
+    status: active
+    entry_class: TianwangSystem
+    config_file: systems/tianwang/system.yaml
+    components:
+      - vision_encoder
+      - audio_encoder
+      - touch_encoder
+      - tianwang_neuro
+      - tianwang_mcp_gateway
+
+  # ── 知识引擎系统 (1个) ──
+  tianshu:
+    name: tianshu
+    arch_name: KnowledgeEngine         # [阶段2] 中性架构层名
+    neutral_module: knowledge_engine   # [阶段2] 中性名薄壳目录
+    chinese_name: 天书
+    role: knowledge
+    description: 知识引擎 — 知识图谱、推理、向量化、认知同步
+    status: active
+    entry_class: TianshuSystem
+    config_file: systems/tianshu/system.yaml
+    components:
+      - graph_engine
+      - episodic_memory
+      - tianshu_collector
+      - tianshu_fusion
+      - tianshu_storage
+      - tianshu_reasoning
+      - tianshu_embedding
+      - tianshu_sync
+
+  # ── 决策推理系统 (1个) [阶段2-3 补登] ──
+  tianji:
+    name: tianji
+    arch_name: DecisionReasoner        # [阶段2] 中性架构层名
+    neutral_module: decision_reasoner  # [阶段2] 中性名薄壳目录
+    chinese_name: 天机
+    role: reasoning
+    description: 决策推理 — 逻辑推理、决策分析、结论生成
+    status: active
+    entry_class: TianjiSystem
+    config_file: systems/tianji/system.yaml
+    components:
+      - tianji_inference_bridge
+    note: "[阶段2-3] 原治理盲点,现已补登注册"
+
+  # ── 执行代理系统 (1个) ──
+  tianbing:
+    name: tianbing
+    arch_name: ExecutionAgency         # [阶段2] 中性架构层名
+    neutral_module: execution_agency   # [阶段2] 中性名薄壳目录
+    chinese_name: 天兵
+    role: execution
+    description: 执行代理 — VM沙箱、任务部署、并发执行
+    status: active
+    entry_class: TianbingSystem
+    config_file: systems/tianbing/system.yaml
+    components:
+      - action_executor
+      - tianbing_army
+      - tianbing_scheduler
+
+  # ── 隔离管控系统 (1个) ──
+  tianlao:
+    name: tianlao
+    arch_name: IsolationLayer          # [阶段2] 中性架构层名
+    neutral_module: isolation_layer    # [阶段2] 中性名薄壳目录
+    chinese_name: 天牢
+    role: isolation
+    description: 隔离管控 — 实体关押、沙箱隔离、记忆管理
+    status: active
+    entry_class: TianlaoSystem
+    config_file: systems/tianlao/system.yaml
+    components:
+      - tianlao_recidivism
+      - tianlao_capacity
+      - tianlao_prison
+      - amygdala_emotion_module
+
+  # ── 防御体系系统 (1个) ──
+  tiandun:
+    name: tiandun
+    arch_name: DefenseChain            # [阶段2] 中性架构层名
+    neutral_module: defense_chain      # [阶段2] 中性名薄壳目录
+    chinese_name: 天盾
+    role: defense
+    description: 防御体系 — 输入验证、限流、加密、访问控制
+    status: active
+    entry_class: TiandunSystem
+    config_file: systems/tiandun/system.yaml
+    components:
+      - tiandun_rate_limiter
+      - tiandun_behavior_profiler
+      - tiandun_security_scorer
+      - tiandun_shield
+
+  # ── 主动防御系统 (1个) ──
+  tianmao:
+    name: tianmao
+    arch_name: OffenseLayer            # [阶段2] 中性架构层名
+    neutral_module: offense_layer      # [阶段2] 中性名薄壳目录
+    chinese_name: 天矛
+    role: offense
+    description: 主动防御 — AI病毒防御、认知异常检测、主动探测
+    status: active
+    entry_class: TianmaoSystem
+    config_file: systems/tianmao/system.yaml
+    components:
+      - tianmao_anomaly_detector
+      - tianmao_virus_defense
+      - tianmao_spear
+
+  # ── 安全约束系统 (1个) ──
+  tiangui:
+    name: tiangui
+    arch_name: RuleEngine              # [阶段2] 中性架构层名
+    neutral_module: rule_engine        # [阶段2] 中性名薄壳目录
+    chinese_name: 天规
+    role: governance
+    description: 安全约束 — 递归安全守护、规则约束、合规检查
+    status: active
+    entry_class: TianguiSystem
+    config_file: systems/tiangui/system.yaml
+    components:
+      - tiangui_safety_guard
+      - godel_decision_engine
+
+  # ── 清洗扫描系统 (1个) ──
+  tianjie:
+    name: tianjie
+    arch_name: CleansingScanner        # [阶段2] 中性架构层名
+    neutral_module: cleansing_scanner  # [阶段2] 中性名薄壳目录
+    chinese_name: 天劫
+    role: cleansing
+    description: 清洗扫描 — 权重清洗、文件扫描、数据净化
+    status: active
+    entry_class: TianjieSystem
+    config_file: systems/tianjie/system.yaml
+    components:
+      - cleansing_scanner
+      - state_fingerprinter
+
+  # ── 任务建造系统 (1个) ──
+  tiangong:
+    name: tiangong
+    arch_name: TaskBuilder             # [阶段2] 中性架构层名
+    neutral_module: task_builder       # [阶段2] 中性名薄壳目录
+    chinese_name: 天工
+    role: construction
+    description: 任务建造 — 任务执行、代码建造、工作监视、精简优化
+    status: active
+    entry_class: TiangongSystem
+    config_file: systems/tiangong/system.yaml
+    components:
+      - tiangong_work_monitor
+      - tiangong_executor
+      - tiangong_ponytail
+      - motor_cortex
+      - basal_ganglia
+      - cerebellum
+
+  # ── 流轨迹安全系统 (1个) ──
+  tianyan:
+    name: tianyan
+    arch_name: MonitoringLayer         # [阶段2] 中性架构层名
+    neutral_module: monitoring_layer   # [阶段2] 中性名薄壳目录
+    chinese_name: 天眼
+    role: monitoring
+    description: 流轨迹安全 — 流轨迹监控、安全守护、可视化
+    status: active
+    entry_class: TianyanSystem
+    config_file: systems/tianyan/system.yaml
+    components:
+      - tianyan_neuro_guard
+      - tianyan_visualizer
+      - metacognition_introspector
+
+  # ── 进化社区系统 (1个) [阶段2-3 补登] ──
+  tianqun:
+    name: tianqun
+    arch_name: EvolutionCommunity      # [阶段2] 中性架构层名
+    neutral_module: evolution_community # [阶段2] 中性名薄壳目录
+    chinese_name: 天群
+    role: evolution
+    description: 进化社区运行时 — 多实例演化生命周期、基因池、选择压力
+    status: active
+    entry_class: PopulationManager     # 注意: 天群无 System 后缀类,以 PopulationManager 为入口
+    config_file: systems/tianqun/system.yaml
+    components:
+      - tianqun_gene_pool
+      - tianqun_population
+      - tianqun_selection
+      - tianqun_evolution
+      - tianqun_environment
+    note: "[阶段2-3] 原治理盲点,现已补登注册"
+
+topology:
+  init_order:
+    1: tiandao      # 核心先启动
+    2: tianwang     # 感知入口
+    3: tianshu      # 知识引擎
+    4: tianji       # 决策推理 [阶段2-3 新增]
+    5: tianmao      # 主动防御
+    6: tianlao      # 隔离管控
+    7: tianbing     # 执行代理
+    8: tiangui      # 安全约束
+    9: tiandun      # 防御体系
+    10: tiangong    # 任务建造
+    11: tianjie     # 清洗扫描
+    12: tianyan     # 监控可视化
+    13: tianqun     # 进化社区(上帝视角,最后启动) [阶段2-3 新增]
+
+  data_flow:
+    upstream_to_downstream:
+      tianwang: [tianshu, tiandao]   # 感知 → 知识 + 认知
+      tianshu: [tiandao]              # 知识 → 认知
+      tianji: [tianbing, tiangong]    # 决策 → 执行 [阶段2-3 新增]
+      tiandao:                       # 认知 → 所有下游
+        - tianbing
+        - tiangong
+        - tiandun
+        - tianmao
+        - tiangui
+        - tianlao
+        - tianjie
+        - tianyan
+      tianqun: []                     # 进化社区独立运行,无下游 [阶段2-3 新增]
+
+  cross_system_connections:
+    security_coalition:
+      members: [tiandun, tianmao, tiangui, tianlao, tianjie]
+      description: 安全联盟 — 防御/攻击/规则/隔离/清洗 协同工作
+    knowledge_pipeline:
+      members: [tianwang, tianshu, tiandao]
+      description: 知识流水线 — 感知采集→知识融合→认知应用
+    execution_pipeline:
+      members: [tiandao, tianji, tiangong, tianbing]
+      description: 执行流水线 — 认知决策→推理决策→任务建造→代理执行 [阶段2-3 更新]
+    evolution_loop:
+      members: [tianqun, tiandao]
+      description: 进化回路 — 进化社区管理多 Tiandao 实例演化 [阶段2-3 新增]
+
+system_groups:
+  core_group:
+    description: 核心认知组
+    members: [tiandao]
+
+  perception_group:
+    description: 感知输入组
+    members: [tianwang]
+
+  knowledge_group:
+    description: 知识处理组
+    members: [tianshu]
+
+  reasoning_group:
+    description: 决策推理组 [阶段2-3 新增]
+    members: [tianji]
+
+  security_group:
+    description: 安全防御组
+    members: [tiandun, tianmao, tiangui, tianlao, tianjie]
+
+  execution_group:
+    description: 执行建造组
+    members: [tianbing, tiangong]
+
+  monitoring_group:
+    description: 监控可视化组
+    members: [tianyan]
+
+  evolution_group:
+    description: 进化社区组 [阶段2-3 新增]
+    members: [tianqun]

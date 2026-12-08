@@ -1,0 +1,18 @@
+_meta:
+  shard: '044'
+  key: common.L2_0_tools.pretrained_lifecycle
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.pretrained_lifecycle
+  python_path: common.L2_0_tools.pretrained_lifecycle
+  module_type: submodule
+  description: pretrained lifecycle 模块
+  parent_id: tiandao.L2_0_tools
+  brain_region: association
+  class_name: pretrained_lifecycle
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.pretrained_lifecycle
+  status: infra_sink

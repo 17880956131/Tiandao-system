@@ -1,0 +1,21 @@
+# 好奇心引擎（权重化训练组件）注册
+# ============================================
+# [B线查重 2026-11-09] 本条目原名 curiosity_engine，与
+#   common/058_common_L4_0_engines_cognitive_p1.yaml:303 的 module_id=curiosity_engine
+#   （指向 cognitive/curiosity/engine.py 的启发式实现）重名。
+# 为避免注册键歧义，本条目正名为 curiosity_engine_trainable。
+# 运行路径 unified_phase_patch.py:242 硬 import cognitive 那份，不走本键；
+# 本条目当前未接线（unified_training.yaml 的 trainable_components 段未列本 id，
+# LearningTree 虽在 phases.perception 列出 curiosity_engine 但映射到 learning_tree_components.yaml，
+# 且无真实 next_state 采集时 train_step 的 novelty_loss 恒 0）。
+
+curiosity_engine_trainable:
+  file: "src/common/L4_0_engines/training/learning_tree/curiosity_engine.py"
+  class: "CuriosityEngine"
+  provides: ["curiosity_engine_trainable"]
+  requires: []
+  brain_region: learning
+  status: experimental   # 权重化实现已就位但未接线，待真实 next_state 采集修复后启用
+  description: "权重化好奇心预测误差（nn.Sequential predictor，MSE(pred,next_state) 作 novelty）。注意：forward() 是桩恒返回 0.0，只有 train_step/get_curiosity_reward 是真链路；当前未接线，缺真实 next_state 时 loss 恒 0。与 cognitive/curiosity/engine.py 的启发式（人工系数 EMA）实现语义不同，后者是运行路径在用的机械新颖度度量。"
+  created: "2026-09-28"
+  renamed_from: "curiosity_engine (B线查重 2026-11-09)"

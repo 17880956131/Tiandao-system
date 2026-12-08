@@ -1,0 +1,12 @@
+# 反思引擎组件注册
+# ============================================
+
+reflection_engine:
+  file: "src/common/L4_0_engines/training/learning_tree/reflection_engine.py"
+  class: "ReflectionEngine"
+  provides: ["reflection_engine"]
+  requires: []
+  brain_region: learning
+  status: active
+  description: "反思引擎 - 学习过程监控与策略调整（元认知）"
+  created: "2026-09-28"

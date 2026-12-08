@@ -1,0 +1,1176 @@
+# Tiandao 系统路径注册表
+# 由 path_injector.py 加载
+# 所有路径相对于项目根目录
+#
+# ⚠️⚠️⚠️ 重要：本文件是项目所有路径的【唯一权威来源】 ⚠️⚠️⚠️
+#
+# 强制规范（详见 .trae/rules/directory-naming.md）：
+#   - 配置目录唯一权威名称为 `configs/`（复数），禁止 `config/`、`conf/`、`cfg/`、`settings/`
+#   - 数据目录唯一权威名称为 `data/`，禁止 `datas/`、`dataset/`
+#   - 文档目录唯一权威名称为 `docs/`，禁止 `doc/`、`documentation/`
+#   - 日志目录唯一权威名称为 `logs/`，禁止 `log/`
+#   - 备份目录唯一权威名称为 `backups/`，禁止 `backup/`
+#   - 脚本目录唯一权威名称为 `scripts/`，禁止 `script/`、`tools/`
+#   - 测试目录唯一权威名称为 `tests/`，禁止 `test/`、`testing/`
+#
+# AI 会话与开发者修改本文件前，必须先阅读：
+#   1. .trae/rules/directory-naming.md     （根目录命名强制规范）
+#   2. docs/CONFIG_DIRECTORY_UNIFIED_DESIGN.md  （配置目录统一方案）
+#
+# 任何源代码硬编码路径必须与本文件的声明完全一致，
+# 不得自行选择单复数变体或大小写变体。
+
+paths:
+  # ============ 核心目录（白名单）============
+
+  src_root:
+    path: src
+    description: 源代码根目录
+    owner: system
+    permissions: ["read"]
+    active: true
+    canonical: true
+
+  data_root:
+    path: data
+    description: 数据文件根目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    canonical: true
+
+  config_root:
+    path: configs
+    description: 配置文件目录
+    owner: system
+    permissions: ["read"]
+    active: true
+    canonical: true
+
+  systems_config_root:
+    path: configs/systems
+    description: C4 业务系统配置目录 — 11个天字级系统统一配置
+    owner: system
+    permissions: ["read"]
+    active: true
+    canonical: true
+
+  docs_root:
+    path: docs
+    description: 文档目录
+    owner: system
+    permissions: ["read"]
+    active: true
+    canonical: true
+
+  test_root:
+    path: tests
+    description: 测试文件目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    canonical: true
+
+  script_root:
+    path: scripts
+    description: 脚本工具目录
+    owner: system
+    permissions: ["read", "execute"]
+    active: true
+    canonical: true
+
+  logs_root:
+    path: logs
+    description: 运行日志目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    canonical: true
+
+  backups_root:
+    path: backups
+    description: 备份目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    canonical: true
+
+  services_root:
+    path: src/common/L5_2_services
+    description: 服务层代码（源码内）
+    owner: system
+    permissions: ["read"]
+    active: true
+    canonical: true
+
+  third_party_root:
+    path: services
+    description: 第三方项目服务集成目录
+    owner: system
+    permissions: ["read"]
+    active: true
+    canonical: true
+
+  examples_root:
+    path: examples
+    description: 示例代码目录
+    owner: system
+    permissions: ["read"]
+    active: true
+    canonical: true
+
+  skills_dir:
+    path: examples/skills
+    description: AI Agent 技能定义目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  deployments_root:
+    path: deployments
+    description: 部署相关目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    canonical: true
+
+  bin_root:
+    path: bin
+    description: 编译产物目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    canonical: true
+
+  tmp_root:
+    path: tmp
+    description: 临时文件目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    canonical: true
+
+  # ============ 子目录映射 ============
+
+  # 数据子目录
+  datasets_dir:
+    path: data/datasets
+    description: 数据集目录（历史别名，主键为 data_datasets_dir）
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    legacy_alias: true
+    redirects_to: data_datasets_dir
+
+  weights_dir:
+    path: data/weights
+    description: 模型权重目录（历史别名，主键为 data_weights_dir）
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    legacy_alias: true
+    redirects_to: data_weights_dir
+
+  checkpoints_dir:
+    path: data/checkpoints
+    description: 模型检查点目录（历史别名，主键为 data_checkpoints_dir）
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    legacy_alias: true
+    redirects_to: data_checkpoints_dir
+
+  models_dir:
+    path: data/models
+    description: 模型文件存储目录（历史别名，主键为 data_models_dir）
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    legacy_alias: true
+    redirects_to: data_models_dir
+
+  models_huggingface_dir:
+    path: data/models/huggingface
+    description: HuggingFace模型目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  models_yolo_dir:
+    path: data/models/yolo
+    description: YOLO模型目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  yolo_weights:
+    path: data/models/yolo/weights
+    description: YOLO视觉模型权重文件目录
+    owner: visual
+    permissions: ["read", "write"]
+    active: true
+
+  federated_gradients:
+    path: data/federated_gradients
+    description: 联邦学习梯度暂存目录
+    owner: cognitive
+    permissions: ["read", "write"]
+    active: true
+
+  teacher_cache:
+    path: data/teacher_cache
+    description: 外部教师缓存目录
+    owner: cognitive
+    permissions: ["read", "write"]
+    active: true
+
+  models_unified_training_dir:
+    path: data/models/unified_training
+    description: 统一训练模型目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  weight_snapshots:
+    path: data/weight_snapshots
+    description: 权重快照存储目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  knowledge_dir:
+    path: data/knowledge
+    description: 知识图谱目录（历史别名，主键为 data_knowledge_dir）
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    legacy_alias: true
+    redirects_to: data_knowledge_dir
+
+  images_dir:
+    path: data/images
+    description: 图像数据目录（历史别名，主键为 data_images_dir）
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    legacy_alias: true
+    redirects_to: data_images_dir
+
+  system_state_dir:
+    path: data/system_state
+    description: 系统状态快照目录（历史别名，主键为 data_system_state_dir）
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    legacy_alias: true
+    redirects_to: data_system_state_dir
+
+  audio_dir:
+    path: data/audio
+    description: 音频数据目录（历史别名，主键为 data_audio_dir）
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    legacy_alias: true
+    redirects_to: data_audio_dir
+
+  video_dir:
+    path: data/video
+    description: 视频数据目录（历史别名，主键为 data_video_dir）
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    legacy_alias: true
+    redirects_to: data_video_dir
+
+  cache_dir:
+    path: data/cache
+    description: 缓存目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  exports_dir:
+    path: data/exports
+    description: 导出数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  # ============ data 子目录完整注册（避免误删）============
+
+  # 核心数据目录
+  data_annotations_dir:
+    path: data/annotations
+    description: 标注数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_archive_dir:
+    path: data/archive
+    description: 归档数据目录
+    owner: system
+    permissions: ["read"]
+    active: true
+    protected: true
+
+  data_audio_dir:
+    path: data/audio
+    description: 音频数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_automation_dir:
+    path: data/automation
+    description: 自动化系统数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_backups_dir:
+    path: data/backups
+    description: 数据备份目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_checkpoints_dir:
+    path: data/checkpoints
+    description: 模型检查点目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_cognitive_dir:
+    path: data/cognitive
+    description: 认知数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_custom_datasets_dir:
+    path: data/custom_datasets
+    description: 自定义数据集目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_data_pool_dir:
+    path: data/data_pool
+    description: 数据池目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_database_dir:
+    path: data/database
+    description: 数据库文件目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_datasets_dir:
+    path: data/datasets
+    description: 数据集目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_deployments_dir:
+    path: data/deployments
+    description: 部署数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_embeddings_dir:
+    path: data/embeddings
+    description: 嵌入向量目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_environment_dir:
+    path: data/environment
+    description: 环境感知数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_external_dir:
+    path: data/external
+    description: 外部服务数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_external_weights_dir:
+    path: data/external_weights
+    description: 外部权重文件目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_generations_dir:
+    path: data/weights/generations
+    description: 训练世代路径（P1050 权重存储契约：旧 data/generations 第二根已并入唯一权重根 data/weights；历史 part_*.pt 归档于 data/weights/generations/legacy_gen_001，新权重统一走 data/weights/shards 的 .nshard）
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_images_dir:
+    path: data/images
+    description: 图像数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_kg_snapshots_dir:
+    path: data/kg_snapshots
+    description: 知识图谱快照目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_knowledge_dir:
+    path: data/knowledge
+    description: 知识目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_knowledge_base_dir:
+    path: data/knowledge_base
+    description: 知识库目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_knowledge_integration_dir:
+    path: data/knowledge_integration
+    description: 知识整合目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_models_dir:
+    path: data/models
+    description: 模型文件目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_modelscope_dir:
+    path: data/modelscope_datasets
+    description: ModelScope数据集目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_modules_dir:
+    path: data/modules
+    description: 模块数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_mujoco_dir:
+    path: data/mujoco
+    description: MuJoCo仿真数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_network_cache_dir:
+    path: data/network_cache
+    description: 网络缓存目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_params_dir:
+    path: data/params
+    description: 参数文件目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_process_flows_dir:
+    path: data/process_flows
+    description: 流程数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_processed_dir:
+    path: data/processed
+    description: 处理后数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_raw_dir:
+    path: data/raw
+    description: 原始数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_resources_dir:
+    path: data/resources
+    description: 资源文件目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_results_dir:
+    path: data/results
+    description: 结果数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_simulation_dir:
+    path: data/simulation
+    description: 仿真数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_skynet_dir:
+    path: data/skynet
+    description: SkyNet数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_slices_dir:
+    path: data/slices
+    description: 切片数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  feature_slices:
+    path: data/slices
+    description: 特征切片存储目录（SliceStorage/SliceManager 无参实例化的回退目标；显式声明以防 resolve_rel 无键时把影子目录落到项目根）
+    owner: cognitive
+    permissions: ["read", "write"]
+    active: true
+
+  data_states_dir:
+    path: data/states
+    description: 状态快照目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  frequency_memories:
+    path: data/frequency_memories
+    description: 频率记忆存储目录（频率波动记忆系统）
+    owner: cognitive
+    permissions: ["read", "write"]
+    active: true
+
+  memory_archive:
+    path: data/memory_archive
+    description: 记忆归档目录（长期记忆精炼后归档）
+    owner: cognitive
+    permissions: ["read", "write"]
+    active: true
+
+  data_storage_dir:
+    path: data/storage
+    description: 存储目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_store_dir:
+    path: data/store
+    description: 数据存储目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_system_state_dir:
+    path: data/system_state
+    description: 系统状态目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_text_dir:
+    path: data/text
+    description: 文本数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_training_dir:
+    path: data/training_data
+    description: 训练数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_validation_dir:
+    path: data/validation
+    description: 验证数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_versions_dir:
+    path: data/versions
+    description: 版本记录目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_video_dir:
+    path: data/video
+    description: 视频数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_vision_dir:
+    path: data/vision
+    description: 视觉数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_visualizations_dir:
+    path: data/visualizations
+    description: 可视化数据目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_weights_dir:
+    path: data/weights
+    description: 权重文件目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_weights_generations_dir:
+    path: data/weights/generations
+    description: 世代持久化主路径（初期设计权威：WEIGHT_SHARD_PERSISTENCE_CASE.md §4.1 "data/weights/generations/{model_key}/gen_*.safetensors+manifest.json"——权重与模型源代码分离加载，世代=时间维叠加单位，>500MB 自动分片；当前消费：serve_train_coordinator P879-13 提交 gen_N_full/ 分片）
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    protected: true
+
+  data_memories_db:
+    path: data/database/memories.db
+    description: 记忆数据库文件
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_knowledge_db:
+    path: data/database/knowledge.db
+    description: 知识图谱数据库文件
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_knowledge_graph:
+    path: data/knowledge/knowledge_graph.json
+    description: 知识图谱JSON文件
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_knowledge_weight_mappings:
+    path: data/knowledge/knowledge_weight_mappings.json
+    description: 知识权重映射文件
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_model_registry:
+    path: data/models/model_registry.json
+    description: 模型注册表文件
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_integrity_manifest:
+    path: data/states/integrity_manifest.json
+    description: 完整性清单文件
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_api_registry:
+    path: data/external/api_registry.json
+    description: API注册表缓存
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_public_apis_readme:
+    path: tmp/cache/public_apis_readme.md
+    description: Public APIs README缓存
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_kg_export:
+    path: data/knowledge/kg_export.json
+    description: 知识图谱导出文件
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_diagnostic_reports:
+    path: logs/diagnostics
+    description: 诊断报告输出目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_tiandao_state:
+    path: data/states/tiandao_state.json
+    description: 系统状态文件
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_server_ports:
+    path: data/states/server_ports.json
+    description: 服务端口记录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  data_users_db:
+    path: data/users.db
+    description: 用户认证数据库 (SQLite)
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  web_static_root:
+    path: src/common/L5_2_services/api/stream/server/static
+    description: Web 静态资源目录 (index.html 等)
+    owner: system
+    permissions: ["read"]
+    active: true
+
+  data_online_fetches:
+    path: data/web_learning/online_fetches.json
+    description: 在线抓取缓存
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  web_learning:
+    path: data/web_learning
+    description: 联网学习事件存储目录（WebLearningStorage 无参实例化的回退目标；显式声明以防 resolve_rel 无键时把影子目录落到项目根）
+    owner: cognitive
+    permissions: ["read", "write"]
+    active: true
+
+  # 日志子目录
+  logs_output_dir:
+    path: logs/output
+    description: 输出文件目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  logs_errors_dir:
+    path: logs/errors
+    description: 错误日志目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  # 日志子目录扩展（从 data/logs 迁移）
+  logs_cognitive_dir:
+    path: logs/cognitive
+    description: 认知活动日志目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  logs_health_dir:
+    path: logs/health
+    description: 健康检查报告目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  logs_reflections_dir:
+    path: logs/reflections
+    description: 反思日志目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  logs_self_check_dir:
+    path: logs/self_check
+    description: 自检报告目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  logs_dependency_dir:
+    path: logs/dependency
+    description: 依赖状态日志目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  logs_directory_management_dir:
+    path: logs/directory_management
+    description: 目录管理审计日志目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  logs_system_dir:
+    path: logs/system
+    description: 系统启动日志目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  logs_test_reflections_dir:
+    path: logs/test_reflections
+    description: 测试反思日志目录
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+  # 备份子目录
+  backups_cleanup_dir:
+    path: backups/cleanup_
+    description: 清理备份目录（带时间戳）
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+    pattern: true
+
+  # ============ 源代码模块目录 ============
+
+  tiandao_module:
+    path: src/systems/tiandao
+    description: 天道主模块
+    owner: system
+    permissions: ["read"]
+    active: true
+
+  core_module:
+    path: src/systems/tiandao/core
+    description: 核心模块
+    owner: system
+    permissions: ["read"]
+    active: true
+
+  models_module:
+    path: src/common/L4_1_models
+    description: 模型模块
+    owner: system
+    permissions: ["read"]
+    active: true
+
+  tools_module:
+    path: src/common/L2_0_tools
+    description: 工具模块
+    owner: system
+    permissions: ["read"]
+    active: true
+
+  system_module:
+    path: src/common/L5_1_system
+    description: 系统模块
+    owner: system
+    permissions: ["read"]
+    active: true
+
+  # ============ 配置文件路径 ============
+
+  path_registry_config:
+    path: configs/common/path/path_registry.yaml
+    description: 路径注册表配置
+    owner: system
+    permissions: ["read"]
+    active: true
+
+  module_config:
+    path: configs/module_config.yaml
+    description: 模块配置
+    owner: system
+    permissions: ["read"]
+    active: true
+
+  system_config:
+    path: configs/common/runtime/system.yaml
+    description: 系统配置
+    owner: system
+    permissions: ["read"]
+    active: true
+
+  model_registry_config:
+    path: configs/common/registries/model_registry.yaml
+    description: 模型注册表配置
+    owner: system
+    permissions: ["read"]
+    active: true
+
+  integration_flow_config:
+    path: configs/model/cognitive/integration_flow.yaml
+    description: 集成流程配置
+    owner: system
+    permissions: ["read"]
+    active: true
+
+  path_mappings_config:
+    path: configs/path_mappings.json
+    description: 路径映射配置
+    owner: system
+    permissions: ["read", "write"]
+    active: true
+
+# ============================================================
+# C4 同级独立系统路径绑定（顶层权威）
+# ============================================================
+# 11 个 C4 系统的源码路径 + 入口类 + 入口文件统一注册
+# path_canon.get_system_dir(name) / get_system_entry(name) 读取此段
+# 规则：天字命名 = C4 同级独立系统（参见 AGENT_RULES.md 规则 I）
+# 协同：与 module_registry.yaml 的 python_path 字段互补 —
+#       module_registry 记录模块 ID 与 Python 包名,
+#       此段记录文件系统路径与入口类，二者通过 system_name 关联。
+# ============================================================
+systems:
+  tiandao:
+    path: src/systems/tiandao
+    chinese_name: 天道
+    description: 主认知系统（特殊核心，单例架构，非 BaseBusinessSystem）
+    entry_class: TiandaoSystem
+    entry_file: src/common/L5_1_system/tiandao_system.py
+    config_file: configs/systems/tiandao/system.yaml
+    base_class: BaseModule
+    layer: L6
+    type: main_system
+    active: true
+
+  tianwang:
+    path: src/tianwang
+    chinese_name: 天网
+    description: 感知入口
+    entry_class: TianwangSystem
+    entry_file: src/systems/tianwang/__init__.py
+    config_file: configs/systems/tianwang/system.yaml
+    base_class: BaseBusinessSystem
+    layer: L6
+    type: c4_system
+    components: 2
+    active: true
+
+  tianshu:
+    path: src/tianshu
+    chinese_name: 天书
+    description: 知识引擎
+    entry_class: TianshuSystem
+    entry_file: src/systems/tianshu/__init__.py
+    config_file: configs/systems/tianshu/system.yaml
+    base_class: BaseBusinessSystem
+    layer: L6
+    type: c4_system
+    components: 7
+    active: true
+
+  tianbing:
+    path: src/tianbing
+    chinese_name: 天兵
+    description: 执行代理
+    entry_class: TianbingSystem
+    entry_file: src/systems/tianbing/__init__.py
+    config_file: configs/systems/tianbing/system.yaml
+    base_class: BaseBusinessSystem
+    layer: L6
+    type: c4_system
+    components: 1
+    active: true
+
+  tianlao:
+    path: src/tianlao
+    chinese_name: 天牢
+    description: 隔离管控
+    entry_class: TianlaoSystem
+    entry_file: src/systems/tianlao/__init__.py
+    config_file: configs/systems/tianlao/system.yaml
+    base_class: BaseBusinessSystem
+    layer: L6
+    type: c4_system
+    components: 1
+    active: true
+
+  tiandun:
+    path: src/tiandun
+    chinese_name: 天盾
+    description: 防御体系
+    entry_class: TiandunSystem
+    entry_file: src/systems/tiandun/__init__.py
+    config_file: configs/systems/tiandun/system.yaml
+    base_class: BaseBusinessSystem
+    layer: L6
+    type: c4_system
+    components: 1
+    active: true
+
+  tianmao:
+    path: src/tianmao
+    chinese_name: 天矛
+    description: 主动防御
+    entry_class: TianmaoSystem
+    entry_file: src/systems/tianmao/__init__.py
+    config_file: configs/systems/tianmao/system.yaml
+    base_class: BaseBusinessSystem
+    layer: L6
+    type: c4_system
+    components: 3
+    active: true
+
+  tiangui:
+    path: src/tiangui
+    chinese_name: 天规
+    description: 安全约束
+    entry_class: TianguiSystem
+    entry_file: src/systems/tiangui/__init__.py
+    config_file: configs/systems/tiangui/system.yaml
+    base_class: BaseBusinessSystem
+    layer: L6
+    type: c4_system
+    components: 1
+    active: true
+
+  tianjie:
+    path: src/tianjie
+    chinese_name: 天劫
+    description: 清洗扫描
+    entry_class: TianjieSystem
+    entry_file: src/systems/tianjie/__init__.py
+    config_file: configs/systems/tianjie/system.yaml
+    base_class: BaseBusinessSystem
+    layer: L6
+    type: c4_system
+    components: 1
+    active: true
+
+  tiangong:
+    path: src/tiangong
+    chinese_name: 天工
+    description: 任务建造
+    entry_class: TiangongSystem
+    entry_file: src/systems/tiangong/__init__.py
+    config_file: configs/systems/tiangong/system.yaml
+    base_class: BaseBusinessSystem
+    layer: L6
+    type: c4_system
+    components: 3
+    active: true
+
+  tianyan:
+    path: src/tianyan
+    chinese_name: 天眼
+    description: 流轨迹安全
+    entry_class: TianyanSystem
+    entry_file: src/systems/tianyan/__init__.py
+    config_file: configs/systems/tianyan/system.yaml
+    base_class: BaseBusinessSystem
+    layer: L6
+    type: c4_system
+    components: 2
+    active: true
+
+# ============================================================
+# 语言模型组件路径绑定
+# ============================================================
+# 注：主模型 = 全脑认知意识模型(WB-CCM)，包含22脑区129组件
+# SelfAssemblingModel 只是脑区13(language_system)的一个组件，不是主模型
+# path_canon.get_model_dir(name) / get_model_entry(name) 读取此段
+# 协同：与 shell_resolution.yaml 的 resolutions 段联动 —
+#       shell_resolution 处理"空壳→真实实现"的运行时重定向,
+#       此段记录语言模型组件的源码位置和入口类。
+# ============================================================
+models:
+  self_assembling_model:
+    path: src/common/L4_0_engines/evolution/self_evolving
+    chinese_name: 自组装模型
+    description: 脑区13(language_system)组件 — 自组装语言模型（全脑WB-CCM的组成部分）
+    entry_class: SelfAssemblingModel
+    entry_file: src/common/L4_0_engines/evolution/self_evolving/self_evolving_model.py
+    base_class: torch.nn.Module
+    layer: L4
+    type: brain_region_component
+    status: active
+    active: true
+
+  tiandao_core_model:
+    path: src/common/L4_1_models/core
+    chinese_name: 天道核心模型（已淘汰）
+    description: 已被 SelfAssemblingModel 替代，保留壳仅供历史兼容；注：历史曾标记为 type:main_model，实际为脑区13语言组件的旧壳
+    entry_class: TiandaoCoreModel
+    entry_file: src/common/L4_1_models/core/tiandao_core_model.py
+    base_class: torch.nn.Module
+    layer: L4
+    type: brain_region_component_legacy
+    status: legacy_shell
+    redirects_to: self_assembling_model
+    active: false
+
+# ============ 废弃路径（历史兼容）============
+# 以下路径已废弃，仅用于兼容旧代码
+deprecated:
+  config_dir:
+    old_path: config
+    new_path: configs
+    deprecated_at: "2026-05-21"
+    migration_required: true
+
+  backup_dir:
+    old_path: backup
+    new_path: backups
+    deprecated_at: "2026-05-21"
+    migration_required: true
+
+  log_dir:
+    old_path: log
+    new_path: logs
+    deprecated_at: "2026-05-21"
+    migration_required: true

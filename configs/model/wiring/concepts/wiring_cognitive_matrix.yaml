@@ -1,0 +1,326 @@
+concept: 认知矩阵
+total_files: 18
+total_classes: 18
+duplicate_pairs:
+- class: CognitiveMatrixIntegrator
+  similarity: 1.0
+  file_a: common/L1_0_definitions/types/vision/visual/pipeline.py
+  file_b: systems/tiandao/L4_0_engines/vision/visual/pipeline.py
+  layer_a: L1
+  layer_b: L4
+files:
+- file: common/L1_0_definitions/types/vision/visual/pipeline.py
+  module: common.L1_0_definitions.types.vision.visual.pipeline
+  layer: L1
+  classes:
+  - name: CognitiveMatrixIntegrator
+    bases:
+    - BaseModule
+    method_count: 2
+    methods:
+    - __init__
+    - integrate
+  imports:
+  - common.L3_0_base
+- file: common/L2_0_tools/modeling/predictor/closed/loop.py
+  module: common.L2_0_tools.modeling.predictor.closed.loop
+  layer: L2
+  classes:
+  - name: CognitiveMatrixWithPredictor
+    bases:
+    - ToolBase
+    method_count: 9
+    methods:
+    - __init__
+    - update
+    - _apply_prior
+    - _matrix_update
+    - predict_next
+    - get_matrix_snapshot
+    - get_stats
+    - export_model
+  imports: []
+- file: common/L2_0_tools/training/optimization/engine.py
+  module: common.L2_0_tools.training.optimization.engine
+  layer: L2
+  classes:
+  - name: CognitiveMatrixOptimizer
+    bases:
+    - ToolBase
+    method_count: 10
+    methods:
+    - __init__
+    - _to_storage
+    - _to_compute
+    - should_update
+    - sparse_apply
+    - spectral_reduce
+    - spectral_reconstruct
+    - get_stats
+  imports:
+  - common.L2_0_tools.tools_core.tool_base
+- file: common/L3_0_base/models_cognitive/iit_integration.py
+  module: common.L3_0_base.models_cognitive.iit_integration
+  layer: L3
+  classes:
+  - name: CognitiveMatrixIIT
+    bases:
+    - BaseModule
+    method_count: 10
+    methods:
+    - __init__
+    - update_from_agent_state
+    - compute_phi
+    - reinforce
+    - set_mode
+    - get_consciousness_level
+    - to_dict
+    - get_phi_trajectory
+  imports:
+  - common.L3_0_base
+  - common.L2_0_tools.path.canon
+- file: common/L3_0_base/models_cognitive/cognitive/execution_loop.py
+  module: common.L3_0_base.models_cognitive.cognitive.execution_loop
+  layer: L3
+  classes:
+  - name: CognitiveConsciousnessMatrix
+    bases:
+    - BaseModule
+    method_count: 10
+    methods:
+    - __init__
+    - link_hilbert_space
+    - _sync_hilbert_metrics
+    - update
+    - _encode_sensory
+    - _compute_frequency_fluctuation
+    - get_consciousness_state
+    - get_fluctuation_pattern
+  imports:
+  - common.L3_0_base
+- file: common/L3_0_base/models_cognitive/emergent/system.py
+  module: common.L3_0_base.models_cognitive.emergent.system
+  layer: L3
+  classes:
+  - name: EmergentConsciousnessMatrix
+    bases:
+    - BaseModule
+    method_count: 6
+    methods:
+    - __init__
+    - update
+    - _encode_sensory
+    - _adapt_from_demands
+    - feedback
+    - get_state
+  imports:
+  - common.L3_0_base
+- file: common/L4_1_models/matrix/core.py
+  module: common.L4_1_models.matrix.core
+  layer: L4
+  classes:
+  - name: CognitiveMatrixCore
+    bases:
+    - BaseModule
+    - BaseSingleton
+    method_count: 19
+    methods:
+    - __init__
+    - register_encoder
+    - register_decoder
+    - register_component
+    - get_encoder
+    - get_decoder
+    - get_component
+    - list_components
+  imports:
+  - common.L3_0_base
+- file: common/L4_1_models/matrix/variants/multimodal.py
+  module: common.L4_1_models.matrix.variants.multimodal
+  layer: L4
+  classes:
+  - name: MultimodalCognitiveMatrix
+    bases:
+    - BaseModule
+    method_count: 7
+    methods:
+    - __init__
+    - update
+    - update_fused
+    - get_current_state
+    - get_temporal_pattern
+    - compute_attention
+    - get_focused_state
+  imports:
+  - common.L3_0_base
+  - systems.tiandao.L4_1_models.cognitive.multi.source.attention
+- file: common/L4_1_models/matrix/variants/unified.py
+  module: common.L4_1_models.matrix.variants.unified
+  layer: L4
+  classes:
+  - name: CognitiveMatrixUnified
+    bases:
+    - BaseModule
+    method_count: 9
+    methods:
+    - __init__
+    - _discover_modules
+    - _collect_from_module
+    - list_available
+    - get_module
+    - get_class
+    - get_function
+    - create_pipeline
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L4_0_engines/cognitive/imagination/engine.py
+  module: systems.tiandao.L4_0_engines.cognitive.imagination.engine
+  layer: L4
+  classes:
+  - name: CognitiveMatrixBridge
+    bases:
+    - BaseModule
+    method_count: 6
+    methods:
+    - __init__
+    - summarize_from_modules
+    - broadcast_to_modules
+    - get_cognitive_mode
+    - update_knowledge_after_validation
+    - sync_cognitive_state
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L4_0_engines/cognitive/strategy/unified/cognitive/strategy.py
+  module: systems.tiandao.L4_0_engines.cognitive.strategy.unified.cognitive.strategy
+  layer: L4
+  classes:
+  - name: UnifiedCognitiveMatrix
+    bases:
+    - BaseModule
+    method_count: 11
+    methods:
+    - __init__
+    - _init_defaults
+    - forward
+    - get_all_modes
+    - add_mode
+    - get_mode_stats
+    - process
+    - get_stats
+  imports:
+  - common.L3_0_base
+  - systems.tiandao.L4_0_engines.cognitive.mode.types
+  - systems.tiandao.L4_0_engines.cognitive.context.cognitive_context
+  - systems.tiandao.L4_0_engines.cognitive.strategy.cognitive.strategy.base
+  - systems.tiandao.L4_0_engines.cognitive.strategy.cognitive.strategy.registry
+- file: systems/tiandao/L4_0_engines/vision/visual/pipeline.py
+  module: systems.tiandao.L4_0_engines.vision.visual.pipeline
+  layer: L4
+  classes:
+  - name: CognitiveMatrixIntegrator
+    bases:
+    - BaseModule
+    method_count: 2
+    methods:
+    - __init__
+    - integrate
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L4_1_models/cognitive/bidirectional/loop/components.py
+  module: systems.tiandao.L4_1_models.cognitive.bidirectional.loop.components
+  layer: L4
+  classes:
+  - name: CognitiveMatrix
+    bases:
+    - BaseModule
+    method_count: 4
+    methods:
+    - __init__
+    - process
+    - generate_decision
+    - get_state
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L4_1_models/cognitive/dual/demand/cognitive/system.py
+  module: systems.tiandao.L4_1_models.cognitive.dual.demand.cognitive.system
+  layer: L4
+  classes:
+  - name: ConsciousCognitiveMatrix
+    bases:
+    - BaseModule
+    method_count: 17
+    methods:
+    - __init__
+    - update
+    - _encode_sensory
+    - _compute_attention
+    - _compute_frequency_spectrum
+    - _generate_self_demands
+    - _compute_entropy
+    - _compute_attention_entropy
+  imports:
+  - common.L3_0_base
+  - common.L3_0_base.models_cognitive.emergent.system
+  - common.L1_0_definitions.config.camera_config
+- file: systems/tiandao/L4_1_models/cognitive/emotion/preset/vs/emergence.py
+  module: systems.tiandao.L4_1_models.cognitive.emotion.preset.vs.emergence
+  layer: L4
+  classes:
+  - name: MockConsciousnessMatrix
+    bases:
+    - BaseModule
+    method_count: 2
+    methods:
+    - __init__
+    - get_consciousness_state
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L4_1_models/cognitive/meta_cognition/layer.py
+  module: systems.tiandao.L4_1_models.cognitive.meta_cognition.layer
+  layer: L4
+  classes:
+  - name: MockCognitiveMatrix
+    bases:
+    - BaseModule
+    method_count: 2
+    methods:
+    - __init__
+    - update
+  imports:
+  - common.L1_0_definitions.constants.path.constants.v2
+  - common.L3_0_base
+- file: systems/tiandao/L4_1_models/transformer/cognitive/system/with/transformer.py
+  module: systems.tiandao.L4_1_models.transformer.cognitive.system.with.transformer
+  layer: L4
+  classes:
+  - name: MockConsciousnessMatrix
+    bases:
+    - BaseModule
+    method_count: 3
+    methods:
+    - __init__
+    - update_from_language
+    - get_state_vector
+  imports:
+  - common.L3_0_base
+  - common.L1_0_definitions.constants.path.constants.v2
+  - systems.tiandao.L4_1_models.transformer.variants.language_hub
+  - systems.tiandao.L4_0_engines.modeling.weights.registry
+- file: systems/tianshu/sync.py
+  module: systems.tianshu.sync
+  layer: other
+  classes:
+  - name: CognitiveMatrixSync
+    bases:
+    - BaseModule
+    method_count: 7
+    methods:
+    - __init__
+    - bind_matrix
+    - bind_embedding
+    - bind_storage
+    - tick
+    - _preload_subgraphs
+    - get_stats
+  imports:
+  - common.L3_0_base

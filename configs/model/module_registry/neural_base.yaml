@@ -1,0 +1,39 @@
+# 天道系统 - 神经基础组件注册（L3 基类层）
+# 本文件 <= 1000行，每行 <= 100字符
+# 概念分级：C1 层基类（Base 前缀），不是 C2 组件/C3 模块/C4 系统
+# 创建时间：2026-10-09（P567）
+
+# [P567] 神经调制基类（BioLinear 三重调制）
+# 核心公式：W_eff = W_base * edge_speed * beta * gamma
+# 消费方：basal_ganglia/amygdala/thalamus（待接入，本专项声明）
+# 零回归兜底：enabled=false 时退回普通 nn.Linear 前向
+neuro_modulator:
+  module_id: base_neuro_modulator
+  python_path: common.L3_0_base.models_neural.base_neuro_modulator
+  class_name: BaseNeuroModulator
+  description: >-
+    神经调制基类（BioLinear 三重调制：W_eff = W * edge_speed * beta * gamma）。
+    突触级权重矩阵调制，与 AvidyaModulator（标量慢变量）/ MetaLearningModulator
+    （元学习超参数）概念边界不同。enabled=false 退回普通 Linear 前向。
+  layer: L3
+  concept_level: C1
+  status: active
+  created: "2026-10-09"
+  background_link: "P566"  # 背景链：P566 小脑稀疏 -> P567 神经调制（互补）
+  params:
+    in_dim: 64
+    out_dim: 128
+    enzyme_dim: 5
+    activation: identity
+    bias_enabled: true
+    enabled: true
+  consumers:
+    - brain_region: basal_ganglia
+      role: 多巴胺门控基类
+      status: active  # [P568] 已接入 state_encoder[0]
+    - brain_region: amygdala
+      role: 情绪调制基类
+      status: active  # [P569] 已接入 _slow_path[0]（amygdala_system.yaml）
+    - brain_region: thalamus
+      role: 注意门控基类
+      status: active  # [P570] 已接入 relay[0]

@@ -1,0 +1,127 @@
+# =============================================================================
+# 第三方模型微调参数 delta 切片入库 Schema（P915 Phase A）
+# 立项探路产物：定义"第三方微调知识 → MB级 delta 切片 → 入世代库"的配置格式。
+# 本文件仅 schema + 示例，不被生产加载（Phase B 才接 weight_hot_switch 源）。
+# 设计原则：P363 配置驱动；复用 WeightSharder 分片 / cross_arch_proj 投影 /
+#           growth_shape_contract shape_version 语义；不新建独立模块/训练器。
+#
+# 署名（规则 U）：作者=AI 子代理（P915 Phase A 实施）；生成模型=豆包 Doubao
+#   （版本号运行时不可见，不编造）；日期=2026-10-29；AI 代理标识=是。
+# =============================================================================
+
+# ── Schema 字段定义（每个 delta 条目必须满足）─────────────────────────────────
+_schema:
+  delta_id:        "str，全局唯一 ID，命名 <model>_<task>_deltav<n>；入库后不可变"
+  source_gguf:     "str，第三方 GGUF 实查路径（相对项目根）"
+  source_arch:     "map，源架构指纹：d_model/n_layers/n_heads/num_kv_heads/d_ff/vocab_size/head_dim/max_seq_len"
+  base_ref:        "str，唯一引用共享基底世代（如 gen_001_system_core_base）；禁止多基底并存（规则X 世代路径唯一）"
+  align:
+    projector:     "str，投影器标识；当前固定 cross_arch_proj（复用 CrossArchitectureProjection）"
+    alpha:         "float，叠加系数 ∈ [0,1]；baseline + α·Δ_proj"
+    vocab_policy:  "enum：vocab_grower / shared_projection / breakpoint_fill；embedding 层不可直接加权平均"
+  shard:
+    shards_dir:    "str，切片落盘目录（走 WeightSharder：chunk+nshard+manifest.json 原子写）"
+    quantization_bits: "int，8=int8 对称量化（承袭 TrainingGenerationStack；0=不量化）"
+  license_tag:     "str，许可证台账标签（对应 data/models/LICENSES.md 条目）；pretrained.enabled 为版权闸门"
+  sha256:          "str，切片内容 SHA256（入库时计算；规则X 删重复先 SHA256 铁证）"
+  shape_version:   "str，复用 growth_shape_contract 契约式版本化（当前 v1）；结构增减须 bump 版本"
+  contributing_keys: "int，可投影键数/总键数（SSM/不可投影键显式打折登记）"
+  status:          "enum：registered / active / deprecated（规则V 下线唯一理由=被更优替代）"
+
+# ── 示例条目（P915 Phase A 概念验证产物，非生产启用）─────────────────────────
+deltas:
+  - delta_id: qwen25_cot_r1_deltav1
+    source_gguf: data/models/llm/qwen_gguf/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf
+    source_arch:
+      d_model: 896
+      n_layers: 24
+      n_heads: 14
+      num_kv_heads: 2
+      d_ff: 4864
+      vocab_size: 151936
+      head_dim: 64
+      max_seq_len: 32768
+    base_ref: gen_001_system_core_base
+    align:
+      projector: cross_arch_proj
+      alpha: 0.3
+      vocab_policy: breakpoint_fill
+    shard:
+      shards_dir: data/weights/third_party_delta/qwen25_cot_r1_deltav1/shards/
+      quantization_bits: 8
+    license_tag: qwen_community_license
+    sha256: "<入库时计算，此处占位>"
+    shape_version: v1
+    contributing_keys: "7/7（层0 attn_q/k/v/o+ffn_gate/up/down 经 cross_arch_proj 896→1024 全可投影；Phase A 探针实测）"
+    status: registered
+
+# =============================================================================
+# P915 Phase B：第三方 delta 世代作为 WeightHotSwitcher 新源的登记声明
+# ─────────────────────────────────────────────────────────────────────────────
+# ⚠️ 生产 weight_hot_switch.yaml 的 sources 列表【暂不加入 third_party_delta】——
+#    当前为 registered/disabled 态，零生产启用。Phase C 才在生产 sources 启用
+#    并实现 _apply_third_party_delta 分派函数。本段仅配置化登记接入点与开关。
+# =============================================================================
+hot_switch:
+  enabled: false            # 生产开关：false=零启用（异常即回滚，零代码改动）
+  status: registered        # registered / active / deprecated（规则V：下线唯一理由=被更优替代）
+  source_name: third_party_delta
+  # 源优先级位置（Phase C 启用时插入）：
+  #   brain_region_experts → generation(共享基底) → third_party_delta(Δ叠加侧车) → intelligent_core
+  # 理由：third_party_delta 的 base_ref 是 generation 源的 gen_001_system_core_base，
+  #       delta 是基底上的可插拔叠加，须排在 generation 之后。
+  path: data/weights/third_party_delta/
+  base_ref: gen_001_system_core_base
+  # 叠加重建公式（Phase C _apply 实现）：
+  #   W_active = W_baseline(generation源 reconstruct) + α·Δ_dequant(third_party_delta shards)
+  blend:
+    enabled: true           # 多 delta 切片叠加（复用 CognitiveWeightStack.exponential，不新建）
+    method: exponential
+    max_generations: 5
+  quality_gate:
+    enabled: true           # 复用既有探针退化闸门（P48-R2：输出≥2条+跨输入区分度≥2，失败回滚）
+    on_probe_error: reject
+  # Phase C 待写生产代码（本线不动 weight_hot_switch.py）：
+  #   1. _apply_third_party_delta(bridge, core, gs)：
+  #      reconstruct baseline(generation源) + load delta shards(int8 dequant) + α·Δ 叠加
+  #   2. _source_fingerprint 增 third_party_delta 分支（delta_*.npz mtime/size）
+  #   3. sources 列表插入 third_party_delta（enabled 开关显式控制）
+
+# =============================================================================
+# P918 项3：vocab_policy 三策略配置化注册（embedding 词表差异处理）
+# ─────────────────────────────────────────────────────────────────────────────
+# 背景：第三方模型 embedding 词表差异巨大（Qwen2.5=151936 / Qwen3.5=248320 /
+#       Ministral=131072 / 自研=32k），embedding 层不可直接加权平均
+#       （不同行对应不同 token 语义）。三策略按 manifest.vocab_policy 选择。
+# 生产零启用：本段仅配置化注册，生产 .py 未接线（与 P915 registered/disabled 同模式）。
+# =============================================================================
+vocab_policies:
+  vocab_grower:
+    description: "词表扩展策略——基底 embedding 行维零填充扩展到源 vocab_size，新增行随机初始化（scale=0.02）"
+    when_to_use: "源 vocab_size > 基底 vocab_size，且源 token 有新词需要保留语义"
+    params:
+      init_scale: 0.02          # 新增行初始化 scale（对齐 PyTorch 默认）
+      trainable_new_rows: true   # 新增行可训练（旧行冻结）
+    production_enabled: false   # 生产零启用
+
+  shared_projection:
+    description: "共享投影策略——源 embedding 经线性投影映射到基底 vocab 空间（cross_arch_proj 复用）"
+    when_to_use: "源与基底 vocab 有交集（如都是 BPE 变体），需要语义对齐而非扩展"
+    params:
+      projector: cross_arch_proj  # 复用既有投影器
+      freeze_source_rows: true     # 源行投影后冻结
+    production_enabled: false
+
+  breakpoint_fill:
+    description: "断点填充策略——源 embedding 截断到基底 vocab_size，超出部分丢弃（breakpoint 断点记录）"
+    when_to_use: "源 vocab_size < 基底 vocab_size，或源超出部分语义不重要（如尾端特殊 token）"
+    params:
+      truncate_to: base_vocab_size  # 截断到基底词表大小
+      record_breakpoint: true        # 记录截断断点（哪些行被丢弃）
+    production_enabled: false
+
+# 三策略选择决策树（manifest.align.vocab_policy 字段引用）：
+#   源 vocab > 基底 vocab + 新词需保留 → vocab_grower
+#   源与基底 vocab 有交集需语义对齐   → shared_projection
+#   源 vocab < 基底 vocab 或尾端丢弃   → breakpoint_fill
+# P918 实测场景：gen_002 152 键中 skip 9 键为 1D bias/vocab 差异，三策略落地后可补齐。

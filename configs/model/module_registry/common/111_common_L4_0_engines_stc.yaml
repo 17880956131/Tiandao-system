@@ -1,0 +1,275 @@
+_meta:
+  shard: '111'
+  key: common.L4_0_engines.stc
+  page:
+  total: 21
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: task_scheduler
+  python_path: common.L4_0_engines.stc.engine.task_scheduler
+  class_name: STCTaskScheduler
+  module_type: submodule
+  description: TaskScheduler 模块
+  layer: 4
+  aliases:
+  - TaskScheduler
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: automation_adapter
+  python_path: common.L4_0_engines.stc.automation.adapter
+  class_name: AutomationAdapter
+  module_type: submodule
+  description: AutomationAdapter 模块
+  layer: 4
+  aliases:
+  - AutomationAdapter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: automation_tasks
+  python_path: common.L4_0_engines.stc.automation.tasks
+  class_name: AutomationTasks
+  module_type: submodule
+  description: AutomationTasks 模块
+  layer: 4
+  aliases:
+  - AutomationTasks
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: classification_manager
+  python_path: common.L4_0_engines.stc.classification.manager
+  class_name: ClassificationManager
+  module_type: submodule
+  description: ClassificationManager 模块
+  layer: 4
+  aliases:
+  - ClassificationManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: task_classifier
+  python_path: common.L4_0_engines.stc.classification.task_classifier
+  class_name: TaskClassifier
+  module_type: submodule
+  description: TaskClassifier 模块
+  layer: 4
+  aliases:
+  - TaskClassifier
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: component_manager
+  python_path: common.L4_0_engines.stc.core.component_manager
+  class_name: ComponentManager
+  module_type: submodule
+  description: ComponentManager 模块
+  layer: 4
+  aliases:
+  - ComponentManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: stc_config_manager
+  python_path: common.L4_0_engines.stc.core.config_manager
+  class_name: STCConfigManager
+  module_type: submodule
+  description: STCConfigManager 模块
+  layer: 4
+  aliases:
+  - STCConfigManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: stc_framework
+  python_path: common.L4_0_engines.stc.core.stc_framework
+  class_name: STCFramework
+  module_type: submodule
+  description: STCFramework 模块
+  layer: 4
+  aliases:
+  - STCFramework
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: execution_engine
+  python_path: common.L4_0_engines.stc.engine.execution_engine
+  class_name: ExecutionEngine
+  module_type: submodule
+  description: ExecutionEngine 模块
+  layer: 4
+  aliases:
+  - ExecutionEngine
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: resource_manager
+  python_path: common.L4_0_engines.stc.engine.resource_manager
+  class_name: ResourceManager
+  module_type: submodule
+  description: ResourceManager 模块
+  layer: 4
+  aliases:
+  - ResourceManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: execution_adapter
+  python_path: common.L4_0_engines.stc.execution.adapter
+  class_name: ExecutionAdapter
+  module_type: submodule
+  description: ExecutionAdapter 模块
+  layer: 4
+  aliases:
+  - ExecutionAdapter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: component_library
+  python_path: common.L4_0_engines.stc.hardware.component_library
+  class_name: ComponentLibrary
+  module_type: submodule
+  description: ComponentLibrary 模块
+  layer: 4
+  aliases:
+  - ComponentLibrary
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: hardware_template
+  python_path: common.L4_0_engines.stc.hardware.template
+  class_name: HardwareTemplate
+  module_type: submodule
+  description: HardwareTemplate 模块
+  layer: 4
+  aliases:
+  - HardwareTemplate
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: monitoring_manager
+  python_path: common.L4_0_engines.stc.monitoring.manager
+  class_name: MonitoringManager
+  module_type: submodule
+  description: MonitoringManager 模块
+  layer: 4
+  aliases:
+  - MonitoringManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: compatibility_adapter
+  python_path: common.L4_0_engines.stc.standards.compatibility_adapter
+  class_name: CompatibilityAdapter
+  module_type: submodule
+  description: CompatibilityAdapter 模块
+  layer: 4
+  aliases:
+  - CompatibilityAdapter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: task_factory
+  python_path: common.L4_0_engines.stc.tasks.factory
+  class_name: TaskFactory
+  module_type: submodule
+  description: TaskFactory 模块
+  layer: 4
+  aliases:
+  - TaskFactory
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: task_manager
+  python_path: common.L4_0_engines.stc.tasks.manager
+  class_name: TaskManager
+  module_type: submodule
+  description: TaskManager 模块
+  layer: 4
+  aliases:
+  - TaskManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: template_manager
+  python_path: common.L4_0_engines.stc.templates.template_manager
+  class_name: TemplateManager
+  module_type: submodule
+  description: TemplateManager 模块
+  layer: 4
+  aliases:
+  - TemplateManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: template_registry
+  python_path: common.L4_0_engines.stc.templates.template_registry
+  class_name: TemplateRegistry
+  module_type: submodule
+  description: TemplateRegistry 模块
+  layer: 4
+  aliases:
+  - TemplateRegistry
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: scheduled_task
+  python_path: common.L4_0_engines.stc.engine.task_scheduler
+  class_name: ScheduledTask
+  module_type: submodule
+  description: ScheduledTask 模块
+  layer: 4
+  aliases:
+  - ScheduledTask
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_1_models_cognitive_stc_task_types
+  python_path: common.L4_0_engines.stc.tasks.task_types
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: task_types
+  layer: 4
+- module_id: hardware_design_engine
+  python_path: common.L4_0_engines.stc.hardware.design.engine
+  class_name: HardwareDesignEngine
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=hardware_design_engine）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: api_interface
+  python_path: common.L4_0_engines.stc.interfaces.api
+  class_name: APIInterface
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=api_interface）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: cli_interface
+  python_path: common.L4_0_engines.stc.interfaces.cli
+  class_name: CLIInterface
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=cli_interface）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: http_interface
+  python_path: common.L4_0_engines.stc.interfaces.http
+  class_name: HTTPInterface
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=http_interface）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: standard_template
+  python_path: common.L4_0_engines.stc.templates.standard_template
+  class_name: StandardTemplate
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=standard_template）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

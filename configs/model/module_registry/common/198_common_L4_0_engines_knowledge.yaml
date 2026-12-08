@@ -1,0 +1,199 @@
+_meta:
+  shard: '198'
+  key: common.L4_0_engines.knowledge
+  page:
+  total: 9
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L4_0_engines_knowledge_api_endpoint_registry
+  python_path: common.L4_0_engines.knowledge.api.endpoint.registry
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: knowledge
+  class_name: registry
+  layer: 4
+- module_id: common_L4_0_engines_knowledge_graph_executor
+  python_path: common.L4_0_engines.knowledge.graph.executor
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: knowledge
+  class_name: executor
+  layer: 4
+- module_id: common_L4_0_engines_knowledge_graph_kg_active_explorer
+  python_path: common.L4_0_engines.knowledge.graph.kg.active.explorer
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: knowledge
+  class_name: explorer
+  layer: 4
+- module_id: common_L4_0_engines_knowledge_graph_kg_loader
+  python_path: common.L4_0_engines.knowledge.graph.kg.loader
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: knowledge
+  class_name: loader
+  layer: 4
+- module_id: common_L4_0_engines_knowledge_graph_kg_open_generator
+  python_path: common.L4_0_engines.knowledge.graph.kg.open.generator
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: knowledge
+  class_name: generator
+  layer: 4
+- module_id: common_L4_0_engines_knowledge_graph_kg_verify_bridge
+  python_path: common.L4_0_engines.knowledge.graph.kg.verify.bridge
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: knowledge
+  class_name: bridge
+  layer: 4
+- module_id: common_L4_0_engines_knowledge_semantic_unified_semantic_bridge
+  python_path: common.L4_0_engines.knowledge.semantic.unified.semantic.bridge
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: language
+  class_name: bridge
+  layer: 4
+- module_id: common_L4_0_engines_knowledge_system_router
+  python_path: common.L4_0_engines.knowledge.system_router
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: knowledge
+  class_name: system_router
+  layer: 4
+- module_id: common_L4_0_engines_knowledge_temporal_knowledge_enhancer
+  python_path: common.L4_0_engines.knowledge.temporal.knowledge.enhancer
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: temporal
+  class_name: enhancer
+  layer: 4
+- module_id: gene_weight_distiller
+  python_path: common.L4_0_engines.knowledge.distiller
+  class_name: GeneWeightDistiller
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=gene_weight_distiller）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: system_router
+  python_path: common.L4_0_engines.knowledge.system_router
+  class_name: SystemRouter
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=system_router）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: curriculum_stage
+  python_path: common.L4_0_engines.knowledge.worldview_constructor
+  class_name: CurriculumStage
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=curriculum_stage）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: api_registry
+  python_path: common.L4_0_engines.knowledge.api.endpoint.registry
+  class_name: APIRegistry
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=api_registry）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: kg_learner
+  python_path: common.L4_0_engines.knowledge.graph.kg.learner
+  class_name: KGLearner
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=kg_learner）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: exploration_trace
+  python_path: common.L4_0_engines.knowledge.graph.kg.active.explorer
+  class_name: ExplorationTrace
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=exploration_trace）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: knowledge_decay_scheduler
+  python_path: common.L4_0_engines.knowledge.graph.kg.decay.scheduler
+  class_name: KnowledgeDecayScheduler
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=knowledge_decay_scheduler）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: open_extractor
+  python_path: common.L4_0_engines.knowledge.graph.kg.open.generator
+  class_name: OpenExtractor
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=open_extractor）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: kg_self_builder
+  python_path: common.L4_0_engines.knowledge.graph.kg.self.builder_builder
+  class_name: KGSelfBuilder
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=kg_self_builder）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: kg_storage
+  python_path: common.L4_0_engines.knowledge.graph.kg.self.builder.storage
+  class_name: KGStorage
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=kg_storage）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: entity_extractor
+  python_path: common.L4_0_engines.knowledge.kg.self.builder.knowledge
+  class_name: EntityExtractor
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=entity_extractor）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: frequency_fluctuation_encoder
+  python_path: common.L4_0_engines.knowledge.semantic.unified.semantic.bridge
+  class_name: FrequencyFluctuationEncoder
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=frequency_fluctuation_encoder）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: source_aware_memory_store
+  python_path: common.L4_0_engines.knowledge.source.aware.memory.store
+  class_name: SourceAwareMemoryStore
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=source_aware_memory_store）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: spatial_entity
+  python_path: common.L4_0_engines.knowledge.strip.detection.kg.mapper
+  class_name: SpatialEntity
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=spatial_entity）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: temporal_window
+  python_path: common.L4_0_engines.knowledge.temporal.knowledge.enhancer
+  class_name: TemporalWindow
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=temporal_window）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

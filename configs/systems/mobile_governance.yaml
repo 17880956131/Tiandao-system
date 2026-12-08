@@ -1,0 +1,73 @@
+_meta:
+  description: 手机端系统治理接口层后端注册表（P823）
+  version: "1.0"
+  author: 徐源泽（17880） + AI 辅助
+  created: 2026-10-20
+  default_backend: adb
+backends:
+  adb:
+    class_path: common.L0_0_adapters.hardware.backend.variants.adb.ADBBackend
+    enabled: true
+    default_kwargs: {}
+    description: 本地 ADB 后端，经 adb 命令直调系统能力（P823）
+  mock:
+    class_path: common.L3_0_base.hardware.mobile.governance_mock.MockGovernanceBackend
+    enabled: true
+    default_kwargs: {}
+    description: Mock 后端（离线验证/PC 开发闭环，P823）
+  shizuku:
+    class_path: ""
+    enabled: false
+    default_kwargs: {}
+    description: 预留：Shizuku 免 root 提权后端
+  termux:
+    class_path: ""
+    enabled: false
+    default_kwargs: {}
+    description: 预留：Termux 本机执行后端
+device:
+  device_id: null
+  auto_detect: true
+self_check:
+  baseline_dir: data/governance
+  anomaly_thresholds:
+    battery_level_min: 15
+    temperature_max_c: 45.0
+    storage_free_min_mb: 1000
+    memory_free_min_mb: 200
+    cache_reclaim_threshold_mb: 500
+suspicious:
+  scoring:
+    threshold: 60
+    max_score: 100
+    installer_weights:
+      unknown: 20
+      sideload: 30
+      official: 0
+  permission_combos:
+    - permissions: [android.permission.SEND_SMS, android.permission.READ_SMS]
+      weight: 40
+      reason: 短信收发组合
+    - permissions: [android.permission.READ_CALL_LOG, android.permission.READ_CONTACTS]
+      weight: 20
+      reason: 通讯录+通话记录组合
+    - permissions: [android.permission.ACCESS_FINE_LOCATION, android.permission.RECORD_AUDIO]
+      weight: 20
+      reason: 定位+录音组合
+  pkg_features:
+    - pattern: "刷|抢|外挂|root|破解|红包|清理"
+      weight: 10
+      reason: 包名含敏感特征词
+permissions:
+  revocable_whitelist:
+    - android.permission.SEND_SMS
+    - android.permission.READ_SMS
+    - android.permission.READ_CALL_LOG
+    - android.permission.ACCESS_FINE_LOCATION
+    - android.permission.RECORD_AUDIO
+    - android.permission.CAMERA
+    - android.permission.READ_CONTACTS
+governance:
+  protected_packages:
+    - com.tiandao.tiandao_mobile_client
+    - com.android.shell

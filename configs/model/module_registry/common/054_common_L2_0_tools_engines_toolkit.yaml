@@ -1,0 +1,154 @@
+_meta:
+  shard: '054'
+  key: common.L2_0_tools.engines_toolkit
+  page:
+  total: 14
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.engines_toolkit.autoresearch
+  python_path: common.L2_0_tools.engines_toolkit.autoresearch
+  module_type: submodule
+  description: autoresearch program lexer 模块
+  parent_id: tiandao.L2_0_tools.engines_toolkit
+  brain_region: association
+  class_name: autoresearch
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.engines_toolkit.autoresearch
+  status: infra_sink
+- module_id: common.L2_0_tools.engines_toolkit.introspector.ast
+  python_path: common.L2_0_tools.engines_toolkit.introspector.ast
+  module_type: submodule
+  description: code introspector ast 模块
+  parent_id: tiandao.L2_0_tools.engines_toolkit.introspector
+  brain_region: metacognition
+  class_name: ast
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.engines_toolkit.introspector.ast
+  status: infra_sink
+- module_id: common.L2_0_tools.engines_toolkit.introspector.resolver
+  python_path: common.L2_0_tools.engines_toolkit.introspector.resolver
+  module_type: submodule
+  description: code introspector resolver 模块
+  parent_id: tiandao.L2_0_tools.engines_toolkit.introspector
+  brain_region: metacognition
+  class_name: resolver
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.engines_toolkit.introspector.resolver
+  status: infra_sink
+- module_id: common.L2_0_tools.engines_toolkit.simplifier
+  python_path: common.L2_0_tools.engines_toolkit.simplifier
+  module_type: submodule
+  description: code simplification ladder 模块
+  parent_id: tiandao.L2_0_tools.engines_toolkit
+  brain_region: association
+  class_name: simplifier
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.engines_toolkit.simplifier
+  status: infra_sink
+- module_id: tiandao.L2_0_tools.engines_toolkit.math
+  python_path: _UNAVAILABLE_math
+  module_type: submodule
+  description: mathematical foundation 模块
+  parent_id: tiandao.L2_0_tools.engines_toolkit
+  brain_region: association
+  class_name: math
+  layer: 4
+  deprecated: true
+  status: unavailable
+- module_id: common.L2_0_tools.engines_toolkit.integration
+  python_path: common.L2_0_tools.engines_toolkit.integration
+  module_type: submodule
+  description: module integration 模块
+  parent_id: tiandao.L2_0_tools.engines_toolkit
+  brain_region: association
+  class_name: integration
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.engines_toolkit.integration
+  status: infra_sink
+- module_id: common.L2_0_tools.engines_toolkit.syntax_graph.base
+  python_path: common.L2_0_tools.engines_toolkit.syntax_graph.base
+  module_type: submodule
+  description: python syntax graph 模块
+  parent_id: tiandao.L2_0_tools.engines_toolkit.syntax_graph
+  brain_region: association
+  class_name: base
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.engines_toolkit.syntax_graph.base
+  status: infra_sink
+- module_id: common.L2_0_tools.engines_toolkit.syntax_graph.analyzer
+  python_path: common.L2_0_tools.engines_toolkit.syntax_graph.analyzer
+  module_type: submodule
+  description: python syntax graph analyzer 模块
+  parent_id: tiandao.L2_0_tools.engines_toolkit.syntax_graph
+  brain_region: association
+  class_name: analyzer
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.engines_toolkit.syntax_graph.analyzer
+  status: infra_sink
+- module_id: common.L2_0_tools.engines_toolkit.syntax_graph.builder
+  python_path: common.L2_0_tools.engines_toolkit.syntax_graph.builder
+  module_type: submodule
+  description: python syntax graph builder 模块
+  parent_id: tiandao.L2_0_tools.engines_toolkit.syntax_graph
+  brain_region: association
+  class_name: builder
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.engines_toolkit.syntax_graph.builder
+  status: infra_sink
+- module_id: common.L2_0_tools.engines_toolkit.research.hypothesis
+  python_path: common.L2_0_tools.engines_toolkit.research.hypothesis
+  module_type: submodule
+  description: research hypothesis generator 模块
+  parent_id: tiandao.L2_0_tools.engines_toolkit.research
+  brain_region: association
+  class_name: hypothesis
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.engines_toolkit.research.hypothesis
+  status: infra_sink
+- module_id: common.L2_0_tools.engines_toolkit.research.program
+  python_path: common.L2_0_tools.engines_toolkit.research.program
+  module_type: submodule
+  description: research program 模块
+  parent_id: tiandao.L2_0_tools.engines_toolkit.research
+  brain_region: association
+  class_name: program
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.engines_toolkit.research.program
+  status: infra_sink
+- module_id: common.L2_0_tools.engines_toolkit.diffusion.model_bridge
+  python_path: common.L2_0_tools.engines_toolkit.diffusion.model_bridge
+  module_type: submodule
+  description: model bridge 模块
+  parent_id: tiandao.L2_0_tools.modeling_model
+  brain_region: association
+  class_name: model_bridge
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.modeling_model.model_bridge
+  status: infra_sink
+- module_id: common_L2_0_tools_engines_toolkit_integration
+  python_path: common.L2_0_tools.engines_toolkit.integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: integration
+  layer: 2
+- module_id: common_L4_0_engines_world_simulation_integration
+  python_path: common.L2_0_tools.engines_toolkit.integration
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: integration
+  layer: 2

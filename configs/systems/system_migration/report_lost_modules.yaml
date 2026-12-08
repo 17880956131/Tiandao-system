@@ -1,0 +1,167 @@
+# ══════════════════════════════════════════════════════════════
+#  天道系统 — 丢失模块报告 v1.0
+#
+#  来源：file_migration.yaml 中 status=not_found 的模块
+#  目的：标记迁移中丢失/拆散/吸收的模块，便于决策后续行动
+# ══════════════════════════════════════════════════════════════
+
+version: "1.2"
+generated_from: "file_migration.yaml + name_migration_map.json + import_health 第3批AST扫描"
+total_lost: 18
+note: "v1.2(2026-07-06): 第3批新增 5 类真消失聚合（140模块/219引用，详见 _generated/truly_gone_modules.json）"
+
+lost_modules:
+  - module: "embodied_pipeline"
+    old_path: "tiandao.L5_0_core.embodied_pipeline"
+    old_class: "EmbodiedPipeline"
+    severity: medium
+    replacement_hint: "L3 基类 common/L3_0_base/models_cognitive/embodied/instance.py 和 execution.py 提供了基础能力"
+    action: "评估是否需要在 L4/L5 重建独立具身管道模块"
+
+  - module: "embodied_camera"
+    old_path: "tiandao.L5_0_core.embodied_camera"
+    old_class: "EmbodiedCamera"
+    severity: low
+    replacement_hint: "功能由 camera_eye.py + camera/source/wrapper.py 覆盖"
+    action: "不需要重建，引用改用 camera_eye"
+
+  - module: "sentiment_engine"
+    old_path: "tiandao.L5_0_core.sentiment_engine"
+    old_class: "SentimentEngine"
+    severity: high
+    replacement_hint: "无任何替代模块"
+    action: "需要新建或确认是否已通过其他模块覆盖情感分析需求"
+
+  - module: "triple_bridge"
+    old_path: "tiandao.L5_0_core.triple_bridge"
+    old_class: "TripleBridge"
+    severity: medium
+    replacement_hint: "可能已集成到 pipeline/scheduler/bridges.py 或 pipelines/infra/scheduler.py"
+    action: "确认流水线调度是否已覆盖，必要时提取为独立模块"
+
+  - module: "introspect_engine"
+    old_path: "tiandao.L5_0_core.introspect_engine"
+    old_class: "IntrospectEngine"
+    severity: low
+    replacement_hint: "功能分散到 metacognition/introspector.py + pipelines/meta/introspector.py + reasoning/introspection.py + introspection/introspect_integration.py 四个位置"
+    action: "不需重建，引用改用 split_targets 中的任一路径"
+
+  - module: "recursive_safety_guard"
+    old_path: "tiandao.L5_0_core.recursive_safety_guard"
+    old_class: "RecursiveSafetyGuard"
+    severity: medium
+    replacement_hint: "功能拆入 systems/tiandao/L4_0_engines/safety/recursive/safety/guard.py 和 systems/tiangui/recursive_safety.py 两个位置"
+    action: "不需重建，引用改用 split_targets"
+
+  # ── 2026-07-06 新增：扫描发现的真断链（文件/目录物理不存在）──
+  # 来源: name_migration_map.json lost 列表中经物理核实确认消失的模块
+
+  - module: "plugins.*"
+    old_path: "systems.tiandao.plugins.*"
+    old_class: "多个 plugin_* 模块"
+    severity: medium
+    replacement_hint: "plugins/ 目录整体不存在。涉及: plugin_confidence_booster/detection_logger/dynamic_topology/input_method/nl_intent/nvidia_world_model/weight_refinery"
+    action: "清理 configs/common/plugins/plugins.yaml 中的 9 条死引用，或按需在 L4 重建插件"
+
+  - module: "L3_0_base.core.*"
+    old_path: "common.L3_0_base.core.*"
+    old_class: "evolution_velocity_limiter / model_export_pipeline / msa_adapter / reproduction_desire_manager / tiandao_stc_orchestrator"
+    severity: medium
+    replacement_hint: "L3_0_base 下无 core 子目录。这些是被 dynamic_imports.yaml / module_registry.yaml 引用的孤儿路径"
+    action: "确认功能是否已并入其他 L3/L4 模块，清理 dynamic_imports.yaml 死引用"
+
+  - module: "perception.touch.touch_encoder"
+    old_path: "common.L4_1_models.perception.touch.touch_encoder"
+    old_class: "TouchEncoder"
+    severity: medium
+    replacement_hint: "触觉编码器文件不存在，被 cognitive_matrix_assembly / trunk_pipeline / model_alias 三处引用"
+    action: "确认触觉感知是否已由其他 sensory 模块覆盖，或需新建"
+
+  - module: "neural.subspace/learning.*"
+    old_path: "common.L4_1_models.neural.{subspace.universal_subspace, learning.stdp_learning}"
+    old_class: "UniversalSubspace / STDPLearning"
+    severity: low
+    replacement_hint: "neural 子空间/STDP学习模块不存在，被 cognitive_matrix_assembly 引用"
+    action: "确认是否已并入其他神经模块，清理装配配置死引用"
+
+  - module: "snn.spike.spike_processing"
+    old_path: "common.L4_1_models.snn.spike.spike_processing"
+    old_class: "SpikeProcessing"
+    severity: low
+    replacement_hint: "SNN 脉冲处理模块不存在"
+    action: "确认脉冲处理是否已并入 SNN 主模块"
+
+  - module: "services.*"
+    old_path: "systems.tiandao.services.{social_channel_adapter, tianwang_mcp_gateway, web_scraper_engine}"
+    old_class: "SocialChannelAdapter / TianwangMCPGateway / WebScraperEngine"
+    severity: low
+    replacement_hint: "services/ 下三个服务模块不存在，被 module_registry.yaml 引用"
+    action: "清理 module_registry.yaml 死引用，或按需重建服务"
+
+  - module: "tianlao.tianlao_memory_bridge"
+    old_path: "systems.tiandao.tianlao.tianlao_memory_bridge"
+    old_class: "TianlaoMemoryBridge"
+    severity: low
+    replacement_hint: "tianlao 记忆桥不存在（tianlao 子系统整体缺失）"
+    action: "清理 module_registry.yaml 死引用"
+
+  # ── 2026-07-06 第3批：导入健康度扫描发现的真消失模块（140个/219处引用）──
+  # 来源: configs/_generated/truly_gone_modules.json（AST全量扫描 + 叶子名全项目无踪确认）
+  # 性质: 代码中 import 指向物理不存在的模块，多为历史删除/重构拆分后的死引用
+  # 处置: 属死代码路径，不影响运行时（这些 import 本就失败）；逐个确认后清理源文件死引用
+
+  - module: "L4_0_engines 历史删除引擎（24个）"
+    old_path: "systems.tiandao.L4_0_engines.* + common.L4_0_engines.infra.*"
+    old_class: "architecture_evolver/curiosity_engine/demand_engine/desktop_loop/device_manager/control_arbiter/execution_guard 等"
+    severity: low
+    replacement_hint: "多为单文件引擎删除或拆分为子目录；部分功能已并入其他 infra 模块"
+    action: "清理引用源文件的死 import；确需功能的按需在 L4 重建"
+
+  - module: "L5_0_core 历史类型/编排死引用（22个）"
+    old_path: "systems.tiandao.L5_0_core.*"
+    old_class: "_pipeline_types/agent_thor_types/claw_tool_system/multi_module_training_orchestrator_* 等"
+    severity: low
+    replacement_hint: "L5_0_core 下大量 *_types/*_core 单文件已重构；类型应从 L1_0_definitions.types 获取"
+    action: "清理死 import，类型引用改指 common.L1_0_definitions.types"
+
+  - module: "L4_1_models 历史模型死引用（13个）"
+    old_path: "systems.tiandao.L4_1_models.* + common.L4_1_models.cognitive.*"
+    old_class: "cognitive_matrix/knowledge_graph/unified_world_model/self_avatar/deep_thinking_engine 等"
+    severity: medium
+    replacement_hint: "knowledge_graph 已拆为 kg 目录；cognitive_matrix 已重构为 matrix 目录；world_model 已拆分"
+    action: "确认新路径后重定向，或清理死引用（部分是核心模型，需业务确认）"
+
+  - module: "L2_0_tools.training 历史训练器死引用（11个）"
+    old_path: "common.L2_0_tools.training.*"
+    old_class: "mixed_precision_trainer/reinforcement_learner/ollama_teacher_adapter/meditation_optimizer_* 等"
+    severity: low
+    replacement_hint: "训练器多已重构或下沉；meditation_optimizer 拆为 core/scheduler/types 三文件"
+    action: "清理死 import；训练相关引用改指现存 training 子模块"
+
+  - module: "其他分散真消失（70个）"
+    old_path: "common.L4_0_engines.{toolkit,vision,cognitive,api,desktop,data,research,hardware}.* + systems.tiandao.core.*"
+    old_class: "stream_server*/imagination_system/memory_distiller/hilbert_consciousness_space 等"
+    severity: low
+    replacement_hint: "散落各域的历史单文件删除；详见 configs/_generated/truly_gone_modules.json"
+    action: "逐个核实，清理源文件死 import"
+
+lost_classes:
+  - old_class: "EmbodiedPipeline"
+    severity: medium
+    note: "需要确认是否重建独立模块"
+
+  - old_class: "EmbodiedCamera"
+    severity: low
+    note: "由 camera_eye 覆盖"
+
+  - old_class: "SentimentEngine"
+    severity: high
+    note: "完全丢失，需要从外部情感模型库引入或新建"
+
+  - old_class: "TripleBridge"
+    severity: medium
+    note: "可能已集成到调度器，需要确认"
+
+  - old_class: "IntrospectEngine"
+    severity: low
+    note: "分散到4个位置，功能完整"

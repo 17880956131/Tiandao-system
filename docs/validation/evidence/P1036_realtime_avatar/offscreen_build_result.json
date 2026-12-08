@@ -1,0 +1,63 @@
+{
+  "steps": [
+    {
+      "step": "runtime-construct",
+      "ok": true,
+      "info": "thinker/lip/window 未注入替身"
+    },
+    {
+      "step": "build",
+      "ok": true,
+      "info": "loop=FakeLoop window=RealtimeAvatarWindow"
+    },
+    {
+      "step": "start",
+      "ok": true,
+      "info": "preheat/loop/window 已触发"
+    },
+    {
+      "step": "gl-initialized",
+      "ok": false,
+      "info": "batches=7 face_verts=4083"
+    },
+    {
+      "step": "screenshot",
+      "ok": true,
+      "info": "C:\\Users\\17880\\Desktop\\Tiandao-system\\docs\\validation\\evidence\\P1036_realtime_avatar\\realtime_avatar_offscreen.png"
+    },
+    {
+      "step": "snapshot-json",
+      "ok": true,
+      "info": "C:\\Users\\17880\\Desktop\\Tiandao-system\\docs\\validation\\evidence\\P1036_realtime_avatar\\snapshot_offscreen.json"
+    },
+    {
+      "step": "think-real-ollama",
+      "ok": true,
+      "info": "latency=2422.9ms answer='我是天道系统（Tiandao System）端侧全脑认知模型的语音助手界面。'"
+    },
+    {
+      "step": "shutdown",
+      "ok": true,
+      "info": ""
+    }
+  ],
+  "errors": [],
+  "screenshot_px": {
+    "width": 512,
+    "height": 512,
+    "opaque_ratio": 0.1358,
+    "bright_ratio": 0.1343
+  },
+  "think": {
+    "answer": "我是天道系统（Tiandao System）端侧全脑认知模型的语音助手界面。",
+    "latency_ms": 2422.9,
+    "wall_ms": 2422.9,
+    "nonempty": true
+  },
+  "mem_after": {
+    "proc_rss_mb": 495.3,
+    "machine_used_gb": 22.61,
+    "machine_pct": 67.0,
+    "proc_rss_delta_mb": 476.7
+  }
+}

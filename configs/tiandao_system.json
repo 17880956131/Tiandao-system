@@ -1,0 +1,438 @@
+{
+  "_schema": "天道系统全局主配置 v2.0",
+  "_description": "单一入口配置 — 驱动全部系统初始化、训练编排、模块注册、运行时行为",
+  "_rule": "修改任何子系统行为, 优先改此文件/子引用文件, 不要改代码",
+  "version": "2.0.0",
+  "system_name": "TiandaoMultimodalCognitiveSystem",
+  "imports": {
+    "_comment": "所有子配置文件引用 — 加载器会自动合并",
+    "module_integration": "configs/systems/integration/module_integration.yaml",
+    "weight_registry": "configs/common/weights/weight_registry.yaml",
+    "attention_config": "configs/model/attention.yaml",
+    "dimension_config": "configs/systems/architecture/dimension.yaml",
+    "api_registry": "configs/common/registries/api_registry.yaml",
+    "plugins": "configs/common/plugins/plugins.yaml",
+    "device_manager": "configs/common/hardware/device_manager.yaml",
+    "task_pipeline": "configs/services/pipelines/task_pipeline.yaml",
+    "hardware_registry": "configs/common/hardware/hardware_registry.yaml",
+    "path_registry": "configs/common/path/path_registry.yaml",
+    "memory_distiller": "configs/model/memory/memory_distiller.yaml",
+    "module_exports": "configs/common/registries/module_exports.yaml",
+    "component_layer_configs": "configs/services/training/component_layer_configs.yaml",
+    "dynamic_imports": "configs/common/registries/dynamic_imports.yaml",
+    "world_models": "configs/model/world_model/world_models.yaml",
+    "integration_flow": "configs/model/cognitive/integration_flow.yaml",
+    "pretrained_config": "configs/model/pretrained.yaml",
+    "model_registry": "configs/common/registries/model_registry.yaml",
+    "tian_jie": "configs/common/desktop/cleansing.yaml",
+    "auto_scan": "configs/systems/architecture/auto_scan.yaml",
+    "training_core": "configs/services/training/unified_training.yaml",
+    "training": "configs/services/training/unified_training.yaml",
+    "assembly": "configs/model/cognitive/cognitive_matrix_assembly.yaml",
+    "preprocessing_vocab": "configs/services/pipelines/preprocessing_vocab.yaml",
+    "dependency_registry": "configs/common/registries/dependency_registry.yaml",
+    "storage_config": "configs/common/infra/storage.yaml",
+    "continuous_learning": "configs/services/training/continuous_learning.json",
+    "round_table": "configs/services/round_table.yaml",
+    "_archived_20260706": "以下配置内容零消费已归档 configs/archive/indexed_unconsumed_20260706/: model_storage, orchestrator_registry, web_ui, jepa_world_model_config",
+    "pipelines": {
+      "default": "configs/services/pipelines/default_pipeline.yaml",
+      "input_method": "configs/services/pipelines/input_method_pipeline.yaml"
+    },
+    "resources": {
+      "vision": "configs/services/resources/vision.yaml",
+      "sensor": "configs/services/resources/sensor.yaml",
+      "model": "configs/services/resources/model.yaml",
+      "world_model": "configs/services/resources/world_model.yaml",
+      "world_model_alignment": "configs/services/resources/world_model_alignment.yaml"
+    }
+  },
+  "startup": {
+    "delay_seconds": 0.5,
+    "max_init_timeout": 60,
+    "parallel_init": true,
+    "init_order": [
+      "core",
+      "models",
+      "cognitive",
+      "visual",
+      "utils",
+      "services",
+      "system"
+    ],
+    "graceful_shutdown_timeout": 10
+  },
+  "runtime": {
+    "tick_interval_ms": 100,
+    "device": "auto",
+    "max_cycles": 0,
+    "grad_clip": 1.0,
+    "deployment_tier": "desktop",
+    "deployment_tiers": {
+      "micro": {
+        "d_model": 64,
+        "vocab_size": 200,
+        "max_batch": 2
+      },
+      "embedded": {
+        "d_model": 96,
+        "vocab_size": 300,
+        "max_batch": 4
+      },
+      "desktop": {
+        "d_model": 128,
+        "vocab_size": 500,
+        "max_batch": 8
+      },
+      "server": {
+        "d_model": 256,
+        "vocab_size": 5000,
+        "max_batch": 64
+      },
+      "cloud": {
+        "d_model": 512,
+        "vocab_size": 8192,
+        "max_batch": 128
+      }
+    }
+  },
+  "paths": {
+    "weights": "data/weights",
+    "checkpoints": "data/checkpoints",
+    "params": "data/params",
+    "logs": "logs",
+    "exports": "data/exports",
+    "memory": "data/memory",
+    "skills": "skills",
+    "configs_root": "configs",
+    "models": "data/models",
+    "weight_snapshots": "data/weight_snapshots",
+    "frequency_memories": "data/frequency_memories",
+    "memory_archive": "data/memory_archive",
+    "yolo_weights": "data/models/yolo/weights",
+    "federated_gradients": "data/federated_gradients",
+    "teacher_cache": "data/teacher_cache"
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "%(asctime)s [%(name)s] %(levelname)s: %(message)s",
+    "file": "logs/tiandao.log",
+    "max_size_mb": 100,
+    "backup_count": 5
+  },
+  "security": {
+    "session_timeout": 3600,
+    "max_failed_attempts": 5,
+    "encrypt_weights": true,
+    "tier_configs": {
+      "tiangui": {
+        "enabled": true,
+        "severity_threshold": 0.7
+      },
+      "tianyan": {
+        "enabled": true,
+        "alert_consecutive_steps": 5
+      },
+      "fansi": {
+        "enabled": true,
+        "reflection_depth": 3
+      }
+    }
+  },
+  "optimizer": {
+    "base_lr": 0.001,
+    "base_weight_decay": 1e-05,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "per_component_config": {
+      "_comment": "组件级别优化器覆盖 — 优先级高于 orchestrator_registry.json 中的 lr_scale",
+      "model": {
+        "lr_scale": 1.0,
+        "weight_decay": 1e-05
+      },
+      "vision_proj": {
+        "lr_scale": 0.5,
+        "weight_decay": 1e-05
+      },
+      "vision_noise_head": {
+        "lr_scale": 0.5,
+        "weight_decay": 1e-05
+      },
+      "audio_encoder": {
+        "lr_scale": 0.5,
+        "weight_decay": 1e-05
+      },
+      "audio_decoder": {
+        "lr_scale": 0.5,
+        "weight_decay": 1e-05
+      },
+      "touch_encoder": {
+        "lr_scale": 0.5,
+        "weight_decay": 1e-05
+      },
+      "align_fc": {
+        "lr_scale": 0.5,
+        "weight_decay": 1e-05
+      },
+      "fusion_weight": {
+        "lr_scale": 10.0,
+        "weight_decay": 0.0
+      },
+      "consciousness_bridge": {
+        "lr_scale": 1.0,
+        "weight_decay": 1e-05
+      },
+      "cog_matrix": {
+        "lr_scale": 1.0,
+        "weight_decay": 1e-05
+      },
+      "hilbert_hamiltonian": {
+        "lr_scale": 1.0,
+        "weight_decay": 1e-05
+      },
+      "projection": {
+        "lr_scale": 0.5,
+        "weight_decay": 1e-05
+      }
+    }
+  },
+  "scheduler": {
+    "kind": "cosine_warm_restarts",
+    "T_0": 400,
+    "T_mult": 1,
+    "eta_min_factor": 0.05
+  },
+  "training": {
+    "epochs": 50,
+    "batch_size": 8,
+    "validation_split": 0.1,
+    "shuffle": true,
+    "early_stopping_patience": 10,
+    "save_interval": 1,
+    "log_interval": 10,
+    "checkpoint_dir": "data/checkpoints",
+    "unified_checkpoint_name": "unified_system.pt",
+    "legacy_checkpoint_name": "pretrained_core.pt"
+  },
+  "monitor": {
+    "enable_logging": true,
+    "enable_metrics": true,
+    "tensorboard_enabled": false,
+    "wandb_enabled": false
+  },
+  "components": {
+    "_comment": "v9.0: 路径已修正为 common.* 新体系。组件权威来源: unified_training.yaml + cognitive_matrix_assembly.yaml。本段为兼容声明，实际实例化由 IntegrationOrchestrator + config_loader 驱动。",
+    "_deprecated_paths_note": "tiandao_core/tiandao_app/tiandao_base/tiandao_modules 前缀已批量迁移到 common.*, 见 archive/indexed_unconsumed_20260706/",
+    "_migration_date": "2026-07-13",
+    "_rule": "enable=false 则跳过实例化, 不改代码",
+    "tier1_perception": {
+      "_description": "感知编码器层 — 全部路径已修正",
+      "vision_encoder": {
+        "enabled": true,
+        "class": "common.L4_1_models.sensory.vision_encoder.VisionEncoder",
+        "init": { "model_type": "lightweight" }
+      },
+      "audio_encoder": {
+        "enabled": true,
+        "class": "common.L4_1_models.sensory.variants.audio_models.AudioEncoder",
+        "init": [80, 512, 256]
+      },
+      "touch_encoder": {
+        "enabled": true,
+        "class": "common.L4_1_models.perception.touch.encoder.TouchEncoder",
+        "init": [64, 128, 256]
+      }
+    },
+    "tier2_core": {
+      "_description": "核心模型 — SelfAssemblingModel + 投影层",
+      "self_assembling_model": {
+        "enabled": true,
+        "class": "common.L4_0_engines.modeling.self.assembling.model.SelfAssemblingModel",
+        "init_kwargs": { "task": "general" }
+      },
+      "align_fc": {
+        "enabled": true,
+        "class": "torch.nn.Linear",
+        "init": [768, 256]
+      },
+      "fusion_weight": {
+        "enabled": true,
+        "class": "torch.nn.Parameter",
+        "init_kwargs": { "data": [1.0, 1.0, 1.0] }
+      }
+    },
+    "tier3_verification": {
+      "_description": "三线验证系统",
+      "triple_line_verification": {
+        "enabled": true,
+        "class": "common.L4_1_models.cognitive.triple.line.verification.TripleLineVerification",
+        "init_kwargs": { "threshold": 0.3 }
+      }
+    },
+    "tier4_consciousness": {
+      "_description": "意识矩阵 + Hilbert 空间",
+      "hilbert_consciousness_space": {
+        "enabled": true,
+        "class": "common.L4_1_models.hilbert.consciousness_space.HilbertConsciousnessSpace",
+        "init_kwargs": { "dim": 64 }
+      },
+      "cognitive_matrix_core": {
+        "enabled": true,
+        "class": "common.L4_1_models.matrix.core.CognitiveMatrixCore",
+        "init_kwargs": { "time_steps": 10, "entity_dim": 64, "relation_dim": 32, "state_dim": 128 }
+      },
+      "trainable_consciousness_bridge": {
+        "enabled": true,
+        "class": "common.L4_0_engines.cognitive.integrations.bridges.trainable.consciousness.TrainableConsciousnessBridge",
+        "init_kwargs": { "d_model": 128, "hilbert_dim": 64, "entity_dim": 64, "relation_dim": 32, "state_dim": 128 }
+      }
+    },
+    "tier5_knowledge": {
+      "_description": "知识系统",
+      "knowledge_graph": {
+        "enabled": true,
+        "class": "common.L3_0_base.models_cognitive.kg.graph.KnowledgeGraph",
+        "init_kwargs": { "name": "audit_kg" }
+      }
+    },
+    "tier6_extended": {
+      "_description": "扩展算法模块 — 路径已全部修正",
+      "jepa_encoder": {
+        "enabled": true,
+        "class": "common.L4_1_models.cognitive.jepa.world_model.jepa_encoder.JEPAEncoder"
+      },
+      "spiking_cnn": {
+        "enabled": true,
+        "class": "common.L4_1_models.snn.architectures.spiking_cnn.SpikingCNN"
+      },
+      "snn_processor": {
+        "enabled": true,
+        "class": "common.L4_1_models.snn.processor.SNNProcessor"
+      },
+      "universal_subspace": {
+        "enabled": true,
+        "class": "common.L4_1_models.neural.subspace.universal.UniversalSubspace"
+      },
+      "feedback_learning": {
+        "enabled": true,
+        "class": "common.L4_1_models.matrix.variants.multimodal.FeedbackLearningSystem"
+      }
+    },
+    "tier_orchestrator": {
+      "_description": "统一训练编制器",
+      "unified_training": {
+        "enabled": true,
+        "python_path": "common.L5_2_services.orchestrators.self.evolving.orchestrator.bootstrap",
+        "class_name": "SelfEvolvingOrchestratorBootstrapMixin",
+        "priority": 999,
+        "description": "自演化训练引导 — 从 unified_training.yaml + cognitive_matrix_assembly.yaml 驱动"
+      }
+    }
+  },
+  "bridges": {
+    "_description": "跨Tier桥接 — 组件间数据流绑定",
+    "cognitive_to_lstm": {
+      "source": "tier4.cognitive_consciousness_matrix",
+      "target": "tier2.tiandao_core_model",
+      "method": "set_consciousness_bridge",
+      "enabled": true
+    },
+    "hilbert_to_cognitive": {
+      "source": "tier4.hilbert_consciousness_space",
+      "target": "tier4.cognitive_consciousness_matrix",
+      "method": "set_hilbert",
+      "enabled": true
+    },
+    "trainer_to_verifier": {
+      "source": "tier2.unified_singular_trainer",
+      "target": "tier3.triple_line_verification",
+      "method": "set_triple_verifier",
+      "enabled": true
+    },
+    "orchestrator_to_trainer": {
+      "source": "tier_orchestrator.unified_training_orchestrator",
+      "target": "tier2.unified_singular_trainer",
+      "method": "bind_trainer",
+      "enabled": true
+    },
+    "touch_to_consciousness": {
+      "source": "tier1_perception.touch_encoder",
+      "target": "tier4.cognitive_hilbert_bridge",
+      "method": "inject_touch_features",
+      "enabled": true
+    },
+    "audio_to_consciousness": {
+      "source": "tier1_perception.audio_encoder",
+      "target": "tier4.cognitive_hilbert_bridge",
+      "method": "inject_audio_features",
+      "enabled": true
+    },
+    "vision_to_consciousness": {
+      "source": "tier1_perception.vision_encoder",
+      "target": "tier4.cognitive_hilbert_bridge",
+      "method": "inject_vision_features",
+      "enabled": true
+    },
+    "working_memory_to_dual": {
+      "source": "tier_cognitive.working_memory",
+      "target": "tier_cognitive.dual_memory",
+      "method": "bind_working_memory",
+      "enabled": true
+    },
+    "hilbert_to_bridge": {
+      "source": "tier4_consciousness.hilbert_consciousness_space",
+      "target": "tier4_consciousness.trainable_consciousness_bridge",
+      "method": "set_hilbert",
+      "enabled": true
+    },
+    "brain_fluid_to_cognitive": {
+      "source": "tier_brain.brain_fluid",
+      "target": "tier_cognitive.dual_cognitive",
+      "method": "bind_upper_matrix",
+      "enabled": true
+    },
+    "cognitive_to_brain_fluid": {
+      "source": "tier_cognitive.dual_cognitive",
+      "target": "tier_brain.brain_fluid",
+      "method": "bind_lower_matrix",
+      "enabled": true
+    }
+  },
+  "benchmarks": {
+    "enabled": true,
+    "pre_training": true,
+    "post_training": true,
+    "metrics": [
+      "intent_accuracy",
+      "entity_extraction",
+      "text_coherence",
+      "text_generation_ppl",
+      "inference_latency",
+      "inference_throughput",
+      "consciousness_stability"
+    ]
+  },
+  "extensions": {
+    "_description": "添加新组件不需要改任何代码 — 只需在此JSON追加",
+    "_workflow": [
+      "1. 在 components.tierN 下添加新组件条目",
+      "2. 如需参与训练, 在 components.orchestrator 追加注册",
+      "3. 如需跨Tier通信, 在 bridges 下追加桥接",
+      "4. 如需独立优化器配置, 在 optimizer.per_component_config 追加"
+    ]
+  },
+  "plugins": {
+    "_comment": "插件注册 — 所有YAML模块通过此接口挂载到UnifiedCognitiveCore",
+    "auto_register": true,
+    "hooks": [
+      "on_perceive",
+      "on_think",
+      "on_train",
+      "on_output",
+      "on_cycle_end"
+    ],
+    "core_class": "tiandao_core.core.unified_cognitive_core.UnifiedCognitiveCore"
+  }
+}

@@ -1,0 +1,15 @@
+_meta:
+  shard: '195'
+  key: common.L2_0_tools.world
+  page: null
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L2_0_tools_world_model_config_loader
+  python_path: common.L2_0_tools.world.model.config_loader
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: world_model
+  class_name: config_loader
+  layer: 2

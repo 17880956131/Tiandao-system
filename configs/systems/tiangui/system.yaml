@@ -1,0 +1,48 @@
+# ============================================================
+#  tiangui — 天规系统配置
+#  描述: 天规 (Tiangui) — 规则/安全约束业务系统
+#  基线: RecursiveSafetyGuard 递归安全守护、规则约束
+#  组件数: 1
+# ============================================================
+
+system:
+  name: tiangui
+  chinese_name: 天规
+  version: "1.0.0"
+  description: 规则/安全约束业务系统
+  layer: L6
+  type: c4_system
+  base_class: BaseBusinessSystem
+  entry_class: TianguiSystem
+  entry_file: systems/tiangui/__init__.py
+  active: true
+  components: 1
+
+components:
+  guard:
+    name: guard
+    chinese_name: 递归安全守护
+    description: RecursiveSafetyGuard — 递归安全守护；规则约束、安全边界管理、合规检查
+    exports:
+      - RecursiveSafetyGuard
+      - GuardState
+      - GuardCheckResult
+    python_path: systems.tiangui.recursive_safety
+    enabled: true
+    config:
+      max_recursion_depth: 10
+      strict_mode: true
+
+capabilities:
+  - compliance_check
+  - recursive_safety
+  - rule_enforcement
+  - safety_boundary
+
+dependencies:
+  upstream:
+    - tiandao
+  downstream:
+    - tianlao
+
+init_order: 7

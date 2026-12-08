@@ -1,0 +1,101 @@
+# ═══════════════════════════════════════════════════════════════
+# 统一加速协调层配置 (UnifiedAccelCoordinator) — 三方案合并调度
+# 版本: 1.0 | 日期: 2026-09-09
+# ═══════════════════════════════════════════════════════════════
+#
+# 目标：把三个 NPU/加速接入方案合并为一个统一后端，根据
+#   1) 系统模型使用情况（训练 / 推理解码 / 感知编码 / 轻算子）
+#   2) 硬件可用性（NPU / XPU-GPU / CUDA / CPU）
+#   3) 实际运行负载（延迟/吞吐遥测）
+# 自动协调组织使用（最优后端选择 + 优雅降级）。
+#
+# 三方案：
+#   - openvino     : OpenVINO Runtime（NPU/GPU/CPU 编译推理，推荐，已装可用）
+#   - onnxruntime  : ONNX Runtime（DirectML EP 走 NPU/GPU；无 DirectML 则 CPU）
+#   - intel_npu    : Intel NPU Acceleration Library（PyTorch 侧 NPU 模块）
+#   - torch        : PyTorch 原生路径（xpu/cuda/mps/cpu，训练主力兜底）
+# 三方案中未安装/不可用的后端会自动跳过（L8 零回归）。
+#
+# 分工（全模态实时动态训练/学习/推理闭环）：
+#   - training（训练）      : torch 路径，xpu/cuda（GPU 背向传播，NPU 无梯度）
+#   - inference_decode（推理解码）: 任意可用加速后端，npu/gpu 优先
+#   - perception_encode（感知编码）: NPU offload（不占 GPU 训练算力）
+#   - light_ops（轻算子）    : CPU（控制/编排层）
+
+enabled: true
+telemetry: true
+meta:
+  version: "1.0"
+  control_role: cpu
+  degraded_fallback: cpu
+
+# ── 三方案后端可用性 ──
+backends:
+  openvino:
+    enabled: true
+    device: NPU
+    fallback_chain: [NPU, GPU, CPU]
+  onnxruntime:
+    enabled: true
+    providers: [DmlExecutionProvider, CPUExecutionProvider]
+    fallback_chain: [DmlExecutionProvider, CPUExecutionProvider]
+  intel_npu:
+    enabled: true
+    device: npu
+    fallback_chain: [npu, cpu]
+  torch:
+    enabled: true
+    fallback_chain: [xpu, cuda, mps, cpu]
+  # C/C++ DLL 加速后端（frame_encoder / vector_search / lif_neuron）
+  # 由 HardwareCapability 统一探测 DLL 与编译器可用性
+  native:
+    enabled: true
+    device: native_cpu      # 有 nvcc 时自动升级为 native_cuda
+    fallback_chain: [native_cpu, native_cuda, cpu]
+
+# ── 任务类型 → 后端/设备路由 ──
+# preferred 为有序降级链（第一个可用即选）；fallback 为兜底。
+routing:
+  training:
+    backend: torch
+    preferred: [xpu, cuda, mps, cpu]
+    fallback: cpu
+  inference_decode:
+    backend: auto
+    preferred: [npu, xpu, cuda, cpu]
+    fallback: cpu
+  inference:
+    backend: openvino
+    preferred: [NPU, GPU, CPU]
+    fallback: CPU
+  perception_encode:
+    backend: openvino
+    preferred: [NPU, GPU, CPU]
+    fallback: CPU
+  light_ops:
+    backend: torch
+    preferred: [cpu]
+    fallback: cpu
+  # native C++ DLL 加速任务（非 torch 模型推理，由 native 模块自行执行）
+  # vector_search: 密集向量检索（HybridRetriever），native partial_sort 加速 4x
+  vector_search:
+    backend: native
+    preferred: [native_cpu, native_cuda, cpu]
+    fallback: cpu
+  # frame_encode: 帧编码队列（ZeroCopyFrameQueue），基准显示 numpy 更优，
+  #   故默认走 torch/cpu；如需 native 可设 preferred: [native_cpu, cpu]
+  frame_encode:
+    backend: torch
+    preferred: [cpu]
+    fallback: cpu
+  # lif_step: LIF 神经元步进（SNN），需 CUDA，无 CUDA 时降级 cpu
+  lif_step:
+    backend: native
+    preferred: [native_cuda, native_cpu, cpu]
+    fallback: cpu
+
+# ── 实载负载遥测（用于动态路由决策）──
+telemetry_config:
+  window: 32
+  degraded_latency_ms: 80.0
+  degraded_throughput: 200.0

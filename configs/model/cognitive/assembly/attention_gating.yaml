@@ -1,0 +1,184 @@
+attention_gating:
+  brain_function: 丘脑网状核 + 前扣带回 — 注意力门控
+  brain_region: thalamic_reticular_acc
+  components:
+  - brain_function: 丘脑中继 — 四头多路注意力
+    brain_region: thalamic_relay
+    capabilities:
+    - self_attention
+    - cross_attention
+    class_name: FourHeadAttention
+    class_path: common.L4_1_models.transformer.four.head.compat
+    default_config:
+      d_k: 32
+      d_model: 128
+      num_heads: 4
+    enabled: true
+    name: four_head_attention
+    priority: 30
+    role: auxiliary
+  - brain_function: 前扣带回 — 模块化注意力控制
+    brain_region: anterior_cingulate
+    capabilities:
+    - self_attention
+    - multi_variant
+    class_name: ModularAttention
+    class_path: common.L4_1_models.transformer.variants.modular_attention
+    default_config: null
+    enabled: true
+    name: modular_attention
+    priority: 31
+    role: auxiliary
+  - brain_function: 丘脑网状核 — 稀疏门控（抑制无关信号）
+    brain_region: thalamic_reticular_nucleus
+    capabilities:
+    - sparse_attention
+    class_name: BaseSparseAttention
+    class_path: common.L3_0_base.base.sparse.attention
+    default_config: null
+    enabled: true
+    name: sparse_attention
+    priority: 32
+    role: auxiliary
+  - brain_function: 丘脑中继 — 多源交叉注意力融合
+    brain_region: thalamic_relay
+    capabilities:
+    - cross_modal_attention
+    - dynamic_gating
+    class_name: MultiSourceFusion
+    class_path: common.L4_1_models.cognitive.multi.source.attention
+    default_config: null
+    enabled: true
+    name: multi_source_attention
+    priority: 33
+    role: auxiliary
+  - brain_function: 丘脑网状核 — 幻觉门控（注意力分数→门控判定）
+    brain_region: thalamic_reticular_nucleus
+    capabilities:
+    - hallucination_detection
+    - attention_gating
+    - confidence_control
+    class_name: HallucinationGate
+    class_path: common.L4_1_models.cognitive.validation
+    default_config:
+      high_threshold: 1.5
+      low_threshold: 0.3
+    # [P750 B2] 按新原则复审 P749 停算——非「下线」，改判「保留+标注待接线」：
+    # 实查项目幻觉治理生态已是文本/断言基且成熟（hallucination/evaluator.py 在
+    # e2e_language_bridge.py:816 活动调用 + hallucination_kan.py:828 + hallucination_suppressor.py +
+    # matrix/monitoring/hallucination_detection.py）；本组件是【注意力分数均值→门控】的非训练启发式，
+    # 输入模态不同构，非「被更优算法替代」（故不以下线处理）。当前活动装配 blackboard 不暴露
+    # attention_scores（attention_network/optimized_four_head 的 invoke forward 均返回 Tensor 非分布），
+    # 接线会产出无人消费的 verdict=再造孤儿 → 保留待接线。本条目无 invoke 块，enabled:false 纯注册标注
+    # 无运行时效应；类源码保留（P145 不删存量）。待活动 attention_weights 生产点出现再接。
+    enabled: false
+    name: hallucination_gate
+    priority: 34
+    role: core
+  - brain_function: 前扣带回 — 三线验证（事实/物理/认知一致性）
+    brain_region: anterior_cingulate
+    capabilities:
+    - fact_checking
+    - physics_validation
+    - cognitive_consistency
+    class_name: TripleLineVerification
+    class_path: common.L4_1_models.cognitive.triple.line.verification
+    default_config:
+      threshold: 0.5
+    enabled: true
+    invoke:
+      input_key: verification_results
+      method: verify
+      output_key: validation_result
+      stage: validation
+    name: triple_validator
+    priority: 35
+    role: auxiliary
+  - brain_function: 基底神经节 + 丘脑网状核 — 意识准入门控（直接/间接通路）
+    brain_region: basal_ganglia_thalamic
+    capabilities:
+    - consciousness_gating
+    - dynamic_threshold
+    - weighted_voting
+    - four_line_verification
+    class_name: ConsciousnessGateL452
+    class_path: common.L4_1_models.cognitive.consciousness_gateway.gate
+    default_config:
+      base_threshold: 0.5
+      line_weights:
+        COGNITIVE_FREQUENCY: 0.3
+        KNOWLEDGE_GRAPH: 0.3
+        NEURAL_CIRCUIT: 0.4
+      max_threshold: 0.85
+      min_threshold: 0.3
+    enabled: true
+    invoke:
+      input_key: verification_results
+      method: evaluate
+      output_key: gate_decision
+      stage: validation
+    name: consciousness_gate
+    priority: 36
+    role: core
+  - brain_function: 注意力网络 — 特征加权注意力输出
+    brain_region: anterior_cingulate
+    capabilities:
+    - attention_gating
+    - feature_weighting
+    class_name: AttentionNetwork
+    class_path: common.L4_1_models.reasoning_attention_trainable
+    default_config: {}
+    enabled: true
+    # [P600-线2续2] nn.Module 实证 forward(torch.randn(2,256))→attended_output(2,256) finite；input_key=fused 对齐到256
+    invoke:
+      method: forward
+      stage: association
+      input_key: fused
+      output_key: attention_network_out
+    modality: universal
+    name: attention_network
+    priority: 37
+    role: core
+  - brain_function: 优化四头注意力 — 多意图分头加权
+    brain_region: thalamic_relay
+    capabilities:
+    - multi_head_attention
+    - four_head
+    class_name: OptimizedFourHeadAttention
+    class_path: common.L4_1_models.attention.variants.fourhead
+    default_config: {}
+    enabled: true
+    # [P600-线2续2] nn.Module 实证 forward(torch.randn(2,512))→Tensor(2,512) finite；input_key=fused 对齐到512
+    invoke:
+      method: forward
+      stage: association
+      input_key: fused
+      output_key: fourhead_attn_out
+    modality: universal
+    name: optimized_four_head_attention
+    priority: 38
+    role: core
+  - brain_function: 空间梯度注意力 — 视觉空间梯度加权
+    brain_region: spatial_attention
+    capabilities:
+    - spatial_attention
+    - gradient_weighting
+    class_name: SpatialGradientAttention
+    class_path: common.L4_0_engines.cognitive.attention.spatial_gradient_attention
+    default_config: {}
+    # [P750 B1] 恢复 enabled（按新原则「无调用组件找调用方而非下线」复审 P749 B4 停算）：
+    # 实查设计消费方=CognitiveMatrixCore.fuse_spatial_attention（matrix/core.py:69 已继承
+    # SpatialAttentionFusionMixin，mixin docstring 明示专为消费本组件输出而建），此前零调用=
+    # 接线缺失非算法无人用。已在 _run_association_stage invoke 后新增 _inject_spatial_attention_to_core
+    # 接通：attended_output→矩阵4D状态(可微)、attention_weights→注意能量通道。实证见 P750 文档探针。
+    enabled: true
+    # [P600-线2续2] nn.Module 实证 forward(torch.randn(2,256))→attended_output(2,256)+attention_weights finite；input_key=fused 对齐到256
+    invoke:
+      method: forward
+      stage: association
+      input_key: fused
+      output_key: spatial_grad_attn_out
+    modality: visual
+    name: spatial_gradient_attention
+    priority: 39
+    role: core

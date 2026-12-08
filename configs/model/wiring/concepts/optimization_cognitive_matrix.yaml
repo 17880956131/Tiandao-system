@@ -1,0 +1,245 @@
+# 认知矩阵（Cognitive Matrix）接线图优化决策记录
+# 生成日期：2026-07-06
+# 关联接线图：configs/model/wiring/concepts/wiring_cognitive_matrix.yaml
+# 关联规则：AGENT_RULES.md 规则 A/B/C/F/G/J/K/L
+#
+# 优化目标：收敛"认知矩阵"概念下的 18 文件 / 18 类 / 1 完全重复对，
+# 使认知矩阵核心实现统一到 CognitiveMatrixCore，其余变体通过废弃别名
+# + LazyReExporter 重导出，旧导入路径仍可用但指向 Core。
+#
+# 注（2026-07-25 更新）：CognitiveMatrixCore 是全脑认知意识模型(WB-CCM)的
+# 中央枢纽脑区组件（midbrain_thalamus 中脑-丘脑），不是"主模型"本身。
+# 主模型 = WB-CCM，由 DynamicBrainAssembler 装配22脑区129组件。
+
+concept: 认知矩阵
+source_wiring: configs/model/wiring/concepts/wiring_cognitive_matrix.yaml
+total_files_before: 18
+total_classes_before: 18
+duplicate_pairs_before: 1
+optimization_date: '2026-07-06'
+
+# ═══════════════════════════════════════════════════════════
+# 一、真正保留的 4 个组件（与任务要求一致）
+# ═══════════════════════════════════════════════════════════
+canonical_components:
+- name: CognitiveMatrixCore
+  file: src/common/L4_1_models/matrix/core.py
+  layer: L4
+  role: 认知矩阵核心脑区组件（中脑-丘脑，4D 张量 + 波动力学 + 注意力 + 编解码器注册）
+  reason: WB-CCM 中央枢纽脑区本体，385 行清洁实现，单例 BaseSingleton
+  status: kept
+
+- name: CognitiveMatrixIIT
+  file: src/common/L3_0_base/models_cognitive/iit_integration.py
+  layer: L3
+  role: 整合信息理论计算（φ 值）
+  reason: 独立的意识度量组件，不与 Core 重叠
+  status: kept
+
+- name: CognitiveMatrixOptimizer
+  file: src/common/L2_0_tools/training/optimization/engine.py
+  layer: L2
+  role: 稀疏优化器（spectral_reduce / spectral_reconstruct）
+  reason: 训练工具，独立职责
+  status: kept
+
+- name: CognitiveMatrixWithPredictor
+  file: src/common/L2_0_tools/modeling/predictor/closed/loop.py
+  layer: L2
+  role: 预测器闭环
+  reason: 已整治过，独立工具
+  status: kept
+
+# ═══════════════════════════════════════════════════════════
+# 二、L1 重复对处置（完全重复，相似度 1.0）
+# ═══════════════════════════════════════════════════════════
+duplicate_pair_resolutions:
+- class: CognitiveMatrixIntegrator
+  similarity: 1.0
+  file_a: src/common/L1_0_definitions/types/vision/visual/pipeline.py
+  file_b: src/systems/tiandao/L4_0_engines/vision/visual/pipeline.py
+  layer_a: L1
+  layer_b: L4
+  decision: mark_deprecated_on_L1
+  reason: |
+    L1 与 L4 两文件完全相同（字节级一致）。
+    L1 层只应存放纯类型定义（dataclass/枚举/协议），不应包含方法实现。
+    L4 版本为权威实现，保留；L1 版本在顶部加 DEPRECATED 注释，不删除文件。
+  redirect_to: systems.tiandao.L4_0_engines.vision.visual.pipeline.CognitiveMatrixIntegrator
+  follow_up: |
+    后续可考虑把 L1 中的纯数据类型（SemanticFeature/WaveValue/SpikeSequence/
+    VisualCognitiveState）下沉为纯 dataclass 存留，删除 L1 中的方法实现类
+    （SemanticExtractor/WaveValueGenerator/SpikeGenerator/CognitiveMatrixIntegrator
+    /VisualCognitivePipeline），让 L4 成为唯一实现位置。
+
+# ═══════════════════════════════════════════════════════════
+# 三、Mock 类处置（3 处，均非生产实现）
+# ═══════════════════════════════════════════════════════════
+mock_resolutions:
+- class: MockConsciousnessMatrix
+  file: src/systems/tiandao/L4_1_models/cognitive/emotion/preset/vs/emergence.py
+  usage: 情感对比系统演示用桩（__main__ 块）
+  decision: mark_deprecated_in_place
+  reason: 不应存在于生产代码路径，应迁至 tests/ 或用 CognitiveMatrixCore 替代
+  redirect_to: common.L4_1_models.matrix.core.CognitiveMatrixCore
+
+- class: MockCognitiveMatrix
+  file: src/systems/tiandao/L4_1_models/cognitive/meta_cognition/layer.py
+  usage: 元认知层 __main__ 集成演示块内嵌桩
+  decision: mark_deprecated_in_place
+  reason: 内嵌于 __main__ 演示块，不应随生产模块加载
+  redirect_to: common.L4_1_models.matrix.core.CognitiveMatrixCore
+
+- class: MockConsciousnessMatrix  # 与第一处同名
+  file: src/systems/tiandao/L4_1_models/transformer/cognitive/system/with/transformer.py
+  usage: Transformer 集成系统演示用桩
+  decision: mark_deprecated_in_place
+  reason: 与 emergence.py 中 MockConsciousnessMatrix 同名且功能近似，均为演示桩
+  redirect_to: common.L4_1_models.matrix.core.CognitiveMatrixCore
+
+# ═══════════════════════════════════════════════════════════
+# 四、命名变体处置（6 个名字，4 重叠 + 2 不重叠保留）
+# ═══════════════════════════════════════════════════════════
+naming_variant_resolutions:
+- class: CognitiveConsciousnessMatrix
+  file: src/common/L3_0_base/models_cognitive/cognitive/execution_loop.py
+  layer: L3
+  overlap_with_core: true
+  overlap_features: [4D 张量, 频率波动, 意识能量, 感知编码]
+  decision: mark_deprecated_and_reexport
+  reason: 与 CognitiveMatrixCore 功能重叠，属概念命名变体（规则 J）
+  redirect_to: common.L4_1_models.matrix.core.CognitiveMatrixCore
+  reexport_alias_in: src/common/L4_1_models/matrix/core.py
+
+- class: EmergentConsciousnessMatrix
+  file: src/common/L3_0_base/models_cognitive/emergent/system.py
+  layer: L3
+  overlap_with_core: true
+  overlap_features: [4D 矩阵, 感知编码, 涌现需求]
+  decision: mark_deprecated_and_reexport
+  reason: 与 CognitiveMatrixCore 功能重叠
+  redirect_to: common.L4_1_models.matrix.core.CognitiveMatrixCore
+  reexport_alias_in: src/common/L4_1_models/matrix/core.py
+
+- class: ConsciousCognitiveMatrix
+  file: src/systems/tiandao/L4_1_models/cognitive/dual/demand/cognitive/system.py
+  layer: L4
+  overlap_with_core: true
+  overlap_features: [4D 矩阵, 频率谱, 感知编码, 需求生成]
+  decision: mark_deprecated_and_reexport
+  reason: 与 CognitiveMatrixCore 功能重叠
+  redirect_to: common.L4_1_models.matrix.core.CognitiveMatrixCore
+  reexport_alias_in: src/common/L4_1_models/matrix/core.py
+
+- class: CognitiveMatrix  # 简化版别名
+  file: src/systems/tiandao/L4_1_models/cognitive/bidirectional/loop/components.py
+  layer: L4
+  overlap_with_core: true
+  overlap_features: [状态向量, 注意力, 记忆迹]
+  decision: mark_deprecated_and_reexport
+  reason: 128 维向量简化版，与 Core 概念重叠
+  redirect_to: common.L4_1_models.matrix.core.CognitiveMatrixCore
+  reexport_alias_in: src/common/L4_1_models/matrix/core.py
+  note: 此文件还含其他独立类（LoopState/MultimodalInput/PerceptionInputProcessor/OutputChecker），仅 CognitiveMatrix 类被废弃
+
+- class: CognitiveMatrixUnified
+  file: src/common/L4_1_models/matrix/variants/unified.py
+  layer: L4
+  overlap_with_core: false
+  decision: keep_with_rename_suggestion
+  reason: |
+    实为聚合器/服务定位器（自动发现 cognitive_matrix_*.py 模块），
+    不持有矩阵张量，与 Core 不重叠。保留实现。
+  follow_up: 建议未来重命名为 CognitiveMatrixRegistry 以消除"Matrix"命名歧义
+
+- class: UnifiedCognitiveMatrix
+  file: src/systems/tiandao/L4_0_engines/cognitive/strategy/unified/cognitive/strategy.py
+  layer: L4
+  overlap_with_core: false
+  decision: keep_with_rename_suggestion
+  reason: |
+    实为认知策略调度器（CognitiveStrategyRegistry 的封装），
+    不持有矩阵张量，与 Core 不重叠。保留实现。
+  follow_up: 建议未来重命名为 UnifiedCognitiveStrategyDispatcher 以消除命名歧义
+
+# ═══════════════════════════════════════════════════════════
+# 五、Bridge vs Sync 审视（任务描述提及，实际不重叠）
+# ═══════════════════════════════════════════════════════════
+bridge_sync_review:
+- class: CognitiveMatrixBridge
+  file: src/systems/tiandao/L4_0_engines/cognitive/imagination/engine.py
+  responsibility: 内部模块间同步（汇总各模块输出 → 广播分发 → 同步认知状态）
+  scope: 认知系统内部
+  decision: keep
+
+- class: CognitiveMatrixSync
+  file: src/systems/tianshu/sync.py
+  responsibility: 天书系统 ↔ 认知矩阵双向数据流（push/pull 实体 + 子图预加载）
+  scope: 跨系统（天书 ↔ 认知矩阵核心脑区组件，非"主模型"）
+  decision: keep
+
+  joint_decision: keep_both
+  joint_reason: |
+    任务描述认为两者"都是同步矩阵状态"，但实际审视后职责正交：
+    Bridge 是认知系统内部模块间的胼胝体桥梁；
+    Sync 是天书外部系统与认知矩阵的双向数据管道。
+    两者均保留，不合并，不废弃。
+
+# ═══════════════════════════════════════════════════════════
+# 六、LazyReExporter 重导出实现
+# ═══════════════════════════════════════════════════════════
+reexport_implementation:
+  init_file: src/common/L4_1_models/matrix/__init__.py
+  mechanism: |
+    1. 在 _class_module_map 中为 6 个废弃名字添加 'core' 映射
+       （'CognitiveConsciousnessMatrix' / 'EmergentConsciousnessMatrix' /
+        'ConsciousCognitiveMatrix' / 'CognitiveMatrix' /
+        'MockCognitiveMatrix' / 'MockConsciousnessMatrix'）。
+    2. 现有 __getattr__ 通过 importlib 加载 core 模块并 getattr 别名。
+    3. 在 core.py 末尾添加 6 个别名赋值（= CognitiveMatrixCore）。
+    4. 在 __init__.py 末尾添加 LazyReExporter 实例 _deprecated_reexport，
+       作为废弃别名清单的元数据标记（_deprecated_reexport_map），
+       便于扫描器/审计工具识别。
+  lazy_reexport_class: common.L2_0_tools.importer.lazy_reexport.LazyReExporter
+  deprecated_marker_attribute: _deprecated_reexport_map
+
+# ═══════════════════════════════════════════════════════════
+# 七、规则遵循核查
+# ═══════════════════════════════════════════════════════════
+rule_compliance:
+  rule_A_no_independent_module: pass  # 未创建独立模块，仅扩展现有 matrix/__init__.py
+  rule_B_unidirectional_dependency: pass  # core.py 仅依赖 common.L3_0_base，无反向
+  rule_C_unified_base_class: pass  # CognitiveMatrixCore 继承 BaseModule + BaseSingleton
+  rule_F_function_dedup: pass  # 通过别名收敛 6 个概念变体到 1 个实现
+  rule_G_file_lines: pass  # core.py 408 行（≤500），__init__.py 178 行（≤500）
+  rule_J_concept_merge: pass  # 同概念多实现收敛为基类 + 配置区分
+  rule_K_dependency_dimension: pass  # 未引入新的横向/反向依赖
+  rule_L_directory_redundancy: pass  # 未创建新目录
+
+# ═══════════════════════════════════════════════════════════
+# 八、未删除文件清单（仅标记 DEPRECATED，保留兼容）
+# ═══════════════════════════════════════════════════════════
+files_marked_deprecated:
+- src/common/L1_0_definitions/types/vision/visual/pipeline.py  # L1 重复
+- src/common/L3_0_base/models_cognitive/cognitive/execution_loop.py  # CognitiveConsciousnessMatrix
+- src/common/L3_0_base/models_cognitive/emergent/system.py  # EmergentConsciousnessMatrix
+- src/systems/tiandao/L4_1_models/cognitive/dual/demand/cognitive/system.py  # ConsciousCognitiveMatrix
+- src/systems/tiandao/L4_1_models/cognitive/bidirectional/loop/components.py  # CognitiveMatrix
+- src/systems/tiandao/L4_1_models/cognitive/emotion/preset/vs/emergence.py  # MockConsciousnessMatrix
+- src/systems/tiandao/L4_1_models/cognitive/meta_cognition/layer.py  # MockCognitiveMatrix
+- src/systems/tiandao/L4_1_models/transformer/cognitive/system/with/transformer.py  # MockConsciousnessMatrix
+
+files_marked_note_kept:
+- src/common/L4_1_models/matrix/variants/unified.py  # CognitiveMatrixUnified (聚合器, 保留)
+- src/systems/tiandao/L4_0_engines/cognitive/strategy/unified/cognitive/strategy.py  # UnifiedCognitiveMatrix (策略调度器, 保留)
+
+# ═══════════════════════════════════════════════════════════
+# 九、后续整治建议（不在本次任务范围内）
+# ═══════════════════════════════════════════════════════════
+future_work:
+- 把 L1 pipeline.py 中的纯数据类型留下，删除方法实现类
+- 将 MockConsciousnessMatrix 从 emergence.py / transformer.py 拆出，迁至 tests/
+- CognitiveMatrixUnified → CognitiveMatrixRegistry 重命名
+- UnifiedCognitiveMatrix → UnifiedCognitiveStrategyDispatcher 重命名
+- 评估 execution_loop.py 中的 NaturalLanguageDecoder / ScriptGenerationEngine /
+  CognitiveExecutionSystem 是否应独立为 cognitive_execution 子包

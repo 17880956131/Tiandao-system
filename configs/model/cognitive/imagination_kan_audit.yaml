@@ -1,0 +1,14 @@
+# 想象力 KAN 可审计验证闭环（Phase 10-补丁24-落点3）配置
+# 想象→预测→验证：KanWorldModelBackend（落点1）可解释预测函数验证想象产物
+# 声称的状态转移，实现"想象产物是否被可解释预测函数接受/拒绝"全程可审计。
+# L8：想象力不可用/无状态字段/KAN 关闭 → 逐级降级不 crash；L13：激活报告
+imagination_kan_audit:
+  enabled: true
+  # 一致性审计阈值：||KAN 预测 - 产物声称|| <= 阈值 → accept（符合可解释预测规律）
+  audit_threshold: 0.25
+  # KAN 可解释预测内核（复用落点1 KanWorldModelBackend）
+  kan:
+    enabled: true
+    state_dim: 8
+    grid: 8
+    seed: 42

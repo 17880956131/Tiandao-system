@@ -1,0 +1,139 @@
+# 天道桌面原生监控面板组件注册表（Desktop Monitor）
+# 联动: system_config.yaml (启用/禁用)
+# 修改此文件即可增删改桌面 GUI 面板组件，无需改 Python 代码
+#
+# 与 hud_components.yaml / workstation_components.yaml 构成三端统一配置体系
+#
+# 组件类型:
+#   header_bar           - 顶部标题栏（标题/FPS/指示灯）
+#   status_leds          - 状态指示灯列表
+#   status_line          - 状态文本行
+#   cognitive_control    - 认知闭环面板（指令输入+快捷按钮）
+#   virtual_screen_canvas - 虚拟屏实时画布
+#   button_group         - 按钮组
+#   footer_bar           - 底部状态栏
+#   audio_panel          - 音频面板
+
+version: "1.1"
+interface_type: "desktop_monitor"
+interface_name: "天道桌面监控"
+page_title: "TIANDAO DESKTOP MONITOR"
+config_reload_enabled: false
+
+theme:
+  name: "tiandao_hud_green"
+  colors:
+    bg: "#060608"
+    panel_bg: "#101014"
+    panel_alt: "#0b0f0b"
+    border: "#143814"
+    accent: "#00ff33"
+    accent_dim: "#00aa22"
+    text: "#d2d2d2"
+    text_dim: "#7a7f86"
+    danger: "#ff2020"
+    warning: "#ffaa00"
+  font:
+    family: "Consolas"
+    title_size: 21
+    body_size: 9
+    small_size: 8
+  panel:
+    header_height: 57
+    title_height: 25
+    footer_height: 28
+    border_width: 1
+    button_width: 6
+    input_height: 20
+
+layout:
+  type: "two_column"
+  left_width: 266
+  spacing:
+    outer_padding: 0
+    panel_gap: 4
+    body_gap: 4
+    panel_padding_x: 8
+    panel_padding_y: 4
+  window:
+    width: 760
+    height: 533
+    min_width: 760
+    min_height: 533
+
+components:
+  # ── 顶部标题栏 ──
+  - id: header
+    type: header_bar
+    title: "TIANDAO  DESKTOP MONITOR"
+    position: header
+    enabled: true
+    show_uptime: true
+    show_fps: true
+    status_indicators:
+      - { key: "WS", label: "WS" }
+      - { key: "VS", label: "VS" }
+
+  # ── 左侧: 系统状态 ──
+  - id: system_status
+    type: status_leds
+    title: "系统状态"
+    position: { zone: left }
+    enabled: true
+    poll_ms: 5000
+    api: "/api/system/status"
+    items:
+      - { key: "cognitive", label: "认知系统" }
+      - { key: "knowledge_graph", label: "知识图谱" }
+      - { key: "learn_orchestrator", label: "学习引擎" }
+      - { key: "embodied_learn_loop.active", label: "具身感知" }
+      - { key: "hardware_adapter", label: "硬件适配" }
+      - { key: "unified_model", label: "统一模型" }
+
+  # ── 左侧: 认知闭环 ──
+  - id: cognitive_panel
+    type: cognitive_control
+    title: "认知闭环"
+    position: { zone: left }
+    enabled: true
+    poll_ms: 3000
+    api: "/api/system/ping"
+    items:
+      - { key: "uptime", label: "运行", format: "%.0fs" }
+      - { key: "ws_ready", label: "WS" }
+      - { key: "vs_ready", label: "虚拟屏" }
+      - { key: "loop_ready", label: "闭环" }
+    input:
+      placeholder: "输入认知指令..."
+      action: "send_cognitive"
+    quick_actions:
+      - { label: "画苹果", command: "画一个苹果" }
+      - { label: "分析", command: "分析当前画面" }
+      - { label: "画猫", command: "draw a cat" }
+
+  # ── 右侧: 虚拟屏 ──
+  - id: virtual_screen
+    type: virtual_screen_canvas
+    title: "虚拟屏 实时画布"
+    position: { zone: right }
+    enabled: true
+    ws_endpoint: "ws://127.0.0.1:7860/ws/screen"
+    show_verdict_overlay: true
+
+  # ── 底部状态栏 ──
+  - id: footer
+    type: footer_bar
+    position: footer
+    enabled: true
+    actions:
+      - { label: "状态", action: "system_call", payload: "system_status" }
+      - { label: "认知", action: "system_call", payload: "cognitive_state" }
+      - { label: "KG", action: "system_call", payload: "kg_stats" }
+      - { label: "学习", action: "prompt_learn" }
+      - { label: "最小化", action: "minimize_to_tray" }
+
+global_settings:
+  base_url: "http://127.0.0.1:7860"
+  ws_screen: "ws://127.0.0.1:7860/ws/screen"
+  refresh_status_s: 5
+  refresh_ping_s: 2

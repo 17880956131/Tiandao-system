@@ -1,0 +1,148 @@
+# =============================================================================
+# 音意双通 — 输入法管线配置 (InputMethodPipeline)
+# =============================================================================
+# 与天道系统对接的应用层管线: 拼音→语义→音色→加密→输出
+# =============================================================================
+
+version: "1.0.0"
+description: "音意双通输入法管线 — 双引擎输入+音色复刻+语义加密"
+
+# ═══════════════════════════════════════════════════════════════
+# 核心配置
+# ═══════════════════════════════════════════════════════════════
+core:
+  version: "v1"
+  feature_dim: 128
+
+# ═══════════════════════════════════════════════════════════════
+# 策略选择
+# ═══════════════════════════════════════════════════════════════
+fusion_strategy: "static_weighted"
+
+# ═══════════════════════════════════════════════════════════════
+# 执行步骤 (阶段1 → 阶段2 → 阶段3 逐层叠加)
+# ═══════════════════════════════════════════════════════════════
+execution_steps:
+  # ── 阶段1: 基础输入 (双引擎) ──
+  - name: "input_capture"
+    source: "keyboard"
+    action: "capture"
+    plugin_id: "input_method.base"
+    config:
+      mode: "mixed"
+
+  - name: "pinyin_parse"
+    source: "pinyin"
+    action: "extract"
+    plugin_id: "input_method.base"
+    depends_on: ["input_capture"]
+    config:
+      predict_tone: true
+
+  - name: "semantic_expand"
+    source: "semantic"
+    action: "query"
+    plugin_id: "input_method.base"
+    depends_on: ["pinyin_parse"]
+    config:
+      mode: "abbreviation"
+
+  # ── 阶段2: 音色复刻 ──
+  - name: "voice_clone"
+    source: "audio"
+    action: "clone"
+    plugin_id: "voice.clone_translate"
+    depends_on: []
+    config:
+      speaker_id: "user_default"
+
+  - name: "tts_synthesize"
+    source: "tts"
+    action: "synthesize"
+    plugin_id: "voice.clone_translate"
+    depends_on: ["semantic_expand", "voice_clone"]
+    config:
+      lang: "zh"
+
+  - name: "realtime_translate"
+    source: "audio"
+    action: "translate"
+    plugin_id: "voice.clone_translate"
+    depends_on: ["voice_clone"]
+    config:
+      source_lang: "zh"
+      target_lang: "en"
+
+  # ── 阶段3: 语义加密 ──
+  - name: "semantic_encrypt"
+    source: "text"
+    action: "encrypt"
+    plugin_id: "security.semantic_encrypt"
+    depends_on: ["semantic_expand"]
+    config:
+      method: "homophone"
+
+  # ── 融合输出 ──
+  - name: "output_compose"
+    source: "output"
+    action: "fuse"
+    depends_on: ["tts_synthesize", "semantic_encrypt"]
+
+# ═══════════════════════════════════════════════════════════════
+# 插件配置
+# ═══════════════════════════════════════════════════════════════
+plugins:
+  input_method:
+    name: "input_method.base"
+    version: "1.0.0"
+    enabled: true
+    adapter: "pad_truncate"
+    config:
+      abbreviation_dict: "default"
+
+  voice_clone:
+    name: "voice.clone_translate"
+    version: "1.0.0"
+    enabled: true
+    adapter: "linear_projection"
+    config:
+      speaker_id: "user_default"
+      sample_rate: 16000
+      clone_duration_seconds: 30
+
+  semantic_encrypt:
+    name: "security.semantic_encrypt"
+    version: "1.0.0"
+    enabled: false       # 默认关闭, 用户手动开启
+    adapter: "pad_truncate"
+    config:
+      method: "homophone"
+      auto_encrypt: false
+
+# ═══════════════════════════════════════════════════════════════
+# 特征适配器
+# ═══════════════════════════════════════════════════════════════
+feature_adapters:
+  default:
+    type: "pad_truncate"
+    target_dim: 128
+
+  by_source:
+    voice_clone:
+      type: "linear_projection"
+      source_dim: 512
+      target_dim: 128
+    tts_output:
+      type: "linear_projection"
+      source_dim: 256
+      target_dim: 128
+
+# ═══════════════════════════════════════════════════════════════
+# 端云协同配置
+# ═══════════════════════════════════════════════════════════════
+sync:
+  enabled: true
+  protocol: "websocket"
+  conflict_resolution: "crdt"
+  local_priority: ["biometric", "secret_key"]
+  cloud_sync: ["user_dict", "usage_stats"]

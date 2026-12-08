@@ -1,0 +1,17 @@
+# P77 外部魂 — 自研魂未跑通前，用第三方模型替代系统侧语言生成（系统侧测试用）
+# 定位：魂（自研四头+认知矩阵语言模型）质量未成熟，先用第三方权重驱动系统侧测试；
+#       自研魂成熟后 enabled 改 false 恢复自研生成（L8 自动降级不 crash）。
+# 模型：默认阿里 qwen3.5（本机已装）；可换 qwen2.5:7b；
+#       用 DeepSeek 需先 `ollama pull deepseek-r1` 再把 model 改为对应 tag。
+# L12：仅本地 Ollama（localhost:11434），无额外网络流量。
+version: '1.0'
+description: 外部魂 — 第三方模型（阿里 Qwen）替代自研语言生成
+external_soul:
+  enabled: false              # true=第三方替代自研生成（魂替代测试）；false=自研魂
+  text_model: qwen3.5:latest  # 文本生成模型（阿里通义，本机已装）
+  vision_model: llava:latest  # 多模态视觉模型（本机已装；gemma4:e2b 亦可）
+  enable_vision: true         # true=感知含真实视觉帧时传真图给多模态模型（限流）
+  perception_translate: true  # [P100] true=感知经系统侧 HUD 转译为文本注入（第三方无需多模态模型即可消费感知内容）；false=仅注入感知键名
+  temperature: 0.3
+  max_tokens: 256
+  system_prompt: 你是天道系统的语言中枢。请用中文简洁、准确、自然地回答。

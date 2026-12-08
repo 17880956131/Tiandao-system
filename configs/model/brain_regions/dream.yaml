@@ -1,0 +1,35 @@
+# 天道系统 - dream脑区训练/推理配置
+# 本文件 <= 1000行，每行 <= 100字符
+
+component:
+  module_id: dream_core
+  python_path: common.L4_1_models.dream.variants.consolidation_pipeline  # [T4] 原类不存在，改指梦境记忆巩固管道真实实现
+  class_name: DreamConsolidationPipeline
+  description: 梦境核心（REM睡眠记忆巩固），经验回放+记忆整合+创造性重组
+  brain_region: dream
+  trainable: true
+  trainable_component: true
+
+params:
+  name: DreamCore
+
+wiring:
+  input_sources:
+    - hippocampus_memory
+    - world_model_prediction
+    - predicted_next_state
+    - world_model_latent
+  output_targets:
+    - consolidated_memory
+    - creative_association
+
+training:
+  loss_type: replay_reconstruction+novelty_seeking
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.15
+
+inference:
+  device: xpu
+  batch_size: 2
+  real_time_enabled: true

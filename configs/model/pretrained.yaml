@@ -1,0 +1,89 @@
+# ============================================================
+# 预训练模型提取配置 — 可选加速插件，非系统运行前提
+# ============================================================
+#
+# 天道系统默认以实时自学习模式启动，无需任何外部模型。
+# 预训练提取仅在以下情况下激活：
+#
+# 三种学习模式:
+#   realtime  (默认) — 权重随机初始化，从零通过交互积累
+#   hybrid    (可选) — 导入预训练知识作为冷启动加速，继续实时学习
+#   reference (可选) — 仅提取词表/参数统计作为参考，不加载权重
+#
+# 启用步骤:
+#   1. 将 enabled 改为 true
+#   2. 设置 source 为模型路径 (HuggingFace 名称或本地目录)
+#   3. 系统启动时自动调用 ExtractionProcessor → 清洗 → 验证 → 集成
+#
+# 与统一训练联动:
+#   模式选择入口统一在 configs/services/training/unified_training.yaml 的 import_mode 字段
+#   - import_mode: "realtime" (默认) → 忽略预训练，随机初始化
+#   - import_mode: "hybrid"   → 加载预训练权重为冷启动，继续统一训练
+#   - import_mode: "reference" → 仅统计参考，不加载权重
+# ============================================================
+
+pretrained:
+  auto_download: false
+  enabled: false  # [P401] 关闭预训练种子层加载，改为冷启动训练（刻意策略决策，非崩溃类原因）
+  # [本专项] 目标参数命名空间（P363 配置化，不硬编码；消费方 seed_layer_loading_mixin._load_seed_layers）：
+  #   self_assembling（历史默认）→ layers.core_encoder.N.fha._inner.* 命名（与当前四头 0 交集）
+  #   four_head（本次切向）      → embedding.weight / layers.N.{W_Q,W_K,W_V,...} / output_norm.weight
+  #                              与 L4_1_models.transformer.gguf_weight_loader Path A 键集合 set equal（P678 实测 290 键）
+  # 回滚：仅需把本行改回 self_assembling（或删除本行），即恢复历史命名空间；enabled 仍为 false 时运行期零行为变化。
+  target_namespace: four_head
+  # 启用步骤（受控启用，须先解决 sources 路径——当前 gguf/qwen/ 为空，真实文件在 data/models/llm/qwen_gguf/）：
+  #   1. 将 sources[].path 改指真实存在的 GGUF 文件（当前 data/models/llm/qwen_gguf/）
+  #   2. 将 enabled 改为 true
+  #   3. 系统启动时自动调用 _load_seed_layers → 世代化 push → blend 注入
+  # 自动降级：enabled=true 但种子文件缺失时，自动降级为 realtime 模式并 warning 告警
+  auto_disable_on_missing_seed: true  # 种子缺失自动降级（符合硬约束 L13 动态激活+优雅降级）
+  # 三版本迭代叠加（先轻后重，后者覆盖前者同名参数）
+  # 详见 docs/design/预训练种子三版本迭代叠加专项方案.md
+  sources:
+    - path: data/models/gguf/qwen/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf
+      role: foundation          # 基础语言层
+      alpha: 0.3                # 叠加权重
+      max_chunk_mb: 500         # 硬约束：单文件 ≤ 500MB
+    - path: data/models/gguf/qwen/Qwen3-0.6B-Q4_K_M.gguf
+      role: semantic            # 语义推理层（Qwen3 迭代版本）
+      alpha: 0.5
+      max_chunk_mb: 500
+    - path: data/models/gguf/qwen/Qwen_Qwen3.5-0.8B-Q3_K_M.gguf
+      role: advanced            # 工具调用+深度思考层
+      alpha: 0.8
+      max_chunk_mb: 500
+  blend_method: weighted_sum    # 叠加策略
+  # 保留旧字段向后兼容（单源模式回退）
+  source: data/models/gguf/qwen/Qwen_Qwen3.5-0.8B-Q3_K_M.gguf
+
+modules:
+  license_compliance:
+    layer: toolkit
+    module_id: tiandao.L2_0_tools.licensing.compliance
+    python_path: common.L2_0_tools.licensing.compliance
+    enabled: true
+    description: 许可证合规检查层——11种许可证+28个模型映射，商业/衍生/API合规验证
+  license_knowledge_base:
+    layer: toolkit
+    module_id: tiandao.L2_0_tools.licensing.knowledge_base
+    python_path: common.L2_0_tools.licensing.knowledge_base
+    enabled: true
+    description: 许可证知识库数据——类型定义+许可证数据(11种)+模型映射(28个)
+  weight_provenance:
+    layer: toolkit
+    module_id: tiandao.L2_0_tools.weights.provenance
+    python_path: common.L2_0_tools.weights.provenance
+    enabled: true
+    description: 权重来源追溯——DAG链式追踪种子→派生的完整继承链+归属报告生成
+  seed_model_adapter:
+    layer: toolkit
+    module_id: tiandao.L2_0_tools.seeds.model_adapter
+    python_path: common.L2_0_tools.seeds.model_adapter
+    enabled: true
+    description: 种子模型适配器——统一GGUF/SafeTensors/PyTorch/NumPy加载+合规+来源+生命周期
+  seed_extractors:
+    layer: toolkit
+    module_id: tiandao.L2_0_tools.seeds.extractors
+    python_path: common.L2_0_tools.seeds.extractors
+    enabled: true
+    description: 种子格式提取器——4种格式的权重提取+天道格式适配

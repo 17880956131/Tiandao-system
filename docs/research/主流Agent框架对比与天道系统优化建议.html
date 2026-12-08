@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN" style="margin:0;padding:0;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天道系统 vs 主流Agent框架：对比总览与优化建议</title>
+<style>
+:root{
+  --ink:#1f2937; --ink2:#4b5563; --line:#e5e7eb; --bg:#f8fafc;
+  --accent:#0f766e; --accent-soft:#f0fdfa; --amber:#b45309; --amber-soft:#fffbeb;
+  --danger:#b91c1c; --danger-soft:#fef2f2; --blue:#1d4ed8; --blue-soft:#eff6ff;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;line-height:1.65}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:34px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+h3{font-size:15px;margin:16px 0 8px}
+.sub{color:var(--ink2);font-size:13px;margin-bottom:20px}
+.tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:12px;margin-right:6px}
+.t-green{background:var(--accent-soft);color:var(--accent);border:1px solid #99f6e4}
+.t-amber{background:var(--amber-soft);color:var(--amber);border:1px solid #fde68a}
+.t-red{background:var(--danger-soft);color:var(--danger);border:1px solid #fecaca}
+.t-blue{background:var(--blue-soft);color:var(--blue);border:1px solid #bfdbfe}
+.t-gray{background:#f3f4f6;color:var(--ink2);border:1px solid var(--line)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:10px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font-size:22px;color:var(--accent)}
+.kpi span{font-size:12px;color:var(--ink2)}
+table{border-collapse:collapse;width:100%;font-size:12.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+th{background:#f1f5f9;white-space:nowrap;font-weight:600}
+td.dim{font-weight:600;background:#f8fafc;white-space:nowrap;position:sticky;left:0}
+tr.td{background:var(--accent-soft)!important}
+tr.td td{background:var(--accent-soft)}
+.td-hl{font-weight:700;color:var(--accent)}
+.tbl-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.gap-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+.gap{background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:14px 16px}
+.gap h3{margin-top:0;font-size:14.5px}
+.gap p{font-size:12.5px;margin:6px 0;color:var(--ink2)}
+.gap b{color:var(--ink)}
+.gap .sug{background:var(--accent-soft);border-radius:6px;padding:8px 10px;font-size:12.5px;color:var(--ink);margin-top:8px}
+.funnel{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0}
+.frow{display:flex;align-items:center;gap:12px;width:100%}
+.fbar{height:38px;border-radius:4px;display:flex;align-items:center;padding:0 12px;color:#fff;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;min-width:60px}
+.flabel{width:150px;text-align:right;font-size:12.5px;color:var(--ink2);flex-shrink:0}
+.fnote{font-size:11.5px;color:var(--ink2);margin-top:2px}
+ol{font-size:13.5px;padding-left:22px}
+ol li{margin:5px 0}
+code{background:#f1f5f9;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:12px;font-family:Consolas,monospace}
+.foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>天道系统 vs 主流 Agent 框架：对比总览与优化建议</h1>
+<div class="sub">2026-10-09 · 项目数字来自当日重跑 <code>tmp/six_layer_audit.py</code> 实测 · 框架能力来自官方文档（未实测）· 只提取机制设计，不抄功能，第三方只参考不集成（P211）</div>
+
+<div class="card">
+<b>核心结论</b>
+<p style="margin:8px 0 0">天道的病不在实现层（P561 实测 99.4% 组件有真实实现），在<code>声明→执行</code>的活性链断点：<b>1173/1215（96.5%）组件注册后从未进入编排</b>。主流框架靠三件事根治同类问题——<b>注册即验证</b>（MetaGPT import 即装配）、<b>接线即硬绑定</b>（LangGraph compile 闸门 / Coze 画布连线）、<b>运行即有 trace</b>（扣子罗盘 / OpenAI SDK 默认 tracing）。这三件事天道都能用现有机制低成本落地。<b>训练-推理闭环（cmd_train 世代注入）是七家框架都没有的独有护城河</b>，但 loss 7+ 未收敛与 21.6GB 未训需独立主线解决。</p>
+</div>
+
+<h2>① 活性链六层漏斗（2026-10-09 实测）</h2>
+<div class="card">
+<div class="funnel">
+  <div class="frow"><div class="flabel">L1 注册</div><div class="fbar" style="width:100%;background:#94a3b8">1215 条 id</div></div>
+  <div class="frow"><div class="flabel">L2 编排</div><div class="fbar" style="width:19%;background:#1d4ed8">42</div><div class="fnote" style="color:var(--danger)">▼ 本层断点 1173（96.5%）</div></div>
+  <div class="frow"><div class="flabel">L3 接线</div><div class="fbar" style="width:19%;background:#0f766e">42（脚本）/ 192 声明</div></div>
+  <div class="frow"><div class="flabel">L4 装配</div><div class="fbar" style="width:28%;background:#b45309">63 白名单</div></div>
+  <div class="frow"><div class="flabel">L5 消费</div><div class="fbar" style="width:19%;background:#0369a1">42 / 71 兜底</div></div>
+  <div class="frow"><div class="flabel">L6 活着</div><div class="fbar" style="width:19%;background:#be123c">42 冒烟 / ~3 真运转</div></div>
+</div>
+<div class="fnote">口径：L1=module_registry 唯一 id；L2=进入 trainable_components.yaml；L3=有 src 业务引用（192 为 wiring_rules.yaml 声明层）；L4=system_core 17 + system_singletons 46；L5=有 train_step（71 为运行时 auto_consumed 兜底）；L6=alive_manifest 冒烟（3 为对话链实际前向）。断点集中在 L1→L2：注册闸门缺失。</div>
+</div>
+
+<h2>② 对比总览矩阵（8 维度 × 7 框架 + 天道）</h2>
+<div class="tbl-scroll">
+<table>
+<tr><th>维度</th><th>LangGraph</th><th>OpenAI Agents SDK</th><th>AutoGen</th><th>CrewAI</th><th>Dify</th><th>Coze/扣子</th><th>MetaGPT</th><th>天道系统</th></tr>
+<tr><td class="dim">a 架构范式</td><td>StateGraph 图式编排</td><td>Agent 自主循环 + Handoffs</td><td>pub/sub 事件流多 agent</td><td>Crew 角色 + Flow 事件流</td><td>DAG 画布 + Chatflow</td><td>低代码图式工作流</td><td>代码 SOP + _watch 订阅</td><td class="td-hl">11 阶段串行链 + 自研全脑</td></tr>
+<tr><td class="dim">b 编排执行</td><td>compile 闸门 + checkpoint 恢复</td><td>Runner turn 循环 + retry</td><td>工厂 + 订阅 topic</td><td>kickoff + checkpoint/replay</td><td>DAG 调度 + 异常三策略</td><td>节点级超时 180s + resume</td><td>_observe→_think→_act</td><td class="td-hl">serial_stages 配置驱动，无结构校验</td></tr>
+<tr><td class="dim">c 注册装配</td><td>add_node 代码即装配</td><td>构造注入 + 自动 schema</td><td>register 工厂 + 订阅</td><td>YAML + 装饰器收集</td><td>插件市场 + review 闸门</td><td>五路插件注册</td><td>@register_tool import 即注册</td><td class="td-hl">1215 条无验证闸门（96.5% 卡 L1）</td></tr>
+<tr><td class="dim">d 记忆状态</td><td>Checkpointer + Store</td><td>context 注入 + session</td><td>Memory 协议 + 向量库</td><td>LanceDB + scope 树</td><td>TokenBuffer + 变量 + RAG</td><td>变量 + 数据库 + 长期记忆</td><td>buffer + 文件系统</td><td class="td-hl">cognitive_matrix 概念流；记忆类 111 未接</td></tr>
+<tr><td class="dim">e 工具模型</td><td>LangChain Tool 生态</td><td>5 类工具 + MultiProvider</td><td>FunctionTool + 抽象</td><td>BaseTool + litellm</td><td>ModelProvider + Marketplace</td><td>内置集成 + MCP</td><td>@register_tool + 自动 schema</td><td class="td-hl">ModelEndpointRegistry 3 端点</td></tr>
+<tr><td class="dim">f 多模态</td><td>图像 block</td><td>local_image + Realtime 音频</td><td>MessageContent 含 Image</td><td>文本为主（推测）</td><td>文件输入节点原生</td><td>图像/视频节点族最全</td><td>文本/代码为主</td><td class="td-hl">P571 分流已通；21.6GB 未训</td></tr>
+<tr><td class="dim">g 训练闭环</td><td><span class="tag t-red">不支持</span></td><td><span class="tag t-red">不支持</span></td><td><span class="tag t-red">不支持</span></td><td><span class="tag t-amber">prompt 蒸馏不改权重</span></td><td><span class="tag t-red">不支持</span></td><td><span class="tag t-red">不支持</span></td><td><span class="tag t-red">不支持</span></td><td><span class="tag t-green">cmd_train 世代注入（独有）</span></td></tr>
+<tr><td class="dim">h 可观测</td><td>LangSmith trace</td><td>tracing 默认开（30+ 后端）</td><td>原生 OpenTelemetry</td><td>callback + 日志文件</td><td>LangSmith/Langfuse/OTel</td><td>扣子罗盘 Trace 调用树</td><td>logging + 文件产物</td><td class="td-hl">ping 硬编码 + 冒烟，无调用树</td></tr>
+</table>
+</div>
+<p style="font-size:12px;color:var(--ink2)">注：框架结论为官方文档级证据（未实测）；⚠️推测项（CrewAI 多模态 / MetaGPT 向量库）见调研交付物。</p>
+
+<h2>③ 差距清单（活性链六层）</h2>
+<div class="gap-grid">
+<div class="gap"><h3>L1 注册 · 无验证闸门</h3>
+<p><b>现状：</b>registry 1215 条，96.5% 无编排入口；曾有 id/class 注册失真（brain_region_autoscale）。</p>
+<p><b>框架做法：</b>MetaGPT @register_tool import 即注册 + 自动 schema；Dify marketplace review 闸门。</p>
+<p><b>落地：</b>注册验证固化为加载钩子——逐条 import + 映射校验，失败进隔离名单拒绝进 registry。</p>
+<div class="sug">复用 scripts/check_module_id_registration.py + 新建 configs/model/module_registry/quarantine.yaml</div></div>
+<div class="gap"><h3>L2 编排 · 无结构校验</h3>
+<p><b>现状：</b>11 阶段链已真实执行；但配置错曾致 serial_stages=[] 链空转（P521 修复）。</p>
+<p><b>框架做法：</b>LangGraph 必须 .compile() 才能 invoke，编译期结构检查。</p>
+<p><b>落地：</b>加载 information_flow.yaml 后静态校验：每 stage 有 handler、每 invoke 组件可加载；strict 拒绝启动。</p>
+<div class="sug">unified_pipeline_engine 加载器 + information_flow.yaml 加 validation.strict</div></div>
+<div class="gap"><h3>L3 接线 · 声明与运行脱节</h3>
+<p><b>现状：</b>wiring_rules.yaml 192 条声明 vs wire_report 仅 5 条真实声明 / 1 条真实消费。</p>
+<p><b>框架做法：</b>MetaGPT _watch 代码级订阅硬绑定；LangGraph add_edge + compile 检查。</p>
+<p><b>落地：</b>wire_report 固化为启动闸门：0 消费规则标记 orphan → status: deprecated，不静默跳过。</p>
+<div class="sug">复用 scripts/consumer_wiring_scan.py；目标 192 → 真实接线数，逐批 deprecated（P371）</div></div>
+<div class="gap"><h3>L4 装配 · 装上了≠能 forward</h3>
+<p><b>现状：</b>白名单 63（system_core 17 + singletons 46）装配成功；但空壳组件可静默通过。</p>
+<p><b>框架做法：</b>MetaGPT 启动全量扫描装配；Dify 安装即验证。</p>
+<p><b>落地：</b>装配后追加 forward 冒烟，结果写 alive_manifest.csv（已有），失败进隔离名单。</p>
+<div class="sug">post_init_mixin.py 装配循环后 + component_registry.yaml 加 smoke_test 字段</div></div>
+<div class="gap"><h3>L5 消费 · 无兜底无超时</h3>
+<p><b>现状：</b>auto_consumed=71 运行时兜底已通（190/207 曾闲置）；但无成功/耗时/错误记录，失败崩主链。</p>
+<p><b>框架做法：</b>Dify 异常三策略 + error_type/error_message 注入下游；Coze 节点超时 180s + isSuccess/errorBody。</p>
+<p><b>落地：</b>per-component 消费记录 + on_error 三策略（ignore/default/branch）+ timeout 配置。</p>
+<div class="sug">unified_pipeline_engine.py:524-539 扩展 + component_registry.yaml 加 on_error/timeout 字段</div></div>
+<div class="gap"><h3>L6 活着 · 无调用树</h3>
+<p><b>现状：</b>/api/system/ping model_ready 硬编码 False（chat-only 设计）；无 trace/span；冒烟 42 vs 真运转 ~3。</p>
+<p><b>框架做法：</b>OpenAI SDK tracing 默认开；扣子罗盘 Trace/Span 调用树；LangGraph checkpoint = 活着硬证据。</p>
+<p><b>落地：</b>mini-trace（trace_id + 阶段 span JSONL，不引入 OTel）；model_ready 用 dashboard 真判断下沉。</p>
+<div class="sug">unified_pipeline_engine 入口生成 trace_id → logs/trace/{id}.jsonl；chat.py ping 附 chat_only 标记</div></div>
+</div>
+
+<h2>④ 优先级排序（结合现实约束）</h2>
+<div class="tbl-scroll">
+<table>
+<tr><th>优先级</th><th>项</th><th>层</th><th>收益</th><th>成本</th></tr>
+<tr><td><span class="tag t-green">P0 立即</span></td><td>注册验证闸门（import 冒烟 + 隔离）</td><td>L1</td><td>高：堵住 96.5% 注册泡沫入口</td><td>低：复用现有脚本 + quarantine 机制</td></tr>
+<tr><td><span class="tag t-green">P0 立即</span></td><td>接线双向校验固化（192→真实数）</td><td>L3</td><td>高：消灭"声明≠执行"</td><td>低：wire_report 已存在，固化为闸门</td></tr>
+<tr><td><span class="tag t-green">P0 立即</span></td><td>mini-trace 起步（trace_id + span）</td><td>L6</td><td>高："活着"首次有可点击证据</td><td>低：复用 stage_output + 日志树</td></tr>
+<tr><td><span class="tag t-green">P0 立即</span></td><td>model_ready 诚实化</td><td>L6</td><td>中：消除对外语义误导</td><td>极低：移植 dashboard 真判断</td></tr>
+<tr><td><span class="tag t-blue">P1 一轮</span></td><td>消费结果结构化 + 异常三策略 + 超时</td><td>L5</td><td>高：单组件卡死不再挂起整条链</td><td>中：引擎扩展 + 配置字段</td></tr>
+<tr><td><span class="tag t-blue">P1 一轮</span></td><td>信息流链启动结构校验（compile 闸门）</td><td>L2</td><td>中：配置错→启动失败而非链空转</td><td>中：加载器校验 + validation 段</td></tr>
+<tr><td><span class="tag t-blue">P1 一轮</span></td><td>装配冒烟固化（alive_manifest 纳入启动）</td><td>L4</td><td>中：空壳装配后即暴露</td><td>低：post_init_mixin 追加冒烟</td></tr>
+<tr><td><span class="tag t-amber">P2 训练主线</span></td><td>21.6GB 多模态接入训练（corpus_path 扩展）</td><td>—</td><td>高：多模态理解 0→1</td><td>高：独立排期</td></tr>
+<tr><td><span class="tag t-amber">P2 训练主线</span></td><td>loss 收敛（词表→语义 tokenizer / 策略）</td><td>—</td><td>高：乱码根治</td><td>高：无外部参考，自己扛</td></tr>
+<tr><td><span class="tag t-red">不做</span></td><td>集成 OTel/LangGraph 等第三方 trace</td><td>—</td><td colspan="2">P211 只参考不集成</td></tr>
+<tr><td><span class="tag t-red">不做</span></td><td>可视化画布编辑器 / CrewAI prompt 蒸馏</td><td>—</td><td colspan="2">本地壳不划算；prompt 蒸馏与权重闭环冲突</td></tr>
+</table>
+</div>
+
+<h2>⑤ 落地改动点（文件/配置/流程级）</h2>
+<ol>
+<li><b>L1</b>：module_registry 加载钩子逐条 import+映射校验 → 失败进 <code>configs/model/module_registry/quarantine.yaml</code> → 启动日志"注册 1215 / 通过 X / 隔离 Y"。</li>
+<li><b>L3</b>：<code>configs/model/wiring/wiring_rules.yaml</code> 192 条逐条核对 consumer_refs，0 消费 → <code>status: deprecated</code>；wire_report 变启动强校验。</li>
+<li><b>L6</b>：run_information_flow 入口生成 trace_id，每阶段/组件记 span（stage/component_id/latency/success）→ <code>logs/trace/{trace_id}.jsonl</code>；Electron 壳后续展示。</li>
+<li><b>L5</b>：<code>unified_pipeline_engine.py:524-539</code> 扩展 per-component 消费记录 + <code>on_error</code> 三策略 + timeout（默认 30s），失败/超时兜底不崩主链。</li>
+<li><b>L2</b>：UnifiedPipelineEngine 加载 <code>information_flow.yaml</code> 后静态结构校验，<code>validation.strict: true</code> 拒绝启动。</li>
+<li><b>L4</b>：<code>post_init_mixin.py:21-75</code> 装配循环后追加 forward 冒烟，结果写 <code>data/audit/alive_manifest.csv</code>（已存在）。</li>
+<li><b>L6</b>：把 <code>dashboard_extended.py:287</code> 真判断下沉为共享健康模块，ping 返回真实装配态 + <code>chat_only</code> 标记。</li>
+</ol>
+
+<h2>⑥ 诚实边界</h2>
+<div class="card">
+<ul style="margin:0;padding-left:20px;font-size:13.5px">
+<li><b>框架结论是文档级证据，未做运行时实测</b>；官方未明确的处（CrewAI 多模态、MetaGPT 向量库、OpenAI SDK 长期记忆）已标 ⚠️推测。</li>
+<li><b>三个"断点"定性修正（以 2026-10-09 实测为准）</b>：model_ready=false 是 chat-only 设计非故障；matrix_state None 已修复（双根因落地）；wiring 已从 0 部分修复（时间同步器穿透，1/5 真实消费），192 条声明冗余待清理。</li>
+<li><b>真正未解决</b>：训练未收敛（loss 7.97–8.05，三代 18.94→13.84→11.57 方向对但绝对值高）+ 21.6GB 多模态未训（corpus_path 仅 text/corpus_zh*.txt）——训练侧独立主线，主流框架全不支持自训练，无外部参考。</li>
+<li><b>不抄清单</b>：不集成第三方 trace 框架（P211）；不做画布编辑器；不学 prompt 蒸馏（官方明言不改权重）；不把向量库 RAG 当记忆标配（本地自训场景，先稳定 3 个活组件）。</li>
+</ul>
+</div>
+
+<div class="foot">证据索引：项目侧 —— tmp/six_layer_audit.py → data/audit/（six_layer_funnel.txt / component_activity_v2.csv / alive_manifest.csv）；docs/validation/P561/P558/P523/P571/P520；src/whole_brain/assembler/dynamic.py:356-384、_stage_handlers.py；src/common/L5_1_system/post_init_mixin.py:21-75；src/common/L4_0_engines/pipelines/unified_pipeline_engine.py:517-539；src/systems/tiandao/__main__.py:39-165；src/common/L5_2_services/api/servers/chat.py:783-799、file_routes.py:121-208；src/common/L4_0_engines/cognitive/model_access.py:1-80；configs/common/registries/component_registry.yaml:454-821、configs/model/wiring/wiring_rules.yaml、configs/model/model_endpoints.yaml、configs/services/training/realtime_training_data.yaml:23、configs/services/server_ports.yaml:25-30。框架侧 —— 完整官方 URL 清单见两份调研交付物（agent_frameworks_mechanism_review.md / agent_platform_mechanisms_research.md）。</div>
+</div>
+</body>
+</html>

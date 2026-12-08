@@ -1,0 +1,72 @@
+layer:
+  config_type: sub_file
+  id: layer5
+  name: engines
+  order: 5
+  part: 1
+  total_parts: 1
+modules:
+  engines_cognitive:
+    dependencies: []
+    description: engines层的cognitive功能域
+    domain: cognitive
+    enabled: true
+    exports: []
+    file_count: 15
+    python_path: common.L4_0_engines.cognitive
+  engines_communication:
+    dependencies: []
+    description: engines层的communication功能域
+    domain: communication
+    enabled: true
+    exports: []
+    file_count: 1
+    python_path: common.L2_0_tools.communication
+  engines_data:
+    dependencies: []
+    description: engines层的data功能域
+    domain: data
+    enabled: true
+    exports: []
+    file_count: 6
+    python_path: _UNAVAILABLE_data
+  engines_language:
+    dependencies: []
+    description: engines层的language功能域
+    domain: language
+    enabled: true
+    exports: []
+    file_count: 4
+    python_path: common.L4_0_engines.language
+  engines_pipelines:
+    dependencies: []
+    description: engines层的pipelines功能域
+    domain: pipelines
+    enabled: true
+    exports: []
+    file_count: 21
+    python_path: common.L4_0_engines.pipelines
+  engines_plugins:
+    dependencies: []
+    description: engines层的plugins功能域
+    domain: plugins
+    enabled: true
+    exports: []
+    file_count: 9
+    python_path: common.L2_0_tools.plugins
+  engines_stc:
+    dependencies: []
+    description: engines层的stc功能域
+    domain: stc
+    enabled: true
+    exports: []
+    file_count: 2
+    python_path: common.L4_0_engines.stc
+  engines_vision:
+    dependencies: []
+    description: engines层的vision功能域
+    domain: vision
+    enabled: true
+    exports: []
+    file_count: 27
+    python_path: common.L4_0_engines.vision.shared.vision

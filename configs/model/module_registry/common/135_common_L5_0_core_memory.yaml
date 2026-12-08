@@ -1,0 +1,51 @@
+_meta:
+  shard: '135'
+  key: common.L5_0_core.memory
+  page:
+  total: 4
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: memory_base
+  python_path: common.L5_0_core.memory.base
+  class_name: MemoryBase
+  module_type: submodule
+  description: MemoryBase 模块
+  layer: 5
+  aliases:
+  - MemoryBase
+  brain_region: memory
+  auto_registered: true
+  status: infra_sink
+- module_id: aaak_compressor
+  python_path: common.L5_0_core.memory.hall.layer_compressor
+  class_name: AAAKCompressor
+  module_type: submodule
+  description: AAAKCompressor 模块
+  layer: 5
+  aliases:
+  - AAAKCompressor
+  brain_region: memory
+  auto_registered: true
+  status: infra_sink
+- module_id: memory_hall_layer
+  python_path: common.L5_0_core.memory.hall.layer
+  class_name: MemoryHallLayer
+  module_type: submodule
+  description: MemoryHallLayer 模块
+  layer: 5
+  aliases:
+  - MemoryHallLayer
+  brain_region: memory
+  auto_registered: true
+  status: infra_sink
+- module_id: memory_preloader
+  python_path: common.L5_0_core.memory.ops.preloader
+  class_name: MemoryPreloader
+  module_type: submodule
+  description: MemoryPreloader 模块
+  layer: 5
+  aliases:
+  - MemoryPreloader
+  brain_region: memory
+  auto_registered: true
+  status: infra_sink

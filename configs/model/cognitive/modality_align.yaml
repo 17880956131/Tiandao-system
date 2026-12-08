@@ -1,0 +1,26 @@
+# [P80/P81] 全脑模型自研多模态语音文字字形对齐训练器配置
+# 定位：不下载第三方权重，用系统自产天然配对让全脑模型自训跨模态对齐——
+#       P80 文字↔音频（SAPI5 合成，反向 STT）；P81 文字↔字形（PIL+中文字体渲染，反向 OCR）
+# 硬约束：配置驱动 L8 优雅降级 / L12 零网络（合成限流+渲染缓存）/ L10 配对全自产 /
+#         默认 enabled=true（P80-R3 已验证训练正常）/ 四头架构不变
+modality_align:
+  enabled: true             # 多模态配对训练接入统一训练
+  loss_weight: 0.1          # 总权重：对齐 loss 并入 e2e_loss 的系数
+  align_weight: 0.5         # 跨模态对齐 loss 内部权重（1 - cos(modal_sem, text_sem)）
+  stt_weight: 0.5           # 反向识别 loss 内部权重（audio→文字=反向STT；glyph→文字=反向OCR）
+  max_text_len: 32          # 配对文本长度上限（SAPI5 合成成本控制）
+  rate_per_min: 2           # L12：SAPI5 新文本合成限流（滑动窗口；缓存命中不限流）
+  modalities:
+    audio:                  # 文字↔音频（P80：SAPI5 合成，反向 STT；P80-TTS：文字→语音特征）
+      enabled: true
+      tts:                  # [P80-TTS 2026-08-23] TTS 半环：text→语音特征（频谱域折中）
+        enabled: true       # 模型侧可微解码器预测 SAPI5 音频包络（能量/ZCR），参数进统一优化器
+        weight: 0.5         # TTS 半环 loss 内部权重（并入 modality_align loss）
+    glyph:                  # 文字↔字形（P81：PIL+中文字体渲染，反向 OCR）
+      enabled: true
+      size: 64              # 字形渲染画布（像素）
+      font_size: 40         # 渲染字号（多字符自适应缩小）
+    video:                  # 文字↔感知对齐（P82 字形动画帧；[2026-08-25 参数扩散] 真实视频源）
+      enabled: true
+      use_real_source: true # [参数扩散A] 优先真实视频批次(ASR文本锚点+真实帧/音轨)；L8回退合成字形动画帧
+      max_frames: 8         # 帧序列上限（=最多渲染字符数，逐字符渐进）

@@ -1,0 +1,9 @@
+{
+  "auto_detect": true,
+  "debug": false,
+  "project_root": ".",
+  "src_path": "./src",
+  "lib_path": "./lib",
+  "data_path": "./data",
+  "logs_path": "./logs"
+}

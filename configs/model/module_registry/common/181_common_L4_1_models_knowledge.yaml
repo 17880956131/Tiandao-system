@@ -1,0 +1,18 @@
+_meta:
+  shard: '181'
+  key: common.L4_1_models.knowledge
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: local_knowledge_store
+  python_path: common.L4_1_models.knowledge.local_store.local_knowledge_store
+  class_name: LocalKnowledgeStore
+  module_type: submodule
+  description: LocalKnowledgeStore 模块
+  layer: 4
+  aliases:
+  - LocalKnowledgeStore
+  brain_region: knowledge
+  auto_registered: true
+  status: active

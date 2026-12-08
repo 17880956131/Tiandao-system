@@ -1,0 +1,44 @@
+{
+  "steps": [
+    {
+      "step": "construct",
+      "ok": true,
+      "info": "thinker/lip/window 未注入替身，loop 替身"
+    },
+    {
+      "step": "build",
+      "ok": true,
+      "info": "window=RealtimeAvatarWindow"
+    },
+    {
+      "step": "start",
+      "ok": true,
+      "info": "preheat/loop/window 已触发"
+    },
+    {
+      "step": "screenshot",
+      "ok": true,
+      "info": "C:\\Users\\17880\\Desktop\\Tiandao-system\\docs\\validation\\evidence\\P1036_realtime_avatar\\realtime_avatar_offscreen.png"
+    },
+    {
+      "step": "think-real-ollama",
+      "ok": true,
+      "info": "latency=2618.4ms answer=你好！有什么可以帮助你的吗？"
+    },
+    {
+      "step": "shutdown",
+      "ok": true,
+      "info": ""
+    }
+  ],
+  "think": {
+    "answer": "你好！有什么可以帮助你的吗？",
+    "latency_ms": 2618.4
+  },
+  "mem_after": {
+    "proc_rss_mb": 469.3,
+    "machine_pct": 63.4,
+    "used_gb": 19.93
+  },
+  "screenshot": "C:\\Users\\17880\\Desktop\\Tiandao-system\\docs\\validation\\evidence\\P1036_realtime_avatar\\realtime_avatar_offscreen.png"
+}

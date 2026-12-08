@@ -1,0 +1,270 @@
+knowledge_memory_system:
+  brain_function: 海马 + 内侧颞叶(MTL) + 新皮层 — 记忆编码/巩固/检索
+  brain_region: hippocampus_mtl
+  components:
+  - brain_function: 内侧颞叶-新皮层 — 统一图引擎（知识图谱+因果图+概念嵌入）
+    brain_region: mtl_neocortex
+    capabilities:
+    - knowledge_graph
+    - causal_reasoning
+    - concept_embedding
+    class_name: GraphEngine
+    class_path: common.L4_1_models.cognitive.engine.graph
+    default_config: null
+    enabled: true
+    invoke:
+      input_key: state
+      method: query
+      output_key: graph_result
+      stage: association
+    name: graph_engine
+    priority: 130
+    role: auxiliary
+  - brain_function: 海马 — 情景记忆管理器
+    brain_region: hippocampus
+    capabilities:
+    - episodic_memory
+    - memory_consolidation
+    class_name: EpisodicMemory
+    class_path: common.L4_1_models.cognitive.episodic_memory
+    default_config: null
+    enabled: true
+    name: episodic_memory
+    priority: 131
+    role: auxiliary
+  - brain_function: 新皮层 — 概念固化引擎（知识巩固到皮层权重）
+    brain_region: neocortex
+    capabilities:
+    - concept_hardening
+    - memory_consolidation
+    class_name: ConceptHardeningEngine
+    class_path: common.L4_1_models.cognitive.concept.hardening
+    default_config: null
+    enabled: true
+    invoke:
+      input_key: state
+      method: harden
+      output_key: hardened_concepts
+      stage: association
+    name: concept_hardening_engine
+    priority: 132
+    role: auxiliary
+  - brain_function: 胼胝体知识通路 — 跨域知识迁移引擎
+    brain_region: corpus_callosum_knowledge
+    capabilities:
+    - knowledge_transfer
+    - domain_adaptation
+    class_name: KnowledgeTransferEngine
+    class_path: common.L4_1_models.neural.subspace.universal
+    default_config: null
+    enabled: true
+    # [P583-S3 接线] 知识迁移引擎挂 association 阶段（语义=knowledge_injection）；输入由 IO 路由自动喂参
+    invoke:
+      method: forward
+      stage: association
+      output_key: knowledge_transfer
+    name: knowledge_transfer_engine
+    priority: 133
+    role: auxiliary
+  - brain_function: 海马旁回 — 混合记忆检索器（语义+情景+程序）
+    brain_region: parahippocampal
+    capabilities:
+    - memory_retrieval
+    - hybrid_search
+    class_name: HybridRetriever
+    class_path: common.L4_1_models.cognitive.retrieval.hybrid_retriever
+    default_config: null
+    enabled: true
+    name: hybrid_retriever
+    priority: 134
+    role: auxiliary
+    trainable: false
+  - brain_function: 内侧颞叶-新皮层 — 双向蒸馏（符号↔神经）
+    brain_region: mtl_neocortex
+    capabilities:
+    - knowledge_distillation
+    - symbolic_neural
+    class_name: BidirectionalDistillationPipeline
+    class_path: common.L4_1_models.neural.learning.distillation
+    default_config: null
+    enabled: true
+    name: bidirectional_distillation
+    priority: 135
+    role: auxiliary
+  - brain_function: 内侧颞叶 — 本地优先知识存储（加密+离线）
+    brain_region: medial_temporal_lobe
+    capabilities:
+    - local_first_storage
+    - encrypted_persistence
+    - offline_search
+    class_name: LocalKnowledgeStore
+    class_path: common.L4_1_models.knowledge.local_store
+    default_config:
+      encryption: aes256
+      storage_path: data/knowledge/local/
+      sync_interval: 3600
+    enabled: true
+    name: local_knowledge_store
+    priority: 136
+    role: auxiliary
+  - brain_function: 内嗅皮层输入层 — 多源知识采集接入（天网/文本/反馈）
+    brain_region: entorhinal_cortex_input
+    capabilities:
+    - knowledge_collection
+    - text_ingestion
+    - multi_source_queue
+    class_name: KnowledgeCollector
+    class_path: systems.tianshu.collector
+    default_config:
+      max_queue: 200
+    enabled: true
+    invoke:
+      input_key: knowledge_input
+      method: collect
+      output_key: collected_records
+      stage: memory_encoding
+    modality: text
+    name: tianshu_collector
+    priority: 137
+    role: auxiliary
+    trainable: false
+  - brain_function: 鼻周皮层 — 实体关系抽取（名词短语+规则模式）
+    brain_region: perirhinal_cortex
+    capabilities:
+    - entity_extraction
+    - relation_extraction
+    - structured_parsing
+    class_name: EntityRelationExtractor
+    class_path: systems.tianshu.extractor
+    enabled: true
+    invoke:
+      input_key: text
+      method: extract_entities
+      output_key: extracted_entities
+      stage: memory_encoding
+    modality: text
+    name: tianshu_extractor
+    priority: 138
+    role: auxiliary
+    trainable: false
+  - brain_function: 海马旁回融合层 — 置信度累积+冲突检测+时间衰减
+    brain_region: parahippocampal_fusion
+    capabilities:
+    - knowledge_fusion
+    - conflict_detection
+    - confidence_merging
+    - time_decay
+    class_name: KnowledgeFusionKnowledge
+    class_path: systems.tianshu.fusion
+    enabled: false
+    invoke:
+      input_key: new_knowledge
+      method: merge_confidence
+      output_key: fused_knowledge
+      stage: memory_consolidation
+    name: tianshu_fusion
+    priority: 139
+    role: auxiliary
+    trainable: false
+  - brain_function: 海马长时记忆 — 图数据库持久化+JSON快照
+    brain_region: hippocampus_long_term
+    capabilities:
+    - graph_storage
+    - entity_retrieval
+    - relation_query
+    - persistent_memory
+    class_name: GraphStorage
+    class_path: systems.tianshu.storage
+    default_config:
+      db_path: data/tianshu/graph.db
+    enabled: true
+    invoke:
+      input_key: entity_id
+      method: get_relations_of
+      output_key: relations
+      stage: memory_retrieval
+    name: tianshu_storage
+    priority: 140
+    role: auxiliary
+    trainable: false
+  - brain_function: 前额叶角回 — 知识推理（传递性+逆关系+属性继承+路径查找）
+    brain_region: prefrontal_horn
+    capabilities:
+    - knowledge_reasoning
+    - transitive_closure
+    - attribute_inheritance
+    - path_finding
+    class_name: ReasoningEngine
+    class_path: systems.tianshu.reasoning
+    enabled: true
+    invoke:
+      input_key: query
+      method: answer_query
+      output_key: reasoning_result
+      stage: association
+    name: tianshu_reasoning
+    priority: 141
+    role: processor
+    trainable: false
+  - brain_function: 内侧颞叶概念嵌入层 — 实体级嵌入与认知矩阵双向同步
+    brain_region: mtl_embedding
+    capabilities:
+    - concept_embedding
+    - entity_vectorization
+    - matrix_sync
+    class_name: ConceptEmbedding
+    class_path: systems.tianshu.embedding
+    default_config:
+      embed_dim: 64
+    enabled: true
+    invoke:
+      input_key: entity_id
+      method: init_from_hash
+      output_key: embedding
+      stage: memory_encoding
+    modality: text
+    name: tianshu_embedding
+    priority: 142
+    role: encoder
+    trainable: true
+  - brain_function: 胼胝体记忆通路 — 天书↔认知矩阵双向同步（注意力驱动子图预加载）
+    brain_region: corpus_callosum_memory
+    capabilities:
+    - matrix_sync
+    - attention_driven_preload
+    - bidirectional_flow
+    class_name: CognitiveMatrixSync
+    class_path: systems.tianshu.sync
+    default_config:
+      sync_interval: 10
+    enabled: true
+    invoke:
+      input_key: active_entities
+      method: tick
+      output_key: sync_result
+      stage: consolidation
+    name: tianshu_sync
+    priority: 143
+    role: auxiliary
+    trainable: false
+  - brain_function: 海马体模块 — 工作/情景/语义记忆（完成态+重建，VAE式记忆）
+    brain_region: hippocampus_module
+    capabilities:
+    - memory_completion
+    - episodic_consolidation
+    - vae_reconstruction
+    class_name: HippocampusModule
+    class_path: common.L4_1_models.memory.hippocampus_module
+    default_config: {}
+    enabled: true
+    # [P600-线2续] nn.Module 实证 forward(torch.randn(2,256))→completed_state(2,256) finite + reconstructed(2,256) finite；
+    # input_key=fused 经 _align_to_expected_dim 对齐到256维
+    invoke:
+      method: forward
+      stage: memory_encoding
+      input_key: fused
+      output_key: hippocampus_completed_state
+    modality: memory
+    name: hippocampus_module
+    priority: 144
+    role: core

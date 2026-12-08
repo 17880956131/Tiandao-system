@@ -1,0 +1,21 @@
+component:
+  module_id: circuit_nn
+  python_path: common.L4_1_models.neural.architectures.circuit_nn
+  class_name: CircuitNN
+  description: 递归回路神经网络 - 结构化推理
+  brain_region: circuit
+  trainable: true
+  trainable_component: true
+params:
+  input_dim: 256
+  hidden_dim: 256
+  output_dim: 128
+  distilled_dim: 128
+wiring:
+  input_sources:
+  - cognitive_state
+  - reasoning_output
+  output_targets:
+  - circuit_reasoning_output
+training:
+  learning_rate: 0.0001

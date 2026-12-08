@@ -1,0 +1,29 @@
+_meta:
+  shard: 081
+  key: common.L3_0_base.feedback
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: feedback_collector
+  python_path: common.L3_0_base.feedback.collector
+  class_name: FeedbackCollectorFeedback
+  module_type: submodule
+  description: FeedbackCollector 模块
+  layer: 3
+  aliases:
+  - FeedbackCollector
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: feedback_collector_l313
+  python_path: common.L3_0_base.feedback.collector
+  class_name: FeedbackCollectorL313
+  module_type: submodule
+  description: FeedbackCollectorL313 模块
+  layer: 3
+  aliases:
+  - FeedbackCollectorL313
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

@@ -1,0 +1,58 @@
+# ============================================================
+#  tianyan — 天眼系统配置
+#  描述: 天眼 (Tianyan) — 监控/可视化业务系统
+#  基线: NeuroGuard、VisualizerRegistry
+#  组件数: 2
+# ============================================================
+
+system:
+  name: tianyan
+  chinese_name: 天眼
+  version: "1.0.0"
+  description: 监控/可视化业务系统
+  layer: L6
+  type: c4_system
+  base_class: BaseBusinessSystem
+  entry_class: TianyanSystem
+  entry_file: systems/tianyan/__init__.py
+  active: true
+  components: 2
+
+components:
+  neuro_guard:
+    name: neuro_guard
+    chinese_name: 神经流守护
+    description: NeuroGuard — 流轨迹监控与安全守护；神经流轨迹追踪、异常检测
+    exports:
+      - NeuroGuard
+      - FlowTrajectoryPoint
+      - GuardResult
+    python_path: systems.tianyan.neuro_guard
+    enabled: true
+    order: 1
+
+  visualizer:
+    name: visualizer
+    chinese_name: 可视化注册表
+    description: VisualizerRegistry — 可视化插件注册表；多维度可视化、插件化扩展
+    exports:
+      - VisualizerRegistry
+      - VisualizerPlugin
+      - VisualizerConfig
+      - PluginCategory
+    python_path: systems.tianyan.visualizer
+    enabled: true
+    order: 2
+
+capabilities:
+  - flow_monitoring
+  - trajectory_tracking
+  - security_guard
+  - visualization
+
+dependencies:
+  upstream:
+    - tiandao
+  downstream: []
+
+init_order: 11

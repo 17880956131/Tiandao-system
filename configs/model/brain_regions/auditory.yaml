@@ -1,0 +1,60 @@
+# 天道系统 - auditory脑区训练/推理配置
+# 本文件 <= 1000行，每行 <= 100字符
+
+component:
+  module_id: auditory_encoder
+  python_path: common.L4_1_models.audio.auditory_encoder
+  class_name: AuditoryEncoder
+  description: 听觉编码器
+  brain_region: auditory
+  trainable: true
+  trainable_component: true
+
+params:
+  input_dim: 80
+  hidden_dim: 256
+  output_dim: 256
+
+wiring:
+  input_sources:
+    - microphone
+    - tts_playback
+    - language_latent
+  output_targets:
+    - auditory_latent
+  device_hint: xpu  # [P306] 从cpu改为xpu，利用GPU加速
+
+training:
+  loss_type: mse+contrastive
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.05
+  # [2026-11-10 合并] 原为 True（声明独立优化器意图）。全 src 无读取方，
+  # 但该语义与规则 1.2（禁止单组件独立优化器/独立 backward）冲突，
+  # 改为 False 以消除"配置层仍主张独立优化"的错误信号。
+  separate_optimizer: False
+
+inference:
+  device: xpu  # [P306] 从cpu改为xpu，利用GPU加速
+  batch_size: 2
+  streaming_enabled: True
+  sample_rate: 16000
+
+# [P426] 音频岔路接口（人脑"腹侧流"语义通路的项目模拟）
+# 设计：auditory_encoder 的 latent(256) → multi_source_inputs["auditory"]
+#   → FourHeadCognitiveLayer 的 P177 多源投影门控（auditory:256 → workspace）
+#   → 与文本 token 一起进统一计算图。门控初始 -2.0（≈0.12 低权重，不干扰文本路）。
+# [2026-11-10 合并启用] 用户拍板：两条并存通路合并为一条，旧的门控岔路转为
+#   唯一正路并启用；内存口径为"必加载"，不按需/不降级。
+#   写入方已补齐：self_assembling_model.forward 每次前向把 mel/波形编码出的
+#   256 维 latent 以 detach 写入 SharedLatentSpace["auditory_latent"]，
+#   组装器不再因"总线无 auditory_latent"而 skip。
+language_branch:
+  enabled: true           # 2026-11-10 启用（此前 false，对齐训练完成前不启用）
+  target_source: auditory # 注入到 multi_source_inputs 的源名（与 _source_dims 键一致）
+  latent_key: auditory_latent # [P427] 从 SharedLatentSpace 读取的 key（写入方已补齐）
+  latent_dim: 256         # 与 output_dim 一致（P177 硬编码值，对齐后应配置化）
+  # 对齐训练状态：pending / selfsup_preheat / paired / done
+  # selfsup_preheat = 仅用语言隐状态做自洽预热（无语音-文本配对真值），
+  #   能推动门控离开 -2.0，但不构成"语义对齐完成"。
+  align_training: selfsup_preheat

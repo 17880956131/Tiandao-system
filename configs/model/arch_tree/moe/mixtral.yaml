@@ -1,0 +1,118 @@
+# Mixtral MoE 架构配置
+# ============================================
+# 包含：Mixtral 8x7B / Mixtral 8x22B
+# ============================================
+
+meta:
+  family: "mixtral"
+  version: "1.0"
+  confidence: 0.95
+  created: "2026-09-23"
+  description: "Mistral MoE 版，每层有多个专家，稀疏激活"
+
+# ============================================
+# 架构指纹识别规则
+# ============================================
+fingerprint:
+  gguf_arch_prefix:
+    - "llama"      # Mixtral 的 GGUF architecture 字段写的也是 llama
+  
+  weight_name_keywords:
+    - "model.layers"
+    - "block_sparse_moe"    # 关键特征：MoE 层
+    - "experts"
+  
+  special_features:
+    - "gqa"
+    - "swiglue"
+    - "rope"
+    - "moe"                 # 标记是 MoE 架构
+
+# ============================================
+# 默认结构参数
+# ============================================
+default_config:
+  hidden_dim: 4096
+  num_layers: 32
+  num_heads: 32
+  num_kv_heads: 8
+  num_experts: 8
+  num_active_experts: 2
+  vocab_size: 32000
+  context_length: 32768
+  attention_mechanism: "gqa"
+  architecture_type: "moe"
+
+# ============================================
+# 权重映射规则
+# ============================================
+weight_mapping:
+
+  # ─── Embedding ───
+  - source: "model.embed_tokens.weight"
+    target: "embedding.weight"
+    transpose: false
+
+  # ─── 每层 Attention（和 dense 一样） ───
+  - source: "model.layers.{i}.self_attn.q_proj.weight"
+    target: "layers.{i}.attention.W_Q.weight"
+    transpose: true
+  - source: "model.layers.{i}.self_attn.k_proj.weight"
+    target: "layers.{i}.attention.W_K.weight"
+    transpose: true
+  - source: "model.layers.{i}.self_attn.v_proj.weight"
+    target: "layers.{i}.attention.W_V.weight"
+    transpose: true
+  - source: "model.layers.{i}.self_attn.o_proj.weight"
+    target: "layers.{i}.attention.W_O.weight"
+    transpose: true
+
+  # ─── 每层 Norm（和 dense 一样） ───
+  - source: "model.layers.{i}.input_layernorm.weight"
+    target: "layers.{i}.norm1.weight"
+    transpose: false
+  - source: "model.layers.{i}.post_attention_layernorm.weight"
+    target: "layers.{i}.norm2.weight"
+    transpose: false
+
+  # ─── MoE 层（不一样！每个专家单独映射） ───
+  # Router / Gate
+  - source: "model.layers.{i}.block_sparse_moe.gate.weight"
+    target: "layers.{i}.moe.router.weight"
+    transpose: true
+
+  # 专家层（{e} 是专家号模板）
+  - source: "model.layers.{i}.block_sparse_moe.experts.{e}.w1.weight"
+    target: "layers.{i}.moe.experts.{e}.W_gate.weight"
+    transpose: true
+  - source: "model.layers.{i}.block_sparse_moe.experts.{e}.w2.weight"
+    target: "layers.{i}.moe.experts.{e}.W_down.weight"
+    transpose: true
+  - source: "model.layers.{i}.block_sparse_moe.experts.{e}.w3.weight"
+    target: "layers.{i}.moe.experts.{e}.W_up.weight"
+    transpose: true
+
+  # ─── 最终 Norm + LM Head ───
+  - source: "model.norm.weight"
+    target: "output_norm.weight"
+    transpose: false
+  - source: "lm_head.weight"
+    target: "lm_head.weight"
+    transpose: true
+
+# ============================================
+# 层数裁剪
+# ============================================
+layer_cropping:
+  enabled: true
+  max_layers: 6
+  strategy: "first_n"
+
+# ============================================
+# MoE 特殊配置
+# ============================================
+moe_config:
+  num_experts: 8
+  num_active_experts: 2
+  router_type: "softmax"
+  load_balancing_loss_weight: 0.01

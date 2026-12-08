@@ -1,0 +1,26 @@
+{
+  "stc": {
+    "version": "1.0.0",
+    "name": "STC Standard Template Construction Framework",
+    "description": "标准化建造模板框架"
+  },
+  "execution": {
+    "max_workers": 4,
+    "timeout": 300,
+    "retry_count": 3
+  },
+  "tasks": {
+    "max_pending_tasks": 100,
+    "cleanup_interval": 3600,
+    "scheduling_primitives_enabled": false,
+    "queue_full_policy": "reject"
+  },
+  "templates": {
+    "template_directory": "templates",
+    "cache_enabled": true
+  },
+  "logging": {
+    "level": "INFO",
+    "file": "stc.log"
+  }
+}

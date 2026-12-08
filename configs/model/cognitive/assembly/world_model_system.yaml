@@ -1,0 +1,233 @@
+world_model_system:
+  brain_function: 默认模式网络 — 内部模拟/想象/预测
+  brain_region: default_mode_network
+  components:
+  - brain_function: 楔前叶 — Sana Flow Matching 状态预测（替代扩散，确定性采样）
+    brain_region: precuneus
+    capabilities:
+    - flow_matching
+    - state_prediction
+    - deterministic_sampling
+    class_name: FlowMatchingPredictor
+    class_path: common.L4_1_models.diffusion.sana_optimizer.flow_matching
+    config_file: configs/model/sana_optimizer.yaml
+    default_config:
+      condition_dim: 64
+      flow_shift: 3.0
+      flow_steps: 20
+      pred_head_dim: 128
+      state_dim: 256
+    enabled: true
+    name: sana_flow_matching_predictor
+    priority: 50
+    role: core
+  - brain_function: 后扣带回 — LiteLA 线性注意力（O(Nd²)复杂度）
+    brain_region: posterior_cingulate
+    capabilities:
+    - linear_attention
+    - multi_head
+    - rope_position
+    class_name: FlowStateAttention
+    class_path: common.L4_1_models.diffusion.sana_optimizer.attention
+    config_file: configs/model/sana_optimizer.yaml
+    default_config:
+      num_heads: 8
+      state_dim: 256
+      window_size: 16
+    enabled: true
+    name: sana_flow_state_attention
+    priority: 51
+    role: auxiliary
+  - brain_function: 内侧前额叶 — adaLN-Single 自适应融合（时间调制权重）
+    brain_region: medial_prefrontal
+    capabilities:
+    - adaptive_fusion
+    - time_modulation
+    - gate_control
+    class_name: AdaptiveFusionModulator
+    class_path: common.L4_1_models.diffusion.sana_optimizer.fusion
+    config_file: configs/model/sana_optimizer.yaml
+    default_config:
+      num_modalities: 3
+      state_dim: 256
+    enabled: true
+    name: sana_adaptive_fusion_modulator
+    priority: 52
+    role: core
+  - brain_function: 顶叶 — GLUMBConv 空间编码（深度可分离卷积+GLU门控）
+    brain_region: parietal_lobe
+    capabilities:
+    - spatial_encoding
+    - glu_gating
+    - depthwise_conv
+    class_name: GLUMBConvStateEncoder
+    class_path: common.L4_1_models.diffusion.sana_optimizer.spatial_encoder
+    config_file: configs/model/sana_optimizer.yaml
+    default_config:
+      expand_ratio: 2.0
+      state_dim: 256
+    enabled: true
+    name: sana_glumbconv_encoder
+    priority: 53
+    role: encoder
+  - brain_function: 丘脑中继 — CHI 条件增强（简单条件→物理约束注入）
+    brain_region: thalamic_relay
+    capabilities:
+    - condition_enhancement
+    - physics_constraints
+    class_name: FlowConditionEnhancer
+    class_path: common.L4_1_models.diffusion.sana_optimizer.condition_enhancer
+    config_file: configs/model/sana_optimizer.yaml
+    default_config: null
+    enabled: true
+    name: sana_flow_condition_enhancer
+    priority: 54
+    role: auxiliary
+  - brain_function: 楔前叶 — EMMA物理参数校准（世界模型↔物理方程对齐）
+    brain_region: precuneus
+    capabilities:
+    - calibration
+    - alignment_matrix
+    - drift_detection
+    - digital_twin
+    class_name: CalibrationAlgorithm
+    class_path: common.L4_1_models.world_model.calibration
+    config_file: configs/common/calibration/thresholds.yaml
+    default_config:
+      drift_threshold: 0.01
+      rmse_threshold: 0.05
+    enabled: true
+    # [P608] 物理校准接线：method=calibrate（非 forward 方法路由，引擎 invoke.method 通用）；
+    # 单轨迹输入走 io_input_mixin cn 分支（physics_fn=None 时另两参已默认）。
+    invoke:
+      method: calibrate
+      output_key: calibration_result
+      stage: association
+    name: world_model_calibration
+    priority: 55
+    role: core
+  - brain_function: 后扣带回 — 简化世界模型
+    brain_region: posterior_cingulate
+    class_name: SimplifiedWorldModel
+    class_path: common.L3_0_base.models_cognitive.world_model.simplified
+    default_config: null
+    enabled: true
+    invoke:
+      input_key: state
+      method: predict
+      output_key: world_prediction
+      stage: association
+    name: simplified_world_model
+    priority: 56
+    role: auxiliary
+  - brain_function: 内侧前额叶 — 统一世界模型
+    brain_region: medial_prefrontal
+    class_name: UnifiedWorldModel
+    class_path: common.L4_1_models.world_model.models.unified
+    default_config: null
+    enabled: true
+    # [P578 世界模型链补齐] 此前无 invoke 契约 → 引擎 Step2 跨脑区收集不到，
+    # 落到 _generic_invoke 的 forward() 兜底，而 BaseWorldModel/UnifiedWorldModel
+    # 未实现 forward()（实测 NotImplementedError: missing the required "forward"）
+    # → 被 except 吞成无输出（即 P578 记录的 "forward 返回 None"）。
+    # 本契约把方法路由到真实推理入口 predict(state)->WorldModelPrediction：
+    # CPU text-only 实测 predict(latent) 返回有限 (128,) next_state，纯 dynamics MLP，
+    # 不触发 encoder/visual_obs（避开 P560 XPU DLL 崩溃）。schema 照抄同区已工作的
+    # simplified_world_model；stage=association（世界模型是预测器，非 output 生成器）。
+    invoke:
+      input_key: state
+      method: predict
+      # [P608] 与 simplified_world_model 区分 output_key：两者共用 world_prediction 时，
+      # association 阶段 output_key 去重（_run_configured_invokes: state[okey] 已存在则 skip）
+      # 会导致后挂的 unified 永远被跳过（实测 unified=None）。给 unified 独立键，
+      # 使其在统一计算图内真正被消费（predict 真实执行），不抢占 simplified 的 world_prediction。
+      output_key: world_prediction_unified
+      stage: association
+    name: unified_world_model
+    priority: 57
+    role: auxiliary
+  - brain_function: 楔前叶 — JEPA 预测世界模型（LeCun 风格）
+    brain_region: precuneus
+    class_name: JEPAWorldModel
+    class_path: common.L4_1_models.world_model.models.lecun.world.model
+    default_config: null
+    enabled: true
+    # [P608] 视觉家族正式接线：engine io_input_mixin:371 对 forward 含 visual_obs 参数的组件
+    # 自动路由 state['vision'] → visual_obs（单输入）。action 经最小 .py 修正补零动作，
+    # 无需第二个输入。CPU 合成视觉张量实证 forward 返回 dict{final_prediction,...} finite。
+    invoke:
+      input_key: vision
+      method: forward
+      output_key: jepa_prediction
+      stage: association
+    name: jepa_world_model
+    priority: 58
+    role: auxiliary
+  # [P595 ShardB 对接] self_shape_mlp：128 维 self/世界 latent → (15,14) 3D 高斯参数 MLP。
+  # CPU 组件级实证 forward(torch.randn(1,128))->(1,15,14)（tmp/shardB2_probe_io_out.txt）。
+  # invoke 照同区 unified/simplified 样板 input_key=state（association 阶段世界状态 latent）；
+  # method=forward（nn.Module 推理入口）；stage=association；output_key=shape_gaussians。
+  # 输入维度对齐走 P586 _align_to_component_input_dim（state 维≠128 时 pad/crop）。
+  # 注：self_shape_mlp.yaml 内 enabled=false（L8 零回归），本契约仅在装配层登记推理入口，
+  # 不改变其训练侧合成教师蒸馏定位。
+  - brain_function: 海马/自我 — self latent→3D 高斯参数 MLP
+    brain_region: medial_prefrontal
+    class_name: SelfShapeMLP
+    class_path: common.L4_0_engines.cognitive.self_shape_mlp
+    default_config: null
+    enabled: true
+    invoke:
+      input_key: state
+      method: forward
+      output_key: shape_gaussians
+      stage: association
+    name: self_shape_mlp
+    priority: 59
+    role: auxiliary
+  # [P608] 多假设世界模型接线：双张量必选输入（csi_latent + state）走 io_input_mixin cn 分支；
+  # method=predict_scenarios 返回 dict（含 predicted_next_state），合成 CSI+state 实证 finite。
+  - brain_function: 多假设 — WiFi CSI 假设 latent → 未来多场景预测
+    brain_region: precuneus
+    class_name: MultiHypothesisWorldModel
+    class_path: common.L4_1_models.world_model.multi_hypothesis
+    default_config: null
+    enabled: true
+    invoke:
+      method: predict_scenarios
+      output_key: multi_hypothesis_pred
+      stage: association
+    name: multi_hypothesis_world_model
+    priority: 60
+    role: auxiliary
+  # [P608] 像素世界模型后端接线：8 维认知状态 → 下一状态，走 io_input_mixin cn 分支；
+  # action 未实际使用（.py 已给默认）。合成 8 维状态实证 predict_next finite。
+  - brain_function: 像素后端 — 8 维状态空间像素世界模型
+    brain_region: precuneus
+    class_name: PixelWorldModelBackend
+    class_path: common.L4_0_engines.cognitive.world_model_pixel_backend
+    default_config: null
+    enabled: true
+    invoke:
+      method: predict_next
+      output_key: pixel_next_state
+      stage: association
+    name: pixel_world_model_backend
+    priority: 61
+    role: auxiliary
+  # [P608] 扩散预测器接线：predict(state:1D ndarray(256), horizon=1)->(256,) ndarray；
+  # 内部 np.pad/np.sqrt 只认 ndarray → io_input_mixin cn 分支显式 numpy 转换+flatten 1D。
+  # 注册条目：auto_generated_components.yaml:7302（file=components/cognitive_diffusion.py,
+  # class=DiffusionPredictor, status=auto_discovered，已指向真实类，可直接 create_instance）。
+  - brain_function: 楔前叶 — 扩散去噪状态预测器
+    brain_region: precuneus
+    class_name: DiffusionPredictor
+    class_path: common.L4_1_models.components.cognitive_diffusion
+    default_config: null
+    enabled: true
+    invoke:
+      method: predict
+      output_key: diffusion_prediction
+      stage: association
+    name: diffusion_predictor
+    priority: 62
+    role: auxiliary

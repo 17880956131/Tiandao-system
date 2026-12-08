@@ -1,0 +1,18 @@
+_meta:
+  shard: '166'
+  key: common.L5_2_services.performance
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: performance_constrained_decoder
+  python_path: common.L5_2_services.performance.constrained.decoder
+  class_name: PerformanceConstrainedDecoder
+  module_type: submodule
+  description: PerformanceConstrainedDecoder 模块
+  layer: 5
+  aliases:
+  - PerformanceConstrainedDecoder
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

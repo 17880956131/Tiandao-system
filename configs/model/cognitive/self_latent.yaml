@@ -1,0 +1,11 @@
+# 全脑自我 latent 组装配置（P460 / HDGen 对接设计 · 阶段一）
+# self-latent = 身份段 ⊕ 认知段 ⊕ 表情段 ⊕ 状态段，concat 成 128 维。
+# 维度段边界配置驱动（规则 E），不在代码写死。
+self_latent:
+  dim: 128
+  segments:
+    identity:    {dim: 32}   # 身份段：name|role|generation → 确定性向量（同一自我不变）
+    cognition:   {dim: 32}   # 认知段：energy / attention（活跃度）
+    expression:  {dim: 32}   # 表情段：面部神经丛 mood one-hot + intensity（表情）
+    state:       {dim: 32}   # 状态段：entropy / eci（稳定性/整合度）
+  mood_vocab: [calm, happy, serious, curious, sleepy, laugh]

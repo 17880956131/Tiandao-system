@@ -1,0 +1,18 @@
+_meta:
+  shard: 082
+  key: common.L3_0_base.inference
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: inference_loop_adapter
+  python_path: common.L3_0_base.inference.loop.adapter
+  class_name: InferenceLoopAdapter
+  module_type: submodule
+  description: InferenceLoopAdapter 模块
+  layer: 3
+  aliases:
+  - InferenceLoopAdapter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

@@ -1,0 +1,31 @@
+# [ss_fix1 块1根断点] 生产感知视觉编码器配置
+# 目标：让 AlwaysOnPerceptionEngine 的真实采集帧进入“加载真实权重”的 encoder 产出 embedding。
+# 纪律：超参与路径全部配置化；权重路径走 path_canon.canonicalize；代码不硬编码路径/权重。
+# 说明：本配置只作用于生产感知引擎实例；全局 vision.yaml 的 pixel_interface 开关不受影响。
+
+vision_encoder:
+  enabled: true
+  model_type: lightweight
+  image_size: 64
+  enable_decoder: true        # checkpoint 含 input_projection/decoder 权重，需同构实例化
+  enable_cache: false
+  device: cpu
+
+  # 真实权重 checkpoint（相对项目根；canonicalize 解析）。
+  # 来源：whole_brain_joint/step_20 落盘分片 component_01_vision_region.pt（manifest: vision_region）。
+  weight_path: data/checkpoints/whole_brain_joint/step_20/component_01_vision_region.pt
+
+  # 关闭本实例像素接口，走 checkpoint 覆盖的 input_projection → feature_projection → feature_norm 主路径。
+  # （checkpoint 早于 P573 像素接口，pixel_interface.projection 未存盘；保留随机投影会污染 embedding。）
+  disable_pixel_interface: true
+
+  # 挂载多视角融合编码器 + 融合投影，对齐 checkpoint 中 fusion_encoder/fusion_proj 键。
+  attach_fusion: true
+  fusion:
+    n_views: 3
+    d_model: 256
+    out_dim: 1024
+    n_heads: 4
+
+  # checkpoint 缺失/加载失败时保留随机初始化并置 weights_loaded=False，不阻断感知循环（L8 降级）。
+  fallback_random_on_missing: true

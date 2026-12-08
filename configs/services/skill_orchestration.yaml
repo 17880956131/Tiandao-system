@@ -1,0 +1,160 @@
+version: "1.0.0"
+description: "技能编排注册表 - 用配置编排 Skill 与 Feature 的协同关系"
+
+# ======================================================================
+# 编排模式说明
+# ======================================================================
+# mode:
+#   1_to_n  - 一个 Skill 注入多个 Feature（如把"反幻觉"技能应用到问答/对话/摘要）
+#   n_to_1  - 多个 Skill 注入一个 Feature（如把"感知+认知+记忆"三技能注入综合功能）
+#   n_to_n  - 多个 Skill 与多个 Feature 协同（认知协作编排，最复杂）
+#
+# collaboration.type:
+#   pipeline_with_feedback - 管道+反馈：按顺序执行，置信度不足时回溯
+#   parallel_voting        - 并行投票：所有 Feature 并行执行后聚合
+#   hierarchical           - 层级协作：按 role 字段分层级执行
+#
+# scheduling:
+#   confidence_threshold - 置信度阈值，低于此值触发反馈回溯
+#   max_iterations       - 最大回溯迭代次数
+#   mode                 - adaptive（自适应）/ fixed（固定顺序）
+# ======================================================================
+
+orchestrations:
+  # ──────────────────────────────────────────────────────────────
+  # 编排1: 认知协作编排 - N 对 N 模式
+  # 统筹感知/认知/记忆/验证 4 个 Feature + 4 个 Skill 协同工作
+  # ──────────────────────────────────────────────────────────────
+  cognitive_collaboration:
+    description: "认知协作编排 - 统筹感知/认知/记忆/验证的完整认知闭环"
+    mode: "n_to_n"
+    enabled: true
+    features:
+      - name: "perception"
+        feature: "multimodal_perception"
+        role: "perception"
+        skill_required: "perception_v2"
+      - name: "cognition"
+        feature: "cognitive_matrix_ensemble"
+        role: "core_cognition"
+        skill_required: "cognitive_core_v1"
+      - name: "lightweight_cognition"
+        feature: "cognitive_lightweight"
+        role: "core_cognition"
+        skill_required: "cognitive_core_v1"
+      - name: "verification"
+        feature: "anti_hallucination_qa"
+        role: "verification"
+        skill_required: "hallucination_detection_v1"
+    collaboration:
+      type: "pipeline_with_feedback"
+      flow:
+        - step: 1
+          action: "perception"
+          description: "多模态感知与融合"
+        - step: 2
+          action: "cognition"
+          description: "深度认知矩阵处理"
+          fallback: "lightweight_cognition"
+        - step: 3
+          action: "verification"
+          description: "反幻觉验证"
+        - step: 4
+          action: "confidence_check"
+          description: "置信度检查，不足则回到 step 2"
+    scheduling:
+      mode: "adaptive"
+      confidence_threshold: 0.7
+      max_iterations: 3
+
+  # ──────────────────────────────────────────────────────────────
+  # 编排2: 反幻觉能力分发 - 1 对 N 模式
+  # 把"反幻觉"技能同时应用到问答/对话/摘要三个 Feature
+  # ──────────────────────────────────────────────────────────────
+  hallucination_skill_broadcast:
+    description: "反幻觉技能广播 - 把反幻觉能力分发到多个功能"
+    mode: "1_to_n"
+    enabled: true
+    features:
+      - name: "qa"
+        feature: "anti_hallucination_qa"
+        role: "verification"
+        skill_required: "hallucination_detection_v1"
+      - name: "lightweight_qa"
+        feature: "cognitive_lightweight"
+        role: "verification"
+        skill_required: "hallucination_detection_v1"
+      - name: "perception"
+        feature: "multimodal_perception"
+        role: "verification"
+        skill_required: "hallucination_detection_v1"
+    collaboration:
+      type: "parallel_voting"
+      flow:
+        - step: 1
+          action: "broadcast_skill"
+          description: "把 hallucination_detection_v1 技能注入所有 Feature"
+        - step: 2
+          action: "parallel_inference"
+          description: "所有 Feature 并行推理"
+        - step: 3
+          action: "vote"
+          description: "对结果投票聚合"
+    scheduling:
+      mode: "fixed"
+      confidence_threshold: 0.6
+      max_iterations: 1
+
+  # ──────────────────────────────────────────────────────────────
+  # 编排3: 多技能注入综合功能 - N 对 1 模式
+  # 把感知+认知+反幻觉三技能注入到一个综合功能
+  # ──────────────────────────────────────────────────────────────
+  multi_skill_injection:
+    description: "多技能注入 - 感知+认知+反幻觉三技能注入综合功能"
+    mode: "n_to_1"
+    enabled: true
+    features:
+      - name: "unified_cognition"
+        feature: "cognitive_matrix_ensemble"
+        role: "core_cognition"
+        skill_required: "perception_v2"
+      - name: "unified_cognition"
+        feature: "cognitive_matrix_ensemble"
+        role: "core_cognition"
+        skill_required: "cognitive_core_v1"
+      - name: "unified_cognition"
+        feature: "cognitive_matrix_ensemble"
+        role: "verification"
+        skill_required: "hallucination_detection_v1"
+    collaboration:
+      type: "hierarchical"
+      flow:
+        - step: 1
+          action: "inject_perception_skill"
+          description: "注入感知技能"
+        - step: 2
+          action: "inject_cognitive_skill"
+          description: "注入认知技能"
+        - step: 3
+          action: "inject_hallucination_skill"
+          description: "注入反幻觉技能"
+        - step: 4
+          action: "unified_inference"
+          description: "综合功能统一推理"
+    scheduling:
+      mode: "fixed"
+      confidence_threshold: 0.75
+      max_iterations: 1
+
+# ======================================================================
+# 角色优先级（用于 hierarchical 协作类型排序）
+# ======================================================================
+role_priorities:
+  input_processing: 0
+  perception: 1
+  feature_extraction: 1
+  core_cognition: 2
+  memory: 3
+  reasoning: 4
+  verification: 5
+  output_generation: 6

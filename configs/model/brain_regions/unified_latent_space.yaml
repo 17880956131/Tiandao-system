@@ -1,0 +1,41 @@
+# 天道系统 - 统一潜空间ULS配置
+# 本文件 <= 1000行，每行 <= 100字符
+# [P175] 潜空间直连技术：所有脑区共享256维统一潜空间
+
+component:
+  module_id: unified_latent_space
+  python_path: common.L4_1_models.integrations.unified_multimodal_encoder
+  class_name: UnifiedMultimodalEncoder
+  description: 统一潜空间ULS - 视觉/听觉/触觉/文本编码到统一256维
+  brain_region: integration
+  trainable: true
+  trainable_component: true
+
+params:
+  latent_dim: 256
+  vision_model_type: lightweight
+
+wiring:
+  input_sources:
+    - camera_image
+    - microphone_audio
+    - touch_coordinate
+    - text_token
+  output_targets:
+    - unified_latent_256
+    - vision_latent
+    - auditory_latent
+  fusion:
+    modality_gate: true
+    shared_space: 256
+
+training:
+  loss_type: contrastive_alignment
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.5
+
+inference:
+  device: xpu
+  batch_size: 2
+  latent_dim: 256

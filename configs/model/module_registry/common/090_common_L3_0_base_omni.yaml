@@ -1,0 +1,53 @@
+_meta:
+  shard: 090
+  key: common.L3_0_base.omni
+  page:
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: omni_cross_modal_fusion
+  python_path: common.L3_0_base.omni.cross.modal
+  class_name: OmniCrossModalFusion
+  module_type: submodule
+  description: OmniCrossModalFusion 模块
+  layer: 3
+  aliases:
+  - OmniCrossModalFusion
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: omni_modal_pipeline
+  python_path: common.L3_0_base.omni.pipeline
+  class_name: OmniModalPipeline
+  module_type: submodule
+  description: OmniModalPipeline 模块
+  layer: 3
+  aliases:
+  - OmniModalPipeline
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: omni_modal_encoder
+  python_path: common.L3_0_base.omni.modal.encoder
+  class_name: OmniModalEncoder
+  module_type: submodule
+  description: >-
+    [P1057 路线一·实验] UnifiedModalEncoder 子类（18 模态钩子探索）。继承父类全部已核实
+    缺陷（非 nn.Module 宿主/脱轨双副本/独立投影）；_encoders 按激活模态建独立 Linear，
+    bind_system_encoder 仅在装配方注入外部已训编码器。声明桩：未装配、无下游消费。
+    保留源码作回退（规则 V）。
+  layer: 3
+  aliases:
+  - OmniModalEncoder
+  brain_region: association
+  auto_registered: true
+  concept: unified_modal_encoding
+  route: route_one_experimental
+  role: experimental_exploration
+  status: experimental
+  consumers: []
+  fallback:
+    primary: unified_multimodal_encoder
+  evidence:
+  - P1055 §4.3 子类补充（_encoders 独立 dict；外部编码器注入接口）
+  - P1056 声明桩取证

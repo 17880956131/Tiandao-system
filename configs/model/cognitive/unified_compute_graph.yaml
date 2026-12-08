@@ -1,0 +1,148 @@
+﻿# 统一计算图总纲（unified_compute_graph.yaml）
+# ═════════════════════════════════════════════════════════════════════
+# [2026-08-21 统一计算图] 将未来/过去所有相关的计算（训练/学习/推理/数据管道）
+# 统一到单一配置总纲 + 单一装配入口。原则：
+#   - 引用不重造：refs 引用现有配置文件（unified_training/brain_trainable
+#     components/serve_train_coordinator/model_endpoints 等），只做总纲编排；
+#   - 四域统一：training（主链+全脑链同图）/ learning（经验回流+自生成+反思
+#     +记忆）/ inference（全脑装配+感知注入+热切换）/ data_pipeline（传感器
+#     →感知批次→训练数据源）；
+#   - 默认关零回归：graph.enabled=false 时装配器只读汇总不干预任何现有组件；
+#   - L8：任一域/组件不可用 → 如实降级记录，不阻塞其他域。
+# 配套装配器：common.L4_0_engines.cognitive.unified_compute_graph.UnifiedComputeGraph
+# ═════════════════════════════════════════════════════════════════════
+version: '1.0'
+description: 统一计算图总纲 — 训练/学习/推理/数据管道四域统一编排（引用不重造）
+
+# ── 现有配置文件引用（单一事实来源，装配器按需加载）──
+refs:
+  training_engine: configs/services/training/unified/unified_training.yaml        # 统一训练编排（主链+全脑链+配额）
+  trainable_components: configs/services/training/unified/brain_trainable_components.yaml  # 全脑可训练组件清单
+  train_coordinator: configs/systems/serve_train_coordinator.yaml        # 训练-服务协调器
+  realtime_data: configs/services/training/unified/realtime_training_data.yaml             # 主链实时数据源
+  sensor_bridge: configs/model/sensory/sensory_bridge.yaml                     # 真实传感器采集
+  experience_upload: configs/model/memory/experience_upload.yaml       # 客户端经验回流接收口
+  self_generated: configs/model/cognitive/self_generated_corpus.yaml   # 自生成语料池
+  reflection: configs/model/cognitive/reflection_loop.yaml             # 反思经验
+  memory_recall: configs/model/memory/memory_recall.yaml               # 记忆检索回填
+  learning_tree: configs/services/training/unified/unified_training.yaml  # [P412] 学习树配置
+  model_endpoints: configs/model/model_endpoints.yaml            # 推理模型端点
+  weight_registry: configs/common/weights/weight_registry.yaml          # 权重注册表
+  weight_hot_switch: configs/common/weights/weight_hot_switch.yaml      # 权重热切换
+  brain_assembler: configs/model/cognitive/brain_assembler.yaml        # 全脑装配器
+  npu_accel: configs/common/hardware/npu_accel.yaml                     # NPU 推理加速（感知 offload）
+
+# ── 统一计算图总开关 ──
+graph:
+  enabled: true           # [2026-08-29 启用] 统一装配（训练/推理共享同一全脑实例）
+  mode: unified           # unified=单实例统一（训练用推理同一装配）；separate=各自独立
+  report_every_steps: 50  # 统一计算图激活报告节流（步）
+  description: 训练/学习/推理/数据管道四域统一编排总纲
+
+# ── 训练域（主链 + 全脑链同图一次 backward）──
+training:
+  enabled: true
+  engine: whole_brain_training_engine   # 复用 training_engine.run_unified_step
+  unified_graph:                        # [统一训练图] 38 组件并入主链同图
+    merge_loss_into_main: true          # true=组件窗口 loss 并入主链 e2e_loss 一次 backward
+    interval_steps: 10                  # 全脑链触发间隔（步）
+    batch_size: 6                       # 窗口组件批大小
+  quota:                                # 训练配额（TrainingQuota）
+    enabled: false                      # 正式放量训练时开启
+    max_steps: 100000
+    max_hours: 24.0
+  data_sources: [physical, local, reflection, glyph, self_generated]  # 真实优先 + 明确标注
+
+# ── [P394] 认知损失配置（认知统筹与认知对齐）──
+cognitive_loss:
+  enabled: true                          # 是否启用认知对齐损失
+  weight: 0.1                            # 认知损失权重（加到总损失里的系数）
+  # 认知损失公式：0.7 * MSE + 0.3 * (1 - cosine_similarity)
+  mse_weight: 0.7                         # MSE 损失权重
+  cosine_weight: 0.3                     # 余弦相似度损失权重
+  # 参与认知对齐的模态对
+  align_pairs:
+    - [vision, language]                 # 视觉 vs 语言对齐
+    - [language, audio]                   # 语言 vs 听觉对齐
+    - [vision, world_model]              # 视觉 vs 世界模型对齐
+  description: 多模态认知对齐损失，让不同模态在隐空间对齐
+
+# ── 学习域（经验回流 + 自生成 + 反思 + 记忆）──
+learning:
+  enabled: true
+  sources:
+    experience_upload: true             # 客户端经验回流（P112 /api/upload → 训练池）
+    self_generated: true                # 自生成语料沉淀（P85，门控）
+    reflection: true                    # 反思经验（失败教训 → 抑制表）
+    memory_recall: true                 # 记忆检索回填（决策上下文）
+  discipline:                           # P80-R3 纪律
+    real_first: true                    # 真实数据优先
+    simulated_labeled: true             # 模拟数据明确标注（_simulated=True）
+    main_task_protected: true           # 主任务恒走真实语料，学习数据仅附加
+  # [P412] 学习树 - 统筹所有学习方法（感知/预测/决策/巩固/创造）
+  learning_tree:
+    enabled: true
+    component: LearningTree             # 学习树组件
+    phases:                             # 五层学习架构
+      - perception                      # 感知学习（自监督 + 好奇心）
+      - prediction                      # 预测学习（世界模型 + 想象引擎）
+      - decision                        # 决策学习（强化学习 + 认知策略）
+      - consolidation                   # 巩固学习（做梦调度 + 睡眠巩固）
+      - creativity                      # 创造学习（反思引擎 + 元认知）
+    auto_switch_phase: true             # 自动切换学习阶段
+    phase_duration: 1000                # 每个阶段持续步数
+    phase_loss_threshold: 0.1          # loss 低于这个值就切换阶段
+
+# ── 推理域（全脑装配 + 感知注入 + 热切换 + 世界模型预测校正）──
+inference:
+  enabled: true
+  assembler: whole_brain                # BrainSoul / DynamicBrainAssembler
+  share_with_training: true             # 与训练共享同一全脑实例（graph.mode=unified 时）
+  perception_inject: true               # 感知帧/文本注入推理上下文（P100 转译）
+  hot_switch: true                      # 训练权重热切换服务下次推理（WeightHotSwitcher）
+  fallback_chain: [whole_brain, local_executor, template]  # L8 降级链
+  npu_offload: true                     # [2026-08-21] 感知转译/特征编码→NPU（NpuAccel，GPU 专注训练）
+  world_model:                          # [世界模型接入] 预测-校正闭环参与推理
+    enabled: true
+    gateway: WorldModelGateway          # 世界模型网关（KAN/规则预测 + 卡尔曼校正）
+    runtime_bridge: WorldModelRuntimeBridge  # 运行时观测桥接
+    inject_into: [consciousness, language, perception]  # 预测结果注入的下游域
+    kalman_correction: true             # 启用卡尔曼预测-校正
+    uncertainty_as_confidence: true     # 协方差→置信度（意识上传带置信度前置）
+  multimodal_temporal_sync:             # [2026-08-29] 多模态时间同步编排器
+    enabled: true
+    synchronizer: MultimodalTemporalSynchronizer  # 时间步同步触发语言+世界模型+视觉+听觉
+    sync_mode: unified                  # unified=所有模态同一时间步；sequential=串行
+    modalities: [language, world_model, vision, audio]  # 参与同步的模态
+    hardware_asr_tts_loop: false        # 硬件级闭环（扬声器→麦克风，高信息熵）；false=文件级闭环
+    binding_strength_threshold: 0.5     # 多模态绑定强度阈值
+    mental_image_enabled: true          # 视觉区域心理图像生成（latent空间）
+
+# ── 数据管道域（传感器 → 感知批次 → 训练数据源）──
+data_pipeline:
+  enabled: true
+  sensor:
+    bridge: sensory_bridge              # 真实采集（摄像头/麦克风/触控）
+    topics: [camera/rgb, audio/raw, touch]
+  pooling: unified_sensor_pool          # 传感器池（physical 真实帧 + mock 降级）
+  batch:
+    collector: sensor_data_bridge       # collect_batch 三态（physical/mock/mixed）
+    source_labels: true                 # _source/_simulated/_has_physical 标注透传
+  feeds:
+    main_chain: realtime_training_data  # 主链感知附加（语料为主 + 感知附加）
+    whole_brain_chain: cold_start_pipeline  # 全脑链 physical 优先
+
+# ── 统一装配检查（装配器启动时逐项探测，L8 降级）──
+assembly_check:
+  enabled: true
+  checks:
+    - training_engine
+    - trainable_components
+    - brain_chain
+    - sensor_bridge
+    - realtime_data
+    - experience_upload
+    - model_endpoints
+    - weight_registry
+    - world_model_gateway    # [世界模型接入] 世界模型预测-校正闭环
+    - world_model_runtime    # [世界模型接入] 运行时观测桥接

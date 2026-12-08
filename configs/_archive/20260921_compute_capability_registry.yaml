@@ -1,0 +1,166 @@
+# [已归档] P120 / P326 计算设备能力注册表（根级遗留副本）
+#
+# 归档时间：2026-09-21
+# 退役原因：
+#   1) P326 配置目录整理后，同类配置统一收敛到 configs/common/hardware/，
+#      根目录平铺副本违反「同类配置集中」原则。
+#   2) 唯一消费者 src/common/L4_0_engines/hardware/compute_abstraction.py
+#      已改为 P327 路由感知（get_config_path("compute_capability_registry")），
+#      不再读取本文件。
+#   3) 本副本独有语义（redmi_phone 设备、scheduling 调度块）已合并进权威副本；
+#      npu_boost 已被 npu_intel / cnp_neuromorphic 取代，未并入。
+#
+# 替代文件（权威副本）：
+#   configs/common/hardware/compute_capability_registry.yaml
+#
+# 本文件仅作历史留存，不参与任何运行时加载。
+
+# P120 设备能力注册表 — 异构算力分布计算
+# 每个设备注册完整能力矩阵，调度器按能力匹配
+# 创建时间：2026-09-18
+
+devices:
+  # 主力训练设备：Intel Arc 130T 16GB
+  intel_arc_130t:
+    backend: xpu
+    device_id: 0
+    memory_gb: 16
+    memory_available_gb: 12  # 运行时动态更新
+    fp16: true
+    bf16: true
+    tensor_core: false
+    pcie_bandwidth_gbs: 32
+    best_for:
+      - language_transformer
+      - world_model
+      - consciousness
+      - vision_encoder
+      - audio_encoder
+    not_for:
+      - video_decode  # CPU更擅长
+      - audio_preprocess  # CPU更擅长
+    status: active
+    priority: 1  # 数字越小优先级越高
+
+  # 备用设备：CPU（数据预处理）
+  cpu_primary:
+    backend: cpu
+    memory_gb: 32
+    fp16: false
+    best_for:
+      - video_decode
+      - audio_resample
+      - text_tokenize
+      - data_augmentation
+      - data_preprocess
+    status: active
+    priority: 2
+
+  # 备用设备：NPU（神经形态计算）
+  npu_boost:
+    backend: npu
+    memory_gb: 4
+    fp16: true
+    best_for:
+      - snn_inference
+      - sparse_compute
+    not_for:
+      - dense_transformer
+    status: standby  # 待接入
+    priority: 3
+
+  # 备用设备：CUDA 4G卡（待接入）
+  nvidia_4gb:
+    backend: cuda
+    device_id: 0
+    memory_gb: 4
+    memory_available_gb: 3
+    fp16: true
+    tensor_core: false
+    pcie_bandwidth_gbs: 16
+    best_for:
+      - vision_encoder_preprocess
+      - audio_encoder_preprocess
+      - data_preprocess
+    not_for:
+      - large_transformer
+      - full_model_training
+    status: standby  # 待接入
+    priority: 4
+
+  # 移动设备：Redmi 手机（ADB 连接）
+  redmi_phone:
+    backend: adb
+    serial: f0dff076
+    model: "2510DRK44C"
+    brand: "Redmi/Xiaomi"
+    android_version: 16
+    cpu: "Qualcomm Snapdragon (8-core ARM)"
+    gpu: "Qualcomm Adreno"
+    memory_gb: 16
+    memory_available_gb: 4.8  # 运行时动态更新
+    storage_gb: 970
+    fp16: true
+    bf16: true
+    has_npu: true  # Qualcomm Hexagon DSP
+    sensors:
+      - accelerometer
+      - gyroscope
+      - magnetometer
+      - orientation
+      - light
+      - proximity
+      - pressure
+      - temperature
+    cameras:
+      - front
+      - back_main
+      - back_depth
+    battery_level: 83
+    battery_charging: true
+    best_for:
+      - sensor_capture
+      - camera_capture
+      - screen_capture
+      - light_inference
+      - snn_inference
+      - sparse_compute
+      - motion_analysis
+    not_for:
+      - large_transformer
+      - full_model_training
+      - long_running_tasks
+    status: active
+    priority: 5
+
+# 调度策略
+scheduling:
+  # 默认设备分配策略
+  default_device: intel_arc_130t
+  # 预处理卸载策略
+  preprocess_offload:
+    enabled: true
+    target_device: cpu_primary
+    # 哪些任务卸载到预处理设备
+    offload_tasks:
+      - video_decode
+      - audio_resample
+      - text_tokenize
+      - data_augmentation
+
+  # 移动设备卸载策略（手机作为感知输入源）
+  mobile_offload:
+    enabled: true
+    target_device: redmi_phone
+    # 哪些任务卸载到移动设备
+    offload_tasks:
+      - sensor_capture
+      - camera_capture
+      - screen_capture
+      - motion_analysis
+  # 设备故障回退策略
+  failover:
+    enabled: true
+    fallback_device: intel_arc_130t
+    # 失败次数达到阈值后切换
+    fail_threshold: 3

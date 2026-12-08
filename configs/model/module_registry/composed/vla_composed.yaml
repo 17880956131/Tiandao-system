@@ -1,0 +1,21 @@
+# P371 组合组件：VLA = 视觉 + 语言 + 动作
+# 不是新写一个 VLA 类，而是用配置把现有组件组合起来
+
+vision+language+action:vla:
+  file: src/common/L3_0_base/base/composed_component.py
+  class: ComposedComponent
+  provides: ["vla"]
+  status: active
+  description: "VLA 组合组件——视觉编码器+语言模型+运动皮层，通过配置组合"
+  component_name: "unified_vla_model"
+  sub_components:
+    - vision_encoder
+    - language_model
+    - motor_cortex
+  fusion: concat
+  output_dim: 128
+  loss_type: weighted_sum
+  loss_weights:
+    vision_encoder: 0.3
+    language_model: 0.5
+    motor_cortex: 0.2

@@ -1,0 +1,18 @@
+_meta:
+  shard: 087
+  key: common.L3_0_base.models_multimodal
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: multimodal_integration
+  python_path: common.L3_0_base.models_multimodal.multimodal_integration
+  class_name: MultimodalIntegration
+  module_type: submodule
+  description: MultimodalIntegration 模块
+  layer: 3
+  aliases:
+  - MultimodalIntegration
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

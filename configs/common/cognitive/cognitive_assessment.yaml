@@ -1,0 +1,94 @@
+# [P450] 认知测评题目库（P3 对外服务）
+# 客观题：每道描述一个「信息差/观点」场景，选项绑定认知偏差类型或理性选择。
+# 服务消费：CognitiveAssessmentService 加载本库，答题评分 → 狼/羊分级 + 纠偏建议；
+# 也可对自由文本 assess_text 直接复用 CognitiveBiasMonitor 检测认知偏差。
+# 依据：《行测》逻辑谬误四类判定（以偏概全/绝对化/归因单一/主观臆断）。
+# route 名：cognitive_assessment / common_cognitive_assessment
+
+assessment:
+  title: "认知偏差体检（狼/羊分级）"
+  description: "通过 8 道客观题检测认知偏差倾向。选偏差选项越多，越易被信息差/认知偏差裹挟（羊）；有独立理性判断越多（狼）。"
+  # 狼/羊分级阈值（偏差倾向率 = 偏差选项命中数 / 总题数）
+  grading:
+    wolf_threshold: 0.30      # 偏差率 ≤ 0.30 → 狼（独立理性判断强）
+    sheep_high_threshold: 0.60  # 偏差率 > 0.60 → 羊（易受偏差裹挟，需纠偏）
+  questions:
+    - id: q1
+      scenario: "一条新闻：某地一名公务员因贪污被查。评论区有人说：'公务员都是蛀虫。'"
+      bias: 以偏概全
+      options:
+        - {id: A, text: "公务员都不可信，全是一路货色。", bias: "以偏概全", correct: false}
+        - {id: B, text: "个别案例不能代表整个群体，应看整体数据与制度。", bias: null, correct: true}
+        - {id: C, text: "体制内就没有一个好人。", bias: "绝对化", correct: false}
+        - {id: D, text: "这肯定全是潜规则导致的。", bias: "归因单一", correct: false}
+      explanation: "把个别腐败泛化为整个群体是以偏概全；'没有一个好人'是绝对化；只归因于潜规则是归因单一，忽略制度、个体与监督等多元因素。"
+
+    - id: q2
+      scenario: "某短视频说：'南方人做生意都精明，北方人都不行。'"
+      bias: 以偏概全
+      options:
+        - {id: A, text: "这话太绝对，群体差异不能替代个体判断。", bias: null, correct: true}
+        - {id: B, text: "说得对，地域决定人的全部素质。", bias: "以偏概全", correct: false}
+        - {id: C, text: "南方人都唯利是图。", bias: "绝对化", correct: false}
+        - {id: D, text: "这是气候造成的必然结果。", bias: "归因单一", correct: false}
+      explanation: "用个别印象给整个地域群体贴标签是以偏概全；'都'字把差异抹平是绝对化；归因于气候单一因素是归因单一。"
+
+    - id: q3
+      scenario: "领导说：'要么全力支持这个方案，要么就是反对公司。'"
+      bias: 绝对化
+      options:
+        - {id: A, text: "这是非黑即白，中间还有保留意见、改进方案等选择。", bias: null, correct: true}
+        - {id: B, text: "不支持就是敌对，没有商量余地。", bias: "绝对化", correct: false}
+        - {id: C, text: "所有反对者都不可靠。", bias: "绝对化", correct: false}
+        - {id: D, text: "这证明领导一定是对的。", bias: "主观臆断", correct: false}
+      explanation: "'要么A要么B'是非黑即白的绝对化，排除了中间态与合理质疑。"
+
+    - id: q4
+      scenario: "某帖断言：'这件事永远不可能成功，没有任何办法。'"
+      bias: 绝对化
+      options:
+        - {id: A, text: "'永远/没有任何'太绝对，应看条件与进展。", bias: null, correct: true}
+        - {id: B, text: "确实不可能，彻底放弃吧。", bias: "绝对化", correct: false}
+        - {id: C, text: "失败全是外部原因。", bias: "归因单一", correct: false}
+        - {id: D, text: "我早就料到会这样。", bias: "主观臆断", correct: false}
+      explanation: "'永远不可能/没有任何办法'是绝对化表述，忽视了可能的条件变化与多元途径。"
+
+    - id: q5
+      scenario: "产品销量下滑，有人说：'都是营销部门没做好，别的都不重要。'"
+      bias: 归因单一
+      options:
+        - {id: A, text: "应综合看产品、渠道、竞品、市场等多因素。", bias: null, correct: true}
+        - {id: B, text: "就是营销的锅，和产品无关。", bias: "归因单一", correct: false}
+        - {id: C, text: "所有下滑都是同一个原因。", bias: "归因单一", correct: false}
+        - {id: D, text: "营销团队都无能。", bias: "绝对化", correct: false}
+      explanation: "把复杂结果归结为单一原因是归因单一，忽略了多因多果。"
+
+    - id: q6
+      scenario: "考试没考好，孩子断言：'我就是笨，成绩差全是因为我。'"
+      bias: 归因单一
+      options:
+        - {id: A, text: "可能涉及方法、状态、努力、环境等，不能只归咎于先天。", bias: null, correct: true}
+        - {id: B, text: "没错，我就是天生不行。", bias: "归因单一", correct: false}
+        - {id: C, text: "所有考不好的人都笨。", bias: "以偏概全", correct: false}
+        - {id: D, text: "这一定是我命中注定的。", bias: "主观臆断", correct: false}
+      explanation: "把失败全归因于单一因素（先天）是归因单一，忽略了方法、状态与努力等。"
+
+    - id: q7
+      scenario: "没有查任何数据，就断言：'这个方案肯定没人用，做了也白做。'"
+      bias: 主观臆断
+      options:
+        - {id: A, text: "应先用数据/调研验证需求，再下结论。", bias: null, correct: true}
+        - {id: B, text: "不用查，我凭直觉就知道没人用。", bias: "主观臆断", correct: false}
+        - {id: C, text: "用户都不识货。", bias: "以偏概全", correct: false}
+        - {id: D, text: "这方案要么爆要么死。", bias: "绝对化", correct: false}
+      explanation: "结论脱离数据支撑、凭直觉断言是主观臆断，属于'前提无据'。"
+
+    - id: q8
+      scenario: "一条匿名消息称某企业要倒闭，未经核实就被转发：'这家公司完了。'"
+      bias: 主观臆断
+      options:
+        - {id: A, text: "未经核实的信息不应轻信，需查证信源。", bias: null, correct: true}
+        - {id: B, text: "消息都这么传了，肯定是真的。", bias: "主观臆断", correct: false}
+        - {id: C, text: "公司高层都不可信。", bias: "以偏概全", correct: false}
+        - {id: D, text: "这公司从来没有好过。", bias: "绝对化", correct: false}
+      explanation: "把未经核实的传闻当结论是主观臆断；信息差常因此放大认知偏差。"

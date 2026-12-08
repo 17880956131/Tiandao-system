@@ -1,0 +1,251 @@
+_meta:
+  shard: '066'
+  key: common.L4_0_engines.modeling
+  page:
+  total: 14
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: tiandao.L2_0_tools.modeling_model.main_model_singleton
+  python_path: _UNAVAILABLE_main_model_singleton
+  module_type: submodule
+  description: main model singleton 模块
+  parent_id: tiandao.L2_0_tools.modeling_model
+  brain_region: association
+  class_name: main_model_singleton
+  layer: 4
+  deprecated: true
+  status: unavailable
+- module_id: common.L4_0_engines.modeling.parameters.pass.manager
+  python_path: common.L4_0_engines.modeling.parameters.pass.manager
+  module_type: submodule
+  description: parameter pass manager 模块
+  parent_id: tiandao.L2_0_tools.modeling_parameters
+  brain_region: association
+  class_name: parameter_pass_manager
+  layer: 4
+  deprecated: true
+  aliases:
+  - tiandao.L2_0_tools.modeling_parameters.parameter_pass_manager
+  status: infra_sink
+- module_id: corpus_callosum
+  python_path: common.L4_0_engines.modeling.corpus_callosum.base
+  class_name: CorpusCallosum
+  module_type: submodule
+  description: CorpusCallosum 模块
+  layer: 4
+  aliases:
+  - CorpusCallosum
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: gate_controller
+  python_path: common.L4_0_engines.modeling.corpus_callosum.gating
+  class_name: GateController
+  module_type: submodule
+  description: GateController 模块
+  layer: 4
+  aliases:
+  - GateController
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: hemisphere
+  python_path: common.L4_0_engines.modeling.corpus_callosum.hemisphere
+  class_name: Hemisphere
+  module_type: submodule
+  description: Hemisphere 模块
+  layer: 4
+  aliases:
+  - Hemisphere
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: tract
+  python_path: common.L4_0_engines.modeling.corpus_callosum.tract
+  class_name: Tract
+  module_type: submodule
+  description: Tract 模块
+  layer: 4
+  aliases:
+  - Tract
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: parameter_overlay_engine
+  python_path: common.L4_0_engines.modeling.parameters.overlay.engine
+  class_name: ParameterOverlayEngine
+  module_type: submodule
+  description: ParameterOverlayEngine 模块
+  layer: 4
+  aliases:
+  - ParameterOverlayEngine
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: parameter_pass_manager
+  python_path: common.L4_0_engines.modeling.parameters.pass.manager
+  class_name: ParameterPassManager
+  module_type: submodule
+  description: ParameterPassManager 模块
+  layer: 4
+  aliases:
+  - ParameterPassManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: common_L4_0_engines_modeling_weights_auto_loader
+  python_path: common.L2_0_tools.modeling.weights.auto_loader.loader
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  deprecated: true
+  brain_region: association
+  class_name: auto_loader
+  layer: 4
+- module_id: common_L4_0_engines_modeling_weights_module_aware_loader
+  python_path: _UNAVAILABLE_module_aware_loader
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: unavailable
+  deprecated: true
+  brain_region: association
+  class_name: module_aware_loader
+  layer: 4
+- module_id: common_L4_0_engines_modeling_weights_synchronization_manager
+  python_path: common.L2_0_tools.modeling.weights.synchronization.manager
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  deprecated: true
+  brain_region: association
+  class_name: synchronization_manager
+  layer: 4
+- module_id: skill_factory
+  python_path: common.L4_0_engines.modeling.workflow.learned.factory
+  class_name: SkillFactory
+  module_type: submodule
+  description: SkillFactory 模块
+  layer: 4
+  aliases:
+  - SkillFactory
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: workflow_registry
+  python_path: common.L4_0_engines.modeling.workflow.registry
+  class_name: WorkflowRegistry
+  module_type: submodule
+  description: WorkflowRegistry 模块
+  layer: 4
+  aliases:
+  - WorkflowRegistry
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: workflow_skill
+  python_path: common.L4_0_engines.modeling.workflow.skill_base
+  class_name: WorkflowSkill
+  module_type: submodule
+  description: WorkflowSkill 模块
+  layer: 4
+  aliases:
+  - WorkflowSkill
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: model_architecture
+  python_path: common.L4_0_engines.modeling.model.architecture_builder
+  class_name: ModelArchitecture
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=model_architecture）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: overlay_record
+  python_path: common.L4_0_engines.modeling.parameters.overlay.engine
+  class_name: OverlayRecord
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=overlay_record）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: parameter_validation_error
+  python_path: common.L4_0_engines.modeling.parameters.pass.manager
+  class_name: ParameterValidationError
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=parameter_validation_error）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: four_head_attention_standard
+  python_path: common.L4_0_engines.modeling.self.assembling.model
+  class_name: FourHeadAttentionStandard
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=four_head_attention_standard）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: builder_reviewer_skill
+  python_path: common.L4_0_engines.modeling.workflow.builtin.builder_reviewer
+  class_name: BuilderReviewerSkill
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=builder_reviewer_skill）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: cognitive_gradient_skill
+  python_path: common.L4_0_engines.modeling.workflow.builtin.cognitive_gradient
+  class_name: CognitiveGradientSkill
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=cognitive_gradient_skill）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: information_flow_skill
+  python_path: common.L4_0_engines.modeling.workflow.builtin.information_flow
+  class_name: InformationFlowSkill
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=information_flow_skill）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: seed_injection_skill
+  python_path: common.L4_0_engines.modeling.workflow.builtin.seed_injection
+  class_name: SeedInjectionSkill
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=seed_injection_skill）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: skill_slot
+  python_path: common.L4_0_engines.modeling.workflow.composite.base
+  class_name: SkillSlot
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=skill_slot）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: composite_skill_loader
+  python_path: common.L4_0_engines.modeling.workflow.composite.loader
+  class_name: CompositeSkillLoader
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=composite_skill_loader）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: learned_workflow_skill
+  python_path: common.L4_0_engines.modeling.workflow.learned.base
+  class_name: LearnedWorkflowSkill
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=learned_workflow_skill）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: learned_skill_store
+  python_path: common.L4_0_engines.modeling.workflow.learned.persistence
+  class_name: LearnedSkillStore
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=learned_skill_store）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

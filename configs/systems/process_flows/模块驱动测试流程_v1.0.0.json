@@ -1,0 +1,87 @@
+{
+  "version": "1.0.0",
+  "flow_id": "",
+  "name": "模块驱动测试流程",
+  "description": "通过模块引用构建的测试流程",
+  "category": "test",
+  "status": "active",
+  "created_at": 1779444607.2574995,
+  "updated_at": 1779444607.2574995,
+  "created_by": "system",
+  "updated_by": "system",
+  "tags": [
+    "test",
+    "module_based"
+  ],
+  "priority": 0,
+  "concurrency_limit": 10,
+  "timeout": null,
+  "steps": [
+    {
+      "step_id": "input_step",
+      "name": "输入处理",
+      "description": "处理输入数据",
+      "handler": "tiandao.L5_0_core.input.input_processor",
+      "parameters": {},
+      "dependencies": [],
+      "retry_count": 0,
+      "timeout": 30,
+      "error_handling": "continue"
+    },
+    {
+      "step_id": "process_step",
+      "name": "核心处理",
+      "description": "核心业务处理",
+      "handler": "tiandao.L5_0_core.processor",
+      "parameters": {
+        "algorithm": "default"
+      },
+      "dependencies": [
+        "input_step"
+      ],
+      "retry_count": 0,
+      "timeout": 60,
+      "error_handling": "continue"
+    },
+    {
+      "step_id": "output_step",
+      "name": "输出处理",
+      "description": "处理输出数据",
+      "handler": "tiandao.L5_0_core.output.output_processor",
+      "parameters": {},
+      "dependencies": [
+        "process_step"
+      ],
+      "retry_count": 0,
+      "timeout": 30,
+      "error_handling": "continue"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "input_file",
+      "type": "string",
+      "description": "输入文件路径",
+      "required": true,
+      "default": null,
+      "enum_values": null,
+      "min_value": null,
+      "max_value": null,
+      "pattern": null
+    },
+    {
+      "name": "output_file",
+      "type": "string",
+      "description": "输出文件路径",
+      "required": true,
+      "default": null,
+      "enum_values": null,
+      "min_value": null,
+      "max_value": null,
+      "pattern": null
+    }
+  ],
+  "metadata": {},
+  "config_description": "模块驱动构建的流程",
+  "saved_at": 1779444607.2574995
+}

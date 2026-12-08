@@ -1,0 +1,22 @@
+# [P1026] 知识图谱语义向量库配置（第三层：模型级 · 知识）
+# 职责：知识如何被向量化/索引/检索——不涉及硬件(os)、调度或训练参数。
+# 加载：config_router.load_yaml_config("model_knowledge_vector_store")
+# 消费者：common.L4_0_engines.knowledge.vector_store / system_ping.vs_ready / /api/knowledge/vector_search
+knowledge_vector_store:
+  enabled: true
+  # 持久化目录（path_canon 规范化；data/indexes/ 已被 .gitignore 忽略）
+  storage_path: "data/indexes/knowledge_vector_store"
+  # 真实语料源：P1023 已确认的 7334 节点 / 8316 triples 知识图谱
+  knowledge_graph_path: "data/knowledge/knowledge_graph.json"
+  # LSA 稠密向量维度（TF-IDF + TruncatedSVD）
+  lsa_dim: 128
+  min_df: 1
+  # 融合权重（HybridRetriever: dense 余弦 + sparse BM25/FTS5）
+  dense_weight: 0.7
+  sparse_weight: 0.3
+  top_k: 10
+  # 自检探针（规则Q：加载后必须真实查询到结果才算 ready）
+  probe_query: "人工智能"
+  probe_min_hits: 1
+  # [P1038-S33] 装配完成后后台守护线程预热向量库；false 回退首次访问同步懒加载
+  prewarm: true

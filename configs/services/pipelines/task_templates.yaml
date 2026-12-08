@@ -1,0 +1,38 @@
+# 配置驱动任务模板（Phase 10-补丁 P0-2）
+# 参考第三方 agent 任务分解/子任务编排（HuggingGPT 规划器 / TaskWeaver）：
+#   模板 = 匹配关键词 + 步骤序列 + API 预算，配置驱动，禁止硬编码。
+# 语言中枢未达可用前，模板匹配代替自由自然语言分解（诚实定位，后续可升级）。
+version: '1.0'
+description: 天工执行器任务分解的配置化模板（原四分支关键词规则迁移至此）
+task_templates:
+  enabled: true
+  templates:
+    - name: research
+      keywords: [research, 调查, collect, 收集]
+      steps:
+        - {tool: browser, action: search_and_collect, params: {query: "{task}"}}
+      api_calls: 3
+    - name: analyze
+      keywords: [analyze, 分析, process, 处理]
+      steps:
+        - {tool: terminal, action: analyze_data, params: {source: collected_data}}
+        - {tool: code_editor, action: write_analysis_script, params: {path: /home/manus/workspace/analyze.py}}
+        - {tool: terminal, action: "python /home/manus/workspace/analyze.py", params: {}}
+      api_calls: 4
+    - name: report
+      keywords: [report, 报告, write, 写, generate, 生成]
+      steps:
+        - {tool: code_editor, action: write_report, params: {path: /home/manus/workspace/report.md}}
+        - {tool: filesystem, action: save_report, params: {path: /home/manus/workspace/output/report.md}}
+      api_calls: 2
+    - name: code
+      keywords: [code, script, 编程, 书写]
+      steps:
+        - {tool: code_editor, action: write_code, params: {path: /home/manus/workspace/main.py}}
+        - {tool: terminal, action: test_and_run, params: {}}
+      api_calls: 3
+    - name: generic
+      keywords: []                # 无关键词 = 兜底模板（全部不命中时使用）
+      steps:
+        - {tool: terminal, action: "{task}", params: {}}
+      api_calls: 1

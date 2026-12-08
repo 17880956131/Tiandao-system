@@ -1,0 +1,24 @@
+_meta:
+  shard: '183'
+  key: common.L0_0_adapters.external
+  page: null
+  total: 2
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+  backfilled_at: '2026-10-07T10:09:49.584487'
+modules:
+- module_id: common_L0_0_adapters_external_numpy_adapter
+  python_path: common.L0_0_adapters.external.numpy_adapter
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: numpy_adapter
+  layer: 0
+- module_id: common_L0_0_adapters_external_torch_adapter
+  python_path: common.L0_0_adapters.external.torch_adapter
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: torch_adapter
+  layer: 0

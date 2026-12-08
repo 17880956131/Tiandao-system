@@ -1,0 +1,36 @@
+# 天道系统 - reasoning脑区训练/推理配置
+# 本文件 <= 1000行，每行 <= 100字符
+
+component:
+  module_id: causal_reasoning
+  python_path: common.L4_1_models.reasoning_attention_trainable
+  class_name: CausalReasoningNetwork
+  description: 可微因果推理网络
+  brain_region: reasoning
+  trainable: true
+  trainable_component: true
+
+params:
+  input_dim: 256
+  hidden_dim: 128
+  n_concepts: 32
+
+wiring:
+  input_sources:
+    - brain_state
+    - memory_state
+    - circuit_reasoning_output
+  output_targets:
+    - counterfactual_state
+
+training:
+  loss_type: causal_mse+counterfactual
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 0.1
+
+inference:
+  device: xpu
+  batch_size: 2
+  reasoning_steps: 3
+  counterfactual_enabled: True

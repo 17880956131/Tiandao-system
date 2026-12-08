@@ -1,0 +1,43 @@
+# -*- coding: utf-8 -*-
+# vision_hud.yaml — HUD 感知桥配置（P579 服务层三项接线）
+#
+# 顶层键 vision_hud；config_router 自动扫描注册：
+#   长名 services_vision_hud，短名 vision_hud。
+#
+# 三项开关集中于此（同属"HUD/感知桥"特性，便于整体开关）：
+#   1. hud_enabled            — /api/vision/hud 端点总开关（默认 false 零回归）
+#   2. spatial_inject_enabled — 空间事件回流 think() 开关
+#   3. source_tag_consumed    — run_information_flow 源语义标记收集开关
+#
+# 设计理由：三项接线是同一特性的不同侧面（HUD呈现 / 空间回流 / 源标记消费），
+# 集中到一个配置文件比分散到多处更易审计与整体开关。HUD 端点路由始终注册，
+# hud_enabled=false 时返回 {"status":"disabled"} 不画框不推理（零回归）。
+
+vision_hud:
+  # ── 1. HUD 真实环境渲染端点 /api/vision/hud ──
+  # false=零回归（端点返回 disabled，不取帧不推理）；true=真实感知链路输出
+  # [2026-10-10 P560治本渐进] 已修三崩点：装配期 eigvalsh、video_encoder、optical_flow(Raft)
+  # 装配深度从 EnvironmentSensor 推进到认知执行系统后；仍有一处更深装配期崩点未定位
+  hud_enabled: false
+
+  # 流式检测链 StreamingDetectionChain 懒加载开关
+  # true=优先用流式链输出（并行子代理在建，不存在自动降级）；
+  # false=直接用 _dash._vision_yolo 画框
+  # [2026-10-10 实测] 服务装配态下流式链张量推理触发 XPU 硬崩（P560 同源），
+  # 暂 false 走 worker 已验证可用的 YOLO 画框（页面第一视角同源）
+  streaming_chain_enabled: false
+
+  # HUD JPEG 编码质量（1-100）
+  jpeg_quality: 80
+
+  # ── 2. 空间事件回流 think() ──
+  # true=把 dashboard_spatial._avatar_events/_avatar_state 摘要注入 perception["_spatial_meta"]
+  # 边界（P563）：只回传事件摘要，不真实点击用户桌面
+  spatial_inject_enabled: true
+
+  # 回流的最近事件条数
+  spatial_event_count: 5
+
+  # ── 3. 源语义标记消费（模型可读路径）──
+  # true=run_information_flow 收集 perception_sources={vision_source, sensory_sources, body, spatial, timestamp}
+  source_tag_consumed: true

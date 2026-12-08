@@ -1,0 +1,16 @@
+_meta:
+  shard: '210'
+  key: common.L5_2_services.plugin
+  page: null
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common_L5_2_services_plugin_manager_core
+  python_path: _UNAVAILABLE_manager_core
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: unavailable
+  deprecated: true
+  brain_region: association
+  class_name: manager_core
+  layer: 5

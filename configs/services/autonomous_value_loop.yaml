@@ -1,0 +1,19 @@
+# 自动价值循环驱动源配置（P98）— run_forever 真实感知注入
+# 用户指令（2026-08-12）：修"系统空转不产生价值"总根因——run_forever 空 think({})
+# 需注入真实感知（硬件池音频/视频/触觉）→ 魂前向有输入 → 循环产出价值。
+# 硬约束：L8 优雅降级（感知不可用 → 回退空感知，不 crash）/ 配置驱动 / 禁止硬编码 /
+# L12 本地离线（仅硬件池本地数据）/ L10 真实优先（_simulated 标注兜底）。
+# [P80-R3] 感知帧仅作附加模态，不替代主任务文本源。
+autonomous_value_loop:
+  enabled: true                     # 驱动源总开关
+  perception_interval_s: 3.0        # 真实感知注入节流（秒），避免每 tick 采集开销
+  hw_pool_refresh_s: 30.0           # 硬件池懒加载刷新节流（秒），失败后周期性重试
+  audio_topic: audio/raw            # 音频 topic（UnifiedSensorPool 缓冲）
+  vision_topic: screen/capture      # [P503] 对齐感知桌面捕获实际发布 topic（ScreenSource 就绪 3072x1920→push screen/capture；camera/rgb 为摄像头/虚拟帧源，本机无摄像头内容）
+  touch_topic: touch/coord          # 触觉 topic
+  fallback_to_empty: true           # 感知全不可用 → 回退空感知 {}（L8，不 crash）
+  sediment_log: true                # 每周期落盘感知摘要（data/states/autonomous_value_loop.json）
+  # [P98-P2 S4/S5] 发声播放驱动：周期物理播放 think 生成文本（TTS→自听→STT 自驱闭环）
+  voice_play_enabled: true          # 物理播放开关（Piper 优先，P97；播放失败 L8 跳过）
+  voice_interval_s: 60.0            # 发声节流（秒），避免频繁打扰/耗算力
+  voice_self_listen: true           # 自听：播放后把自声文本标注回流（TTS→STT 配对数据）

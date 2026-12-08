@@ -1,0 +1,105 @@
+component:
+  module_id: four_head_language_model
+  python_path: common.L4_0_engines.language.four_head_model
+  class_name: FourHeadLanguageModel
+  description: 四头Transformer语言模型（标准骨干+I头意图提取+认知意识矩阵）— Qwen2.5-0.5B对齐
+  brain_region: language
+  trainable: true
+  trainable_component: true
+# [P1068 声明失真登记 2026-11-15] 本段 vocab_size/d_model 是**设计目标**（对齐 Qwen2.5-0.5B
+# 的 151936/896），不是生产首装的实际构造值。生产训练链
+# （serve_train_coordinator_orchestrator_mixin.py:69-77）构造的是
+# FourHeadLanguageModel(vocab_size=2048, d_model=256, n_layers=2, n_heads=4,
+# num_kv_heads=1, d_ff=1024, max_seq_len=256)，源码注释自述"最小可训练模型，先让真链活，
+# 后续权重对齐"。两者差 74 倍（词表）/ 3.5 倍（维度）。改动前须先决定：是把生产模型抬到
+# 151936/896（参数量与内存同步放大，须重算规则 W 预算），还是把本段降为实际值（诚实但
+# 放弃 Qwen 对齐口径）。此处只登记事实，不改值。
+params:
+  vocab_size: 151936
+  d_model: 896
+  n_layers: 6
+  n_heads: 14
+  num_kv_heads: 2
+  d_ff: 4864
+  max_seq_len: 32768
+  cognitive_dim: 128
+  d_intent: 256
+  workspace_dim: 256
+  dropout: 0.1
+  num_loops: 4
+  adaptive_loops: true
+  max_loops: 8
+  # P332 MLA潜空间注意力配置
+  mla_enabled: false
+  mla_latent_dim: 64
+  # P331 多层循环映射配置（loop_mode=mapped 时生效：第三方模型层数）
+  # [P487] 修正：0 → 24（Qwen2.5-0.5B 实际层数）。原 0 导致 _loop_mapper 不创建、
+  # mapped 循环映射整体失效 → 24 层全实例化（内存爆炸）+ 硬对齐（精度丢失）。
+  source_num_layers: 24
+  # [M1] 循环模式（P295 标准层可控循环 + P331 多层循环映射；[P421] 脑区级统一规范，其他脑区参照本段）
+  #   instance = 现状：N 层全实例化 + num_loops 循环叠加（最重，24×4=96遍）
+  #   shared   = 1 层 block 共享权重循环 N 次（省参 24x，适合本地自训）
+  #   mapped   = 1 层代码承载 N 层第三方权重（P331：循环每轮切换权重组，权重不变、省计算显存）
+  loop_mode: mapped
+  # [P421] 维度自适应扩展（P324-4 配置化：循环次数连续达 max_loops 阈值 → 触发维度翻倍）
+  dim_extension_enabled: true
+  dim_extension_threshold: 5
+  max_d_model: 1024
+  # [P418] RadixCache KV 复用（Phase 2 落地；同轮增量随 kv_cache_enabled 生效，
+  #   跨轮前缀复用：2026-09-30 启用（P415 bridge 14/14 + P424 9.14 mapped 推理已实测，
+  #   第三方权重推理路径已通；P433 闲置资产启用第一项，验证见 P433 文档第五章）
+  radix_cache_enabled: true
+  radix_cache_max_seq_len: 32768
+  # [P0-lm] fp16 权重驻留（P985 配方：Linear 权重 fp16 驻留，grad/计算图保持 fp32）
+  #   2026-11-01 真实负载对照（tmp/p985_real_out.txt，Qwen BPE firefly 中文语料 12 步）：
+  #     loss 20.70→14.5 逐点贴合 fp32（step 差 <0.12），79 参数 fp32 Adam state 已由引擎
+  #     桥接（precision_governance_mixin.py:169-181）预填，Adam step 无 dtype 错；
+  #     权重驻留 476→291MB（省 ~185MB）。故翻为 true。
+  fp16_resident_weights: true
+  # [T5/P423] 活跃子词表装配（自训符号空间：151936→29124 活跃+1 UNK）
+  #   enabled=false = 零回归（原词表 + mapped 第三方权重推理照常）
+  #   enabled=true  = 收敛词表 + 提纯 embedding 初始化（老师参数扩散，训练接管）
+  #   [P433 U6] 2026-09-30 启用：装配链路 5/5 PASS（vocab 29125/省参 80.8%/映射幂等/
+  #     前向子集/生成原空间/训练 loss 降）；id_map.json 与 embedding.pt 已修语义
+  #     （K/UNK_id 统一 29124，80091 无提纯向量明确降级 OOV）；蒸馏未开不受影响
+  vocab_compact:
+    enabled: true
+    dir: data/datasets/text/vocab/vocab_compact_32k
+    id_map_file: id_map.json
+    embedding_file: embedding.pt
+    teacher_vocab_size: 151936
+  # [P424] 品牌多代接入软标签蒸馏（GenerationCurriculum 挂点）
+  #   enabled=false = 不加载 teacher（零开销）
+  #   enabled=true  = 每步取 teacher 子集空间 KL 软标签（alpha=1 纯 KL，CE 由主 loss 承担）
+  #   w_decay_steps = KL 权重衰减步数（P424 9.10 组 F 验证最优：800 衰减+后段纯 CE，
+  #                   留出集 PPL ÷3.8；衰减完成后纯 CE 释放拟合空间；短窗口<200 会有
+  #                   约束消失迁移震荡[P424 9.13 证伪 cosine]，正式用长窗口 800）
+  #   w_decay_mode  = linear（w=weight·max(0,1-t/decay)，9.13 验证仍最优）
+  #                 | cosine（实验证伪：衰减过快加剧震荡，勿用）
+  generation_distill:
+    enabled: false
+    weight: 0.1
+    teacher_gen: qwen2.5-0.5b
+    temperature: 2.0
+    w_decay_steps: 800
+    w_decay_mode: linear
+wiring:
+  input_sources:
+  - tts_text
+  - random_text
+  - auditory_latent
+  - knowledge_embedding
+  - retrieval_result
+  output_targets:
+  - language_latent
+training:
+  loss_type: cross_entropy
+  learning_rate: 0.0001
+  optimizer: adamw
+  loss_weight: 1.0
+inference:
+  device: xpu
+  batch_size: 2
+  max_new_tokens: 128
+  temperature: 0.7
+  kv_cache_enabled: true

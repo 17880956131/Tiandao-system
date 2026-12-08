@@ -1,0 +1,104 @@
+_meta:
+  shard: '116'
+  key: common.L4_1_models.attention
+  page:
+  total: 8
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+# [P749 B3] 移除幽灵注册 unified_attention：base.py 从未定义 UnifiedAttention（P47-V2 已删该历史幽灵符号，
+# base.py:23-25 注释明确），该条目指向不存在的类，无 class 可实例化，仅登记空壳。记录移除清单。
+- module_id: hardware_optimization_config
+  python_path: common.L4_1_models.attention.utils.hardware
+  class_name: HardwareOptimizationConfig
+  module_type: submodule
+  description: HardwareOptimizationConfig 模块
+  layer: 4
+  aliases:
+  - HardwareOptimizationConfig
+  brain_region: attention
+  auto_registered: true
+  status: infra_sink
+- module_id: attention_residual
+  python_path: common.L4_1_models.attention.utils.residual
+  class_name: AttentionResidual
+  module_type: submodule
+  description: AttentionResidual 模块
+  layer: 4
+  aliases:
+  - AttentionResidual
+  brain_region: attention
+  auto_registered: true
+  # [P749 B3] 有实现无装配接线（declaration_only 存根，运行时不实例化）→ experimental
+  status: experimental
+- module_id: attention_residual_model
+  python_path: common.L4_1_models.attention.utils.residuals_cpu
+  class_name: AttentionResidualModel
+  module_type: submodule
+  description: AttentionResidualModel 模块
+  layer: 4
+  aliases:
+  - AttentionResidualModel
+  brain_region: attention
+  auto_registered: true
+  # [P749 B3] 有实现无装配接线（declaration_only 存根）→ experimental
+  status: experimental
+- module_id: enhanced_cross_modal_attention
+  python_path: common.L4_1_models.attention.variants.crossmodal
+  class_name: EnhancedCrossModalAttention
+  module_type: submodule
+  description: EnhancedCrossModalAttention 模块
+  layer: 4
+  aliases:
+  - EnhancedCrossModalAttention
+  brain_region: attention
+  auto_registered: true
+  # [P749 B3] 有实现无装配接线（declaration_only 存根）→ experimental
+  status: experimental
+- module_id: optimized_four_head_attention
+  python_path: common.L4_1_models.attention.variants.fourhead
+  class_name: OptimizedFourHeadAttention
+  module_type: submodule
+  description: OptimizedFourHeadAttention 模块
+  layer: 4
+  aliases:
+  - OptimizedFourHeadAttention
+  brain_region: attention
+  auto_registered: true
+  # [P693 维度契约] 诊断电池误喂 2D [B,64] -> Q/K/V 投影 Linear(512) 报 2x64 vs 512x512；
+  # 真实例化=无参 cls()（无 brain_regions yaml 覆盖，attention.yaml 指向另一占位组件 AttentionNetwork），
+  # __init__ d_model=512 即引擎真源。原语归位 selection_competition/attention（主条目；
+  # archive_optimized_four_head / final_optimized_four_head 两变体同归 attention）；
+  # forward(x) 期望 3D 序列 (B,seq,512)->(B,seq,512)。
+  feed_contract:
+    forward_expects: x              # (B, seq, d_model=512) 3D 序列
+    expected_dim: 512
+    rank: 3
+    direction: attention            # Q+K+V+I 四头序列注意力
+    has_train_step: false
+  # [P749 B3] 实际已装配：attention_gating.yaml:150 invoke(stage=association, input=fused, output=fourhead_attn_out)，
+  # 非 pending_owner。注册态对齐装配事实。
+  status: assembled
+- module_id: attn_res_transformer_layer
+  python_path: common.L4_1_models.attention.variants.transformer
+  class_name: AttnResTransformerLayer
+  module_type: submodule
+  description: AttnResTransformerLayer 模块
+  layer: 4
+  aliases:
+  - AttnResTransformerLayer
+  brain_region: attention
+  auto_registered: true
+  # [P749 B3] 有实现无独立装配接线（被 AttnResTransformer 内部组合，declaration_only 存根）→ experimental
+  status: experimental
+- module_id: attn_res_transformer
+  python_path: common.L4_1_models.attention.variants.transformer
+  class_name: AttnResTransformer
+  module_type: submodule
+  description: AttnResTransformer 模块
+  layer: 4
+  aliases:
+  - AttnResTransformer
+  brain_region: attention
+  auto_registered: true
+  # [P749 B3] 有实现无装配接线（declaration_only 存根，内部组合 AttentionResidual+Layer）→ experimental
+  status: experimental

@@ -1,0 +1,17 @@
+_meta:
+  shard: '075'
+  key: tiandao.L2_0_tools.tools_core
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L4_0_engines.infra.tool_system.system_core
+  python_path: common.L4_0_engines.infra.tool_system.system_core
+  module_type: submodule
+  description: tool system core 模块
+  parent_id: tiandao.L2_0_tools.tools_core
+  brain_region: association
+  class_name: tool_system_core
+  layer: 4
+  deprecated: true
+  status: pending_assembly

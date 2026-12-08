@@ -1,0 +1,34 @@
+# 天道安全加密配置（security）— 配置驱动，禁止源码硬编码密钥
+# 2026-08-22 公网蜂窝远程控制与加密安全专项落地
+#
+# 用途：
+#   cipher    — AESCipher 加密封装（权重/数据静态加密）
+#   channel   — SecureChannel E2EE 指令加密通道（公网控制链路）
+#   tunnel    — 公网隧道配置（默认端口对齐手机网关协议 5050）
+#
+# 密钥纪律：默认占位密钥仅用于开发验证；正式部署必须配置独立强密钥
+# （可用 `python -c "import os;print(os.urandom(32).hex())"` 生成）。
+
+security:
+  cipher:
+    enabled: true                      # L8：false=加密不可用降级，不崩溃
+    # 32 字节密钥（hex，64 字符）。缺省/空 → 使用内置占位密钥（开发验证用，正式必换）
+    key_hex: "adeee38b2682ef68917b638fe53317e3e94fec40db79e8467cfc036e82ea2e21"
+    algorithm: "aes-gcm"               # aes-gcm（AES-256-GCM，随机 nonce + 认证标签）
+    nonce_bytes: 12
+    tag_bytes: 16
+  channel:
+    enabled: true                      # E2EE 指令通道总开关
+    # 端到端共享密钥（hex）。手机/无人机与天道系统预置同一密钥（后续可升级 ECDH 动态协商）
+    e2ee_key_hex: "a142c8f939ee65ef2bd88bb9dabd1618514a8d6675bcf9eae2201c29aa8dda5c"
+    # HMAC 签名密钥（hex）。独立于加密密钥，用于指令签名防篡改
+    hmac_key_hex: "dbc2f02dce63cad5478de3ea7f8be42c4d01fe9d5359c4caea3ede478ba7fd73"
+    # 防重放：序号回退容忍窗口（秒）——超过窗口的旧序号拒绝
+    replay_window_s: 300
+    # 指令时间戳容忍偏差（秒）——超时指令拒绝
+    ts_tolerance_s: 60
+    payload_max_bytes: 65536          # 单指令密文上限（防膨胀）
+  tunnel:
+    enabled: true                      # 公网隧道总开关（false=不自动启用）
+    default_port: 5050                 # 隧道暴露端口（对齐手机网关协议；原默认 7860 仅为 Web）
+    tool: "auto"                       # 隧道引擎：auto/localhost.run/localtunnel/frp/cloudflared

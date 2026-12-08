@@ -1,0 +1,73 @@
+# ============================================================
+#  tiangong — 天工系统配置
+#  描述: 天工 (Tiangong) — 执行/建造/任务监视业务系统
+#  基线: WorkMonitor、TiangongPonytailFilter、ManusTiangongExecutor
+#  组件数: 3
+# ============================================================
+
+system:
+  name: tiangong
+  chinese_name: 天工
+  version: "1.0.0"
+  description: 执行/建造/任务监视业务系统
+  layer: L6
+  type: c4_system
+  base_class: BaseBusinessSystem
+  entry_class: TiangongSystem
+  entry_file: systems/tiangong/__init__.py
+  active: true
+  components: 3
+
+components:
+  work_monitor:
+    name: work_monitor
+    chinese_name: 工作监视器
+    description: WorkMonitor — 任务监视器；任务分配、执行跟踪、状态管理
+    exports:
+      - WorkMonitor
+      - WorkTask
+      - Subtask
+      - SubtaskStatus
+    python_path: systems.tiangong.work_monitor
+    enabled: true
+    order: 1
+
+  ponytail:
+    name: ponytail
+    chinese_name: 马尾过滤器
+    description: TiangongPonytailFilter — 代码精简过滤器；代码优化、精简、质量提升
+    exports:
+      - TiangongPonytailFilter
+      - PonytailIntensity
+      - PonytailFilterResult
+    python_path: systems.tiangong.ponytail_filter
+    enabled: true
+    order: 2
+
+  executor:
+    name: executor
+    chinese_name: 执行器
+    description: ManusTiangongExecutor — 任务执行器；任务计划、执行追踪、结果管理
+    exports:
+      - ManusTiangongExecutor
+      - TaskPlan
+      - ExecutionTrace
+    python_path: systems.tiangong.manus_executor
+    enabled: true
+    order: 3
+    dependencies:
+      - work_monitor
+
+capabilities:
+  - task_execution
+  - code_simplification
+  - work_monitoring
+  - task_planning
+
+dependencies:
+  upstream:
+    - tiandao
+  downstream:
+    - tianbing
+
+init_order: 9

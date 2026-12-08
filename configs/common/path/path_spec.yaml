@@ -1,0 +1,155 @@
+﻿# ============================================================
+# Tiandao 路径规范 (Path Specification)
+#
+# 本文件定义:
+#   1. 路径规则 (什么路径应该在哪)
+#   2. 路径别名 (旧名→新名 重定向)
+#   3. 合规检查规则 (什么是违规)
+#   4. 路径生成模板 (日期/版本/模块)
+#
+# 与 path_registry.yaml 互补:
+#   path_registry.yaml = 键→路径 映射 (What)
+#   path_spec.yaml      = 规则 + 约束 + 合规 (How/Rules)
+#
+# 两种配置联动: 任何路径必须同时满足两者
+# ============================================================
+
+# ── 根目录白名单 ────────────────────────────────────────────
+root_whitelist:
+  - src
+  - data
+  - configs
+  - docs
+  - tests
+  - scripts
+  - logs
+  - backups
+  - examples
+  - deployments
+  - datasets
+  - client
+  - requirements
+  - .github
+  - "*.md"
+  - "*.yml"
+  - "*.yaml"
+  - "*.json"
+  - "*.toml"
+  - "*.cfg"
+  - "*.ini"
+  - "*.txt"
+  - "*.bat"
+  - "*.sh"
+  - "*.py"
+  - "*.gitignore"
+  - Dockerfile
+  - LICENSE
+
+# ── 路径别名 (旧名→新名, 自动重定向) ─────────────────────
+aliases:
+  config: configs
+  conf: configs
+  cfg: configs
+  settings: configs
+  doc: docs
+  documentation: docs
+  log: logs
+  backup: backups
+  scripts_legacy: scripts/_legacy
+  temp: data/temp
+  tmp: data/temp
+  cache: data/cache
+  browser_cache: tmp/cache/browser
+
+# ── data/ 前缀强制规则 ────────────────────────────────────
+data_prefix_enforced:
+  - weights
+  - checkpoints
+  - models
+  - datasets
+  - embeddings
+  - params
+  - database
+  - states
+  - slices
+  - raw
+  - processed
+  - training_data
+  - kg_snapshots
+  - versions
+  - external_weights
+  - mujoco
+  - simulation
+  - user_data
+  - visualizations
+  - exports
+  - resources
+  - frequency_memories
+  - memory_archive
+
+# ── logs/ 前缀强制规则 ────────────────────────────────────
+logs_prefix_enforced:
+  - output
+  - session
+  - shared
+  - diagnostics
+  - reflections
+  - self_check
+
+# ── 禁止目录 (决不能在代码中出现) ──────────────────────────
+forbidden_dirs:
+  - weights        # 已禁止, 必须 data/weights
+  - checkpoints    # 已禁止, 必须 data/checkpoints
+  - models         # 已禁止, 必须 data/models
+  - datasets       # 已禁止, 必须 data/datasets
+  - params         # 已禁止, 必须 data/params
+  - embeddings     # 已禁止, 必须 data/embeddings
+  - database       # 已禁止, 必须 data/database
+
+# ── 路径生成模板 ───────────────────────────────────────────
+templates:
+  date:
+    pattern: "{base}/{YYYY}/{MM}"
+    example: "data/checkpoints/2026/06"
+  version:
+    pattern: "{base}/v{version}"
+    example: "data/weights/core/v2"
+  module:
+    pattern: "{base}/{module_id}"
+    example: "data/weights/per_module/cognitive_matrix"
+
+# ── 合规检查规则 ───────────────────────────────────────────
+compliance:
+  severity:
+    fatal:    # 必须修复, 禁止运行
+      - forbidden_dir_used        # 使用了禁止目录名
+    error:    # 应立刻修复
+      - missing_data_prefix       # 权重/检查点等缺少 data/ 前缀
+      - missing_logs_prefix       # 日志输出缺少 logs/ 前缀
+      - alias_not_resolved        # 使用了应被别名替换的旧名
+    warning:  # 建议修复
+      - hardcoded_path             # 硬编码路径, 未通过 PathCanon
+      - duplicate_data_prefix      # data/ 重复出现 (data/data/...)
+      - path_not_in_registry       # 路径未在 path_registry.yaml 注册
+
+# ── 扫描配置 ───────────────────────────────────────────────
+scan:
+  include_patterns:
+    - "src/**/*.py"
+    - "scripts/**/*.py"
+    - "tests/**/*.py"
+    - "configs/**/*.yaml"
+    - "configs/**/*.json"
+  exclude_patterns:
+    - "**/__pycache__/**"
+    - "**/.git/**"
+    - "**/node_modules/**"
+    - "**/venv/**"
+    - "**/.venv/**"
+    - "**/client/**"
+    - "**/build/**"
+    - "**/dist/**"
+  ignore_lines:
+    - "# noqa"
+    - "# path-check:skip"
+    - "# path-spec:ignore"

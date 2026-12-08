@@ -1,0 +1,235 @@
+layer:
+  id: layer6
+  name: runtime
+  order: 6
+  config_type: sub_file
+  part: 1
+  total_parts: 1
+modules:
+  agent_surf_web:
+    dependencies: []
+    description: 联网冲浪自主学习 (代理脚本), 整合天道系统全部引擎的自主探索循环
+    enabled: false
+    exports: []
+    layer: core
+    module_id: _UNAVAILABLE_tiandao.scripts.agent_surf_web
+    order: 999
+    pipeline: default
+    python_path: _UNAVAILABLE_tiandao.scripts.agent_surf_web
+  dual_line_verification:
+    dependencies:
+    - physical_data_trainer
+    - triple_line_verification
+    description: 双线验证训练编排器—Line1数据集扫描(文本特征128维)+Line2物理感知(摄像头256维)+联网搜索验证(RealWebFetcher概念属性)+三线交叉验证(TripleLineVerification)+loss=1.0-consistency→logs/diagnostics/dual_line_training_report.json
+    enabled: true
+    exports:
+    - DualLineTrainingOrchestrator
+    - WebSearchVerifier
+    - DualLineStepMetrics
+    - DualLineReport
+    - create_dual_line_orchestrator
+    - run_dual_line_training
+    layer: core
+    module_id: _UNAVAILABLE_common.L5_2_services.orchestrators.dual.line.verification.orchestrator
+    order: 13
+    pipeline: perception
+    python_path: _UNAVAILABLE_common.L5_2_services.orchestrators.dual.line.verification.orchestrator
+  core_security_ai_security_defense:
+    dependencies: []
+    description: 导出:ThreatLevel,AttackType,ThreatInfo,AIBehaviorAnalyzer,ModelIntegrityVerifier
+    enabled: true
+    exports:
+    - ThreatLevel
+    - AttackType
+    - ThreatInfo
+    - AIBehaviorAnalyzer
+    - ModelIntegrityVerifier
+    - AIThreatAlertSystem
+    - AISecurityDefenseCore
+    - initialize_ai_security_defense
+    - get_ai_security_defense
+    input_from: core_sana_world_opt:output
+    layer: security
+    module_id: common.L5_0_core.security.defense.defense_core
+    order: 999
+    pipeline: default
+    python_path: common.L5_0_core.security.defense.defense_core
+  core_security_alert_system:
+    dependencies: []
+    description: AIThreatAlertSystem
+    enabled: true
+    exports: []
+    input_from: core_security_ai_security_defense:output
+    layer: security
+    module_id: tiandao.runtime.security.alert_system
+    order: 999
+    pipeline: default
+    python_path: common.L5_0_core.security.detection.alert_system
+  core_security_behavior_analyzer:
+    dependencies: []
+    description: AIBehaviorAnalyzer
+    enabled: true
+    exports: []
+    input_from: core_security_alert_system:output
+    layer: security
+    module_id: tiandao.runtime.security.behavior_analyzer
+    order: 999
+    pipeline: default
+    python_path: common.L5_0_core.security.detection.behavior_analyzer
+  core_security_defense_core:
+    dependencies: []
+    description: AISecurityDefenseCore
+    enabled: true
+    exports: []
+    input_from: core_security_behavior_analyzer:output
+    layer: security
+    module_id: tiandao.runtime.security.defense_core
+    order: 999
+    pipeline: default
+    python_path: common.L5_0_core.security.defense.defense_core
+  core_security_integrity_verifier:
+    dependencies: []
+    description: ModelIntegrityVerifier
+    enabled: true
+    exports: []
+    input_from: core_security_defense_core:output
+    layer: security
+    module_id: tiandao.runtime.security.integrity_verifier
+    order: 999
+    pipeline: default
+    python_path: common.L5_0_core.security.verification.integrity_verifier
+  tiandao.L5_0_core.inference_runtime:
+    dependencies: []
+    description: InferenceResult+InferenceRuntime
+    enabled: false
+    exports: []
+    input_from: tiandao.L5_0_core.immutable_safety_base:output
+    layer: core
+    module_id: common.L2_0_tools.inference.runtime
+    order: 999
+    pipeline: default
+    python_path: common.L2_0_tools.inference.runtime
+  action_recorder:
+    dependencies: []
+    description: ActionRecorder+Replayer(借鉴another/macro_engine.rs宏录制回放)—TimedEvent(ts+事件类型+payload)+6种事件(YOLO/力控/语音/认知/验证/修正)+归一化坐标[0..1]跨分辨率+ActionRecorder.record_cycle(auto从LoopResult提取)+ActionReplayer.play(时序还原+反归一化+回调分发)+JSON持久化(save/load/list/delete)+record_wait(时间插值)
+    enabled: true
+    exports:
+    - ActionRecorder
+    - ActionReplayer
+    - ActionMacro
+    - TimedEvent
+    - EventType
+    - save_macro
+    - load_macro
+    - list_macros
+    - delete_macro
+    - make_default_callbacks
+    layer: core
+    module_id: common.L5_2_services.orchestrators.action.recorder
+    order: 0
+    pipeline: services
+    python_path: common.L5_2_services.orchestrators.action.recorder
+    skills:
+    - description: 录制YOLO检测+力控+语音+认知状态序列→归一化坐标→时序精确回放
+      id: macro_playback
+      input_modes:
+      - application/json
+      name: 操作录制回放
+      output_modes:
+      - application/json
+      tags:
+      - recording
+      - playback
+      - macro
+      - automation
+    status: legacy
+  system_manager:
+    dependencies:
+    - config_manager
+    description: 系统管理器
+    enabled: true
+    exports:
+    - SystemManager
+    - create_system_manager
+    init_priority: 5
+    layer: core
+    module_id: common.L5_2_services.manager.system
+    order: 11
+    pipeline: security
+    python_path: common.L5_2_services.manager.system
+  system_orchestrator:
+    dependencies:
+    - device_manager
+    - dual_line_verification
+    - physical_data_trainer
+    description: 系统主流程编排器—Phase0环境诊断+权重扫描→Phase1核心系统→Phase2设备管理→Phase3权重热注入→Phase4训练启动→Phase5权重监听(watchdog自动回注新权重到活跃模型)→持续循环
+    enabled: true
+    exports:
+    - SystemOrchestrator
+    - OrchestratorReport
+    - run_system
+    layer: core
+    module_id: tiandao.runtime.system_orchestrator
+    order: 12
+    pipeline: security
+    python_path: common.L5_2_services.orchestrators.system_orchestrator
+  experiment_progress_tracker:
+    dependencies: []
+    description: 实验进度跟踪器 - 对标autoresearch results.tsv,keep/discard决策矩阵+val_bpb跟踪+进步检测+TSV持久化+Markdown报告生成+early-stop检测(连续10次丢弃)+实验/小时统计
+    enabled: true
+    exports:
+    - ExperimentProgressTracker
+    - ExperimentRecord
+    - KeepOrDiscardDecision
+    input_from: evolutionary_desire_detector:output
+    layer: core
+    module_id: common.L5_2_services.experiment.progress.tracker
+    order: 999
+    pipeline: default
+    python_path: common.L5_2_services.experiment.progress.tracker
+  tianbing_vm_orchestrator:
+    dependencies: []
+    description: 天兵VM编排器 - 天兵分布式微VM节点管理,6种预定义角色(worker/spatial_worker/web_scraper/gpu_worker/duix_worker/inference)+provision/dispatch/broadcast/scale/pack+manifest生成
+    enabled: true
+    exports:
+    - TianbingVMOrchestrator
+    - TianbingNode
+    - TianbingTaskResult
+    imports:
+    - smolvm_sandbox_adapter
+    input_from: synaptic_plasticity:output
+    layer: core
+    module_id: common.L5_2_services.execution_agency.vm.orchestrator
+    order: 999
+    pipeline: default
+    python_path: common.L5_2_services.execution_agency.vm.orchestrator
+  performance_constrained_decoder:
+    dependencies: []
+    description: 性能约束解码器 - 对标MusaCoder,寄存器压力/共享内存/占用率/Bank冲突/合并访问5约束实时检查+最优blockDim推荐
+    enabled: true
+    exports:
+    - PerformanceConstrainedDecoder
+    - KernelConstraintReport
+    - ConstraintViolation
+    input_from: pe_field_world_model:output
+    layer: core
+    module_id: common.L5_2_services.performance.constrained.decoder
+    order: 40
+    pipeline: models
+    python_path: common.L5_2_services.performance.constrained.decoder
+  search_intent_router:
+    dependencies: []
+    description: 智能意图路由器 - 对标AnySearch Smart Intent Routing,23域多层正则匹配+TF-IDF评分+跨域重排+领域优先级+数据源映射
+    enabled: true
+    exports:
+    - SearchIntentRouter
+    - IntentRouteResult
+    - SearchDomain
+    - DOMAIN_NAMES
+    - DOMAIN_SOURCES
+    input_from: sandbox_module_validator:output
+    layer: core
+    module_id: common.L5_2_services.search.intent.router
+    order: 50
+    pipeline: models
+    python_path: common.L5_2_services.search.intent.router

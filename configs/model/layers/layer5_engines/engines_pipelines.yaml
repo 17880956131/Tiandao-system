@@ -1,0 +1,16 @@
+domain: pipelines
+description: engines层的pipelines功能域
+module_count: 388
+modules: {}
+sub_files:
+- engines_pipelines_part1.yaml
+- engines_pipelines_part2.yaml
+- engines_pipelines_part3.yaml
+- engines_pipelines_part4.yaml
+- engines_pipelines_part5.yaml
+- engines_pipelines_part6.yaml
+split_info:
+  original_module_count: 388
+  split_count: 6
+  max_lines_per_file: 1000
+note: 配置已拆分为 6 个文件

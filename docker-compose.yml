@@ -1,0 +1,36 @@
+# docker-compose.yml
+# 全脑认知意识人工智能系统模型架构框架 — 一键部署 (v8.0.0)
+#
+# docker compose up           # 启动
+# docker compose down         # 停止
+# docker compose logs -f      # 查看日志
+#
+# [阶段4 架构-品牌分离]
+#   主环境变量: WB_ENV (Whole-Brain 中性名)
+#   兼容别名: TIANDAO_ENV (品牌层,代码会自动回退读取)
+
+services:
+  tiandao:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tiandao
+    ports:
+      - "5000:5000"
+    environment:
+      # [阶段4] 中性变量优先,兼容旧 TIANDAO_ENV
+      - WB_ENV=production
+      - TIANDAO_ENV=production
+      - PYTHONPATH=/app/src
+    volumes:
+      - ./data/weights:/app/data/weights
+      - ./data/knowledge:/app/data/knowledge
+      - ./data/database:/app/data/database
+      - ./logs/output:/app/logs/output
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s

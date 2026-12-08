@@ -1,0 +1,8 @@
+# 希尔伯特意识空间配置（P363 配置化优先）
+# ============================================================
+# 补充配置：consciousness_space.py 通过 load_yaml_config("hilbert_space")
+# 读取 entropy_approx_dim（熵近似维度），此前配置不存在 → 静默用默认 256。
+# 幽灵引用清理：为真实调用补真实配置（rules E/P363）。
+
+entropy_approx_dim: 256
+description: "意识空间熵近似维度（默认 256，与代码默认一致）"

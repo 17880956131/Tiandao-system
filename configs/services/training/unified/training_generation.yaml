@@ -1,0 +1,66 @@
+# 训练→世代快照配置（Phase 10-补丁4 P0-1，v1.1.0 薄世代）
+# 用户观点（2026-08-03）："越往后训练出来的权重文件应该是越薄的，
+#   因为这是在原有基础上增加一些新的状态" → 世代快照改为增量 delta 存储：
+#   第 1 代全量 baseline，后续世代只存"相邻差"（稀疏化，|Δ|>阈值才保留）。
+# 审计实锤（Phase 10-补丁3）：training_engine._generational_stack 存在但后台训练
+# 走临时脚本绕过 → 训练不产生世代快照。本配置驱动训练→世代薄封装。
+# L24/L31：复用 CognitiveWeightStack 逐代 push 保快照；L25/L27 认知梯度=相邻世代差。
+# [P48-R20 用户拍板世代定义整改（2026-08-09）]：
+#   用户："一个世代应该约 500MB 完整权重（量化压缩），一个训练周期（epoch）的整体
+#   产物才算一个世代，不是每步/每 50 步跑出一个"。
+#   → storage_mode: delta → full（50 步快照的 delta 实测膨胀到 440-836MB，比全量还大，
+#      delta 在"每 50 步权重显著变化"时稀疏度低；周期末全量才符合"一代"语义）
+#   → 新增 quantization_bits=8（int8 对称量化落盘，全量 ~161MB → ~40MB，远低于 500MB 上限）
+#   → 世代落盘频率由训练引擎按 epoch（steps_per_epoch）触发，50 步快照走 checkpoint。
+version: '1.2.0'
+description: 训练产出（四头/矩阵/全局意识态）→ epoch 粒度世代（full + int8 量化）
+training_generation:
+  enabled: true
+  # [P879-13] 编排器真训练链世代提交间隔（步）：每 N 个累计训练步提交一次真实世代
+  # （CognitiveWeightStack.push + 分片落盘 generations/gen_{N}_full/ + WeightRegistry 登记）。
+  # 语义参照 sensory_self_supervised.generation_commit_steps=100；缺省 100。
+  # 100 是现存 checkpoint 间隔（20）的倍数，提交步必然经过 _maybe_save_checkpoint 闸门。
+  commit_interval_steps: 100
+  max_generations: 5               # 保留最近 5 个训练世代（超限移除最老，保快照）
+  # [P908] 世代目录磁盘侧回收开关：提交成功后自动回收超出 max_generations 的最老
+  # gen_*_full/ 目录（按 manifest.committed_at 排序，非编号/mtime）。false=关闭。
+  # 此前 max_generations 只剪内存列表（cognitive_stack.py:230 pop(0)），磁盘 24 代
+  # 常驻 1.3GB；本开关补磁盘侧真回收。保护集：registry 登记世代 + committed_at
+  # 最新代 + 目录枚举末位（brain_region_expert_mixin 依赖）。
+  prune_on_commit: true
+  # [P888] 编排器 step_N.pt 历史 checkpoint 保留上限（硬盘事故防复发）：
+  # 每 _ckpt_interval(20) 步落盘一个全量权重，无清理会无限堆积（事故实证：
+  # 52 个 step_*.pt 共 ~248GB 打爆 C 盘剩 4.6GB）。仅保留最新 N 个 +
+  # weight_registry 引用的 checkpoint（世代索引依赖），其余落盘后自动删除。
+  max_checkpoints_to_keep: 3
+  # [P1038-§50] 磁盘世代回收（gen_*_full/）保守缺省：dry-run，仅识别+出可回收
+  # 清单，不物理删除。保护集：registry 登记世代 + 最近 keep 个保留集。
+  disk_prune:
+    physical_delete: false          # false=dry-run（默认）；true 才允许物理删除
+    cleanup_empty_shells: true      # physical_delete=true 时是否清理 0 文件空目录壳
+    allow_nonempty_delete: false    # 非空世代物理删除总闸（默认 false，需人工确认后开）
+    stale_tmp_max_age_sec: 86400     # 遗留 .tmp 超过该年龄(秒)才识别为可清理残留
+    write_report: false             # true=把回收报告原子写到世代根 .prune_report.json
+  # [P1038] 检查点 RNG 束：保存 checkpoint 时落 Python/NumPy/torch 随机态
+  # （分片为 rng_state.pt，单文件为 checkpoint["rng_state"]），续跑恢复后位复现。
+  # false=不落（旧行为，崩溃后续跑随机序列不可复现）。
+  checkpoint_rng:
+    persist_rng: true
+  save_dir: data/weights/generations/training_generation/   # [P1050] 唯一权重根 data/weights；旧 data/generations 已并入，权重本体走 data/weights/shards 的 .nshard
+  # [v1.1.0] 存储模式（用户观点：越往后越薄 = 只存新增状态）
+  # [P48-R20] 改为 full：世代=周期末全量（50 步 delta 实测膨胀 440-836MB > 全量 161MB）
+  storage_mode: full              # full=每代全量（周期末） / delta=baseline+相邻差稀疏存储
+  delta_threshold: 0.00001         # 稀疏阈值：|Δ|>1e-5 才保留（训练微调大部分参数变化极小）
+  # [P48-R20] 世代落盘量化（int8 对称 min-max，全量 ~161MB → ~40MB；0=不量化）
+  # [P48-R21 用户纠正（2026-08-09）]："整体训练到 500MB 之后结束，然后再进行量化压缩，
+  #   不是在还没接近的时候就量化压缩了" → 训练期世代保持完整精度（quantization_bits=0，
+  #   完整 float 落盘），量化压缩是训练完成后的交付后处理（单独量化脚本），不中途压缩。
+  # [P48R3-复盘（2026-08-10）用户拍板恢复边训练边量化]：1500 步 AB 验证训练中世代以
+  #   全量 fp32 落盘（168MB×15 世代≈2.5GB）+ 世代栈内存保留 5 代 fp32（~830MB），
+  #   笔记本内存/存储压力过大导致关机。恢复 quantization_bits=8：epoch 末世代落盘即时
+  #   int8 对称量化（~42MB/世代，磁盘 -75%），重建一致性 R20 已验证（full_quant8 反量化
+  #   142 键一致）。训练期内存保留与落盘量化解耦：stack 内存侧保留策略另见认知栈。
+  quantization_bits: 8
+  # [P358] 稀疏剪裁（必须项）：剪掉 |w| 最小的 X%（magnitude pruning）
+  # 所有世代（含 full）都做，不只 delta 才稀疏
+  sparsity_prune_ratio: 0.2  # 剪掉最小的 20% 权重

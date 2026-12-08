@@ -1,0 +1,23 @@
+# health_inspector.yaml — 周期健康巡检闭环配置（L2 connectors/health_inspector.py）
+# 配置驱动：开关 / 周期 / 快照保留 / 上报全部在此声明，代码不写死业务阈值。
+# 加载：config_router 自动扫描注册（load_yaml_config("health_inspector")）。
+# 与 health_rules.yaml 分工：health_rules 管资源/延迟/错误率阈值与处置动作；
+# 本文件管“编排器模块 + 外部后端”的周期探测、版本快照与统一上报接缝。
+
+inspector:
+  enabled: true
+  interval_steps: 10          # 巡检周期（主循环 tick 步数）
+  max_versions: 64            # 内存快照环形保留条数（超出 LRU 淘汰，JSONL 仍 append-only）
+  snapshot_path: "logs/health/inspector_snapshots.jsonl"
+  emit_summary: true          # 每轮是否汇总 emit（urgent 降级/异常项始终即时上报）
+
+  # 纳入巡检的外部后端 kind 白名单；空列表/缺省 = external_backend 注册表全部槽位
+  backend_kinds: []
+
+  # 探测来源开关（默认两类都纳入）
+  probe_orchestrator: true
+  probe_backends: true
+
+  # 数值指标门控（默认关；按配置开启，不堆砌用不到的指标）
+  track_probe_latency: true       # 每目标探测延迟（ms，perf_counter 计时）
+  track_failure_streak: true     # 跨探测连续失败计数（成功清零，按目标有界）

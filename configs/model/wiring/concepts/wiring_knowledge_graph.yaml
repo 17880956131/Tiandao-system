@@ -1,0 +1,681 @@
+concept: 知识图谱
+total_files: 33
+total_classes: 37
+duplicate_pairs:
+- class: HardwareKnowledgeGraph
+  similarity: 1.0
+  file_a: systems/tiandao/L4_0_engines/hardware/aware/encoder.py
+  file_b: systems/tiandao/L5_2_services/hardware/aware_core.py
+  layer_a: L4
+  layer_b: L5
+- class: KGLearner
+  similarity: 1.0
+  file_a: systems/tiandao/L4_0_engines/knowledge/graph/kg/learner.py
+  file_b: systems/tiandao/L5_0_core/kg/ops/learner.py
+  layer_a: L4
+  layer_b: L5
+- class: KGActiveExplorer
+  similarity: 1.0
+  file_a: systems/tiandao/L4_0_engines/knowledge/graph/kg/active/explorer.py
+  file_b: systems/tiandao/L5_0_core/kg/ops/active_explorer.py
+  layer_a: L4
+  layer_b: L5
+- class: KGOpenGenerator
+  similarity: 1.0
+  file_a: systems/tiandao/L4_0_engines/knowledge/graph/kg/open/generator.py
+  file_b: systems/tiandao/L5_0_core/kg/open/core.py
+  layer_a: L4
+  layer_b: L5
+- class: KGOpenGenerator
+  similarity: 1.0
+  file_a: systems/tiandao/L4_0_engines/knowledge/graph/kg/open/generator.py
+  file_b: systems/tiandao/L5_0_core/kg/open/generator.py
+  layer_a: L4
+  layer_b: L5
+- class: KGStorage
+  similarity: 1.0
+  file_a: systems/tiandao/L4_0_engines/knowledge/graph/kg/self/builder/storage.py
+  file_b: systems/tiandao/L5_0_core/kg/self/builder_storage.py
+  layer_a: L4
+  layer_b: L5
+- class: StripDetectionKGMapper
+  similarity: 1.0
+  file_a: systems/tiandao/L4_0_engines/knowledge/strip/detection/kg/mapper.py
+  file_b: systems/tiandao/L5_2_services/strip/detection/kg/mapper.py
+  layer_a: L4
+  layer_b: L5
+- class: _KGAdapter
+  similarity: 1.0
+  file_a: systems/tiandao/L4_0_engines/pipelines/infra/scheduler.py
+  file_b: systems/tiandao/L5_2_services/pipeline/scheduler/bridges.py
+  layer_a: L4
+  layer_b: L5
+- class: KGOpenGenerator
+  similarity: 1.0
+  file_a: systems/tiandao/L5_0_core/kg/open/core.py
+  file_b: systems/tiandao/L5_0_core/kg/open/generator.py
+  layer_a: L5
+  layer_b: L5
+files:
+- file: common/L1_0_definitions/types/kg/self/builder_types.py
+  module: common.L1_0_definitions.types.kg.self.builder_types
+  layer: L1
+  classes:
+  - name: KGEntity
+    bases: []
+    method_count: 2
+    methods:
+    - to_dict
+    - from_dict
+  - name: KGRelation
+    bases: []
+    method_count: 3
+    methods:
+    - key
+    - to_dict
+    - from_dict
+  imports: []
+- file: common/L2_0_tools/communication/networking/oss_connector.py
+  module: common.L2_0_tools.communication.networking.oss_connector
+  layer: L2
+  classes:
+  - name: OSSKnowledgeGraph
+    bases:
+    - ToolBase
+    method_count: 8
+    methods:
+    - __init__
+    - _reset
+    - get_all_nodes
+    - get_all_edges
+    - add_node
+    - add_edge
+    - save_snapshot
+    - inject_knowledge
+  imports:
+  - common.L2_0_tools.tools_core.tool_base
+  - common.L1_0_definitions.constants.path_constants
+- file: common/L3_0_base/base/model/interface.py
+  module: common.L3_0_base.base.model.interface
+  layer: L3
+  classes:
+  - name: IKnowledgeGraph
+    bases:
+    - IModel
+    method_count: 4
+    methods:
+    - add_entity
+    - add_relation
+    - query
+    - get_entity_count
+  imports: []
+- file: common/L3_0_base/models_cognitive/kg/conflict_arbiter.py
+  module: common.L3_0_base.models_cognitive.kg.conflict_arbiter
+  layer: L3
+  classes:
+  - name: KGConflictArbiter
+    bases:
+    - BaseModule
+    method_count: 15
+    methods:
+    - __init__
+    - query
+    - query_with_time
+    - resolve_by_user
+    - get_conflicting_pairs
+    - execute_full_audit
+    - _collect_candidates
+    - _execute_strategy
+  imports:
+  - common.L3_0_base
+- file: common/L3_0_base/models_cognitive/kg/graph.py
+  module: common.L3_0_base.models_cognitive.kg.graph
+  layer: L3
+  classes:
+  - name: KnowledgeGraph
+    bases:
+    - BaseModule
+    - IKnowledgeGraph
+    method_count: 21
+    methods:
+    - __init__
+    - add_node
+    - add_edge
+    - _count_source
+    - _source_tier
+    - get_edge_confidence
+    - get_node
+    - get_edges
+  imports:
+  - common.L3_0_base
+  - common.L3_0_base
+- file: common/L3_0_base/models_cognitive/kg/inference_chain.py
+  module: common.L3_0_base.models_cognitive.kg.inference_chain
+  layer: L3
+  classes:
+  - name: KGInferenceChain
+    bases:
+    - BaseModule
+    method_count: 16
+    methods:
+    - __init__
+    - infer
+    - _parse_question
+    - _extract_entities
+    - _extract_property_hint
+    - _looks_like_reverse
+    - _compare_entities
+    - _find_path
+  imports:
+  - common.L3_0_base
+- file: common/L3_0_base/models_cognitive/kg/slice_manager.py
+  module: common.L3_0_base.models_cognitive.kg.slice_manager
+  layer: L3
+  classes:
+  - name: KGSliceStatus
+    bases:
+    - Enum
+    method_count: 0
+    methods: []
+  - name: KGSlice
+    bases: []
+    method_count: 2
+    methods:
+    - __post_init__
+    - to_dict
+  - name: KGSliceManager
+    bases:
+    - BaseModule
+    method_count: 23
+    methods:
+    - __init__
+    - _init_db
+    - wire_kg
+    - snapshot
+    - _save_meta
+    - link_weight_snapshot
+    - get_slice_by_weight_snapshot
+    - load_slice
+  imports:
+  - common.L3_0_base
+- file: common/L3_0_base/models_cognitive/kg/source_layer.py
+  module: common.L3_0_base.models_cognitive.kg.source_layer
+  layer: L3
+  classes:
+  - name: KGSourceLayerRegistry
+    bases:
+    - BaseModule
+    method_count: 14
+    methods:
+    - __init__
+    - register_layer
+    - _default_priority
+    - add_fact
+    - add_facts_batch
+    - get_layer
+    - get_layer_by_name
+    - list_layers
+  imports:
+  - common.L3_0_base
+- file: common/L3_0_base/models_cognitive/kg/slice/overlay/query.py
+  module: common.L3_0_base.models_cognitive.kg.slice.overlay.query
+  layer: L3
+  classes:
+  - name: KGSliceOverlayQuery
+    bases:
+    - BaseModule
+    method_count: 8
+    methods:
+    - __init__
+    - query
+    - query_edges
+    - _query_current
+    - _query_time_point
+    - _query_decay_avg
+    - _load_slice_meta
+    - get_statistics
+  imports:
+  - common.L3_0_base
+- file: common/L4_1_models/matrix/variants/multimodal.py
+  module: common.L4_1_models.matrix.variants.multimodal
+  layer: L4
+  classes:
+  - name: SceneKnowledgeGraph
+    bases:
+    - BaseModule
+    method_count: 7
+    methods:
+    - __init__
+    - add_entity
+    - add_relation
+    - get_graph_embedding
+    - update_from_scene
+    - _infer_spatial_relation
+    - get_stats
+  imports:
+  - common.L3_0_base
+  - systems.tiandao.L4_1_models.cognitive.multi.source.attention
+- file: systems/tiandao/L4_0_engines/cognitive/perception/loops/cognition.py
+  module: systems.tiandao.L4_0_engines.cognitive.perception.loops.cognition
+  layer: L4
+  classes:
+  - name: KGMatrixBackBridge
+    bases:
+    - BaseModule
+    method_count: 5
+    methods:
+    - __init__
+    - compute_concept_activations
+    - push_to_knowledge_graph
+    - get_activated_concepts
+    - get_bridge_stats
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L4_0_engines/hardware/aware/encoder.py
+  module: systems.tiandao.L4_0_engines.hardware.aware.encoder
+  layer: L4
+  classes:
+  - name: HardwareKnowledgeGraph
+    bases:
+    - BaseModule
+    method_count: 20
+    methods:
+    - __init__
+    - _detect_architecture
+    - _match_arch_name
+    - _load_params
+    - _flatten_params
+    - encode_constraints
+    - encode_register_constraint
+    - encode_shared_memory_constraint
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L4_0_engines/knowledge/graph/kg/learner.py
+  module: systems.tiandao.L4_0_engines.knowledge.graph.kg.learner
+  layer: L4
+  classes:
+  - name: KGLearner
+    bases: []
+    method_count: 18
+    methods:
+    - __init__
+    - explorer
+    - generator
+    - kg
+    - on_report
+    - _parse_contradiction
+    - add_candidate
+    - _confirm_fact
+  imports:
+  - systems.tiandao.L4_1_models.cognitive.knowledge_graph
+  - common.L1_0_definitions.types.knowledge.graph.candidate_fact
+  - systems.tiandao.L4_0_engines.knowledge.graph.kg.active.explorer
+  - systems.tiandao.L4_0_engines.knowledge.graph.kg.open.generator
+  - systems.tiandao.L4_0_engines.infra.validation.output_validator
+- file: systems/tiandao/L4_0_engines/knowledge/graph/kg/active/explorer.py
+  module: systems.tiandao.L4_0_engines.knowledge.graph.kg.active.explorer
+  layer: L4
+  classes:
+  - name: KGActiveExplorer
+    bases: []
+    method_count: 13
+    methods:
+    - __init__
+    - _default_web_fetch
+    - explore
+    - _plan_actions
+    - _infer_related_topics
+    - _execute_action
+    - _do_lookup
+    - _do_web_search
+  imports:
+  - common.L1_0_definitions.types.knowledge.graph.candidate_fact
+- file: systems/tiandao/L4_0_engines/knowledge/graph/kg/open/generator.py
+  module: systems.tiandao.L4_0_engines.knowledge.graph.kg.open.generator
+  layer: L4
+  classes:
+  - name: KGOpenGenerator
+    bases: []
+    method_count: 8
+    methods:
+    - __init__
+    - generate
+    - _dict_to_text
+    - add_dictionary_entry
+    - generate_batch
+    - get_stats
+    - export_dictionary
+    - clear_cache
+  imports:
+  - common.L1_0_definitions.types.knowledge.graph.candidate_fact
+- file: systems/tiandao/L4_0_engines/knowledge/graph/kg/self/builder_builder.py
+  module: systems.tiandao.L4_0_engines.knowledge.graph.kg.self.builder_builder
+  layer: L4
+  classes:
+  - name: KGSelfBuilder
+    bases: []
+    method_count: 10
+    methods:
+    - __init__
+    - process_text
+    - process_batch
+    - check_consistency
+    - suggest_merges
+    - merge_entities
+    - get_subgraph
+    - _resolve_id
+  imports:
+  - systems.tiandao.L4_0_engines.knowledge.kg.self.builder.knowledge
+  - systems.tiandao.L4_0_engines.knowledge.graph.kg.self.builder.storage
+  - common.L1_0_definitions.types.kg.self.builder_types
+- file: systems/tiandao/L4_0_engines/knowledge/graph/kg/self/builder/storage.py
+  module: systems.tiandao.L4_0_engines.knowledge.graph.kg.self.builder.storage
+  layer: L4
+  classes:
+  - name: KGStorage
+    bases: []
+    method_count: 17
+    methods:
+    - __init__
+    - _init_db
+    - add_entity
+    - get_entity
+    - find_entity_by_name
+    - add_relation
+    - get_relation
+    - get_relations_of
+  imports:
+  - common.L1_0_definitions.types.kg.self.builder_types
+  - common.L1_0_definitions.constants.path.constants.v2
+- file: systems/tiandao/L4_0_engines/knowledge/strip/detection/kg/mapper.py
+  module: systems.tiandao.L4_0_engines.knowledge.strip.detection.kg.mapper
+  layer: L4
+  classes:
+  - name: StripDetectionKGMapper
+    bases: []
+    method_count: 8
+    methods:
+    - __init__
+    - map_boxes_to_entities
+    - derive_spatial_relations
+    - _determine_spatial_predicate
+    - update_spatial_grid
+    - _compute_extended_grid_cells
+    - process_detection
+    - get_statistics
+  imports: []
+- file: systems/tiandao/L4_0_engines/pipelines/infra/scheduler.py
+  module: systems.tiandao.L4_0_engines.pipelines.infra.scheduler
+  layer: L4
+  classes:
+  - name: _KGAdapter
+    bases: []
+    method_count: 4
+    methods:
+    - __init__
+    - _get_kg
+    - save_snapshot
+    - inject_knowledge
+  imports:
+  - common.L3_0_base
+  - common.L1_0_definitions.constants.path_constants
+  - systems.tiandao.L4_1_models.cognitive.knowledge_graph
+  - systems.tiandao.L4_0_engines.pipelines.infra.preprocessor
+- file: systems/tiandao/L4_0_engines/safety/security/attack/surface/defense.py
+  module: systems.tiandao.L4_0_engines.safety.security.attack.surface.defense
+  layer: L4
+  classes:
+  - name: KGVerdictDetail
+    bases: []
+    method_count: 0
+    methods: []
+  - name: KGInjectionGate
+    bases:
+    - BaseSecurityModule
+    method_count: 6
+    methods:
+    - __init__
+    - evaluate
+    - _is_high_impact
+    - confirm_quarantine
+    - list_quarantined
+    - get_statistics
+  imports:
+  - common.L3_0_base
+  - systems.tiandao.L4_0_engines.infra.code.execution.sandbox
+- file: systems/tiandao/L4_1_models/base/model_interface.py
+  module: systems.tiandao.L4_1_models.base.model_interface
+  layer: L4
+  classes:
+  - name: IKnowledgeGraph
+    bases:
+    - IModel
+    method_count: 0
+    methods: []
+  imports: []
+- file: systems/tiandao/L4_1_models/base/registry/model_registry.py
+  module: systems.tiandao.L4_1_models.base.registry.model_registry
+  layer: L4
+  classes:
+  - name: StubKnowledgeGraph
+    bases:
+    - IKnowledgeGraph
+    method_count: 9
+    methods:
+    - initialize
+    - add_entity
+    - add_relation
+    - query
+    - get_entity_count
+    - get_edge_count
+    - process
+    - get_status
+  imports: []
+- file: systems/tiandao/L4_1_models/cognitive/kg/optimizer.py
+  module: systems.tiandao.L4_1_models.cognitive.kg.optimizer
+  layer: L4
+  classes:
+  - name: KGColdStartImporter
+    bases:
+    - BaseModule
+    method_count: 5
+    methods:
+    - __init__
+    - import_builtin_commonsense
+    - import_from_dict
+    - _import_triples
+    - _get_builtin_triples
+  imports:
+  - common.L3_0_base
+  - systems.tiandao.L4_0_engines.modeling.weights.registry
+- file: systems/tiandao/L4_1_models/cognitive/kg/tamper/detector.py
+  module: systems.tiandao.L4_1_models.cognitive.kg.tamper.detector
+  layer: L4
+  classes:
+  - name: KGTamperDetector
+    bases:
+    - BaseModule
+    method_count: 11
+    methods:
+    - __init__
+    - tick
+    - check
+    - _determine_action
+    - _execute_defense
+    - _build_message
+    - verify_and_query
+    - force_restore
+  imports:
+  - systems.tiandao.L4_0_engines.infra.components.component_registry
+  - common.L3_0_base
+- file: systems/tiandao/L4_1_models/cognitive/triple/line/verification.py
+  module: systems.tiandao.L4_1_models.cognitive.triple.line.verification
+  layer: L4
+  classes:
+  - name: KnowledgeGraphEncoder
+    bases:
+    - BaseModule
+    method_count: 2
+    methods:
+    - __init__
+    - encode
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L5_0_core/kg/open/core.py
+  module: systems.tiandao.L5_0_core.kg.open.core
+  layer: L5
+  classes:
+  - name: KGOpenGenerator
+    bases:
+    - BaseModule
+    method_count: 8
+    methods:
+    - __init__
+    - generate
+    - _dict_to_text
+    - add_dictionary_entry
+    - generate_batch
+    - get_stats
+    - export_dictionary
+    - clear_cache
+  imports:
+  - common.L3_0_base
+  - systems.tiandao.L5_0_core.backup.kg_learner
+- file: systems/tiandao/L5_0_core/kg/open/generator.py
+  module: systems.tiandao.L5_0_core.kg.open.generator
+  layer: L5
+  classes:
+  - name: KGOpenGenerator
+    bases:
+    - BaseModule
+    method_count: 8
+    methods:
+    - __init__
+    - generate
+    - _dict_to_text
+    - add_dictionary_entry
+    - generate_batch
+    - get_stats
+    - export_dictionary
+    - clear_cache
+  imports:
+  - common.L3_0_base
+  - systems.tiandao.L5_0_core.backup.kg_learner
+- file: systems/tiandao/L5_0_core/kg/ops/active_explorer.py
+  module: systems.tiandao.L5_0_core.kg.ops.active_explorer
+  layer: L5
+  classes:
+  - name: KGActiveExplorer
+    bases:
+    - BaseModule
+    method_count: 13
+    methods:
+    - __init__
+    - _default_web_fetch
+    - explore
+    - _plan_actions
+    - _infer_related_topics
+    - _execute_action
+    - _do_lookup
+    - _do_web_search
+  imports:
+  - common.L3_0_base
+  - systems.tiandao.L5_0_core.backup.kg_learner
+- file: systems/tiandao/L5_0_core/kg/ops/learner.py
+  module: systems.tiandao.L5_0_core.kg.ops.learner
+  layer: L5
+  classes:
+  - name: KGLearner
+    bases:
+    - BaseModule
+    method_count: 18
+    methods:
+    - __init__
+    - explorer
+    - generator
+    - kg
+    - on_report
+    - _parse_contradiction
+    - add_candidate
+    - _confirm_fact
+  imports:
+  - common.L3_0_base
+  - systems.tiandao.L5_0_core.backup.kg_active_explorer
+  - systems.tiandao.L5_0_core.backup.kg_open_generator
+  - systems.tiandao.L4_1_models.cognitive.knowledge_graph
+  - systems.tiandao.L5_0_core.backup.output_validator
+- file: systems/tiandao/L5_0_core/kg/self/builder_storage.py
+  module: systems.tiandao.L5_0_core.kg.self.builder_storage
+  layer: L5
+  classes:
+  - name: KGStorage
+    bases:
+    - BaseModule
+    method_count: 17
+    methods:
+    - __init__
+    - _init_db
+    - add_entity
+    - get_entity
+    - find_entity_by_name
+    - add_relation
+    - get_relation
+    - get_relations_of
+  imports:
+  - common.L3_0_base
+  - systems.tiandao.L5_0_core.kg.self.builder_types
+  - systems.tiandao.L5_2_services.path.constants
+- file: systems/tiandao/L5_2_services/hardware/aware_core.py
+  module: systems.tiandao.L5_2_services.hardware.aware_core
+  layer: L5
+  classes:
+  - name: HardwareKnowledgeGraph
+    bases:
+    - BaseModule
+    method_count: 20
+    methods:
+    - __init__
+    - _detect_architecture
+    - _match_arch_name
+    - _load_params
+    - _flatten_params
+    - encode_constraints
+    - encode_register_constraint
+    - encode_shared_memory_constraint
+  imports:
+  - common.L3_0_base
+- file: systems/tiandao/L5_2_services/pipeline/scheduler/bridges.py
+  module: systems.tiandao.L5_2_services.pipeline.scheduler.bridges
+  layer: L5
+  classes:
+  - name: _KGAdapter
+    bases: []
+    method_count: 4
+    methods:
+    - __init__
+    - _get_kg
+    - save_snapshot
+    - inject_knowledge
+  imports:
+  - common.L1_0_definitions.constants.path_constants
+  - systems.tiandao.L4_1_models.cognitive.knowledge_graph
+  - systems.tiandao.L5_0_core.pipeline_preprocessor
+- file: systems/tiandao/L5_2_services/strip/detection/kg/mapper.py
+  module: systems.tiandao.L5_2_services.strip.detection.kg.mapper
+  layer: L5
+  classes:
+  - name: StripDetectionKGMapper
+    bases:
+    - BaseModule
+    method_count: 8
+    methods:
+    - __init__
+    - map_boxes_to_entities
+    - derive_spatial_relations
+    - _determine_spatial_predicate
+    - update_spatial_grid
+    - _compute_extended_grid_cells
+    - process_detection
+    - get_statistics
+  imports:
+  - common.L3_0_base

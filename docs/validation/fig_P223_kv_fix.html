@@ -1,0 +1,44 @@
+<html style="margin:0;padding:0;">
+<div style="background-color:transparent;box-sizing:border-box;padding:16px;font-family:'Roboto','PingFang SC','Segoe UI',Arial,sans-serif;--accent:var(--m-02);max-width:760px;">
+  <div style="font-size:17px;font-weight:600;color:#1A1B1C;margin-bottom:4px;">四头 KV 增量推理修复 <span style="font-size:12px;color:#6B7280;font-weight:400;">P223 收尾③ · 2026-09-11 R3</span></div>
+  <div style="font-size:12.5px;color:#6B7280;margin-bottom:14px;">评估发现真实"功能丧失"缺陷 → 修复 → 增量与因果全量浮点级一致（对齐 DeepSeek V4.1 Causal-Encoder 语义）</div>
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+    <div style="flex:1 1 180px;min-width:0;padding:12px;background:rgba(234,102,104,0.10);border:1px solid rgba(234,102,104,0.25);border-radius:12px;box-sizing:border-box;">
+      <div style="font-size:12px;color:#6B7280;">修复前 · 增量 vs 全量（双向）</div>
+      <div style="font-size:22px;font-weight:600;color:#EA6668;margin-top:3px;">0.717 <span style="font-size:12px;color:#6B7280;font-weight:400;">(相对差异 ~70%)</span></div>
+      <div style="font-size:11.5px;color:#6B7280;margin-top:6px;line-height:1.55;">I 头被丢弃 · 意图/反射/认知调制丢失 · 长上下文推理时"意图注入"失效</div>
+    </div>
+    <div style="flex:1 1 180px;min-width:0;padding:12px;background:rgba(82,196,26,0.10);border:1px solid rgba(82,196,26,0.25);border-radius:12px;box-sizing:border-box;">
+      <div style="font-size:12px;color:#6B7280;">修复后 · 增量 vs 逐步因果全量</div>
+      <div style="font-size:22px;font-weight:600;color:#52C41A;margin-top:3px;">2.4e-07 <span style="font-size:12px;color:#6B7280;font-weight:400;">(浮点级一致)</span></div>
+      <div style="font-size:11.5px;color:#6B7280;margin-top:6px;line-height:1.55;">三元素缓存含 I 头 · 完整调制同构 · intent_bias 全序列对齐</div>
+    </div>
+  </div>
+
+  <div style="font-size:13px;font-weight:600;color:#1A1B1C;margin-bottom:8px;">三条路径的关系（差异的本质是方向性，不是 bug）</div>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(163,213,232,0.14);border-radius:10px;box-sizing:border-box;">
+      <div style="min-width:86px;font-size:12px;font-weight:600;color:#1A1B1C;">全量 · 双向</div>
+      <div style="flex:1;font-size:12px;color:#4B5563;line-height:1.5;">未来 token 参与注意力 → 无法前缀缓存 → 与增量差异 0.717（DeepSeek 指出的双向 Encoder 老问题）</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(148,216,195,0.18);border-radius:10px;box-sizing:border-box;">
+      <div style="min-width:86px;font-size:12px;font-weight:600;color:#1A1B1C;">增量 · 因果</div>
+      <div style="flex:1;font-size:12px;color:#4B5563;line-height:1.5;">只看历史+自身 · 前缀缓存可跨轮复用 · 意图调制完整保留 → 与因果全量 2.4e-07 一致</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 12px;background:rgba(158,172,234,0.14);border-radius:10px;box-sizing:border-box;">
+      <div style="min-width:86px;font-size:12px;font-weight:600;color:#1A1B1C;">因果全量</div>
+      <div style="flex:1;font-size:12px;color:#4B5563;line-height:1.5;">逐 token 用历史子序列重算 = 增量路径的严格参照基准（验证基准）</div>
+    </div>
+  </div>
+
+  <div style="font-size:13px;font-weight:600;color:#1A1B1C;margin-bottom:6px;">修复链路</div>
+  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:#4B5563;">
+    <span style="padding:5px 10px;background:rgba(234,102,104,0.12);border-radius:8px;">验证发现 70% 差异</span><span style="color:#9CA3AF;">→</span>
+    <span style="padding:5px 10px;background:rgba(250,173,20,0.14);border-radius:8px;">根因：缓存丢 I + 简化注意力</span><span style="color:#9CA3AF;">→</span>
+    <span style="padding:5px 10px;background:rgba(82,196,26,0.12);border-radius:8px;">三元素缓存 + 完整调制</span><span style="color:#9CA3AF;">→</span>
+    <span style="padding:5px 10px;background:rgba(82,196,26,0.12);border-radius:8px;">浮点级一致 2.4e-07</span>
+  </div>
+  <div style="font-size:11.5px;color:#6B7280;margin-top:12px;line-height:1.6;">引用方回归 ✅（5 处仅透传缓存，三元素透明兼容）· 架构审查 ✅ 无新增 WARNING · 旧两元素缓存兼容 ✅ · 文档已更新 R3 + 索引刷新</div>
+</div>
+</html>

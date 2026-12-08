@@ -1,0 +1,67 @@
+_meta:
+  shard: '065'
+  key: tiandao.L2_0_tools.modeling_model
+  page:
+  total: 6
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: _UNAVAILABLE_atomic_model_switcher
+  python_path: _UNAVAILABLE_atomic_model_switcher
+  module_type: submodule
+  description: atomic model switcher 模块
+  parent_id: tiandao.L2_0_tools.modeling_model
+  brain_region: association
+  class_name: atomic_model_switcher
+  layer: 4
+  deprecated: true
+  status: unavailable
+- module_id: common.L4_0_engines.modeling.model.architecture_builder
+  python_path: common.L4_0_engines.modeling.model.architecture_builder
+  module_type: submodule
+  description: model architecture builder 模块
+  parent_id: tiandao.L2_0_tools.modeling_model
+  brain_region: association
+  class_name: model_architecture_builder
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.modeling.model.desktop
+  python_path: common.L4_0_engines.modeling.model.desktop
+  module_type: submodule
+  description: model desktop 模块
+  parent_id: tiandao.L2_0_tools.modeling_model
+  brain_region: association
+  class_name: model_desktop
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: _UNAVAILABLE_model_evolution_system
+  python_path: _UNAVAILABLE_model_evolution_system
+  module_type: submodule
+  description: model evolution system 模块
+  parent_id: tiandao.L2_0_tools.modeling_model
+  brain_region: learning
+  class_name: model_evolution_system
+  layer: 4
+  deprecated: true
+  status: unavailable
+- module_id: _UNAVAILABLE_model_export_pipeline
+  python_path: _UNAVAILABLE_model_export_pipeline
+  module_type: submodule
+  description: model export pipeline 模块
+  parent_id: tiandao.L2_0_tools.modeling_model
+  brain_region: association
+  class_name: model_export_pipeline
+  layer: 4
+  deprecated: true
+  status: unavailable
+- module_id: _UNAVAILABLE_model_injector
+  python_path: _UNAVAILABLE_model_injector
+  module_type: submodule
+  description: model injector 模块
+  parent_id: tiandao.L2_0_tools.modeling_model
+  brain_region: association
+  class_name: model_injector
+  layer: 4
+  deprecated: true
+  status: unavailable

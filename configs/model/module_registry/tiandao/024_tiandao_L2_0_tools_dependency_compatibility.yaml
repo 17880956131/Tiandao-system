@@ -1,0 +1,17 @@
+_meta:
+  shard: '024'
+  key: tiandao.L2_0_tools.dependency_compatibility
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.dependency.manager
+  python_path: common.L2_0_tools.dependency.manager
+  module_type: submodule
+  description: dependency compatibility 模块
+  parent_id: tiandao.L2_0_tools
+  brain_region: association
+  class_name: dependency_compatibility
+  layer: 2
+  deprecated: true
+  status: infra_sink

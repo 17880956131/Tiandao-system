@@ -1,0 +1,29 @@
+# Vidu 云端视频生成后端配置（生数科技）。
+# 密钥不写本文件：运行时从环境变量 VIDU_API_KEY 读取（PowerShell:
+#   $env:VIDU_API_KEY = 'vda_...'；持久化请用用户级环境变量）。
+vidu_video:
+  base_url: https://api.vidu.com
+  api_key_env: VIDU_API_KEY
+  default_model: viduq3-turbo
+  poll_interval_s: 8
+  wait_timeout_s: 360
+  # Vidu 为异步任务制，无实时/流式模型；实时交互仍走本地 AvatarShell。
+  realtime: false
+  latency_class: minutes
+  models:
+    - viduq3-turbo      # 速度更快
+    - viduq3-pro        # 音画同步、分镜
+    - viduq2-pro-fast
+    - viduq2-pro
+    - viduq2-turbo
+    - viduq1
+    - viduq1-classic
+  defaults:
+    duration: 5
+    aspect_ratio: "16:9"
+    resolution: "720p"
+    audio: false
+  endpoints:
+    create: /ent/v2/text2video
+    query: /ent/v2/tasks/{task_id}/creations
+  result_url_ttl_hours: 24

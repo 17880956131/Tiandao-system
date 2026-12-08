@@ -1,0 +1,2509 @@
+_inherits: unified_training_merged
+_includes:
+  - services_training_trainable_trainable_components
+  - services_training_components_components
+  - services_training_features_training_features
+  - services_training_register_training_components_register
+training_worker_xpu: false  # [P863] XPU worker 子进程训练开关——[P866 根治-3] 2026-10-22 置 false：
+#   运行实证（35768/65412/79668/57892 段）——true 时训练被分流到 XPU 子进程（L352 分支），
+#   主进程 unified_train_step 从不执行（P629 零命中）、统一优化器 0 参数组、P690 grad_ok=0
+#   （主进程参数无梯度——梯度在子进程且不回流）。恢复主进程 UTS 统一训练后再评估 P860
+#   worker 启用（前置：P776 根因 mkl_tbb_thread.3.dll 序数错误 0xc06d007f 须先验证兼容性）。
+audio_worker: true  # [P865] 音频 worker 子进程开关（探针+E2E 已验证——生产 boot 实测开启）
+audio_worker_python: ""  # [P865] worker spawn 解释器覆盖（空=自动探测 %APPDATA%\uv\python\*\python.exe——绕开 shim→uv stdio 断裂）
+perception_audio_real: true  # [P865+] WorkerAudioPump：worker 子进程真实录音→推池 audio/raw（禁虚拟/合成——无真实数据即告警不产假）
+seed_model:
+  registry: configs/common/weights/model_registry.yaml
+  group: seed_models
+  max_tensors: 0
+  blend_method: weighted_sum
+  max_models: 3
+  description: 从模型注册表加载种子模型（Qwen2.5-0.5B + Qwen3-0.6B + Qwen3.5-0.8B）
+teacher_service:
+  enabled: true
+  provider: ollama
+  ollama_url: http://localhost:11434
+  auto_discover: true
+  max_teachers: 2
+  min_size_gb: 0.5
+  ensemble_method: weighted_average
+  fallback_enabled: true
+  cache_enabled: true
+  description: Ollama 本地模型通过圆桌空间协议提供教育服务，用于知识蒸馏训练
+  role_mapping:
+    primary: 主力教师（≥13B）
+    secondary: 辅助教师（7-13B）
+    diversity: 多样性教师（<7B）
+    specialist: 专科教师
+assembly_ref:
+  enabled: true
+  source: configs/model/cognitive/cognitive_matrix_assembly.yaml
+  filter:
+    only_nn_module: true
+  default_lr_scale: 0.3
+layer_config_ref:
+  enabled: true
+  source: configs/services/training/component_layer_configs.yaml
+orchestrator:
+  device: auto
+  grad_clip: 0.25
+  checkpoint_dir: data/checkpoints
+  max_checkpoints: 5
+  enable_amp: true
+training_admission:
+  # [P907 §7.4 观察项③] 装配期训练引擎急切构建后置（懒初始化，配置驱动 P363）。
+  # true（P907 目标）：装配期不构造 WholeBrainTrainingEngine/不反量化标准语言模型
+  #   （DeepSeek-R1-Distill-Qwen-1.5B Q4_K_M，g 轮装配链稳态主进程 +6GB 的大头），
+  #   不跑 Phase4a 2 步冒烟、不启动 P630 prewarm 后台构建；训练引擎延迟到训练-服务
+  #   协调器准入激活（系统内存<standby_threshold=62%）时由 get_whole_brain_trainer()
+  #   首次调用构造（含标准语言反量化 + 组件注册 + 统一优化器）。压装配链稳态内存
+  #   （g 轮 11.68GB → 目标 <10GB），同时让 P895-b 装配后闸门不再 >65% 拒训。
+  # false：恢复旧行为（装配期急切构造 WholeBrainTrainingEngine + prewarm + Phase4a 冒烟）。
+  lazy_build: true
+performance:
+  # [P426 2026-09-30] 效率优化落地：快速模式跳过冗余前向/后向；辅助损失频率 1→5 省蒸馏前向开销；
+  # batch 8→12、累积 4→3（有效 batch 32→36，单步峰值 +50% 仍在 max_memory_gb=12 基准内）。
+  # 回滚条件：验证阶段收敛异常（loss 发散/指标倒退）时恢复 false/1/8/4。
+  fast_training_mode: true
+  skip_auxiliary_losses: false
+  auxiliary_loss_interval: 5
+  batch_size: 12
+  gradient_accumulation_steps: 3
+  optimizer_type: AdamW
+  m8_grad_bridge_weight: 0.001
+  m9_attn_distill_weight: 0.05
+  m10_memory_seq_distill_weight: 0.03
+  m11_consciousness_reg_weight: 0.001
+  m12_kg_evolution_weight: 0.02
+  gradient_diag_interval: 50
+  freeze_components: []
+  max_memory_gb: 12.0
+  # [P899 修复 2026-10-27] tensor_pool 独立小池容量（训练 tick 内模型+12GB池叠加
+  # 实测击穿97%濒临OOM）：池仅作小缓存，训练段结束由 _release_train_caches 释放。
+  tensor_pool:
+    max_memory_gb: 1.0
+  gradient_checkpointing:
+    enabled: true
+    checkpoint_layers: []
+    skip_first_layers: 0
+  amp:
+    enabled: true
+  data_prefetch:
+    enabled: true
+    cache_size: 500
+    cache_memory_mb: 50
+  kg_learning:
+    enabled: true
+    process_interval: 5
+    min_confidence: 0.5
+    auto_write_threshold: 0.8
+    json_path: data/knowledge/knowledge_graph.json
+  consciousness_gate:
+    enabled: true
+    neural_verification_line:
+      enabled: false
+      dim: 128
+      stability_weight: 0.3
+sensor_preprocessing:
+  enabled: true
+  enable_quality_check: true
+  enable_time_align: true
+  enable_feature_extraction: true
+  expected_fps: 30.0
+  window_size_ms: 33
+  max_cache_size: 100
+  primary_sensor: camera
+  image_feature_dim: 128
+  audio_feature_dim: 128
+  touch_feature_dim: 64
+  use_precomputed_features: true
+  quality_threshold: 0.6
+data_pipeline:
+  enabled: true
+  vision:
+    image_size: 64
+    image_channels: 3
+    batch_repeat: 2
+    use_camera: true
+    fallback_random: true
+    vae_encode_no_grad: true
+    projection_dims:
+      uls: 256
+      emotion: 64
+      perception: 128
+  auditory:
+    sample_rate: 16000
+    mel_bins: 80
+    mel_frames: 100
+    tts_interval: 3
+    tts_texts:
+    - 你好
+    - 学习
+    - 记忆
+    - 视觉
+    - 声音
+    - 思考
+    capture_duration: 1.0
+    use_microphone: true
+    fallback_random: true
+  batch:
+    brain_state_dim: 256
+    hidden_state_dim: 256
+    latent_state_dim: 256
+    perception_input_dim: 128
+    emotion_input_dim: 64
+    batch_size: 2
+  action_feedback:
+    # [P437B-优化点3] 感知-行动闭环反馈通道：行动结果回流训练
+    # 来源 = UtilitySignal.source_mean("action_outcome")（ActionLoopback 记录）
+    enabled: true
+    source: action_outcome
+    fallback_value: 0.5   # 信号池为空时的回退常数（L8，零回归）
+    batch_key: action_outcome
+  language_bridge_feed:
+    # [P646] 多模态-语言桥接器(multimodal_language_bridge)真实激活：配置化键映射（P363）
+    # 背景：bridge.train_step 原硬取 batch["perception_feature"]/["language_hidden"]，
+    # 而批次从不写这两键 → 恒优雅跳过(loss=0)，组件从未真训练。
+    # 修复：bridge 消费端按下列候选键顺序取首个存在的批次特征，内部零参数适配维度后喂对齐损失。
+    # enabled=false 或读配置失败 → bridge 退回默认键/跳过，零回归。
+    # [P707] 三证裁决：bridge=multimodal_language_bridge（language_bridge.py:28，train_step@342→TrainStepResult，
+    #   L390 余弦对齐 (1-cos_sim) 有意义目标 + P652 producer 专喂数据）=应训练（可补注册 unified trainable_components）。
+    #   ⚠️ 他线 P706 在途注册条目指向 e2e_language_bridge.py/E2ELanguageBridge（config_section: language_model_tree），
+    #   与本裁决的实现（MultimodalLanguageBridge/language_bridge.py）不一致——注册实现指向待对齐（见 P707 专项文档）。
+    enabled: true
+    # 感知侧候选源键（回退链顺序）：brain_state/visual_features/world_state/audio_features
+    # 实际维度=128（合成批 brain_state=128；P649 真机注入为5维，1D 被自动跳过落到下一候选）。
+    # bridge.perception_align=Linear(256→256) 期望256维 → 消费端零补到256（组件从未训练，无权重损失）。
+    perception_source_keys: [brain_state, visual_features, world_state, audio_features]
+    # 语言侧候选源键：standard_hidden_states=[B,T,896]（P392 std=Qwen2.5-0.5B hidden=896）。
+    # 消费端时间维均值池化→[B,896]，直喂 bridge.language_align=Linear(896→256)，无需投影。
+    # [P825] 语言侧候选源键：standard_hidden_states=[B,T,896]（P392 std=Qwen2.5-0.5B hidden=896）
+    # 消费端时间维均值池化→[B,896]；text_cls=512D（P767 real_hub 真实语义特征）作第二候选——
+    # _use_standard_language 未启用时 standard_hidden_states 恒缺 → lang=None → skip →
+    # loss=0.0 无梯度 → P714 每步失败（7h 实证）。text_cls 已在批次 → 零生产链改动即真训练，
+    # 512→896 由消费端零补（组件从未训练，无权重损失）。
+    language_source_keys: [standard_hidden_states, text_cls]
+    expected_perception_dim: 256   # bridge.perception_align 输入维
+    expected_language_dim: 896     # bridge.language_align 输入维
+  encoder_hidden_feed:
+    # [P652] 编码器 hidden 缓存共享 producer：视觉/语言编码器中间 hidden 写进训练批次。
+    # 背景：bridge 消费端(P646)期望 batch 含 visual_features(128D) 与 standard_hidden_states([B,T,896])，
+    # 但视觉侧 VisionEncoderL425.encode_flat 输出仅内部喂 decoder 重建、从不写回 batch → bridge 感知侧恒缺。
+    # 本 producer 在 train_component_step 内（move_batch_to_device 之前，原地 mutate 外层 batch）跑一次：
+    #   视觉侧 image_flat → encode_flat → visual_features(detach)；
+    #   语言侧兜底 input_ids → std_model forward → standard_hidden_states(detach)（P392 已提取则跳过）。
+    # 每 batch 只跑一次（_encoder_hidden_produced 守卫）。L8 降级：异常记 debug 不阻断训练。
+    # enabled=false → producer 直接返回，退回旧行为零回归。键名全配置化（P363）。
+    enabled: true
+    vision:
+      source_key: image_flat       # 批次原始像素 [B,12288]=[B,3*64*64]
+      output_key: visual_features  # → [B,128]（lightweight feature_dim=128），bridge 消费端零补到256
+    language:
+      source_key: input_ids        # 语言侧兜底（P392 已写 standard_hidden_states 则跳过）
+      output_key: standard_hidden_states  # [B,T,896]
+representation_geometry_diagnosis:
+  # [P297] 表示几何诊断工具链配置段（P363 全配置化）。
+  # 背景：对全脑组件内部表示做 von Neumann 谱熵 + 平均转向角纯函数诊断，
+  #       输出组件级表示质量分布（非训练目标，仅观测；"平滑即类脑"为假说应用非证明）。
+  # 产物：scripts/representation_geometry.py（纯函数，可复用）+ tmp/representation_geometry_diag.py（runner，验证阶段）。
+  # enabled=false → runner 不跑、零回归；键名不硬编码。
+  enabled: true
+  component_layers: [alive, consumed, assembled]   # 体检名单来源（activity_layers.yaml 三层）
+  entropy:
+    enabled: true
+  curvature:
+    enabled: true
+  batch_size: 8
+  sequence_length: 32
+  strict_3d: true   # 形状 ndim==3 且 dim2>1 → 严格 token 序列口径；否则适配批内样本路径口径
+
+# [P660] 表示几何体检基线快照 + 重跑对比配置段（P363 全配置化，P382 路径走 path_canon）。
+# 背景：把 status=ok 的组件谱熵/曲率固化为基线（data/state/ 被 .gitignore 忽略，仅本地持久化），
+#       scripts/geometry_compare.py 一条命令重跑诊断并与基线 diff，量化"基因定型→表型"表示演化。
+# 判读边界：曲率下降=路径更平滑（flatter is better 方向）；熵为双刃剑不判优劣；
+#           "平滑即类脑"为假说应用非 fMRI 实证。
+geometry_baseline:
+  baseline_path: data/state/geometry_baseline.csv   # 过 path_canon.canonicalize 解析
+  compare_enabled: true                              # false → 对比脚本 skip
+orchestration:
+  sensor_interval: 1
+  checkpoint_interval: 50
+  async_checkpoint: true
+  concept_projection_interval: 5
+  godel_interval: 5
+  hilbert_evolve_interval: 1
+  stack_merge_interval: 50
+  extension_intervals:
+    dream_time_model: 1
+    jepa_encoder: 1
+    universal_subspace: 1
+    emotion_modulator: 1
+    spiking_cnn: 3
+    multimodal_integration: 2
+    snn_processor: 3
+    world_model_factory: 5
+    hippocampus: 2
+    dopamine: 1
+    thalamus: 2
+    basal_ganglia: 1
+    cerebellum: 2
+    motor_cortex: 3
+    env_sensor: 1
+    curiosity: 1
+deep_transformer:
+  num_layers: 6
+  dynamic_depth:
+    enabled: false
+    min_layers: 2
+    seq_short: 8
+    seq_long: 16
+    warmup_steps: 100
+quantization:
+  enabled: true
+  auto_detect: true
+  fallback_precision: fp16
+  # [P748 第1档] P690 现场 .nshard 落盘 int8 量化门控（absmax symmetric，
+  # 对齐 checkpoint_quant_codec_mixin）。false = 原 raw fp32 落盘零变化；
+  # true = 重启后 P690 现场分片落盘走 q1:int8（4× 压缩，旧分片向后兼容读）。
+  # 启用依据：第1档验收已过（relL2≤1.2e-2、4× 压缩、旧格式逐字节兼容）。
+  live_shards_int8: true
+# [P316 执行b] 训练期量化压缩循环（QuantizationLoopMixin，2026-10-31 接线入训练引擎热路径）：
+# 软记录语义——scale/mask 真值生成、不改权重不动梯度，每 quantize_interval 步在 train_step
+# 触发统计；推理侧真量化（依据 quant_scale 做 GEMM）属 P556 阶段2 待办。
+# enable_hot_switch=false 为安全默认（规则 W）：热切换需全量权重 clone（fp32 ≈ +5.9GB），
+# 会击穿训练内存红线（训练 WS 上限 65%），勿随意开启。
+quantization_loop:
+  enabled: true
+  quantize_interval: 100
+  quantize_bits: 8
+  sparsity_threshold: 1.0e-4
+  prune_ratio: 0.1
+  enable_dynamic_quant: true
+  enable_sparsity: true
+  enable_pruning: true
+  enable_hot_switch: false
+whole_brain_training:
+  enabled: true
+  mode: language_understanding
+  fallback_on_failure: true
+  sync_hilbert_energy: true
+  deep_fusion_weight: 0.3
+  fusion_strategy: weighted_sum
+  max_grad_norm: 1.0
+  component_lr_scale: 1.0
+  stats_every_n_steps: 100
+  consciousness_mod_strength: 0.1
+  semantic_diffusion_enabled: true
+  semantic_alignment_loss_weight: 0.1
+  # [音频桥 2026-11-10] 连续声学帧 → 语言图，与语言 CE 同一次 backward。
+  # 背景：原实现 audio_encoder 只吃 160 采样点波形（10ms），配置声明的
+  # AudioEncoder(产出 mel) 从未进图；改为真实 1s 窗口 log-mel → audio_mel_adapter。
+  audio_align_weight: 0.1        # 音—义余弦对齐项权重（并入全脑 loss，0=关闭）
+  audio_bridge:
+    enabled: true                # 数据侧是否计算真实 mel（false 时 audio_ctx 恒 None）
+    sample_rate: 16000
+    n_fft: 512
+    hop_length: 160              # 10ms 帧移
+    n_mels: 80
+    max_seconds: 1.0             # 每次取最新 1s 窗口（100 帧）
+    target_frames: 100
+training:
+  deep_fusion_weight: 0.3
+  loss_compute_weight: 0.05
+  cognitive_post_loss_weight: 0.02
+  aux_loss_keys: []
+# ===== [P807] 世代间目标差异化损失（静态版）=====
+# 背景（P806 结论）：当前世代机制="固定目标下的分段 checkpoint"——认知梯度=优化轨迹
+#   非目标跃迁。本线落地用户直觉的静态版：世代 N 的 loss_weight 查表驱动（P363 配置化，
+#   不硬编码），使"目标"可按世代显式切换；认知损失度量=相邻世代目标向量距离（范数/余弦）。
+# 机制：train_component_step 在 backward 前按当前世代查表缩放组件 loss 张量（真改梯度，
+#   非仅改上报数值）；push 时把生效目标向量写入世代栈 metadata["p807_target_vector"]，
+#   training_generation.target_vector_distance() 算相邻世代 L2 距离+余弦（验证指纹，
+#   与方向余弦 P804/P805 并列——目标变化时两指标同时出现可观测差异）。
+# kill switch / 向后兼容：enabled=false（默认）→ 完全不缩放，零行为回归；即使 enabled=true，
+#   缺省世代/未列组件 → 权重=1.0（沿用历史行为）。
+generation_loss_weights:
+  enabled: true             # [P808] 启用（P807 kill switch 默认 false；本线放开）——true=按世代查表缩放
+  # weights: 世代号(1-based) → {组件名: loss 缩放权重}。未列组件=1.0（向后兼容）。
+  # key=组件注册 ID（trainable_components.yaml 的 id）——注入点 train_component_step
+  #   按 component_name 查本表缩放 total_loss 张量（真改梯度）。
+  # [P808] 课程方向：世代1 重建基底 → 世代2 语义/语言升权 → 世代3 预测/高层认知升权。
+  # 全部 key 均为实查 enabled=true 的注册组件（amygdala_emotion enabled=false 不入表）。
+  weights:
+    1:   # 世代1 重建基底：维持 whole_brain_ae 主重建，压制语言/预测/推理
+      whole_brain_ae: 1.0            # 柱1主重建——基线权重（P765 真实 compact 256 直喂）
+      language_model: 0.3            # 压制语言：先建感知-重建基底，不急学语义
+      world_model: 0.3               # 压制世界模型：预测依赖重建特征，先有好重建
+      cerebellum_predictor: 0.3       # 压制平滑运动预测
+      causal_reasoning_network: 0.3  # 压制高层因果推理
+    2:   # 世代2 语义/语言升权：重建降权，资源让给跨模态语义
+      whole_brain_ae: 0.6            # 重建降权（基底已建）
+      language_model: 1.3             # 语言核心升权
+      multimodal_language_bridge: 1.2 # 跨模态语言桥升权（语义对齐）
+      world_model: 0.4               # 预测仍低
+      cerebellum_predictor: 0.3
+    3:   # 世代3 预测/高层认知升权：基于已建重建+语义做预测与因果推理
+      whole_brain_ae: 0.7            # 重建回稳
+      language_model: 1.0            # 语言回基线（语义已固化）
+      world_model: 1.3               # 世界模型预测升权
+      cerebellum_predictor: 1.2      # 小脑平滑预测升权
+      causal_reasoning_network: 1.2   # 因果推理升权（高层认知）
+
+# [P810] 动态目标最小接线——γ·Curiosity(t) 单信号（L(t) 最小可行版——只接 γ 一个信号）
+# 设计：L(t) = Σw·loss + β·Utility(t) + γ·Curiosity(t) + δ·Reflection(t)
+# [P811] 三信号齐——β/δ 语义核查结论：
+#   - β·Utility 已有机制落地：brain_train_forward_mixin.py L306-316 train_target_mode="utility"
+#     → UtilitySignal.recent_mean() → MSE target 值动态化（组件 spec 级配置，非 loss 加项）
+#   - δ·Reflection 已有机制落地：param_group_mixin.py L165-212 _attach_reflection_aux
+#     → batch 带 reflection 文本时并入 CE 辅助损失（权重 unified_engine.reflection_loss_weight=0.05）
+#   - 本线不新增重复 loss 项（避免与 target 驱动 / _attach_reflection_aux 重复加权同一信号）
+#   - utility_beta / reflection_delta 为 loss 加项形态预留占位，默认 0=kill switch，不接线
+# 注入点：train_component_step（P807 世代权重缩放后、backward 前）——total_loss += γ_t·curiosity_tensor
+# kill switch：curiosity_gamma=0（默认）→ 完全不执行，零行为回归
+# 稳定性最小版：curiosity_ramp_epochs>0 → 前 N epoch 从 0 线性到 γ（防目标突跳）
+# 信号来源：IntrinsicRewardSystem.curiosity_reward_tensor()（P809 已 torch 化——带 grad_fn）
+# batch 键：state/action 可配（默认 "state"/"action"）——无则跳过（零回归）
+dynamic_target:
+  curiosity_gamma: 0.0           # [P810] kill switch 默认 0——γ=0 时完全不执行
+  curiosity_ramp_epochs: 0      # 前 N epoch 从 0 线性到 curiosity_gamma（0=不 ramp 直接生效）
+  curiosity_component_id: intrinsic_reward_system  # IntrinsicRewardSystem 组件 ID
+  curiosity_state_key: state    # batch 中 state 键名
+  curiosity_action_key: action  # batch 中 action 键名
+  # [P811] β·Utility loss 加项形态预留占位——默认 0=kill switch 不接线
+  # 当前 β 走 target 驱动路径（brain_train_forward_mixin.py L306-316，组件 spec train_target_mode=utility）
+  utility_beta: 0.0
+  # [P811] δ·Reflection loss 加项形态预留占位——默认 0=kill switch 不接线
+  # 当前 δ 走 _attach_reflection_aux 路径（param_group_mixin.py L165-212，权重 unified_engine.reflection_loss_weight=0.05）
+  reflection_delta: 0.0
+  # [P813] γ·Curiosity 档位 hysteresis（连续 N 步超阈才升/降——Schmitt trigger——防目标震荡）
+  # 设计：γ 不再是固定值，而是离散档位 level/(levels-1) 作 gamma 缩放因子；
+  #   curiosity 信号幅值 c：>up_thresh 连续 up_steps 步→升档；<down_thresh 连续 down_steps 步→降档；
+  #   死区（down_thresh ≤ c ≤ up_thresh）不动——up_thresh>down_thresh 形成滞回带，信号抖动不翻转。
+  # 与 ramp 关系：互补——ramp=启动期 epoch 级线性平滑（0→base_gamma）；hysteresis=启用后 step 级档位跳变抑制；
+  #   两者相乘 gamma_t = base_gamma × ramp_factor × level_fraction。
+  # kill switch：curiosity_hyst_enabled=false（默认）→ level_fraction=1.0=P810 原行为零变化。
+  curiosity_hyst_enabled: false
+  curiosity_hyst_levels: 4              # 档位数（0..levels-1，level_fraction=level/(levels-1)）
+  curiosity_hyst_start_level: 0          # 初始档（0=保守起步——curiosity 信号连续超阈才挣得权重）
+  curiosity_hyst_up_thresh: 0.7         # curiosity 信号 > 此值（连续 up_steps 步）→ 升档
+  curiosity_hyst_down_thresh: 0.3       # curiosity 信号 < 此值（连续 down_steps 步）→ 降档
+  curiosity_hyst_up_steps: 3            # 连续 N 步确认升档
+  curiosity_hyst_down_steps: 3          # 连续 N 步确认降档
+  # [P813] β/δ hysteresis 适用性如实判定：
+  #   - β·Utility 已走 UtilitySignal.recent_mean(window=50) 滑动窗均值——本身即时域平滑（连续 target 值，非离散档位）
+  #     → 已具备噪声抑制，hysteresis（离散档位+N 步确认）是另一机制，叠加冗余；β 无"档位"概念，不适用。
+  #   - δ·Reflection 走 _attach_reflection_aux 固定权重 0.05 CE——无动态权重、无信号档位、无目标跳变
+  #     → 无档位概念，hysteresis 不适用。
+  #   - 故 P813 hysteresis 主要落 γ（γ 当前是固定 gamma+ramp，本线加离散档位状态机）。
+
+# [P815] 生产 batch 键补全——state/action/reflection 接入实际数据源（P812 根因修复）
+# 背景：P812 坐实生产 batch 仅 ['system_state','system_z']——无 state/action（γ 前提）、
+#   无 reflection 文本（δ 条件）。本段门控 training_step_mixin.py 中 P815 补键块。
+# kill switch 语义：
+#   - enabled=true（默认）→ 补键块运行；但无真实数据源时键缺失=γ/δ 既有跳过行为（零回归）
+#   - state ← system_z（P780 实采 8D 状态观测，CPU/mem/loss 真实值）——恒有（P780 采集成功时）
+#   - action ← ActionLoopback._last_action（单例已初始化且有动作时）——未初始化/无动作则跳过
+#   - reflection ← RealtimeTrainingData._get_reflection_text()（ReflectionLoop 有失败教训笔记时）——无笔记则 None 跳过
+#   - γ 自身仍由 curiosity_gamma=0 门控（P810）——本块补键不改变 γ 启用状态；补键≠生产立即生效（需 boot）
+p815:
+  enabled: true                # 补键块总门控（true=运行补键；false=完全不补=P812 现状零变化）
+
+# [P817] snapshot_fit vs utility 判定与切换——β·Utility 生产启用 kill switch（默认关=现状零变化）
+# 判定（证据见 P817 文档）：snapshot_fit 与 utility 是**正交两轴**，非互斥二选一：
+#   - snapshot_fit = latent_prior 组件**内部矩匹配目标源**（latent_prior.py L81/L257：
+#     realtime=逐 batch 移动矩 / snapshot_fit=固定离线快照集平稳矩）。生产 p763.target_mode
+#     = snapshot_fit（L1361），P769 已实证达平台（mu_gap=0/loss→1e-5/frozen 14000 步）——**保持不动**。
+#   - utility = compute_batch_loss **通用标量 MSE target 源**（brain_train_forward_mixin.py
+#     L306-316：train_target_mode=utility → UtilitySignal.recent_mean() → t_val 动态化）。
+#     二者作用于不同组件/不同 loss 路径，生产本就共存（latent_prior=snapshot_fit，
+#     物理引擎=action_outcome），不存在"把 snapshot_fit 切成 utility"这一操作。
+# 本 kill switch 语义：把指定组件的 train_target_mode **运行时强制为 "utility"**（=β target 驱动生产生效）。
+#   - utility_target_enabled=false（默认）→ 不干预，组件按自身 spec 解析（零行为回归）。
+#   - true 时，utility_target_components 列出的组件 id 在 compute_batch_loss 内 t_mode 被覆盖为
+#     "utility"（走 L306-316 既有分支；UtilitySignal 池空 → 回退 spec.train_target/0.5，失败安全）。
+#   - 回滚=把 utility_target_enabled 改回 false（配置化，无需改代码）。
+# 诚实边界：当前无组件 spec 设为 utility；P812 观察窗生产 batch 退化（仅 system_state/system_z），
+#   UtilitySignal 池馈入未坐实——故默认不强行启用，仅暴露开关；是否启用待 boot 后信号池有真实记录再拍板。
+p817:
+  utility_target_enabled: false       # kill switch 默认关=现状零变化
+  utility_target_components: []       # 例: ["world_model"]——空=无组件被强制 utility
+
+# [P816] 目标参数进化搜索（P814 方案生产化——可调用机制，kill switch 默认关）
+# 基因 g=(β,γ,δ,w_main)：β∈[0,1]/γ∈[0,0.5]/δ∈[0,0.3]/w_main∈[0.5,2.0]，
+#   fitness=-held_out_recon_mse-λ_div·max(0,final_loss-L_div_thresh)，elitism top-1。
+# 机制实现：src/systems/evolution_community/target_param_evolution.py（TargetParamEvolutionSearcher）
+# kill switch / 向后兼容：
+#   - enabled=false（默认）→ 搜索器不建群、current_target_vector 恒空（=P807 缺省行，
+#     权重 1.0），生产训练主循环零行为回归。
+#   - 本线仅落地"可调用机制"——搜索器不自动挂进 unified_train_step；实际运行待 boot+拍板。
+#   - 当代赢家行经 build_target_vector_metadata() → p807_target_vector metadata 写入世代栈，
+#     target_vector_distance() 可观测世代间目标跃迁。
+target_evolution:
+  enabled: true                # [P819] 启用（P816 kill switch 默认 false；本线拍板放开）——true=搜索器建群/产基因向量
+                               # 诚实边界：当前 src 无代码构造/调用本搜索器（P816=可调用机制），
+                               # 翻真仅为"开关就位"，生产自发跑进化仍需后续线把外部候选训练评估→set_fitness
+                               # 驱动接上后 boot 生效；本线 P297 探针验证机制闭环，不冒充生产已跑通。
+  pop_size: 4                   # 每代候选数
+  mutation_step: 0.15           # 有界变异步长占边界宽度比例（σ=step×(hi-lo)×max(0.2,1-fitness)）
+  lambda_div: 1.0               # 发散惩罚系数
+  div_thresh: 1.0               # 发散阈值（末期 train loss 超此值加罚）
+
+lr_schedule:
+  # [P738] lr 调度（warmup/decay——收敛显著性最后手段，P737 判定后实施）
+  # enabled=false（默认）→ 不建 scheduler → 原 lr 行为（零回归红线）
+  # peak 用相对 ratio（各组注册 lr 不同——绝对 peak_lr 破坏组间差异）
+  # [P738] P738 实证完成——未证 CE 起点改善（震荡未脱离噪声）→ 回退默认关（零回归）；
+  # [P739] 换观测指标（轮内净下降）实证：未改善（调度前段负 vs 基线大幅正；R0002+ 相当）→ 维持默认关；
+  # lr 调度机制代码保留（future 启用）
+  enabled: false
+  warmup_steps: 10
+  peak_ratio: 1.0
+  decay_steps: 100
+  final_ratio: 0.3
+optimizer:
+  kind: AdamW
+  base_lr: 0.0003
+  base_weight_decay: 1.0e-05
+  betas:
+  - 0.9
+  - 0.999
+  groups:
+    vision:
+      lr: 0.001
+      weight_decay: 1.0e-05
+      description: 视觉编码器
+    audio:
+      lr: 0.0001
+      weight_decay: 1.0e-05
+      description: 听觉编码器
+    language:
+      lr: 0.0002
+      weight_decay: 1.0e-05
+      description: 语言模型
+    tactile:
+      lr: 0.0001
+      weight_decay: 1.0e-05
+      description: 触觉编码器（待接入）
+    self_supervised:
+      lr: 0.0005
+      weight_decay: 1.0e-05
+      description: 自监督学习组件
+    world_model:
+      lr: 0.001
+      weight_decay: 1.0e-05
+      description: 世界模型（待接入）
+    generative_vision_encoder:
+      lr: 0.001
+      weight_decay: 1.0e-05
+      description: 生成式视觉编码器（P360新接口）
+    vla_model:
+      lr: 0.0002
+      weight_decay: 1.0e-05
+      description: VLA多模态融合模型（P360新接口）
+    multimodal_matrix:
+      lr: 0.0003
+      weight_decay: 1.0e-05
+      description: 多模态认知矩阵（P360新接口）
+    timeline_mindmap:
+      lr: 0.0001
+      weight_decay: 1.0e-05
+      description: "[P441] 时间戳思维导图（记忆脑区时间导航）"
+    visual_constraint_checker:
+      lr: 0.0001
+      weight_decay: 1.0e-05
+      description: "[P441] 视觉约束校验（细粒度约束库）"
+    concept_classification_tree:
+      lr: 0.0001
+      weight_decay: 1.0e-05
+      description: "[P441] 概念分类树（知识脑区层级）"
+    self_demand_perception:
+      lr: 0.0001
+      weight_decay: 1.0e-05
+      description: "[P441] 自需求感知（任务→需求映射）"
+
+  # [P543 包1] 可训练参数集真源（白名单，显式枚举）。
+  # 语义：只有本名单内的组件才进入统一优化器 AND 才被 P690 落盘。
+  # 名单为空或缺省 → 启动时直接报错拒训（不再静默回退收全量 1.77B）。
+  # 与 p1_recon.md 的 8 组件 14.06M 口径对齐，追加 auditory_encoder（包3 注入，929,745 参）。
+  # [P1043 §4.3.2 批次三注] 本名单为装配准入 / 落盘分片口径；优化器 policy 读取时
+  # training_features.yaml 含治理键优先（orchestrator._read_optimizer_policy 候选顺序），
+  # 本名单在 features 在位时被 shadow，不直接决定入组。名单键为 registry/运行时混合口径，
+  # 与组件自报名的分裂对账见 P1043 §4.3.2 矩阵（如 vision_encoder 条目 ↔ 实例自报名 vision_region）。
+  trainable_groups:
+    - vision_encoder
+    - generative_vision_encoder
+    - imagination_drawing
+    - differentiable_brush_renderer
+    - pet_avatar_brush
+    - causal_reasoning_network
+    - neuro_visual_alignment
+    - neuro_align
+    - auditory_encoder
+
+  # [P543 包1] 显式排除项：允许不落盘但必须写明理由。
+  # 不在 trainable_groups 里的组件默认不进优化器；此处登记"已知不需要落盘但需保留实例"的组件。
+  excluded_from_checkpoint:
+    - name: brain_fluid
+      reason: 液态编排器，训练态不 forward，世代提交从磁盘复制（P907§十二 offload）
+    - name: qwen_vl_encoder
+      reason: 第三方权重，__init__ 内 requires_grad_(False)（qwen_vl_encoder.py:130-132）
+
+# [P543 包2 AP2 收口] 跨模态对齐装配目标集。
+# 此前该键缺失 → training_step_mixin._load_p879_14_targets 永远回退硬编码常量
+# _P879_14_ALIGN_TARGETS（:35）。现补为真配置（config_router 加载，规则1.1），
+# 常量保留为代码层缺省（yaml 缺失时降级）。这两个组件在 P690 落盘 8 组件名单内。
+p879_14_align_targets:
+  - neuro_visual_alignment
+  - neuro_align
+
+data_buffer:
+  enabled: true
+  max_size: 200
+  min_sample_size: 8
+  modalities:
+    vision:
+      enabled: true
+      key: visual_features
+      shape:
+      - 128
+    audio:
+      enabled: true
+      key: audio_features
+      shape:
+      - 128
+    language:
+      enabled: true
+      key: brain_state
+      shape:
+      - 128
+    tactile:
+      enabled: true
+      key: tactile
+      shape:
+      - 64
+    world_model:
+      enabled: true
+      key: world_state
+      shape:
+      - 128
+  sampling:
+    strategy: random
+    batch_size: 4
+  persistence:
+    enabled: true            # [P430 A8] 记忆持久化激活（银翼杀手吸收；src 由 BrainBufferMixin 消费）
+    path: data/brain_buffer/
+    save_interval: 100
+  replay:
+    enabled: true            # [P430 A8] 回放训练开关（每 interval 步采样记忆重放，复用统一优化器）
+    interval: 200
+  # [§48] 来源可信度隔离：同一环形池内按 provenance 分区，真实/自生成不混。
+  # 标签在 add 时由产生环节显式标注；缺标签旧记录按不可信，绝不静默归 real。
+  provenance:
+    enabled: true
+    # 缺标签/非法标签旧记录的兜底归属：untrusted（不可信，不冒充真实采集）
+    unlabeled_default: untrusted
+    # sample 缺省只消费真实外部采集；self_generated/untrusted 不默认进真实训练批
+    default_sample_provenance:
+      - real_external
+    isolate: true            # 池内按来源分区过滤，不另建第二池
+    strict_self_gate: true    # 自生成样本走更严格质量通道（置信度上限打折、单独标记）
+use_real_sensors: true   # [P406] 启用真实传感器数据接入训练（P367：每10步采集真实批覆盖合成批；无硬件时降级图片池档 physical，属设计内行为）
+screen_capture_interval_steps: 10   # [P726] 屏幕源（PIL 主进程低频采集）采集间隔步数——低频避免主进程开销（10 步 ≈ 每 10 秒一帧）
+scheduler:
+  kind: cosine_warm_restarts
+  T_0: 400
+  T_mult: 1
+  eta_min_factor: 0.05
+  warmup_steps: 100
+sft:
+  enabled: true
+  data_path: data/sft/train.jsonl
+  max_seq_len: 256
+  batch_size: 4
+  learning_rate: 5.0e-05
+  loss_weight: 1.0
+sparsification:
+  enabled: true
+  interval: 5
+  sparsity_ratio: 0.2
+  min_weight_size: 100
+  # [动态演化] 重生长比例：被剪参数中按"梯度重要性"恢复的比例（需要时自己长回来）。
+  # 剪枝(减掉不必要) + 重生长(梯度重要则恢复) 成对循环 → 权重文件质量持续提升。
+  regrow_ratio: 0.5
+weight_safety:
+  enabled: true
+  snapshot_interval: 50
+  degradation_threshold: 1.5
+  max_consecutive_bad: 3
+  keep_snapshots: 3
+  # [P793] EMA 基线 + warmup（治理基线钉死首样本导致跨组件 loss 量级误判回滚）：
+  # 生产 WeightSafety_57972.log 实查——基线被首个小 loss 组件钉死在 0.0279，
+  # 76 组件 loss 量级 0.05~65.9 全部 >0.0279×1.5 误判退化，23:29~00:48 连回滚 7 次。
+  # baseline_ema_alpha：基线=近期 loss 指数滑动平均（0.1=慢跟踪，自适应 loss 自然漂移）。
+  # warmup_ticks：基线建立/回滚后的宽容 tick 数（只积累 EMA 不判退化，让基线收敛到自然量级）。
+  #   P793 调用点已改为步级聚合（每步一次），warmup=3=前 3 步宽容（每步数小时，不宜过长）。
+  baseline_ema_alpha: 0.1
+  warmup_ticks: 3
+
+# [P449 B1/B2/B5/B6] 全脑神经活动流采集（大脑实时神经活动渲染 → 全脑可观察性）
+# 默认关（enabled: false）= 零回归；开启后训练步末聚合各组件归一化激活 + 认知协调
+# 报告 + 安全哨兵状态，写入环形缓冲，供 dashboard 神经活动视图/认知负载/训练健康查询。
+# 采集走统一图 metrics 通道（P363 配置驱动），不建独立模块/训练器（P145）。
+neural_activity:
+  enabled: true
+  history_len: 200
+  smooth_alpha: 0.3
+
+# [P430 A11] 自主进化闸门（天网·反向吸收）：可自我变更的受控动作白名单
+# 语义：天网教训=「自主动作无闸门」→ 下列动作必须命中白名单且审批位通过才允许执行。
+# 消费方式：当前为声明式（呼应 P145/P297 工程规则，人工/流程 enforce）；
+#           运行时强制校验钩子（bridge/引擎侧）列为后续②组升级项。
+autonomous_action_gate:
+  enabled: true
+  approval_required: [train_self_evolve, distill_from_self, extend_permissions, external_publish]
+  whitelist:
+    train_self_evolve:   {allowed: false, note: 自我训练演化必须走统一训练图（P297），禁止独立训练器}
+    distill_from_self:   {allowed: false, note: 自我蒸馏需 A11 审批位开启 + A12 受限调度}
+    extend_permissions:  {allowed: false, note: 扩权（新设备/新数据源）需人工审批}
+    external_publish:    {allowed: false, note: 对外输出/外发需 bridge 层校验}
+  default_deny: true     # 未列入白名单的动作默认拒绝（白名单制）
+# [P430 A10] 安全约束规则层配置段（引擎 config_section 注入 → SafetyConstraintHead(rules=...)）
+# norm_limits：{batch键: 输出范数上限} —— 训练时超限产生可微惩罚（同图优化），推理时 check() 校验
+safety_constraint_head:
+  rules:
+    norm_limits:
+      visual_features: 5.0    # 视觉输出范数上限
+      brain_state: 5.0        # 认知状态范数上限
+  penalty_scale: 0.01
+# [P548] 认知一致性 EWC：防灾难性遗忘（世代权重保护）
+# 默认关（enabled: false）= 零回归保守落地；启用后命中组件训练时对最近世代
+# 权重施加 EWC 距离惩罚（L2 近似，Fisher 信息待真实训练积累后接）。
+# history_dir 指向 P548 世代落盘目录，挂点取最新一代 checkpoint；缺失则跳过
+# （首世代纯任务损失）。output 一致性 KL 分量需组件暴露输出，登记待接。
+cognitive_consistency:
+  enabled: false
+  ewc_weight: 0.05
+  history_dir: data/weights/generations
+  apply_components: [language_model]
+# [P430 A12] 受限自我蒸馏配置段（引擎 config_section 注入 → SelfDistillationHead）
+# distill_gate_allowed 对应 A11 autonomous_action_gate.distill_from_self 审批位：
+#   生产保持 false（default_deny 白名单制），显式开启后才激活受限自蒸馏
+self_distillation_head:
+  input_dim: 128
+  distill_dim: 64
+  temperature: 2.0
+  alpha: 0.5
+  distill_interval: 3       # 蒸馏频率：每 3 步执行一次（受控调度）
+  distill_gate_allowed: false  # A11 闸门：默认拒绝
+  ema_decay: 0.99
+# [P430 A13] 对抗训练红队配置段（引擎 config_section 注入 → AdversarialRedTeam）
+adversarial_red_team:
+  input_dim: 128
+  hidden_dim: 64
+  epsilon: 0.3              # 扰动钳制幅度（保留数据语义的强扰动）
+  lam: 0.05                 # 扰动代价权重
+  adv_steps: 2
+# [P430 A14] 液态多 tau 并行组变体配置段（引擎 config_section 注入 → LiquidMultiTau）
+liquid_multitau:
+  input_dim: 128
+  hidden_dim: 64
+  tau_fast: 0.2             # 快通道：瞬态捕获（低层细节）
+  tau_slow: 3.0             # 慢通道：长程积分（整体结构）
+  predict_weight: 0.5
+  enable_recurrence: true   # [P582] 推理真递归积分开关（false 退回静态增益 k·e，兼容现状）
+  state_init: zero          # [P582] 状态初始化方式（当前仅 zero，扩展位预留）
+# [P430 A15] 仿真-真实双域校验配置段（引擎 config_section 注入 → DomainDriftChecker）
+domain_drift_checker:
+  input_dim: 128
+  proj_dim: 64
+  drift_threshold: 1.0      # 漂移阈值：超阈 → 推理降级回真实域
+  align_weight: 1.0
+# [P441] 时间戳思维导图配置段（引擎 config_section 注入 → TimelineMindmapComponent）
+timeline_mindmap:
+  input_dim: 64
+  proj_dim: 64
+  max_nodes: 1024
+  importance_decay: 0.01
+# [P441] 视觉约束校验配置段（引擎 config_section 注入 → VisualConstraintChecker）
+visual_constraint_checker:
+  input_dim: 64
+  violation_weight: 2.0
+  constraints:
+    human_hand:
+      finger_count: [4, 6]
+      has_claw: [0, 0]
+    animal_paw:
+      toe_count: [3, 5]
+      has_claw: [1, 1]
+# [P441] 概念分类树配置段（引擎 config_section 注入 → ConceptClassificationTree）
+concept_classification_tree:
+  input_dim: 128
+  proj_dim: 64
+  max_concepts: 4096
+# [P441] 自需求感知配置段（引擎 config_section 注入 → SelfDemandPerception）
+self_demand_perception:
+  input_dim: 128
+  hidden_dim: 64
+  demand_dim: 16
+# [P443] MCGM 认知桥接配置段（引擎 config_section 注入 → MCGMCognitiveBridge）
+mcgm_cognitive_bridge:
+  feature_dim: 6
+  hidden_dim: 32
+  num_modes: 4
+  # [P445 G5] 自监督分支超参（显式 bridge_features/mode_labels 缺失时启用；P363 配置化）
+  ss_enabled: true          # 显式监督缺失时是否自监督训练（false→退回零损失降级）
+  ss_load_weight: 1.0       # 调度先验伪标签中"需求能量"项权重
+  ss_entropy_reg: 0.01      # 熵正则权重（防模式坍缩，保持长期非退化梯度；0=关闭）
+cognitive_world_feedback_bridge:
+  world_dim: 128
+  matrix_dim: 256
+  spike_dim: 128
+  hidden_dim: 128
+trajectory:
+  enabled: true
+  phases:
+  - name: perception
+    solidify: []
+    highlight:
+    - vision
+    - auditory
+    ewc_weight: 0.01
+  - name: core_language
+    solidify:
+    - vision
+    - auditory
+    highlight:
+    - language
+    ewc_weight: 0.1
+  - name: reasoning
+    solidify:
+    - vision
+    - auditory
+    - language
+    highlight:
+    - reasoning
+    - memory
+    ewc_weight: 0.2
+  - name: integration
+    solidify:
+    - vision
+    - auditory
+    - language
+    - reasoning
+    highlight:
+    - decision
+    - emotion
+    ewc_weight: 0.3
+# [P453] KV cache 量化（对齐 vLLM/Gemini KV 量化方向）
+# mode: none|int8 —— int8 用 per-token absmax 动态量化存储 KV，
+# 读取反量化回计算精度，显存约减半（bf16→int8）。默认关闭，按需开启。
+kv_quant:
+  enabled: true
+  mode: int8
+  bits: 8
+# [L1b] 非对称 KV 量化（turboquant_plus 思想：K 保精度 / V 狠压 + WHT 旋转高斯化低 bit 量化）
+# 与上方 kv_quant 正交，独立门控。默认 enabled=false → 完全走原对称量化逻辑，零影响基线。
+#   k_bits: K 键保精度（大位宽）；v_bits: V 值狠压（小位宽）。
+#   wht_rotate: 量化前对 V 做 Hadamard 正交旋转使分布高斯化（低 bit 更稳），反量化后旋回。
+#   asymmetric: per-row zero-point 非对称量化（相比 absmax 对称更贴合非对称分布）。
+asymmetric_kv_quant:
+  enabled: false          # 默认关闭，零影响基线
+  k_bits: 8
+  v_bits: 4               # V 狠压
+  wht_rotate: true         # WHT 旋转高斯化
+  asymmetric: true        # zero-point 非对称
+# [KV策略] 学习式 KV 合并（kv_merge_learn）：为重复合并建模压缩表示。
+# 训练后推理用 merge_kv_learned() 替代硬均值 merge_sequence_kv（实测硬均值
+# 重复合并→信息坍缩→生成复读）。token_dim=head_dim（真实 KV 特征维）。
+kv_merge_learn:
+  token_dim: 64
+  compress_dim: 16
+  merge_ratio: 0.4
+  sim_threshold: 0.85
+  recon_weight: 1.0
+  batch_size: 4
+  seq_len: 64
+# [P454] 显式上下文缓存层（对齐 Gemini CachedContent）
+# 在 radix 隐式前缀缓存之上提供命名缓存条目（cache_name + 前缀 + TTL），
+# 命中跳过重算。默认关闭，按需开启。
+explicit_cache:
+  enabled: false
+  max_entries: 64
+  default_ttl: 3600
+# [P455] 长期记忆两层压缩（对齐 Gemini 语义聚类记忆块 + 记忆路由器）
+# 工作记忆=近窗口高精度 KV（P453 量化）；长期记忆=语义聚类压缩成记忆块，
+# 记忆路由器按输入选出相关块注入补充。默认关闭，按需开启。
+memory_compression:
+  enabled: true
+  method: cosine_threshold
+  threshold: 0.85
+  max_blocks: 256
+  top_k: 3
+# [P726] 内存回收间隔（持续运行防线）：CPU 训练主设备无 torch.empty_cache 可用
+# （P610 主进程禁 XPU），长时间运行的内存增长靠 gc.collect 显式回收循环引用与
+# 中间张量引用（训练循环每 every_n_steps 步触发一次）。
+# [P745] 阈值 200→30：实测统一步速 ~0.55 步/分（31520 轮 63 分钟 35 步），
+# 200 步需 ~6 小时方可触发一次 = 结构性休眠（tiandao.log "内存回收" 0 命中实证）；
+# 该轮私有内存已达 29.4GB/物理 31.4GB。30 步 ≈ 每 ~55 分钟 gc.collect 一次，
+# 仍属低频开销可忽略区间（P742 建议值 20-40）。区别于上方 memory_compression。
+memory_reclaim:
+  enabled: true
+  every_n_steps: 30
+  # [2026-10-27 P866-P4] 宿主内存保护门闸阈值：训练步开始前物理空闲内存低于
+  # in_step_danger_free_gb 则跳过本轮训练（防 C++ 分配失败原生崩溃 0xC06D007F 两次实证，
+  # 规则 W 强制：物理内存不可耗尽，训练停摆好过系统被杀；free 回升自动恢复）。
+  in_step_low_free_gb: 6.0   # P866-P3 步尾回收触发线（显式化）
+  in_step_danger_free_gb: 2.0  # P866-P4 步首停步保护线
+  # [P720] 步级内存遥测（E1 判别：活张量 nbytes 是否随步增长）。
+  # 生产默认关闭；仅在 P720 验收窗口开启，每步输出一行 [P720-T]。
+  step_telemetry:
+    enabled: true
+  # [P720] 步尾归位三连（empty_cache_xpu + msvcrt._heapmin + SetProcessWorkingSetSize(-1,-1)）。
+  # 生产默认关闭；实测 WS/PrivateCommit 差值与 rec_cost（步耗时代价）。
+  allocator_reclaim:
+    enabled: true
+    empty_cache_xpu: true
+    heapmin: true
+    trim_working_set: true
+# [P726] EraMoEGate 世代专家门开关（light 模式瘦身）：
+# 实测 light 装配（d_model=64）下 Qwen 专家（0.5B-0.8B/24-28层）全链路前向失败
+# （"index out of range in self"——维度不匹配），且反复重建→失败→释放死循环 =
+# 内存大头（单专家数 GB×重建）+ CPU 空转。enabled=false 时三处调用点不传
+# config_path（0 专家注册，不循环加载）；默认 true 保持其他装配（v17 等）原行为。
+era_moe_gate:
+  enabled: false
+inference_scheduler:
+  enabled: true
+  max_batch_size: 4
+  max_seq_len: 256
+  max_new_tokens: 64
+  temperature: 0.8
+  top_k: 50
+  max_queue_size: 32
+  kv_num_blocks: 64
+  kv_block_size: 16
+inference:
+  mode: video
+  num_frames: 4
+  use_distilled: true
+  interval: 5
+phases:
+- name: perception_projection
+  description: 感知编码→投影对齐
+  # [P832] 50→10：短期降低 epoch 触发阈值，使 _p822_on_epoch_end 在可观察时间窗内触发
+  # （P827 推荐——用户拍板）。kill switch：改回 50 即一行回退。
+  steps_per_epoch: 10
+  loss_weights:
+    vision_recon: 0.3
+    audio_recon: 0.3
+    cross_align: 0.2
+    sensory_recon: 0.2
+    snn_align: 0.1
+    touch_recon: 0.2
+    memory_align: 0.05
+    dream_experience_loss: 0.05
+    jepa_loss: 0.1
+    vicreg_loss: 0.05
+- name: core_language
+  description: 核心语言模型训练
+  # [2026-10-08 链路验证] 100 → 40：CPU 受限环境单次任务须在 15 分钟内完成
+  # （后台任务生命周期限制），40 步世代推送验证"数据→训练→世代"全链；
+  # 服务器/GPU 环境恢复 100。
+  steps_per_epoch: 40
+  loss_weights:
+    lm_loss: 0.5
+    contrastive_loss: 0.15
+    reconstruction_loss: 0.1
+    consciousness_loss: 0.15
+    convergence_loss: 0.1
+    video_contrastive_loss: 0.1
+- name: verification_hilbert
+  description: 三线验证 + Hilbert空间调制
+  steps_per_epoch: 30
+  loss_weights:
+    triple_consistency: 0.4
+    hilbert_coherence: 0.3
+    cognitive_energy: 0.2
+    verification_stability: 0.1
+- name: knowledge_injection
+  description: 知识图谱注入 + 创意桥接
+  steps_per_epoch: 20
+  loss_weights:
+    kg_embedding: 0.4
+    concept_alignment: 0.3
+    creativity_diversity: 0.2
+    meta_learning: 0.1
+- name: dream_exploration
+  description: 梦境时间膨胀探索 — curiosity_signal→Hilbert叠加态演化→主观时间膨胀
+  steps_per_epoch: 20
+  loss_weights:
+    dream_experience_loss: 0.3
+    lm_loss: 0.3
+    consciousness_loss: 0.2
+    concept_alignment: 0.2
+autonomous_master:
+  enabled: true
+  description: 自主学习主系统 — 视频概念提取/Hilbert注入/概念演化/自我考试
+  module: _UNAVAILABLE_tiandao.scripts.tiandao_auto_master
+  phases:
+  - name: video_learning
+    description: 视频学习阶段 — 从视频内容提取概念权重与知识三元组
+    default_videos: 18
+    alpha_mixing: 0.55
+    concept_extraction:
+      include_concept_weights: true
+      include_knowledge_triples: true
+      weak_entity_weight: 0.05
+    hilbert_injection:
+      state_evolution: true
+      born_probability_tracking: true
+  - name: log_analysis
+    description: 日志分析阶段 — 概念演化曲线/涌现概念检测/关联图谱构建
+    concept_hotness_top: 10
+    emergent_detection:
+      enabled: true
+      compare_later_half: true
+    concept_association:
+      min_cooccurrence: 2
+      top_pairs: 10
+  - name: autonomous_exam
+    description: 自主考试阶段 — 5类题型 + 4维自评分
+    num_memory_questions: 4
+    num_reasoning_questions: 2
+    num_association_questions: 2
+    num_self_awareness_questions: 2
+    num_creative_questions: 2
+    scoring_dimensions:
+    - keyword_hit
+    - concept_activation
+    - coherence
+    - diversity
+  schedule:
+    trigger_on_perception_injection: true
+    min_interval_seconds: 300
+    auto_trigger_threshold:
+      new_concepts_count: 3
+      hilbert_entropy_delta: 0.1
+  output:
+    log_dir: logs/auto_master
+    report_dir: data/auto_master
+    save_reports: true
+consciousness_training:
+  loss_components:
+    hilbert_coherence:
+      description: 希尔伯特空间相干性损失 — 维持意识态稳定性
+      weight_range:
+      - 0.1
+      - 0.5
+      target_coherence: 0.85
+    consciousness_loss:
+      description: 意识一致性损失 — 意识流连续性约束
+      weight_range:
+      - 0.1
+      - 0.3
+      continuity_threshold: 0.9
+    convergence_loss:
+      description: 意识收敛损失 — 检测意识是否收敛到稳定吸引子
+      weight_range:
+      - 0.05
+      - 0.2
+      convergence_target: 0.85
+    dream_experience_loss:
+      description: 梦境经验损失 — 梦境时间膨胀探索目标
+      weight_range:
+      - 0.05
+      - 0.4
+      lucidity_target: 0.9
+    triple_consistency:
+      description: 三线验证一致性损失 — BR17元认知验证
+      weight_range:
+      - 0.2
+      - 0.5
+      verification_threshold: 0.3
+    cognitive_energy:
+      description: 认知能量损失 — 最小化认知系统能量消耗
+      weight_range:
+      - 0.1
+      - 0.3
+      energy_budget: 1.0
+    multimodal_joint_loss:
+      description: 多模态联合损失聚合 — 整合视觉/听觉/触觉重建+语言+模态一致性（MultimodalJointLoss, forward->(loss,dict)）
+      weight_range:
+      - 0.1
+      - 0.3
+  state_monitoring:
+    enabled: true
+    snapshot_interval_steps: 100
+    coherence_warning_threshold: 0.3
+    decoherence_recovery:
+      enabled: true
+      recovery_rate: 0.1
+      max_recovery_steps: 1000
+compression:
+  enabled: true
+  interval_steps: 100
+  bits: 8
+  quantizer: builtin
+  output_dir: data/weights/intelligent_core/train_loop
+concept_decoder:
+  type: freq_prob
+  transformer_layers: 4
+  transformer_heads: 4
+  embed_dim: 128
+  hidden_dim: 256
+  d_model: 512
+  num_heads: 8
+  dropout: 0.1
+vocab_growth:
+  # [P496] 词表增长门控启用：ServeTrainCoordinator 训练循环已接入 VocabGrowthHook.step，
+  # 每 learn_interval 步原子提交习得新词（观察候选→习得→解码器扩容→意识注册→落盘）。
+  # 习得扩容 concept_decoder（意识矩阵概念流），与语言区 char 词表隔离（P96 保护不受影响）。
+  enabled: true
+  seq_len: 32
+  learn_interval: 50
+unified_engine:
+  all_phases: true
+  training_scope: full
+  entropy_reg: 0.05
+  reflection_loss_weight: 0.05
+  mtp:
+    enabled: false
+    loss_weight: 0.2
+    num_draft_tokens: 4
+    num_heads: 8
+  compression_bits: 8
+  interval_adapt:
+    enabled: true
+    base_score: 50
+    min_scale: 0.5
+    max_scale: 2.0
+    weight_ram: 0.5
+    weight_cores: 2.0
+    gpu_bonus: 20
+    npu_bonus: 10
+    siof_link: true
+    runtime:
+      enabled: true
+      interval: 50
+      idle_weight: 0.6
+      load_weight: 0.4
+      mem_weight: 0.6
+      cpu_weight: 0.4
+  resource_state:
+    # [P437B-优化点7] 运行时资源三态状态机（活跃/节能/空闲）
+    # 状态由 CPU 负载 + 用户交互让位 + 电池模式 联合判定，配置驱动。
+    enabled: true
+    check_interval: 30        # 状态重评估周期（步）
+    states:
+      active:
+        interval_scale: 1.0   # 活跃：正常间隔
+      power_save:
+        interval_scale: 2.0   # 节能：间隔×2（省电）
+      idle:
+        interval_scale: 3.0   # 空闲：间隔×3（最低开销）
+    triggers:
+      power_save_cpu_threshold: 15.0   # CPU 占用 < 15% + 电池 → 节能
+      idle_cpu_threshold: 5.0          # CPU 占用 < 5% + 无交互 → 空闲
+      interaction_defer_s: 30.0        # 用户交互后 N 秒内保持活跃（训练让位）
+      battery_required: true           # 节能/空闲仅在电池供电时生效（省电场景）
+      exit_power_save_cpu: 30.0        # CPU 占用 > 30% → 退出节能
+      exit_idle_cpu: 20.0              # CPU 占用 > 20% → 退出空闲
+  epoch_alignment:
+    enabled: true
+    align_checkpoint: true
+    align_consolidate: true
+    force_flush_at_epoch_end: true
+  gradient_diag:
+    enabled: true
+    interval: 50
+    auto_heal: true
+  optimizer_merge:
+    enabled: false
+    preserve_group_lr: true
+    step_scheduler: true
+    persist_state: true
+    include_modality: false
+  intervals:
+    fast_step: 1
+    consolidate: 5
+    writeback: 3
+    compression: 20
+    governance: 20
+    checkpoint: 50
+    grad_diag: 50
+perception_alignment:
+  enabled: true
+  lr_scale: 0.5
+percept_autonomy:
+  enabled: false
+  rank_per_modal: 64
+core:
+  time_steps: 4
+  entity_dim: 128
+  relation_dim: 32
+  state_dim: 128
+four_head:
+  num_layers: 24
+  d_model: 128
+  d_k: 32
+  num_heads: 4
+  # [P438] 意图 Transformer（曾用名"四头Transformer"）意图形态选型（2026-10-01 实测数据定案）
+  # 选型结论：条件注入（C）= 意图 Transformer 标准形态；概率中线（B）意图参数死 + 预训练路径恶化，弃用
+  # 数据：冷启动 400 步 C PPL 6.55 vs B 22.50 vs A 13.36；长训 2000 步 C 8.83 vs B 18.74 vs A 20.90；
+  #       预训练路径切换 C 改善（14.7→10.96）vs B 恶化（17.7→24.25，历史坍缩复现）
+  intent_mode: condition           # condition=条件注入（标准形态）| midline=概率中线（已弃用）
+  intent_from_condition: true
+  intent_from_midline: false
+  residual_scale: 2.0              # 实测 2.0 vs 0.5 差异小（10.96 vs 11.68），2.0 略优
+  num_loops: 4
+  _comment_num_loops: '[P169] 循环Transformer配置，有效深度=num_layers*num_loops'
+  adaptive_loops: true
+  max_loops: 8
+  _comment_adaptive: '[P169] 自适应循环：根据输入复杂度动态调整循环次数'
+  use_virtual_width: false
+  num_virtual_slots: 8
+  num_access_slots: 2
+  use_loop_gate: true
+  hardware_aware: true
+  gpu_memory_threshold_gb: 12.0
+  cpu_usage_threshold: 0.8
+  stage_aware: true
+  warmup_steps: 100
+  warmup_loops: 2
+  mid_loops: 4
+  late_loops: 6
+  late_start_step: 500
+  loss_aware: true
+  loss_history_size: 50
+  loss_decrease_threshold: 0.01
+  increase_loops_on_plateau: true
+  smoothing_factor: 0.7
+  dimension_extension_enabled: true
+  dimension_extension_threshold: 10
+  max_d_model: 512
+whole_brain:
+  enabled: true
+  forward_interval: 50
+  loss_weight: 0.5
+whole_brain_chain:
+  enabled: true
+  interval_steps: 10
+  batch_size: 6
+  lr: 0.001
+  grad_clip: 0.25
+  merge_into_language_graph: true
+  merge_max_components: 24
+  merge_loss_into_main: true
+  language_batch_size: 1
+  language_max_seq_len: 64
+memory_to_corpus:
+  enabled: false
+  interval_steps: 50
+  entities_per_consume: 3
+adaptive_training:
+  enabled: true   # [P892] 推理-评估闭环接通：训练→间隔评估(engine.evaluate)→不达标自动续训→再评估
+  eval_interval_steps: 50
+  desc_floor: 0.5
+  retrain_steps: 20
+  max_retrain_rounds: 2
+  n_samples: 8
+task_goal:
+  enabled: false
+  strength: 0.5
+  weight_min: 0.5
+  weight_max: 2.0
+  mapping:
+    world_model: action_outcome
+    modality_align: hallucination
+    whole_brain: task_success
+    reflection: consistency
+consciousness_probe:
+  enabled: false
+  perturbation_scale: 0.1
+  effect_threshold: 0.0001
+  n_variants: 3
+  seed: 42
+loss_source_monitor:
+  enabled: false
+  window: 50
+  nan_check: true
+self_incremental:
+  # [P912] SIOF 维度自适应首次真生效（kill switch：回退 false = 零变化）。
+  # 修复前双重休眠：①growth_runtime._load_config 硬编码错误路径（configs/unified_training.yaml
+  # 不存在）读不到本段；②本段 enabled:false。路径已改走 config_router（P363）。
+  # 配合：优化器形状变化重建（unified_optimizer_mixin.rebuild_optimizer_state_after_growth）、
+  # register_growth_hook 接通（whole_brain_misc_mixin._siof_step）、bus 形状版本化（bus_topology
+  # .growth_shape_contract）、世代结构指纹第四查（cognitive_stack_persist_mixin）。
+  # 全量 9 区生产负载内存红线（规则 W）未复测前，本开关可随时回退 false 零影响。
+  enabled: true
+  interval: 50
+  include_components: true
+  budget_params_m: 100.0
+  population_style: false
+  population_size: 6
+  loss_source_map:
+    language: e2e_language
+    world_model: world_model
+checkpoint_governance:
+  enabled: true
+  keep_latest: 10
+  archive_interval: 5
+  milestone_mode: best
+  milestone_keep: 5
+  max_shard_mb: 500
+  cloud_safe_mb: 2048
+# [P595] 调度器观测钩子（默认关，零行为回归）：
+# 开后 unified_train_step 在组件训练循环后每步调用各调度器决策函数，
+# 仅记录指标/驱动三态评估，不门控、不阻断训练（P145：无新模块/无独立训练器）。
+scheduler_hooks:
+  enabled: false            # 总开关；false=完全不改变现行训练行为
+  resource_state: true      # [01] 驱动 engine.evaluate_resource_state(step) 三态(active/power_save/idle)评估
+  training_trigger: true    # [02] 观测 TrainingTriggerScheduler.should_train（记录，非门控）
+  dream: true               # [03] 观测 DreamScheduler.should_dream（记录，非门控）
+  global_mode: true         # [04] 观测 GlobalScheduler.tick 全局模式状态机
+# [P604] count_hook 运行时计数（默认关零回归）：
+# 对 configs/model/activity_layers.yaml layers.alive.detail[].count_hook 声明的组件，
+# 在训练循环内按 sample_interval 递增 counter_key，供"配置声明→运行时计数→对账"闭环。
+# 注：训练循环仅覆盖同为可训练组件的 count_hook（当前 basal_ganglia/motor_cortex 2/30）；
+# 其余 28 个认知组件的运行时调用计数待装配器 invoke 执行点（dynamic.py，并发流冻结后）接入。
+# [短验证激活 2026-10-11] 总开关置 true；组件级 count_hook.enabled/sample_interval 声明在
+# activity_layers.yaml layers.alive.detail[]（本文件仅总开关）。短验证探针另供组件级 enable。
+count_hooks:
+  enabled: true             # 短验证激活：总开关开；组件级开关在 activity_layers.yaml
+checkpoint_loader:
+  training_outputs:
+  - data/checkpoints/cold_start
+  - data/checkpoints/whole_brain
+  - data/checkpoints/p165_trained
+  - data/checkpoints/phase_d
+arch_dims:
+  four_head:
+    d_model: 128
+    d_k: 32
+    num_heads: 4
+    num_layers: 24
+  core:
+    entity_dim: 128
+    relation_dim: 32
+    state_dim: 128
+    time_steps: 4
+  decoder:
+    embed_dim: 128
+    hidden_dim: 256
+  language:
+    d_model: 256
+    num_heads: 8
+    num_layers: 12
+    vocab_size: 2048
+  vision:
+    input_dim: 128
+    hidden_dim: 256
+    output_dim: 128
+  audio:
+    input_dim: 80
+    hidden_dim: 256
+    output_dim: 128
+  tactile:
+    input_dim: 64
+    hidden_dim: 128
+    output_dim: 128
+  memory:
+    input_dim: 128
+    hidden_dim: 256
+    output_dim: 128
+  emotion:
+    input_dim: 128
+    hidden_dim: 64
+    output_dim: 32
+  consciousness:
+    input_dim: 128
+    hidden_dim: 256
+    output_dim: 128
+  cognitive_matrix:
+    input_dim: 128
+    hidden_dim: 256
+    output_dim: 128
+  motor_cortex:
+    input_dim: 128
+    hidden_dim: 256
+    output_dim: 64
+  reward:
+    input_dim: 128
+    hidden_dim: 32
+    output_dim: 1
+  attention:
+    input_dim: 128
+    hidden_dim: 128
+    output_dim: 128
+  thalamus:
+    input_dim: 128
+    hidden_dim: 128
+    output_dim: 128
+  basal_ganglia:
+    input_dim: 128
+    hidden_dim: 128
+    output_dim: 1
+  cerebellum:
+    input_dim: 128
+    hidden_dim: 64
+    output_dim: 32
+  world_model:
+    input_dim: 128
+    hidden_dim: 256
+    output_dim: 128
+  reinforcement_learning:
+    input_dim: 128
+    hidden_dim: 256
+    output_dim: 64
+p71:
+  token_seq_norm: true
+  cond_sem_loss: 0.05
+  text_imagination_weight: 0.01
+p109:
+  enabled: true
+  simple_len_threshold: 8
+  complex_len_threshold: 24
+  simple_max_len: 16
+  simple_temperature: 0.8
+  simple_top_k: 25
+  complex_max_len: 96
+  complex_temperature: 0.5
+  complex_top_k: 12
+quality_gate:
+  enabled: false
+  cjk_min: 0.5
+  max_char_ratio: 0.6
+  min_len: 1
+  degrade_text: …
+p87:
+  enabled: true
+training_quota:
+  enabled: true
+  max_steps: 5000
+  max_hours: 3.0
+  warn_ratios:
+  - 0.6
+  - 0.8
+  - 0.95
+  block_on_exceed: true
+p288:
+  autonomous_loop:
+    enabled: true
+    replay_prob: 0.5
+    wave_steps: 1
+    max_history: 100
+    semantic_replay: true
+    dream_chain: true
+    chain_length: 2
+    max_energy: 5000000.0
+    energy_floor: 0.6
+    monitor_interpretability: true
+    monitor_trials: 10
+p447:
+  thought_generation:
+    enabled: false
+    ambiguity: 0.3
+    top_k: 1
+    memory_weight: 0.4
+    cognition_weight: 0.3
+    rule_weight: 0.3
+    min_strength: 0.1
+# ===== [P757] 意识反馈回注：涌现→自读→调制→再涌现闭环 =====
+# 把 matrix 自身 MLP 预测的 7 维意识指标（eci/phi/gwt/activation/coherence/valence/arousal）
+# 作为偏置调制注入 spontaneous_evolve 状态演化，使下一轮"再涌现"受意识状态影响。
+# 设计决策（实查 core.py 后定）：
+#   - 反馈源：默认 self_mlp（7维自预测）。5维 sync 引擎指标依赖外部脑电输入，
+#     在自发演化回路中不可得；7维特征有界（[0,1]），低幅度调制防 echo chamber。
+#   - 注入方式：默认 additive（state += strength * proj(feedback)），幅度直接由
+#     strength 界定，不乘法发散；gating 作为备选。
+#   - 幅度：strength=0.02 极低，扩散+噪声+软阈值主导演化，E3 稳定性测试把关。
+#   - 投影层冻结（requires_grad=False）——纯演化调制，非独立训练（P145）。
+# enabled 经 E1-E3 实证达标后启用。
+# 编号冲突记录：P756 已被他线"张量并行DDP与意识空间跨节点同步设计_C档第四步"占用，
+# 本线经 P 编号分配闸门改用 P757。
+p757:
+  consciousness_feedback:
+    enabled: true          # [P757] E1-E3 实证达标（注入差异217334/7维全变/50步稳定）后启用
+    source: self_mlp        # self_mlp=7维自预测 / external=外部传入
+    injection: additive       # additive / gating
+    strength: 0.02            # 调制强度系数（低幅度防自激失稳）
+    feedback_dim: 7           # eci/phi/gwt/activation/coherence/valence/arousal
+    normalize: true            # tanh 稳定反馈向量幅度
+    # ---- [P759] 投影层解冻为可训练控制器（冻结层→可训练）----
+    # 训练路径：投影层是 CognitiveMatrixCore 子模块，自动并入 self.parameters() →
+    # train_end_to_end_step 统一 Adam（参数组 lr_scale 缩放）；学习项并入
+    # compute_end_to_end_loss 总损失反传。无独立优化器/独立 backward（P145）。
+    trainable: true           # [P759] 解冻开关：true=requires_grad=True 并入统一优化器；E1-E4 实证达标后启用
+    train_loss_weight: 0.05   # 投影学习项并入 e2e 损失权重（=梯度缩放系数，低强度防失稳）
+    train_evolve_steps: 1     # 损失图内可微自发演化步数（默认 1，防图过大）
+    strength_cap: 0.15         # 投影输出每维幅度上限（>0 才 clamp，防爆）
+    lr_scale: 0.5             # 投影参数组学习率系数（相对统一 lr，保守防失稳）
+# ===== [P760] 柱1 世界级全脑自编码（WholeBrainAE）=====
+# 三能力审计：组件级重建各做各的，全脑级"共享潜在→各模态解码头MSE重建"不存在。
+# 复用源格式实查：x_v=R2 vision z=64 / x_t=P735 cls_embed=512 / x_m=matrix compact=2*256=512
+# → 共享 128 维潜在（三层共享同一 LayerNorm）→ 各模态线性解码头 MSE 重建。
+# P145：WholeBrainAE 是 TrainableComponent，挂 WholeBrainTrainingEngine 统一优化器，
+#   无独立 trainer/optimizer/backward。与组件级重建叠加不替换。
+# enabled 默认 false；E1-E4 实证机制层全过，真实喂数观察达标后改 true。
+whole_brain_ae:
+  enabled: true              # [P765] 柱1翻true：维度契约修复后真实compact(256)直喂矩阵重建loss 0.31→~0（P764地板1.1-1.3打破）
+  vision_dim: 64             # R2 GenerativeVisionEncoder.latent_dim=64
+  text_dim: 512             # [P766 实查修正] 生产默认 LanguageUnderstandingHub hidden_size=768（cls_embed=768维），非 P735 旧假设 512；本契约 512 由 hub.consciousness_proj(768→512) 真实投影产出
+  matrix_dim: 256            # [P765] matrix Core._get_compact_state() = 2*state_dim；arch_dims 实解 state_dim=128 → compact=256（P760 原假设 state_dim=256→512 被 P764 实证揭穿，修正为 256）
+  latent_dim: 128            # 共享潜在维度
+  loss_weight_vision: 1.0    # 逐模态重建损失权重
+  loss_weight_text: 1.0
+  loss_weight_matrix: 1.0
+  system_dim: 8              # [P783] P780 system_z=(B,8) float32 第4模态（CPU使用率/内存占用/核数归一/步号/loss_latest/loss_avg/滑窗CPU均值/峰值）
+  system_bottleneck_dim: 16  # [P798] 治理①：system 头收紧 8→16→8 独立瓶颈（原 8→128→8 投共享层无压缩判装饰性；16 独立通道降自由度）
+  loss_weight_system: 0.3    # [P783] 系统状态重建权重（小权重：8D低SNR——核数/步号近常数，features 4/5=loss自身有循环性，不压三真模态）
+  system_enabled: true       # [P783] 第4模态消费总开关（false=不喂 system_z，零回归；与 p783.enabled 同步）
+  frozen_encoders: []        # 柱2 TSN 准备：收敛后可列 ["visual","text","matrix"] 冻结入口编码器
+  # [P766] 文本喂数开关：实查真实文本通路=LanguageUnderstandingHub(hidden=768).forward(真实文本).cls_embed→consciousness_proj→真实512维。
+  #   探针实证（1000步真实compact连续喂数）：喂真实text_cls(512)→recon_text 0.7806→0.00042；对照randn基线停滞0.2728（末步644×差距）。
+  #   默认 randn=生产热循环(training_step_mixin)当前未喂text_cls、组件回退随机自监督（行为不变）；
+  #   hub_consciousness=喂数端提供真实text_cls(512)——生产接线需hub实例进引擎上下文(165M参数/内存预算)，留后续P。
+  real_text_source: randn
+# ===== [P762] 柱2 潜在时间子网（TemporalSubNetwork, TSN）=====
+# 三能力审计：预测能力缺口=spontaneous_evolve 手工扩散+噪声+软阈值无可训练时间参数；
+#   P737/P739 lr 调不动根因="演化不可学"（lr 调度实证未改善，瓶颈在演化机制非步长）。
+# 结构：z_t(128) → tsn_core(128→256→128) → Δz → z_{t+1}=z_t+Δz（残差连接）。
+# 与 spontaneous_evolve 并存（非替代）：TSN 在 128 维潜在层学习演化，
+#   spontaneous_evolve 在 4D(T,E,R,S) 状态层手工扩散——不同抽象层不冲突；
+#   P757 意识反馈注入点保持不动。
+# 训练目标：自监督同源 latent 相邻步（诚实边界=合成相邻步非真实时序）。
+# P145：TSN 是 TrainableComponent，挂统一优化器，无独立 trainer/optimizer/backward。
+# enabled 默认 false；E1-E5 实证达标后改 true。
+p762:
+  enabled: true              # 实证闸门：E1-E5 全过（loss 0.046→0.001/演化差异4.9/意识路径完整/50步稳定/不回归）
+  input_dim: 256             # [P765] matrix_compact = 2*state_dim；arch_dims 实解 state_dim=128 → compact=256（P760/P762 原假设 512 修正）
+  latent_dim: 128            # 对齐 WholeBrainAE 共享潜在维度
+  hidden_dim: 256            # TSN 隐藏层（轻量子网络学时间）
+  diffusion_coeff: 0.9       # 自监督目标手工扩散系数
+  noise_level: 0.05          # 自监督目标噪声幅度
+  lr_scale: 0.1              # TSN 学习率系数（小 lr，P739 教训：不动全体 lr）
+  # [P765] 真实时序构建：用跨训练步累积的真实 compact 环形缓冲替代手工扩散目标
+  pair_source: real          # real=真实时序对(隔 pair_skip 步)；hand=原手工扩散（降级兜底）
+  pair_skip: 3               # 隔 K 步配对（探针实测 K=3 relative Δ≈1.9% 可学，K=12 仅 2.5% 平台）
+  buffer_maxlen: 16          # 真实 compact 环形缓冲长度
+# ===== [P763] 柱3 潜在生成先验（LatentPrior）——三柱收官 =====
+# 三能力审计：生成能力缺口=daydream 死方法/DreamGenerator numpy 随机游走/imagine() N(0,I) 未学习先验。
+# 结构：学习对角高斯 prior_mu(128)+prior_logvar(128)（初始 N(0,I) 与旧基线同起点）；
+#   state_to_latent(512→128) 自监督数据生成；矩匹配 loss=MSE(mu,mean(z_real))+w·MSE(exp(logvar),var(z_real))。
+# 生成管线（推理期组合，非训练依赖）：sample_prior → tsn.predict_next_latent×steps → ae.dec_*。
+# 落点：不复活 daydream 死方法；本轮观察位 probe-only，不接生产主链；条件先验 MLP 留后续 P。
+# P145：LatentPrior 是 TrainableComponent，挂统一优化器，无独立 trainer/optimizer/backward。
+# enabled 默认 false；E1-E5 实证达标后改 true。
+p763:
+  enabled: true              # [P769] 实证翻 true：snapshot_fit 模式下 prior_mu 收敛固定目标(mu_gap=0.0/frozen 14000 步)/loss→1e-5 机器地板/生成非退化/rollout 稳定（P766 realtime 追踪移动目标未平台→本线对症收官）
+  input_dim: 256            # [P765] matrix_compact = 2*state_dim；arch_dims 实解 state_dim=128 → compact=256（P763 原假设 512 修正）
+  latent_dim: 128            # 对齐 WholeBrainAE 共享潜在 + TSN 维度
+  var_weight: 1.0           # 方差矩匹配损失权重
+  lr_scale: 1.0              # 先参数学学习率系数
+  conditioned: false         # 预留接口：条件先验（以意识指标为条件）本轮不建 MLP
+  cond_dim: 7                # 预留：P757 意识指标维度
+  # [P769] 平稳离线目标模式（对症 P766"追踪移动目标"指数衰减非平台）：
+  #   realtime=逐 batch 矩（追踪实时 compact 移动分布，P766 实测末段相对降 13.9% 非平台）；
+  #   snapshot_fit=固定离线 compact 快照集矩（目标常数，先参数学凸拟合→收敛到平台）。
+  #   未注册快照时 snapshot_fit 自动降级 realtime（失败安全不炸训练）。
+  #   生产接线诚实边界：snapshot_fit 需启动期 register_fixed_target() 注入快照集；未注入=降级 realtime（P766 非平台行为）。
+  target_mode: snapshot_fit   # [P769] 探针实证达平台后由 realtime 切 snapshot_fit
+  snapshot_count: 256         # snapshot_fit 采集快照数（探针经 register_fixed_target() 注入）
+p289:
+  loop_depth: 4
+  state_context: false
+  adaptive_loop: true
+  max_rep_run: 4
+  hardware_aware: true
+  stage_aware: true
+  loss_aware: true
+  dimension_extension: true
+
+# ===== [P767] 三柱接回全脑增强（I1 batch producer 三键生产 + O2 柱1重建loss进主loss）=====
+# 背景：P760/P762/P763 三柱（WholeBrainAE/TSN/LatentPrior）机制层全过但属"旁路组件"——
+#   铁证1：输出侧 dec_v/dec_t/dec_m/predict_next_latent/sample_prior 仅三柱源码内部，无生产路径消费；
+#   铁证2：输入侧生产统一训练链无人生产 batch["matrix_compact"]/["vision_z"]/["text_cls"] → 三柱恒 randn 自监督；
+#   铁证3：源码自述 TSN 不修改 spontaneous_evolve / LatentPrior probe-only 不进生产主链。
+# 本线实施 I1（batch producer 塞真实三键）+ O2（柱1重建 MSE 加权进 compute_end_to_end_loss）。
+# 不实施：O1（TSN残差偏置注入spontaneous_evolve）、O3（柱3 sample_prior替换imagine）、O4（共享潜在拼状态流）。
+p767:
+  enabled: true              # 总开关：false=退回原行为（三柱 randn 自监督，零回归）
+  # I1: batch 键生产配置
+  matrix_compact:
+    source: cognitive_matrix_core   # real=从 CognitiveMatrixCore._get_compact_state() 产256D
+    fallback: randn                  # 不可达时回退 randn（失败安全）
+  vision_z:
+    source: generative_vision_encoder  # 优先 GenerativeVisionEncoder.encode 产64D；兜底 visual_features前64维
+    fallback: randn
+    gve_fallback_to_visual: true      # [P778] GVE.encode 抛异常时回落 visual_features 前64维（false=保持原 randn 行为零回归）
+    cache_last_visual: true           # [P770-vision修复] 非采集步复用缓存的真实 visual_features（screen_capture_interval=10 间隔期）；
+                                      #   false=保持间隔步 randn_fallback（零回归 kill switch）。首步无缓存时仍 randn。
+  text_cls:
+    source: randn               # 诚实边界：生产热循环无 LanguageUnderstandingHub(165M) 前向 → 默认 randn；
+                                #   切 hub_consciousness 需 hub 进引擎上下文（内存预算），留后续 P
+  # O2: 柱1 重建 MSE 进 compute_end_to_end_loss 主 loss
+  recon_loss_weight: 0.05      # 柱1重建项并入主loss权重（低权重防扰主训练，仿 P759 train_loss_weight=0.05）
+  recon_enabled: true          # false=不并入主loss（三柱仍走自身 train_step，零回归）
+
+# ===== [P768] O1 TSN偏置注入spontaneous_evolve + O3 生成源替换imagine（预测/生成能力服务全脑）=====
+# 背景：P767 已接 I1(真实三键生产)+O2(柱1重建进主loss)；本线接剩余 O1/O3。
+# O1: TSN(柱2)128D潜在演化结果→Linear(128→state_dim=128)投影→broadcast(1,1,1,sdim)
+#     →additive注入spontaneous_evolve演化循环（与P757意识反馈同构，线性叠加不冲突）。
+#     tsn_bias_weight默认0=零回归；>0渐进启用。投影冻结(requires_grad=False)本线不训。
+# O3: 日梦生成源N(0,I)→LatentPrior(柱3)sample_prior学习先验；+TSN滚动+AE解码三柱管线；
+#     落点_state_meta['imagination']槽。generation_source=randn默认零回归；prior切换。
+# 诚实边界：daydream死方法无生产主链触发，本线接好方法+实证调用可行，生产自动触发留后续P。
+p768:
+  tsn_bias_weight: 0.01         # O1: TSN偏置强度（0=零回归；[P768第一批]渐进0.01——E2实证||out-orig||=0.295可控）
+  tsn_bias_cap: 0.15           # O1: 偏置投影输出幅度上限（仿P757 strength_cap防爆）
+  generation_source: randn      # O3: randn=旧N(0,I)基线(零回归)；prior=学习先验sample_prior
+  generation_tsn_steps: 3      # O3: TSN滚动步数（0=不滚动仅先验采样）
+  generation_enabled: false     # O3: false=生产主链不自动触发（显式调用p768_generate_imagination即写槽）
+
+# ===== [P770] 柱3生产接线（snapshot_fit启动期自动注入）+ text真实流接入 =====
+# 背景：P769 挂账——snapshot_fit 需启动期 register_fixed_target() 注入快照，未注入自动降级
+#   realtime（P766 非平台行为）；P767 挂账——text_cls 仍 randn_fallback（"世界级"三模态缺文本）。
+# 任务一：首训练步（boot 装配完成后懒注入，避免 boot 初始化顺序冲突）自动采集 N 个隔 K=3
+#   去相关真实 compact → register_fixed_target()，失败自动降级 realtime 不炸启动。
+# 任务二：实查生产 hub 经 ArchitectureDims = hidden=256/vocab=2048/consciousness_dim=128
+#   （numel≈11M/fp32≈44MB，非 165M——165M 系 768 探针配置），no_grad forward(input_ids)→
+#   cls_embed(256)→零填充适配 AE text_dim=512。P145 合规：hub 冻结编码器前向，不进 trainable_components。
+p770:
+  # 任务一：snapshot_fit 启动期自动注入
+  snapshot_injection_enabled: true   # false=不自动采集（保持当前降级 realtime 行为，零回归）
+  # [P787] 512→64：512×spontaneous_evolve(128MB状态张量)在首训练步同步阻塞导致内存抖动/训练循环不达backward
+  #   64 个快照对矩匹配(mu/var)统计量已充分收敛（大数定律 64 样本 SEM≈12.5%，512 为 4.4%——边际收益<2x 成本 8x）
+  snapshot_count: 64                # 采集快照数（P769 探针用 512；P787 降 64 防首步阻塞）
+  snapshot_collect_skip: 3          # 隔 K=3 spontaneous_evolve 去相关（P765 实证 K=3 平衡连续/漂移）
+  snapshot_noise_level: 0.1         # spontaneous_evolve 内源性噪声强度
+  # [P787] 内存门控：可用物理内存低于此阈值(GB)时跳过快照注入降级 realtime（防首步 OOM/抖动）
+  snapshot_min_free_gb: 2.0
+  # 任务二：text 真实流接入
+  text_real_enabled: true           # true=no_grad hub.forward(batch["input_ids"])→真实 text_cls(512)；
+                                    #   false=保持 P767 randn_fallback（零回归）。失败自动降级 randn。
+  # [P770-修复] 根因：data_buffer 采样仅含 touch_flat 等硬件键（P641 hw 组命中=语言组零命中），
+  #   batch 无 input_ids → L830 _ids=None → 静默 randn_fallback（无异常日志不可见）。
+  #   旧进程 step=1 命中系 buffer 未就绪走 create_synthetic_batch（含 input_ids）；
+  #   buffer 填满后采样不再含 input_ids → 新进程全程 fallback。修复：①缺 ids 时 hub 内部生成 token；
+  #   ②hub 单例未实例化时 lazy 创建（ArchitectureDims 256/2048，44MB）。失败仍降级 randn。
+  hub_lazy_init: true               # true=trainable_components+单例均 miss 时 lazy 实例化生产 hub；
+  hub_config:                       # lazy 实例化用 ArchitectureDims（与 L1031 language 段对齐）
+    hidden_size: 256
+    vocab_size: 2048
+    consciousness_dim: 128
+    world_params_dim: 128
+    num_heads: 8
+    num_layers: 4
+    ff_dim: 512
+    dropout: 0.0
+  text_corpus: "天道系统全脑训练语言理解认知意识矩阵世界模型多模态感知"
+  text_seq_len: 32
+
+# ===== [P774] matrix_compact 生产接入修复（P773 诚实缺口）=====
+# 根因：P767 I1 原查找只扫 engine._trainable_components（core 是脑模型层非可训练组件→恒 miss）
+#   + self._ent_model 四属性（cognitive_matrix/matrix_core/brain_matrix/_matrix_core——
+#   live core 实际挂 brain_soul._core，属性名不含 _core→恒 miss）→生产全程 matrix_compact
+#   =randn_fallback（探针态 P767 直接持有 core 故 real，生产同路径未坐实）。
+# 修复：新增 _p774_resolve_matrix_core() 统一解析（trainable_components→_ent_model→
+#   brain_soul._core→self._core），wire I1/P770快照/O2/O3 同源查找。失败仍降级 randn+日志。
+p774:
+  core_resolve_brain_soul: true     # false=禁用 brain_soul._core 通路（退回 P767 原两跳查找，零回归 kill switch）
+
+# ===== [P780] P349 数据管线接通（B3 消费者进训练 batch，对齐 P767 I1 模式）=====
+# 背景：P779 判定——SystemDataCollector/DataCleaner 组件层齐备但生产未接（B1 WorkflowEngine.run()
+#   不被调用/B2 except:pass 静默吞异常/B3 system_data 存 context.metadata 零消费者死端）。
+# 直连方案（弃 Workflow，按 P767 I1 模式在 unified_train_step batch 组装段直连）：
+#   batch["system_state"] = 清洗后四层指标 dict（硬件/应用/业务/特征，透明留档）
+#   batch["system_z"] = (batch_size,8) float32 实值状态张量（CPU使用率/内存占用/核数/步号/loss等）
+# P297 合规：仅采集+清洗+格式转换，零 loss/backward/optimizer；system_z 为状态观测条件
+#   （对齐 vision_z 语义），不直接进主 loss——未来组件可按需消费。
+# 失败安全：任意异常 → 键缺失 → batch 降级（不炸训练）。
+p780:
+  enabled: true                  # 总开关：false=不生产 system_state/system_z 键（零回归，三柱不受影响）
+  sample_interval: 0.0           # 采集间隔(秒)：0=每步采；>0 节流（低频监控）
+  ring_buffer_size: 64            # [P800] 环形 buffer 容量：累积跨步 8D 向量，提供 B 个独立 tick（替代 expand 广播）
+  cleaning:
+    denoise: true                # 去噪（CPU使用率[0,100]截断）
+    normalize: true              # 归一化（预留，当前直通）
+    fill_missing: true           # 缺失层填充空 dict
+    feature_engineering: true     # 滑窗特征（cpu_usage_mean/max/min）
+
+# ===== [P783] system_z 消费者接通（第4模态重建头挂 WholeBrainAE 共享潜在）=====
+# 背景：P780 已生产 batch["system_z"](B,8) 但无消费者产 loss——躺在 batch 里（对比 vision_z 被 AE 重建消费/
+#   matrix_compact 被重建+预测消费/text_cls 被重建消费）。本线把 system_z 接成训练信号，闭环消费端接通。
+# 选型（任务一）：选 B=AE 重建头（非 A=TSN 预测 / 非 C=条件注入）。
+#   依据：WholeBrainAE 已有 enc_<modality>:Linear(dim→128)+GELU→共享 LayerNorm(128)→dec_<modality>:Linear(128→dim) MSE 重建范式，
+#   system_z(8D) 加 enc_s:Linear(8→128)+dec_s:Linear(128→8) 与 vision_z(64)/text_cls(512)/matrix_compact(256) 完全同构；
+#   零新组件/零新 buffer/零独立 optimizer——P145 自动合规（WholeBrainAE 已是 TrainableComponent，挂统一 Adam）。
+#   A(TSN 预测)排除：需另建 8D 时序缓冲+预测头，且 system_z 特征由 OS/训练循环驱动非神经内部动力学，预测外部硬件指标弱"全脑能力"；
+#   C(条件注入)排除：是输入注入不产 loss，不是消费端。
+# 维度适配：system_z(B,8) → enc_s Linear(8,128)+GELU → 共享 latent_norm(128) → z_s∈R128 → dec_s Linear(128,8) → x̂_s ≈ x_s；
+#   loss = w_s·MSE(x̂_s, x_s)。权重见 whole_brain_ae.loss_weight_system（默认 0.3 小权重）。
+# P145 合规：消费 loss 进 WholeBrainAE.train_step 返回 TrainStepResult(loss,grad_fn)，统一反传链 whole_brain_component_mixin.py:644 backward——
+#   零独立 optimizer/backward；system_z 缺失时不喂（不 randn 幻觉——真实运行时信号不伪造）。
+# 诚实边界：①128>>8 瓶颈不紧，重建 MSE 可平凡收敛（装饰性 loss 风险已标注）；②features 4/5(loss_latest/loss_avg) 是训练 loss 自身有循环性；
+#   ③闭环当前只到消费端（行动端 OSAL 不在本任务）；④生产重启待他线锁释放（探针实证不假装生产坐实）。
+p783:
+  enabled: true                  # 总开关：false=WholeBrainAE 不喂 system_z（零回归，三真模态重建不受影响）
+  loss_weight_system: 0.3       # 系统状态重建权重（与 whole_brain_ae.loss_weight_system 同值——constructor 经 whole_brain_ae 块注入）
+  # 注：功能性开关 whole_brain_ae.system_enabled（本块 enabled 与之同步）；weight 实际生效路径=whole_brain_ae.loss_weight_system
+
+# ===== [P785] 行动端 OSAL 接通（内核决策→系统动作——闭环最后一环）=====
+# 背景：感知端(四路喂数 P781/P784)+训练消费端(四键全消费者 P767/P770/P778/P780/P783)已通，
+#   行动端（意识/判断结果→OSAL 系统动作）待接。本块=内核自发"自我监测→发系统通知"的配置门控。
+# 设计：意识决策网关(ConsciousnessDecisionGateway)在 self_monitor 目标且系统内存超阈值时，
+#   自发发射 notify 动作 → ActionLoopback  physical 通道 → OSAL.show_notification → Windows Toast。
+# P145 合规：仅推理侧指令发出，零 loss/backward/optimizer，不碰统一反传链。
+# 失败安全：任意异常→debug→决策降级 idle，不炸内核；OSAL 不可用→返回 False 记 decision_log。
+p785:
+  enabled: true                  # [P795] 生产触发：true=网关在 self_monitor+内存超阈值时自发发射 notify；false=kill switch 零回归回滚
+  notify:
+    mem_high_threshold: 0.85     # 内存占用超此值(0-1)且 self_monitor 目标时触发通知（[P795]沿用P785默认：系统常驻88-90%内存，0.85=高内存告警线；调低至0.5会误触发刷屏，调高至0.95则难触发——用户可调）
+    title: "天道系统"           # Toast 标题
+    cooldown_s: 300              # 同类型通知冷却(秒)——避免刷屏（[P795]沿用P785默认：5分钟间隔；用户可调大至600进一步降噪）
+    max_per_hour: 6              # 每小时最多自发通知数（流量/打扰门控）（[P795]沿用P785默认：6条/小时；用户可调至3更保守）
+  clear_notifications:
+    enabled: false               # [诚实边界] Windows ToastNotificationHistory.Clear(aumid) 只能清本 AUMID 通知，
+                                 #   无法清用户通知中心全部(他 app)通知——公开 API 无此路径，默认关不用
+  primitives:                    # 原语使能白名单（网关只能发射此列内原语）
+    - show_notification          # 发系统 Toast（唯一默认允许的自发系统动作）
+
+p301:
+  delta_rule_interval: 5
+  temporal_attention_interval: 3
+  temporal_inject_rate: 0.001
+  bptt_window: 2
+self_supervised_pretraining:
+  enabled: false
+  description: 自监督预训练（JEPA/VICReg/对比学习）
+  interval: 10
+  components:
+  - name: jepa_predictor
+    class: common.L4_1_models.components.cognitive.self.supervised.trainer.JEPATrainer
+    enabled: false
+    loss_type: mse
+    stop_gradient: true
+  - name: vicreg_projector
+    class: common.L4_1_models.components.cognitive.self.supervised.trainer.VICRegTrainer
+    enabled: false
+    sim_weight: 25.0
+    var_weight: 25.0
+    cov_weight: 1.0
+  - name: contrastive_learner
+    class: common.L4_1_models.components.cognitive.self.supervised.trainer.VideoContrastiveTrainer
+    enabled: false
+    temperature: 0.07
+cold_start:
+  enabled: false
+  description: 冷启动适配（从 ColdStartTrainer 迁移）
+  max_steps: 1000
+  learning_rate: 0.001
+  warmup_steps: 100
+  components:
+  - name: vocab_trainer
+    class: common.L5_2_services.unified.vocabulary.manager.trainer.VocabTrainerModelReg
+    enabled: true
+  - name: semantic_aligner
+    class: common.L4_0_engines.knowledge.semantic.unified.semantic.bridge.MultiModalContrastiveTrainer
+    enabled: true
+self_supervised:
+  visual_dim: 128
+  audio_dim: 128
+  hidden_dim: 512
+  mask_ratio: 0.0
+  cross_modal_weight: 0.1
+  num_concepts: 64
+vision_encoder_train:
+  model_type: lightweight
+  enable_decoder: true
+  image_size: 64
+  device: null
+  # [P886] 真实媒体帧摄入回退源（训练批次缺图时抽真实帧，禁 randn 冒充，L6）
+  # 源=1968 公有领域电影《Night of the Living Dead》抽帧（60 张 224x224 jpg）
+  media_source:
+    enabled: true
+    dir: data/datasets/video/Night_of_the_Living_Dead_1968/frames
+    image_size: 64
+    stride: 5
+audio_encoder_train:
+  input_dim: 80
+  hidden_dim: 512
+  output_dim: 256
+  enable_decoder: true
+  enable_ser: false
+language_model_train:
+  vocab_size: 1000
+  d_model: 128
+  n_layers: 2
+  n_heads: 4
+  num_kv_heads: 2
+  d_ff: 512
+  max_seq_len: 64
+  cognitive_dim: 64
+  d_intent: 64
+  workspace_dim: 64
+  dropout: 0.1
+  use_reading_encoder: false
+tactile_encoder_train:
+  input_dim: 64
+  hidden_dim: 128
+  output_dim: 256
+  enable_decoder: true
+wifi_csi_train:
+  input_dim: 64
+  latent_dim: 128
+  hidden_dim: 256
+  kl_weight: 0.001
+world_model_train:
+  state_dim: 128
+  action_dim: 32
+  hidden_dim: 128
+multi_hypothesis_world_model_train:
+  latent_dim: 128
+  state_dim: 128
+  hidden_dim: 256
+  n_hypotheses: 8
+  kl_weight: 0.001
+  sensory_unc_weight: 0.5
+hypothesis_reasoner_train:
+  latent_dim: 128
+  hidden_dim: 128
+  divergence_weight: 0.5
+# [P448 2026-10-02] 可微画笔渲染器配置（渲染↔生成真对接·流程A：配置驱动）
+differentiable_brush_renderer:
+  canvas_size: [64, 64]   # 渲染画布高宽
+  n_strokes: 32           # 可学习笔触数量
+  sample_points: 16       # 每笔线段采样点数（越密笔触越平滑）
+
+# [P453 2026-10-02] 桌宠形象笔触优化配置段（target=桌宠形象图，换皮=换渲染目标）
+pet_avatar_brush:
+  target_image_path: client/desktop-pet/assets/pet_idle.png  # 桌宠形象目标图（走 path_canon）
+  canvas_size: [64, 64]   # 训练画布（低分辨率快速构图；生成时 render_at 高清重采样）
+  n_strokes: 96           # 笔触数量（形象细节更丰富）
+  sample_points: 16       # 每笔采样点数
+  enabled: true
+
+generative_vision_encoder_train:
+  latent_dim: 64
+  image_size: 64
+vla_model_train:
+  visual_dim: 128
+  language_dim: 128
+  action_dim: 32
+  hidden_dim: 256
+multimodal_matrix_train:
+  time_steps: 5
+  entity_dim: 32
+  relation_dim: 16
+  state_dim: 64
+phase_adaptive:
+  enabled: true
+  description: Prefill 阶段用 q4 激进量化（省显存），Decode 阶段用 fp16 全精度（保准确率）
+  prefill:
+    quant_level: q4
+    sparse: true
+    hybrid_mode: sparse
+    loop_factor: 0.5
+    reason: 信息瓶颈：输入高冗余，保留充分统计量即可
+  decode:
+    quant_level: fp16
+    sparse: false
+    hybrid_mode: linear
+    loop_factor: 2.0
+    reason: 马尔可夫决策：逻辑滑坡会彻底偏离，需高容量激活
+
+# ============================================
+# 学习树配置（P412）
+# ============================================
+learning_tree:
+  # 学习阶段配置
+  phase_duration: 1000          # 每个阶段持续步数
+  phase_loss_threshold: 0.1     # loss 低于这个值就切换阶段
+  
+  # 学习阶段定义
+  phases:
+    perception:                  # 感知学习
+      enabled: true
+      description: "自监督 + 好奇心驱动 + 自主学习 + 自适应训练"
+      components:
+        - self_supervised
+        - curiosity_engine
+        - autonomous_learner
+        - adaptive_training
+      
+    prediction:                  # 预测学习
+      enabled: true
+      description: "世界模型 + 想象引擎"
+      components:
+        - world_model
+      
+    decision:                    # 决策学习
+      enabled: true
+      description: "强化学习 + 认知策略"
+      components:
+        - decision_engine
+        - hierarchical_rl
+        - laya_decision_bridge    # P414 方案A：Laya frozen encoder + 投影 + 决策
+      
+    consolidation:               # 巩固学习
+      enabled: true
+      description: "做梦调度 + 睡眠巩固"
+      components:
+        - dream_weight_refiner
+      
+    creativity:                  # 创造学习
+      enabled: true
+      description: "反思引擎 + 元认知 + 意识进化"
+      components:
+        - reflection_engine
+        - consciousness_evolution
+  
+  # 资源分配
+  resource_allocation:
+    gpu: [0.6, 0.7, 0.5, 0.3, 0.4]
+    cpu: [0.2, 0.1, 0.3, 0.5, 0.4]
+    memory: [0.3, 0.4, 0.2, 0.6, 0.5]
+
+
+# ============================================
+# 反思引擎配置（P412）
+# ============================================
+reflection_engine:
+  window_size: 50              # 监控窗口大小
+  reflection_interval: 50      # 每50步反思一次
+  enabled: true                # 是否启用反思引擎
+
+
+# ============================================
+# 好奇心引擎配置（P412）
+# ============================================
+curiosity_engine:
+  input_dim: 128               # 输入维度
+  hidden_dim: 256              # 隐藏层维度
+  curiosity_scale: 1.0         # 好奇心强度调节
+  epsilon: 0.1                 # 探索率
+  enabled: true                # 是否启用好奇心引擎
+
+
+
+# ============================================
+# 决策引擎配置（P412）
+# ============================================
+decision_engine:
+  state_dim: 128               # 状态维度
+  action_dim: 6                # 动作维度
+  hidden_dim: 256              # 隐藏层维度
+  enabled: true                # 是否启用决策引擎
+
+
+# ============================================
+# Laya 决策桥接配置（P414 方案 A）
+# ============================================
+laya_decision_bridge:
+  encoder_path: "data/models/hf/hub/models--convaiinnovations--laya-multilingual/encoder"
+  state_dim: 128
+  action_dim: 6
+  hidden_dim: 256
+  max_seq_len: 512
+  # [P414] 路由器：三个 checkpoint 都已下载
+  # multilingual: 768 hidden, 22层, 256k vocab（默认，100+语言）
+  # english:      1024 hidden, 28层, 50k vocab（英文大模型）
+  # typed:        1024 hidden, 28层, 50k vocab（决策类型微调）
+  router:
+    default: multilingual
+    checkpoints:
+      multilingual: "data/models/hf/hub/models--convaiinnovations--laya-multilingual/encoder"
+      # english: "data/models/hub/laya/encoder"  # 已删除（meta-package 重复，用 multilingual 替代）
+      typed: "data/models/hub/laya-typed-decisions/encoder"
+    # 路由规则（运行时实现）：
+    #   纯英文 + 普通任务 → english
+    #   决策密集/选择题任务 → typed
+    #   其他（多语言/混合）→ multilingual
+  # [P414] 训练方法：actor_critic（默认）或 rlcd（Brier score 严格恰当评分规则）
+  training_method: actor_critic
+  # [P0-lazy] 冻结 ModernBERT 编码器延迟加载 + 降精度驻留
+  #   lazy_load_encoder=true  (默认): 装配时不加载编码器权重（省 ~1.0GB 装配 RSS），
+  #                                  首次 forward 时才加载；false=旧行为(装配即加载)
+  #   encoder_weight_dtype=float16 (默认): 加载后权重 F16 驻留(~615MB，磁盘源即 F16 不 upcast)；
+  #                                  float32=旧行为(F16→fp32 upcast 驻留 ~1.2GB)
+  lazy_load_encoder: true
+  encoder_weight_dtype: float16
+
+# [P414] Laya typed-decisions 变体（决策类型微调，1024 hidden）
+# disabled：默认用 multilingual 变体；需要决策密集任务时切 enabled: true
+laya_typed_decisions_bridge:
+  encoder_path: "data/models/hub/laya-typed-decisions/encoder"
+  state_dim: 128
+  action_dim: 6
+  hidden_dim: 256
+  max_seq_len: 512
+  enabled: false
+  router:
+    default: typed
+  training_method: rlcd  # typed-decisions 本来就是用 RLCD 训练的
+
+
+# ===== [P420 T3] 液态突触接入统一训练（2026-09-30） =====
+# P145：TrainableComponent 接口（train_step 返回 TrainStepResult）+ 配置化注册
+# 自监督预测编码：感知脉冲序列 (B,T,F) → 液态时序整合 → 预测最后一帧（驱动 growth/delta）
+liquid_synapse_train:
+  in_f: 32
+  tau_base: 20.0
+  tau_min: 2.0
+  dt: 0.1
+  threshold: 1.0
+  beta: 10.0
+  decay_stp: 0.95
+  facilitation: 0.3
+  amplitude: 0.5
+  growth_enabled: true
+  alpha: 0.25
+  growth_threshold: 0.6
+  learn_threshold: false
+  th_init: 0.685
+  tau: 0.1
+  delta_enabled: true
+  delta_beta: 0.1
+  delta_decay: 1.0
+  # [P987] 真实写入开关：默认 false=零回归；true 时向量化 T 循环真实执行 Delta 写入并回写注册 buffer
+  delta_write_enabled: false
+  # [P987] 地址式读写口开关：默认 false=空操作
+  addr_port_enabled: false
+  infer_growth: false
+
+# ===== [2026-10-08 下沉恢复] 认知再生纠正（补 P0"只度量不纠正"闭环） =====
+# CognitiveRegenerationMixin：度量端 detect_cognitive_regression 已存在，
+# 本段控制纠正端 revive（振荡/萎缩时向健康世代回拉）+ 可选 LR 门控。
+cognitive_gradient:
+  gate_lr_on_regression: false
+  factor: 0.5
+  regenerate_on_regression: true
+  regeneration:
+    collapse_ratio: 0.1
+    growth_enabled: true
+    regrowth_enabled: true
+    max_regenerations: 100
+
+# ===== [P722] laya_decision_bridge 装配补全 =====
+# P414 设计意图：Laya frozen encoder + 投影 + DecisionEngine 桥接组件应接入全脑训练循环。
+# P418 消费端：model_system_bridge._get_laya_bridge() 从 orchestrator._trainable_components 查找。
+# 此前组件在 learning_tree_components.yaml 声明，但 LearningTree 从未实例化 → 全库无实例化点。
+# 此处通过配置式注册（P340）补全：load_trainable_components_from_config("unified_training")
+# 读取本段并实例化 LayaDecisionBridge，注册到训练引擎 _trainable_components。
+trainable_components:
+  - id: test_self_supervised
+    component_type: algorithm
+    file: src/common/L4_0_engines/training/whole_brain/self_supervised_component.py
+    class: WholeBrainSelfSupervisedComponent
+    config_section: self_supervised
+    enabled: false
+  - id: vision_encoder
+    component_type: algorithm
+    file: src/common/L4_1_models/sensory/vision_encoder.py
+    class: VisionEncoderL425
+    config_section: vision_encoder_train
+    enabled: true
+  - id: audio_encoder
+    component_type: algorithm
+    file: src/common/L4_1_models/sensory/variants/audio_models.py
+    class: AudioEncoder
+    config_section: audio_encoder_train
+    enabled: true
+  - id: language_model
+    component_type: algorithm
+    config_section: language_model_train
+    brain_region: language
+    enabled: true
+  - id: tactile_encoder
+    component_type: algorithm
+    file: src/common/L4_1_models/perception/touch/encoder.py
+    class: TouchEncoder
+    config_section: tactile_encoder_train
+    enabled: true
+  - id: wifi_csi
+    component_type: algorithm
+    file: src/common/L4_1_models/sensory/wifi_csi.py
+    class: WiFiCsiComponent
+    config_section: wifi_csi_train
+    enabled: true
+  - id: world_model
+    component_type: algorithm
+    file: src/common/L4_1_models/world_model/core/base_model.py
+    class: WorldModelBase
+    config_section: world_model_train
+    enabled: true
+  - id: multi_hypothesis_world_model
+    component_type: algorithm
+    file: src/common/L4_1_models/world_model/multi_hypothesis.py
+    class: MultiHypothesisWorldModel
+    config_section: multi_hypothesis_world_model_train
+    enabled: true
+  - id: hypothesis_reasoner
+    component_type: algorithm
+    file: src/common/L4_1_models/reasoning/hypothesis_reasoner.py
+    class: HypothesisReasoner
+    config_section: hypothesis_reasoner_train
+    enabled: false
+  - id: generative_vision_encoder
+    component_type: algorithm
+    file: src/common/L4_1_models/vision/generative/vision/encoder.py
+    class: GenerativeVisionEncoder
+    config_section: generative_vision_encoder_train
+    enabled: true
+  - id: vla_model
+    component_type: composed
+    file: src/common/L4_1_models/cognitive/vla/core.py
+    class: UnifiedVLAModel
+    config_section: vla_model_train
+    enabled: false
+  - id: multimodal_matrix
+    component_type: algorithm
+    config_section: multimodal_matrix_train
+    brain_region: cognitive_matrix
+    enabled: false
+  - id: cerebellum_cmac
+    component_type: algorithm
+    brain_region: cerebellum
+    enabled: false
+  - id: spiking_cnn
+    component_type: algorithm
+    file: src/common/L4_1_models/snn/architectures/spiking_cnn.py
+    class: SpikingCNN
+    enabled: true
+  - id: unified_rl
+    component_type: algorithm
+    brain_region: reinforcement_learning
+    enabled: false
+  - id: hilbert_consciousness
+    component_type: algorithm
+    brain_region: consciousness
+    enabled: false
+  - id: motor_cortex
+    component_type: algorithm
+    brain_region: motor_cortex
+    enabled: false
+  - id: auditory
+    component_type: algorithm
+    brain_region: auditory
+    # [2026-11-10 合并启用] 由 false 改 true：AudioEncoder 常驻装配（内存口径为
+    # 必加载）。装配点 training_step_mixin.py:970 load_trainable_components_from_config;
+    # 此前 false 导致 AuditoryEncoder.forward 在任何进程都未执行。
+    enabled: true
+  - id: memory
+    component_type: algorithm
+    brain_region: memory
+    enabled: false
+  - id: reward
+    component_type: algorithm
+    brain_region: reward
+    enabled: false
+  - id: attention
+    component_type: algorithm
+    brain_region: attention
+    enabled: false
+  - id: thalamus
+    component_type: algorithm
+    brain_region: thalamus
+    enabled: false
+  - id: basal_ganglia
+    component_type: algorithm
+    brain_region: basal_ganglia
+    enabled: true
+  - id: cerebellum_predictor
+    component_type: algorithm
+    file: src/common/L4_1_models/neural/cerebellum.py
+    class: Cerebellum
+    brain_region: cerebellum
+    enabled: false
+  - id: cognitive
+    component_type: algorithm
+    brain_region: cognitive
+    enabled: false
+  - id: hippocampus
+    component_type: algorithm
+    brain_region: memory
+    enabled: false
+  - id: jepa
+    component_type: algorithm
+    brain_region: jepa
+    enabled: true
+  - id: jepa_hierarchical_world_model
+    component_type: algorithm
+    enabled: false
+  - id: knowledge
+    component_type: algorithm
+    brain_region: knowledge
+    enabled: false
+  - id: liquid
+    component_type: algorithm
+    brain_region: liquid
+    enabled: false
+  - id: reasoning
+    component_type: algorithm
+    brain_region: reasoning
+    enabled: false
+  - id: sensory
+    component_type: algorithm
+    brain_region: sensory
+    enabled: false
+  - id: sleep
+    component_type: algorithm
+    brain_region: sleep
+    enabled: false
+  - id: unified_latent_space
+    component_type: algorithm
+    brain_region: unified_latent_space
+    enabled: false
+  - id: whole_brain_ae
+    component_type: algorithm
+    file: src/common/L4_1_models/integrations/whole_brain_ae.py
+    class: WholeBrainAE
+    config_section: whole_brain_ae
+    brain_region: integration
+    enabled: true
+  - id: temporal_sub_network
+    component_type: algorithm
+    file: src/common/L4_1_models/integrations/temporal_sub_network.py
+    class: TemporalSubNetwork
+    config_section: p762
+    brain_region: integration
+    enabled: true
+  - id: latent_prior
+    component_type: algorithm
+    file: src/common/L4_1_models/integrations/latent_prior.py
+    class: LatentPrior
+    config_section: p763
+    brain_region: integration
+    enabled: true
+  - id: vision
+    component_type: algorithm
+    brain_region: vision
+    enabled: true
+  - id: vision_processing
+    component_type: algorithm
+    brain_region: vision_processing
+    enabled: true
+  - id: vision_localizer
+    component_type: algorithm
+    brain_region: vision_localizer
+    enabled: true
+  - id: vision_understander
+    component_type: algorithm
+    brain_region: vision_understander
+    enabled: true
+  - id: laya_decision_bridge
+    component_type: algorithm
+    file: src/common/L4_0_engines/training/learning_tree/laya_bridge.py
+    class: LayaDecisionBridge
+    config_section: laya_decision_bridge
+    brain_region: learning
+    enabled: true
+  - id: liquid_synapse_temporal_integrator
+    component_type: algorithm
+    file: common.L4_1_models.snn.liquid_synapse
+    class: LiquidSynapseTemporalIntegrator
+    config_section: liquid_synapse_train
+    brain_region: liquid
+    enabled: false
+  - id: imagination_drawing
+    component_type: algorithm
+    file: common.L4_1_models.cognitive.painting.imagination_trainer
+    class: ImaginationDrawingTrainer
+    enabled: true
+  - id: differentiable_brush_renderer
+    component_type: algorithm
+    file: common.L4_1_models.cognitive.painting.diff_brush
+    class: DifferentiableBrushRenderer
+    config_section: differentiable_brush_renderer
+    enabled: true
+  - id: pet_avatar_brush
+    component_type: algorithm
+    file: common.L4_1_models.cognitive.painting.pet_avatar_brush
+    class: PetAvatarBrushOptimizer
+    config_section: pet_avatar_brush
+    enabled: true
+  - id: shared_vision_backbone
+    component_type: algorithm
+    file: common.L4_1_models.vision.shared.backbone
+    class: SharedVisionBackbone
+    enabled: true
+  - id: cross_modal_tokenizer
+    component_type: algorithm
+    file: common.L4_1_models.cognitive.tokenizer.cross_modal_tokenizer
+    class: CrossModalTokenizer
+    enabled: false
+  - id: emergence_predictor
+    component_type: algorithm
+    file: common.L4_1_models.cognitive.emergence.emergence_predictor
+    class: EmergencePredictor
+    enabled: false
+  - id: safety_constraint_head
+    component_type: algorithm
+    file: common.L4_1_models.cognitive.safety.safety_constraint_head
+    class: SafetyConstraintHead
+    config_section: safety_constraint_head
+    enabled: false
+  - id: confidence_marker
+    component_type: algorithm
+    file: common.L4_1_models.cognitive.confidence.confidence_marker
+    class: ConfidenceMarker
+    enabled: false
+  - id: self_distillation_head
+    component_type: algorithm
+    file: common.L4_1_models.cognitive.distillation.self_distillation
+    class: SelfDistillationHead
+    config_section: self_distillation_head
+    enabled: false
+  - id: adversarial_red_team
+    component_type: algorithm
+    file: common.L4_1_models.cognitive.anti.red_team
+    class: AdversarialRedTeam
+    config_section: adversarial_red_team
+    enabled: false
+  - id: liquid_multitau
+    component_type: algorithm
+    file: common.L4_1_models.liquid.variants.multitau
+    class: LiquidMultiTau
+    config_section: liquid_multitau
+    enabled: false
+  - id: domain_drift_checker
+    component_type: algorithm
+    file: common.L4_1_models.cognitive.domain.domain_drift_checker
+    class: DomainDriftChecker
+    config_section: domain_drift_checker
+    enabled: false
+  - id: timeline_mindmap
+    component_type: algorithm
+    file: common.L4_1_models.memory.timeline_mindmap
+    class: TimelineMindmapComponent
+    config_section: timeline_mindmap
+    enabled: false
+  - id: visual_constraint_checker
+    component_type: algorithm
+    file: common.L4_1_models.vision.constraint.visual_constraint_checker
+    class: VisualConstraintChecker
+    config_section: visual_constraint_checker
+    enabled: true
+  - id: concept_classification_tree
+    component_type: algorithm
+    file: common.L4_1_models.knowledge.concept_classification_tree
+    class: ConceptClassificationTree
+    config_section: concept_classification_tree
+    enabled: false
+  - id: self_demand_perception
+    component_type: algorithm
+    file: common.L4_1_models.cognitive.demand.self_demand_perception
+    class: SelfDemandPerception
+    config_section: self_demand_perception
+    enabled: false
+  - id: mcgm_cognitive_bridge
+    component_type: algorithm
+    file: common.L4_1_models.cognitive.mcgm_cognitive_bridge
+    class: MCGMCognitiveBridge
+    config_section: mcgm_cognitive_bridge
+    enabled: false
+  - id: cognitive_world_feedback_bridge
+    component_type: algorithm
+    file: common.L4_1_models.cognitive.world_feedback_bridge
+    class: CognitiveWorldFeedbackBridge
+    config_section: cognitive_world_feedback_bridge
+    enabled: false
+  - id: spatial_perception_bridge
+    component_type: algorithm
+    file: src/common/L4_0_engines/pipelines/spatial/perception.py
+    class: SpatialPerceptionBridge
+    enabled: false
+  - id: spatial_reasoning_bridge
+    component_type: algorithm
+    file: src/common/L4_0_engines/pipelines/spatial/reasoning.py
+    class: SpatialReasoningBridge
+    enabled: false
+  - id: joint_physical_inference
+    component_type: algorithm
+    file: src/common/L4_0_engines/world/physics/joint/physical/inference.py
+    class: JointPhysicalInference
+    enabled: false
+  - id: causal_reasoning_network
+    component_type: algorithm
+    file: src/common/L4_1_models/reasoning_attention_trainable.py
+    class: CausalReasoningNetwork
+    enabled: true
+  - id: reasoning_trace_collector
+    component_type: algorithm
+    file: src/common/L4_0_engines/cognitive/orchestrators/closed/loop/orchestrator.py
+    class: ReasoningTraceCollector
+    enabled: false
+  - id: kv_merge_learn
+    component_type: algorithm
+    file: src/common/L4_0_engines/inference/kv_merge_learn.py
+    class: LearnableKVMergeComponent
+    config_section: kv_merge_learn
+    enabled: false
+  - id: multimodal_perception
+    component_type: algorithm
+    file: src/common/L4_0_engines/perception/multimodal_engine.py
+    class: MultimodalPerceptionEngine
+    config_section: multimodal_perception_train
+    enabled: false
+  - id: multimodal_language_bridge
+    component_type: algorithm
+    file: src/common/L4_0_engines/perception/language_bridge.py
+    class: MultimodalLanguageBridge
+    config_section: language_model_tree
+    enabled: false
+  # [跨模态对齐实现线 2026-10-25] 视觉↔文本图文对齐（真实屏幕帧原始像素 ↔ 真实语料；
+  # 复用 P156 双向 InfoNCE，无配对诚实零损失，禁 randn 假配对）
+  # [P911] 修复启用：no_grad 移除+side keys 改 bus canonical 语义特征
+  - id: neuro_visual_alignment
+    component_type: algorithm
+    file: src/common/L4_0_engines/pipelines/neuroflow/align.py
+    class: NeuroVisualAlignment
+    config_section: neuro_visual_alignment
+    enabled: true
+  # [跨模态对齐实现线 2026-10-25] 音频↔语义对齐（环境音 mel ↔ 语义/语言表征）
+  # [P911] 修复启用：同 neuro_visual_alignment
+  - id: neuro_align
+    component_type: algorithm
+    file: src/common/L4_0_engines/pipelines/neuroflow/align.py
+    class: NeuroAlign
+    config_section: neuro_align
+    enabled: true
+  # [P911] 统一表征投影组件（unified_latent[B,256] 投影+复合 loss）
+  # [2026-11-12 装配口径对账] enabled: true 只表达设计意图，**不代表已装配**：
+  #   装配✗ 原因1 = 不在 trainable_components.yaml:513 training_whitelist（6 项）内，P148 注册表扫描期被 :588 跳过；
+  #   装配✗ 原因2 = 两条旁路均不含它（P741 补装硬编码 whole_brain_component_mixin.py:39-48 无它；P879-14 对齐懒补本文件 :551-553 仅 2 项），且统一配置加载路径 training_step_mixin.py:1131-1136 为死分支（src 内真实调用 0 处）。
+  #   故当前生产训练不实例化本组件；改 enabled 不改变装配结果，要装配必须动白名单（本轮不做）。
+  - id: unified_latent_projector
+    component_type: algorithm
+    file: src/common/L4_1_models/integrations/unified_latent_projector.py
+    class: UnifiedLatentProjector
+    config_section: unified_latent_projector
+    enabled: true
+  # [P998 2026-11-05] 推理验算器组件（景观：可学习候选正确性判别）
+  # 推理闭环补"筛错"半侧；无验算器时推理决策流降级纯采样（零行为变化）
+  - id: inference_verifier
+    component_type: algorithm
+    file: src/common/L4_1_models/cognitive/inference_verifier.py
+    class: InferenceVerifier
+    config_section: inference_verifier
+    enabled: true
+# [跨模态对齐实现线 2026-10-25] 视觉↔文本图文对齐配置（P363 全配置化）
+# [P911 2026-10-29] side keys 改 bus canonical 真实语义特征（R8-C 根因 a/d 修复）：
+# 主批 visual_features[B,128] + audio_features[B,128] 同 batch 同时间戳天然配对；
+# 禁止截断像素/字符桶输入（tick 兜底候选保留但主路径走语义特征）。
+neuro_visual_alignment:
+  input_dim_a: 128      # 视觉侧输入维度（visual_features[B,128] 编码器真实输出）
+  input_dim_b: 128      # 听觉侧输入维度（audio_features[B,128] 同 batch 配对）
+  shared_dim: 128
+  temperature: 0.03     # [P911 R3] 0.07→0.03（探针 9 组合扫描：低 T 增强 InfoNCE 锐度）
+  loss_weight: 1.0
+  learning_rate: 0.003  # [P911 R3] 1e-3→3e-3（探针：J1 50 步降幅 15.2%→23.6%，逼近 30%）
+  # [P721 2026-11-09] vision_z 前置：重启后全日志（PID 42536）visual_features /
+  # visual_embedding / image_flat / images 命中 0 次，真实视觉键只有 vision_z
+  # （[P767] 三柱接回键: step0=real_generative_vision，step>=1=cached_generative_vision）。
+  # 原四候选全缺失 → 与 side_b 版本同时恒走 missing_side → 16 键跨三代零变化。
+  # vision_z 经 _pool_to_2d + _fit_dim 对齐 input_dim_a=128。
+  side_a_keys: [vision_z, visual_features, visual_embedding, image_flat, images]
+  # [P721] text_cls 前置：生产 batch 真实键（[P627] 实测）只有 text_cls/text/input_ids，
+  # 原候选 text_features/language_features/audio_features/audio_embedding 全不存在
+  # → 恒走 missing_side → 数学恒零 loss → 16 键跨三代零变化。text_cls 为 hub 前向
+  # 真实 cls 语义特征（B,512，_fit_dim 截断到 input_dim_b=128）。
+  side_b_keys: [text_cls, text_features, language_features, audio_features, audio_embedding]
+# [跨模态对齐实现线 2026-10-25] 音频↔语义对齐配置（环境音 mel ↔ 语义/语言表征）
+# [P911] side keys 改 bus canonical：audio_features ↔ spk_seq[B,T,32]（pool over T→[B,32]→pad 128）
+neuro_align:
+  audio_dim: 128
+  semantic_dim: 128
+  input_dim_a: 128
+  input_dim_b: 128
+  shared_dim: 128
+  temperature: 0.03     # [P911 R3] 与 neuro_visual_alignment 同步
+  loss_weight: 1.0
+  learning_rate: 0.003  # [P911 R3] 与 neuro_visual_alignment 同步
+  # [P721] audio 前置：生产 batch 无 audio_features/mel_spectrogram/audio_embedding，
+  # 只有 audio 键（[P627] 实测）→ 原配置恒走 missing_side。audio 为真实音频模态数据，
+  # _pool_to_2d 池化后 _fit_dim 对齐 input_dim_a=128。
+  side_a_keys: [audio, audio_features, mel_spectrogram, audio_embedding]
+  side_b_keys: [spk_seq, latent_state, brain_state, semantic_features]
+# [P911 2026-10-29] 统一表征投影组件配置（P363 全配置化，C1-C5 裁决）
+# 各模态特征 → unified_latent[B,256] → 写回 batch；复合 loss 权重参考 §7 实验定标。
+unified_latent_projector:
+  latent_dim: 256        # C1 canonical 维度（[B,256]）
+  hidden_dim: 256
+  visual_dim: 128        # visual_features [B,128]
+  audio_dim: 128         # audio_features [B,128]
+  spk_dim: 32            # spk_seq [B,T,32] → pool over T → [B,32]
+  matrix_dim: 256        # matrix_compact [B,256]（whole_brain_ae 同源）
+  visual_keys: [visual_features, visual_embedding]
+  audio_keys: [audio_features, audio_embedding]
+  spk_keys: [spk_seq, spike_output]
+  # [P0 规范收口] 声明式通用适配层：任意入维 → 256 瓶颈 → 配置出维。
+  # 条目 {name, keys, input_dim, output_dim}；输出写回 batch["adapter_<name>"]。
+  # 空列表 = 不建适配头（零回归）。
+  adapters:
+  # [冲突C] fused(64) → 128，供 cortical_microcircuit 的 Horizontal/VerticalLiquidNeurons
+  # （default_config.input_dim=128）装配期对齐。当前脑区 active=False、运行时不收集、未挂
+  # invoke 契约，本条为休眠对齐位：脑区激活后由下游按 adapter_liquid_fused 读取；
+  # 未激活前不被消费，不参与 loss。
+  - name: liquid_fused
+    keys: [fused, fused_subspace, visual_features]
+    input_dim: 64
+    output_dim: 128
+  # [P912] 梯度淹没修复（P911 §10.4 候选①）：P911 实测重建 MSE(~30) 压过
+  # 对齐 InfoNCE(~1.4) 约 20 倍，三分量直接求和时对齐梯度被淹没。
+  # 现 w 全置 1.0 + ref_* 按 P911 §10.3 首步实测量级归一（effective=w/ref）：
+  #   contra 1.4/1.4≈1.0 | recon 30/30≈1.0 | matrix 1.1/1.1≈1.0 → 三分量同量级
+  w_contrastive: 1.0     # [P912] 原 0.5（§5 候选值），现经 ref 归一
+  w_recon: 1.0           # [P912] 原 0.5；经 ref_recon=30 压回 ~1 量级
+  w_matrix: 1.0          # [P912] 原 0.3；经 ref_matrix=1.1 压回 ~1 量级
+  ref_contrastive: 1.4   # [P912] P911 §10.3 实测对齐 InfoNCE 首步量级(~1.4, lnB)
+  ref_recon: 30.0        # [P912] P911 §10.3 实测重建 MSE 首步量级(25.63→31.60)
+  ref_matrix: 1.1        # [P912] P911 §10.3 实测矩阵耦合首步量级(1.119)
+  temperature: 0.03      # [P911 R3] 0.07→0.03（探针：J3 异分离 0.264→0.135，J1 长窗收敛 1.055→1.263）
+  learning_rate: 0.003  # [P911 R3] 1e-3→3e-3（探针扫描最优组合）
+  enabled: true
+# [P998 2026-11-05] 推理验算器组件配置（P363 全配置化；hidden_dim 对齐语言特征 output_dim=256）
+inference_verifier:
+  hidden_dim: 256
+causal_reasoning:
+  predict_next_weight: 0.5
+  rollout_steps: 2  # [P726 Phase B] 多步可微展开步数；1=退化单步（Phase A 行为）
+  enabled: true
+# [P873] 真实数据集接入训练循环（协调器轮转采样——apple 真实文本/特征）
+dataset_train:
+  enabled: true
+  path: data/datasets/apple/processed
+  batch_size: 2
+  interval_ticks: 3
+  # [P873-3] 多源真实语料（apple 文本+特征配对 / text 纯文本语料 / chinese_daily 日报）
+  sources: [apple, text, chinese_daily]
+  max_samples_per_source: 40
+  # [taskC] 真实像素帧接入视觉编码链（raw/images 10 张）：目录/尺寸/命名前缀全配置化，
+  # 运行时经 path_canon.canonicalize 规范化；关闭或目录缺失时 images 显式 None（禁假）。
+  vision_images:
+    enabled: true
+    dir: data/datasets/apple/raw/images
+    size: 64
+    id_prefix: apple_image_
+
+# [P940] 拼音源主链注入（P939 真源 pinyin_multihot；门控沿用 -2.0 低开）
+pinyin_source:
+  enabled: true
+  dim: 62
+  text_dataset: data/datasets/text/corpus_zh_wiki_cleaned.txt  # [P954] 二次清洗(≥5中文字,原simplified保留)
+
+
+
+
+
+# [ALN-DBG] 对齐组件诊断门控（临时定位用；默认 false 关闭，需要排查时手动置 true）
+# [P1018 接手归档] 原值为 true（诊断输出刷屏 + 逐 step 计算行间多样性），已改回 false。
+alignment_diag:
+  enabled: false
+
+# [P720-补3] vision_z 有界帧历史去坍缩：batch 每行从不同时间戳历史帧取，
+# 不再单帧 expand。深度 8 约占 0.4MB（64D fp32 × 8），不违反内存红线。
+p720_vision_history:
+  enabled: true
+  depth: 8
+

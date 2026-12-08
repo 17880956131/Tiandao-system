@@ -1,0 +1,200 @@
+# 天道终端用户交互工作间组件注册表（Workstation / Frontend UI）
+# 联动: system_config.yaml (启用/禁用)
+# 注册/注销面板：修改此文件即可增删改终端用户界面组件
+#
+# 设计参考:
+#   - miniMind-O: 实时音频对话 + token播放联动
+#   - MiroFish: 模拟推演 + 知识图谱面板
+#   - MOSS-TTS: 音色克隆 + TTS合成
+#
+# 组件类型（workstation 专用）:
+#   chat_dialog   - 对话面板（用户+模型气泡，支持文字/图片/音频）
+#   audio_panel   - 音频交互面板（录音/播放/ASR/TTS）
+#   simulation    - 模拟推演面板（时间线/角色/场景）
+#   knowledge_graph - 知识图谱可视化面板
+#   model_switch  - 模型切换器
+#   voice_clone    - 音色复刻面板
+#   quick_actions  - 快捷操作栏
+#   config_loader  - 配置加载/保存
+#   status_bar     - 底部状态栏
+
+version: "1.0"
+interface_type: "user_workstation"
+interface_name: "天道工作间"
+page_title: "天道系统 — 终端工作间"
+description: "天道系统终端用户交互界面，支持多模态对话、模拟推演、知识图谱等"
+config_reload_enabled: true
+config_reload_api: "/api/workstation/reload"
+
+layout:
+  type: "sidebar_main"
+  sidebar_width: 280
+  collapse_on_mobile: true
+
+components:
+  # ── 模型/音色切换器（顶部工具栏） ──
+  - id: model_switcher
+    type: model_switch
+    title: ""
+    position: toolbar
+    enabled: true
+    models:
+      # [P502-v10i] 降级默认列表：仅在后端 /api/brain/models 拉取失败时显示。
+      # 对齐 model_version_registry 实际注册（whole_brain v1.2）——
+      # "天道 Omni/Mini/Pro"为过时虚构名（截图"天道 Omni"即降级残留，
+      # 动态拉取成功后覆盖；7860 已实测返回 200 动态列表）。
+      - { id: "whole_brain", label: "天道 v1.2", default: true }
+    voice_presets:
+      - { id: "default", label: "默认音色" }
+      - { id: "zh_female", label: "中文女声" }
+      - { id: "en_male", label: "English Male" }
+
+  # ── 主对话面板 ──
+  - id: chat_dialog
+    type: chat_dialog
+    title: "对话"
+    position: { zone: "main", row: 1, col: 1, row_span: 2, col_span: 1 }
+    enabled: true
+    api: "/api/stream/chat"
+    max_history: 200
+    input_placeholder: "输入消息... (Enter发送, Shift+Enter换行)"
+    supports_modalities:
+      - text
+      - image
+      - audio
+    features:
+      token_highlight: true
+      audio_playback_linked: true
+      markdown_render: true
+    key_bindings:
+      - { key: "Enter", action: "send_message" }
+      - { key: "Ctrl+I", action: "upload_image" }
+      - { key: "Ctrl+O", action: "upload_audio" }
+    depends_on:
+      - config: "system_config.yaml"
+        key: "runtime.tick_interval_ms"
+
+  # ── 音频交互面板 ──
+  - id: audio_panel
+    type: audio_panel
+    title: "音频交互"
+    position: { zone: "sidebar", row: 1, col: 1, row_span: 1, col_span: 1 }
+    enabled: true
+    poll_ms: 500
+    api: "/api/audio/perception"
+    tts_api: "/api/stream/chat"
+    features:
+      recording: true
+      vad_enabled: true
+      stt_lang: "zh"
+      tts_voice: "default"
+      waveform_display: true
+      volume_meter: true
+    depends_on:
+      - config: "system_config.yaml"
+        key: "runtime.tick_interval_ms"
+
+  # ── 音色复刻面板 ──
+  - id: voice_clone
+    type: voice_clone
+    title: "音色克隆"
+    subtitle: "30秒音频 → 声纹向量 → 跨语种TTS"
+    position: { zone: "sidebar", row: 2, col: 1, row_span: 1, col_span: 1 }
+    enabled: true
+    clone_duration_s: 30
+    sample_rate: 16000
+    supports_languages:
+      - { code: "zh", label: "中文" }
+      - { code: "en", label: "English" }
+    depends_on:
+      - config: "system_config.yaml"
+        key: "runtime.tick_interval_ms"
+      - weight: "yolo"
+
+  # ── 模拟推演面板 ──
+  - id: simulation_panel
+    type: simulation
+    title: "模拟推演"
+    subtitle: "多角色场景模拟→推理→推演结果"
+    position: { zone: "main", row: 3, col: 1, row_span: 1, col_span: 1 }
+    enabled: false
+    api: "/api/simulation/run"
+    max_actors: 8
+    max_steps: 20
+    features:
+      actor_creation: true
+      timeline_view: true
+      intervention_mode: true
+      export_report: true
+    depends_on:
+      - config: "system_config.yaml"
+        key: "runtime.tick_interval_ms"
+
+  # ── 知识图谱面板 ──
+  - id: knowledge_graph_panel
+    type: knowledge_graph
+    title: "知识图谱"
+    position: { zone: "sidebar", row: 3, col: 1, row_span: 1, col_span: 1 }
+    enabled: true
+    poll_ms: 10000
+    api: "/api/knowledge/graph"
+    payload: { action: "kg_stats" }
+    visualization: "force_directed"
+    max_nodes_display: 100
+    features:
+      search: true
+      zoom: true
+      node_expansion: true
+      triple_list_view: true
+    depends_on:
+      - config: "system_config.yaml"
+        key: "runtime.tick_interval_ms"
+
+  # ── 快捷操作栏 ──
+  - id: quick_actions
+    type: quick_actions
+    title: "快捷操作"
+    position: toolbar
+    enabled: true
+    actions:
+      - { id: "qa_clear", label: "清屏", action: "clear_chat", icon: "🗑" }
+      - { id: "qa_export", label: "导出", action: "export_session", icon: "📥" }
+      - { id: "qa_system", label: "系统", action: "show_system_info", icon: "⚙" }
+      - { id: "qa_settings", label: "设置", action: "show_settings", icon: "🛠" }
+      - { id: "qa_hud", label: "后台", action: "open_hud", url: "/hud", icon: "📊" }
+      - { id: "qa_chat", label: "聊天", action: "navigate", url: "/chat", icon: "💬" }
+      - { id: "qa_camera", label: "摄像头", action: "navigate", url: "/camera_viewer.html", icon: "📷" }
+      - { id: "qa_perception", label: "感知", action: "navigate", url: "/perception_dashboard.html", icon: "👁" }
+    style: "icon_row"
+
+  # ── 底部状态栏 ──
+  - id: status_bar
+    type: status_bar
+    title: ""
+    position: footer
+    enabled: true
+    poll_ms: 3000
+    api: "/api/system/ping"
+    display_fields:
+      - { key: "uptime", label: "运行", format: "%.0fs" }
+      - { key: "ws_ready", label: "WS" }
+      - { key: "vs_ready", label: "虚拟屏" }
+      - { key: "loop_ready", label: "闭环" }
+
+  # ── Toast ──
+  - id: toast
+    type: toast
+    title: ""
+    position: floating
+    enabled: true
+    duration_ms: 3000
+
+global_settings:
+  default_poll_ms: 3000
+  max_history_items: 500
+  theme: "default"
+  theme_available:
+    - "default"
+    - "dark"
+  enable_sse: true
+  enable_websocket: true

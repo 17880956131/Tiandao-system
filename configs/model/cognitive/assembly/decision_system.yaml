@@ -1,0 +1,109 @@
+decision_system:
+  brain_function: 前额叶皮层(PFC) — 决策/规划/执行控制
+  brain_region: prefrontal_executive
+  components:
+  - brain_function: 背外侧前额叶 — 认知混合专家路由器（155个认知模块为MoE专家）
+    brain_region: dorsolateral_pfc
+    capabilities:
+    - mixture_of_experts
+    - cognitive_routing
+    class_name: CognitiveMoERouter
+    class_path: common.L4_0_engines.infra.architecture.grafts
+    default_config: null
+    enabled: true
+    invoke:
+      input_key: state
+      method: route
+      output_key: routing_decision
+      stage: decision
+    name: cognitive_moe_router
+    priority: 150
+    role: core
+  - brain_function: 前额叶 — 模型分工路由器
+    brain_region: prefrontal_executive
+    capabilities:
+    - model_routing
+    - task_dispatch
+    class_name: ModelRouter
+    class_path: common.L4_1_models.base.routing.model_router
+    default_config: null
+    enabled: true
+    name: model_router
+    priority: 151
+    role: auxiliary
+  - brain_function: 腹外侧前额叶 — 认知推理引擎
+    brain_region: ventrolateral_pfc
+    capabilities:
+    - logical_reasoning
+    - causal_inference
+    class_name: ReasoningEngine
+    class_path: common.L4_0_engines.cognitive.reasoning
+    default_config: null
+    enabled: true
+    invoke:
+      input_key: state
+      method: reason
+      output_key: reasoning_result
+      stage: decision
+    name: reasoning_engine
+    priority: 152
+    role: auxiliary
+  - brain_function: 眶额叶 — 决策引擎（价值评估+选择）
+    brain_region: orbitofrontal_cortex
+    capabilities:
+    - decision_making
+    - value_estimation
+    class_name: DecisionEngine
+    class_path: common.L4_0_engines.agents.auto.agent
+    default_config: null
+    enabled: true
+    invoke:
+      input_key: state
+      method: decide
+      output_key: decision
+      stage: decision
+    name: decision_engine
+    priority: 153
+    role: core
+  - brain_function: 前额叶 — Gödel 决策函数（自指决策）
+    brain_region: prefrontal_executive
+    capabilities:
+    - self_referential_decision
+    - meta_reasoning
+    class_name: GödelDecisionEngine
+    class_path: common.L4_0_engines.research.godel.agent.orchestrator
+    default_config: null
+    enabled: true
+    name: godel_decision_engine
+    priority: 154
+    role: auxiliary
+  - brain_function: 前额叶规划区 — 模型预测控制规划器
+    brain_region: prefrontal_planning
+    capabilities:
+    - model_predictive_control
+    - planning
+    class_name: ModelPredictiveControl
+    class_path: common.L4_1_models.world_model.component_set.cognitive.hierarchical.planner
+    default_config: null
+    enabled: true
+    name: model_predictive_control
+    priority: 155
+    role: auxiliary
+  - brain_function: 背外侧前额叶整合区 — 天机系统模型调度桥接器
+    brain_region: dorsolateral_pfc_integration
+    capabilities:
+    - model_bridge
+    - inference_orchestration
+    - multi_model_routing
+    class_name: L4ModelSystemBridge
+    class_path: common.L4_0_engines.bridge.model_system_bridge
+    enabled: true
+    invoke:
+      input_key: context
+      method: infer
+      output_key: inference_result
+      stage: decision
+    name: tianji_bridge
+    priority: 156
+    role: processor
+    trainable: false

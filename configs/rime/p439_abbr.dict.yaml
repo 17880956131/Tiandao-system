@@ -1,0 +1,44 @@
+# p439 缩写词库（自动生成，勿手改 — 源：configs/model/pinyin_scene.yaml）
+# 编码 = 词条 abbr（bhys 等）；同码异义词多行并存，按 weight 排序
+---
+name: p439_abbr
+version: "0.1"
+sort: by_weight
+use_preset_vocabulary: false
+columns:
+  - text
+  - code
+  - weight
+...
+考试	kaoshi	980
+你好	nihao	980
+谢谢	xiexie	980
+对不起	dbq	950
+喜欢	xihuan	950
+语文	yw	950
+高考	gaokao	950
+不好意思	bhys	950
+课文	kewen	950
+报表	baobiao	950
+作业	zuoye	950
+关键绩效指标	kpi	950
+笑死我了	xswl	950
+合同	hetong	950
+会议	huiyi	950
+审批	shenpi	900
+三角函数	sxd	900
+进度	jd	900
+晚安	wanan	900
+项目	xm	900
+阅读	yd	900
+开会	kaihui	900
+不喜欢	buxihuan	900
+永远的神	yyds	900
+真情实感	zqsg	900
+复习	fuxi	900
+明白	mingbai	900
+知识点	zhishidian	850
+收款	shoukuan	850
+主题	zt	850
+尾款	wb	850
+备份预算	bhys	800

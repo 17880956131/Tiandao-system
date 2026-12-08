@@ -1,0 +1,60 @@
+# [P502 泛化] 算力组件统一调度器配置（系统级：算力引擎部分）
+# 管理所有算力组件（GPU 显存 / CPU 并发+内存 / NPU 算子+内存）的并发申请。
+# 统一"申请→排队→组队→限额"框架；每设备独立池（GpuCohortScheduler）。
+# [P502-自适应 2026-10-07] 组队上限不再硬编码（原 gpu:3/cpu:32/npu:4），
+# 改由 adaptive 段算法计算：硬件画像（显存分档/核数）+ 组件真实额度统计 +
+# 能力分缩放（P270 同源公式）+ 负载缩放（P273 语义）。显式 max_cohort_size
+# 仍可配置覆盖算法（去掉后走自适应，配置驱动）。
+compute_scheduler:
+  enabled: true
+  # [P515-A3] 任务-活动联动（默认关零回归）：true 且 ATS 任务存在时，
+  # 新申请（默认低优先=活动）排队降一档让位给高优先（任务）申请。
+  task_aware: false
+  # [P502-自适应] 组队上限自适应算法系数（P363 配置驱动；数量由算法输出）：
+  #   est_component_mb : 无运行时统计时每组件额度估计（运行时用申请均值覆盖）
+  #   base_score       : [P270] 能力分基准（scale=1.0 的分数）
+  #   gpu_cap_bins     : GPU 显存分档 → 并发安全上限（MB → 组队数）
+  #   cpu_cores_coeff  : CPU 上限 = 可用逻辑核数 × 系数（防线程风暴）
+  # [P502-全量审计 2026-10-07] 不能把整机资源全部暂放给本程序：audit_enabled=true
+  # 时全量审计"操作系统 + 所有外在进程（并列计算任务等）"占用（Windows 性能
+  # 计数器，P515 禁用 psutil），池容量 = min(配置, 真实可用 − 外在占用 − OS 预留)，
+  # CPU 上限用"可用核数 = 总核数 × (1 − 其他进程CPU占用%)"。
+  adaptive:
+    enabled: true
+    audit_enabled: true
+    os_reserve_gpu_mb: 2048     # GPU：操作系统/驱动/桌面合成预留
+    os_reserve_ram_mb: 8192     # 内存：操作系统/系统服务预留（P1035 S38 对齐 memory_budget.unified_budget.os_reserved_gb=8.0GB；原 4096 偏低，实测真常驻约 8GB，Memory Compression 8GB 柔性可回收不计入）
+    est_component_mb: 32
+    min_cohort: 2
+    base_score: 50.0
+    min_scale: 0.5
+    max_scale: 1.5
+    idle_weight: 0.6
+    load_weight: 0.4
+    gpu_cap_bins: [[16384, 8], [8192, 6], [4096, 4], [0, 2]]
+    cpu_cores_coeff: 2.0
+    cpu_cap_min: 8
+    cpu_cap_max: 64
+    npu_cap: 4
+    cohort_hard_cap: 4   # 2026-10-08 从24降到4：减少并发组队，防崩溃
+    audit_refresh_interval_s: 30   # 全量审计刷新周期（秒；0=仅启动时采一次）
+                                  # [v6] 采集已合并为单次 subprocess，支持更灵敏刷新
+  devices:
+    gpu:                     # GPU 显存池（Arc 130T 16GB）
+      enabled: true
+      capacity_mb: 12000     # 16GB 留 4GB 给系统/驱动
+      headroom: 0.85
+      self_reserve_mb: 64    # 调度器自身常驻预留（组件申请+自身≤限额）
+      # max_cohort_size: 3   # [P502-自适应] 移除：组队上限由算法按显存/核数算
+    cpu:                     # CPU 算力池（并发执行额度 + 内存预算）
+      enabled: true
+      capacity_mb: 30000     # RAM 31.4GB 预算，留系统余量
+      headroom: 0.85
+      self_reserve_mb: 64
+      # max_cohort_size: 32  # [P502-自适应] 移除：由算法按核数×系数算
+    npu:                     # NPU 算力池（OpenVINO/NPU 内存 + 算子）
+      enabled: true
+      capacity_mb: 12000
+      headroom: 0.85
+      self_reserve_mb: 64
+      # max_cohort_size: 4   # [P502-自适应] 移除：NPU 固定小值由算法控制

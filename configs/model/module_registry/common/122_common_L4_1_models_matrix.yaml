@@ -1,0 +1,145 @@
+_meta:
+  shard: '122'
+  key: common.L4_1_models.matrix
+  page:
+  total: 7
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+  backfilled_at: '2026-10-02T23:35:38.644421'
+modules:
+- module_id: cognitive_matrix_core
+  python_path: common.L4_1_models.matrix.core
+  class_name: CognitiveMatrixCore
+  module_type: submodule
+  description: CognitiveMatrixCore 模块
+  layer: 4
+  aliases:
+  - CognitiveMatrixCore
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: four_separation_manager
+  python_path: common.L4_1_models.matrix.four_separation_manager
+  class_name: FourSeparationManager
+  module_type: submodule
+  description: FourSeparationManager 模块
+  layer: 4
+  aliases:
+  - FourSeparationManager
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: cognitive_matrix_unified
+  python_path: common.L4_1_models.matrix.variants.unified
+  class_name: CognitiveMatrixUnified
+  module_type: submodule
+  description: CognitiveMatrixUnified 模块
+  layer: 4
+  aliases:
+  - CognitiveMatrixUnified
+  brain_region: association
+  auto_registered: true
+  status: pending_owner
+- module_id: common_L4_1_models_matrix_features_representation_fusion
+  python_path: common.L4_1_models.matrix.features.representation_fusion
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: representation_fusion
+  layer: 4
+- module_id: common_L4_1_models_matrix_orchestrator
+  python_path: common.L4_1_models.matrix.orchestrator
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: orchestrator
+  layer: 4
+- module_id: common_L4_1_models_matrix_variants_multimodal
+  python_path: common.L4_1_models.matrix.variants.multimodal_components
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)（[D1归并] 纠正误指：matrix.variants.multimodal 无 RealTimeVisionEncoder，真源=multimodal_components；与 *_components id 同义）
+  status: active
+  brain_region: multimodal
+  class_name: RealTimeVisionEncoder
+  layer: 4
+- module_id: common_L4_1_models_matrix_variants_multimodal_components
+  python_path: common.L4_1_models.matrix.variants.multimodal_components
+  module_type: wiring_node
+  description: '[P168] 从 multimodal.py 拆出的辅助组件'
+  status: active
+  brain_region: multimodal
+  layer: 4
+  class_name: RealTimeVisionEncoder
+- module_id: concept_stream_decoder
+  python_path: common.L4_1_models.matrix.concept_decoder
+  class_name: ConceptStreamDecoder
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=concept_stream_decoder）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: concept_stream_decoder_transformer
+  python_path: common.L4_1_models.matrix.concept_decoder_tf
+  class_name: ConceptStreamDecoderTransformer
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=concept_stream_decoder_transformer）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: consistency_report
+  python_path: common.L4_1_models.matrix.config_consistency
+  class_name: ConsistencyReport
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=consistency_report）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: architecture_dims
+  python_path: common.L4_1_models.matrix.dim_registry
+  class_name: ArchitectureDims
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=architecture_dims）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: embedding_adapter
+  python_path: common.L4_1_models.matrix.embedding_adapter
+  class_name: EmbeddingAdapter
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=embedding_adapter）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: separation_manifest
+  python_path: common.L4_1_models.matrix.four_separation_manager
+  class_name: SeparationManifest
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=separation_manifest）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: vocab_growth
+  python_path: common.L4_1_models.matrix.vocab_growth
+  class_name: VocabGrowth
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=vocab_growth）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: weight_source
+  python_path: common.L4_1_models.matrix.weight_refinery
+  class_name: WeightSource
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=weight_source）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true
+- module_id: multimodal_feedback_system
+  python_path: common.L4_1_models.matrix.variants.multimodal_feedback
+  class_name: FeedbackLearningSystem
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=multimodal_feedback）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

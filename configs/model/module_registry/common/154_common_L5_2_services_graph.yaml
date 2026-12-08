@@ -1,0 +1,40 @@
+_meta:
+  shard: '154'
+  key: common.L5_2_services.graph
+  page:
+  total: 3
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: graph_memory_planner
+  python_path: common.L5_2_services.graph.executor.scheduler
+  class_name: GraphMemoryPlanner
+  module_type: submodule
+  description: GraphMemoryPlanner 模块
+  layer: 5
+  aliases:
+  - GraphMemoryPlanner
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: sampler_pipeline
+  python_path: common.L5_2_services.graph.executor.scheduler
+  class_name: SamplerPipeline
+  module_type: submodule
+  description: SamplerPipeline 模块
+  layer: 5
+  aliases:
+  - SamplerPipeline
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: precision_adapter
+  python_path: common.L5_2_services.graph.executor.scheduler
+  class_name: PrecisionAdapter
+  module_type: submodule
+  description: PrecisionAdapter 模块
+  layer: 5
+  aliases:
+  - PrecisionAdapter
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

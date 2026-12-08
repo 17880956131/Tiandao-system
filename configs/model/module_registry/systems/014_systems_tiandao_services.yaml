@@ -1,0 +1,37 @@
+_meta:
+  shard: '014'
+  key: systems.tiandao.services
+  page:
+  total: 3
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L4_0_engines.desktop.services.social.channel.adapter
+  python_path: common.L4_0_engines.desktop.services.social.channel.adapter
+  module_type: submodule
+  description: 社交频道适配器 - 5频道(GitHub/Reddit/Twitter/YouTube/Web)+Doctor自检+零API密钥
+  parent_id: tiandao.L5_2_services
+  brain_region: social_cognition
+  class_name: social_channel_adapter
+  layer: 4
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.desktop.services.web.scraper.engine
+  python_path: common.L4_0_engines.desktop.services.web.scraper.engine
+  module_type: submodule
+  description: 零API密钥采集引擎 - 三级fallback(Jina→Raw+Cookie→Text)+HTML→Markdown
+  parent_id: tiandao.L5_2_services
+  brain_region: association
+  class_name: web_scraper_engine
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: systems.tianwang.mcp_gateway
+  python_path: systems.tianwang.mcp_gateway
+  module_type: submodule
+  description: 天网MCP网关 - JSON-RPC 2.0 stdio协议+6工具(search/scrape/doctor/cookie/read)
+  parent_id: tiandao.L5_2_services
+  brain_region: association
+  class_name: tianwang_mcp_gateway
+  layer: 4
+  deprecated: true
+  status: pending_assembly

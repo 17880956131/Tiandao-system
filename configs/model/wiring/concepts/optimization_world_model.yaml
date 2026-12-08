@@ -1,0 +1,301 @@
+# 世界模型概念接线图优化决策记录
+# 生成时间: 2026-07-06
+# 关联接线图: configs/model/wiring/concepts/wiring_world_model.yaml
+# 关联规则: AGENT_RULES.md 规则A(不创建独立模块) / 规则B(单向依赖) / 规则C(基类统一)
+#                    规则G(行数约束) / 规则J(金字塔沉积/概念合并) / 规则L(目录层级冗余)
+#
+# 优化目标:
+#   - 44 个文件 / 65 个类 / 3 个重复对 → 沉积到 L3 基类 + 6 套核心算法
+#   - 遵循单向依赖: L4/L5 不再重复定义 L3 已有的接口/类型/基类
+#   - 遵循基类统一: 所有世界模型类应继承 BaseWorldModel 或实现 IWorldModel (L3)
+#   - 遵循金字塔沉积: 基类在上(L3)，变体在下(L4 variants/)
+
+concept: 世界模型
+total_files_before: 44
+total_classes_before: 65
+duplicate_pairs_before: 3
+
+# ============================================================
+# 一、基类检查结论
+# ============================================================
+base_class_check:
+  # 任务要求: 检查 common/L3_0_base 下是否已有 BaseWorldModel 或类似基类
+  has_base_world_model: true
+  # common.L3_0_base 已存在的世界模型相关基类/接口/类型（无需新建）
+  existing_base_in_l3:
+    - symbol: BaseWorldModel
+      module: common.L3_0_base.base.world.model
+      kind: 基类(nn.Module)
+      role: 世界模型统一基类 — encoder + dynamics_predictor 架构，提供 encode/step/train_step
+    - symbol: AbstractWorldModel
+      module: common.L3_0_base.base.world.model
+      kind: 抽象基类(ABC)
+      role: 最小接口定义 — predict/learn/get_state/set_state/get_status
+    - symbol: IWorldModel
+      module: common.L3_0_base.base.model.interface
+      kind: 接口(IModel 子类)
+      role: 世界模型接口 — predict/simulate/get_prediction_horizon
+    - symbol: WorldModelConfig
+      module: common.L3_0_base.base.world.model
+      kind: dataclass
+      role: 统一配置（latent_dim/hidden_dim/model_type/prediction_horizon 等字段超集）
+    - symbol: WorldModelState
+      module: common.L3_0_base.base.world.model
+      kind: dataclass
+      role: 统一状态（latent/confidence/timestamp/metadata）
+    - symbol: WorldModelPrediction
+      module: common.L3_0_base.base.world.model
+      kind: dataclass
+      role: 统一预测（next_state/uncertainty/trajectory/confidence）
+    - symbol: WorldModelObservation
+      module: common.L3_0_base.base.world.model
+      kind: dataclass
+      role: 统一观测（observation/timestamp/sensor_type/confidence）
+    - symbol: AlgorithmType
+      module: common.L3_0_base.base.world.model
+      kind: Enum
+      role: 算法类型枚举（OPTICAL_FLOW/TRANSFORMER/RECURRENT/GRAPH/HYBRID/DIFFUSION）
+    - symbol: SimplifiedWorldModel
+      module: common.L3_0_base.models_cognitive.world_model.simplified
+      kind: BaseWorldModel 子类
+      role: 简化版世界模型（带 decoder + 历史记录 + 多步预测）
+    - symbol: FastWorldModel
+      module: common.L3_0_base.models_cognitive.world_model.simplified
+      kind: BaseWorldModel 子类
+      role: 快速推理版（轻量 dynamics + 单步缓存 + 推理模式开关）
+  decision: |
+    不新建 BaseWorldModel，也不新建 common/L3_0_base/base/world_model/ 目录。
+    BaseWorldModel + AbstractWorldModel + IWorldModel 已构成世界模型概念的统一基类层
+    （位于 common.L3_0_base.base.world.model，单文件结构符合金字塔沉积 —
+     L3 只有 1 个基类，无需 variants/ 子目录；变体均在 L4）。
+    遵守规则A(不创建独立模块): base/world/model.py 已存在，扩展现有而非新建。
+    L4 业务实现应继承 BaseWorldModel 或实现 IWorldModel，禁止重复定义。
+    备注: predictor/ 目录采用 base.py + variants/ 沉积结构，是因为 L3 有多个基类
+    （BaseBranchPredictor / BaseStateDiscretizer / BaseBranchTargetBuffer）。
+    世界模型 L3 只有 1 个基类，单文件 model.py 即可，无需目录化。
+
+# ============================================================
+# 二、是否创建 common/L3_0_base/base/world_model/ 沉积目录
+# ============================================================
+sediment_structure_decision:
+  task_requirement: "如果需要，在 common/L3_0_base/base/world_model/ 下创建统一基类（参考 predictor 的沉积结构）"
+  needed: false
+  reason: |
+    1. BaseWorldModel 已存在于 common/L3_0_base/base/world/model.py（单文件，358行，符合规则G ≤500行）
+    2. L3 层只有 1 个基类（BaseWorldModel），无需 variants/ 子目录
+       （predictor/ 用目录是因为有 3 个基类：BaseBranchPredictor/BaseStateDiscretizer/BaseBranchTargetBuffer）
+    3. 规则A(不创建独立模块): 不新建 world_model/ 目录，扩展现有 world/model.py
+    4. 规则J(金字塔沉积): 沉积判断四问 —
+       Q1: 已有同概念文件 ≥ 3 个？ 否（L3 仅 1 个 model.py）
+       Q2: 同概念变体 ≥ 5 个？ 否（L3 无变体，变体在 L4）
+       Q3: 桥接/集成文件 ≥ 3 个？ 否
+       Q4: 文件名重复目录前缀？ 否
+    结论: 当前 base/world/model.py 单文件结构合规，不创建 world_model/ 目录。
+  predictor_reference_structure: |
+    common/L3_0_base/base/predictor/
+    ├── __init__.py    ← 聚合导出
+    ├── base.py        ← 3 个基类（BaseBranchPredictor/BaseStateDiscretizer/BaseBranchTargetBuffer）
+    ├── bridge.py      ← CognitivePredictionBridge
+    └── variants/      ← 变体实现（GShare/Markov/Tournament 等）
+    （predictor 有 3 个基类才用目录沉积；world 只有 1 个基类，单文件即可）
+
+# ============================================================
+# 三、3 个重复对识别与处置决策
+# ============================================================
+# 保留策略: L3/L4 版本为权威实现（下层优先），L5/L4 重复版本标记 DEPRECATED
+# 原则: 单向依赖 — 上层只 import 下层，不在上层重新定义下层已有的类
+
+duplicate_pairs:
+
+  - id: 1
+    class: WorldModelState
+    similarity: 1.0
+    file_a: common/L1_0_definitions/types/cognitive/unified/world/model_pkg/types.py
+    layer_a: L1
+    file_b: common/L1_0_definitions/types/world/model/types.py
+    layer_b: L1
+    keep:
+      file: common/L1_0_definitions/types/world/model/types.py
+      reason: 路径更规范（model_pkg 违反规则L R3多词压扁）
+    deprecate:
+      file: common/L1_0_definitions/types/cognitive/unified/world/model_pkg/types.py
+      reason: 路径含 model_pkg（R3违规），与 file_b 完全相同
+    action: 已在 file_a 顶部添加 DEPRECATED 注释
+    note: 两者均为 Enum 空壳（INITIALIZING/RUNNING/PAUSED/STOPPED），完整 dataclass 版本在 L3
+
+  - id: 2
+    class: MultiModalWorldModel
+    similarity: 1.0
+    file_a: systems/tiandao/L4_0_engines/language/multimodal/transformer.py
+    layer_a: L4
+    file_b: systems/tiandao/L5_2_services/multimodal_transformer/core.py
+    layer_b: L5
+    keep:
+      file: systems/tiandao/L4_0_engines/language/multimodal/transformer.py
+      layer: L4
+      reason: 模块层权威实现（含完整 CrossAttention + LSTM 架构 + 意识注入 + 数据生成器）
+    deprecate:
+      file: systems/tiandao/L5_2_services/multimodal_transformer/core.py
+      layer: L5
+      reason: L5 服务层重复定义 L4 已有的类，违反单向依赖（规则B）
+    action: 已在 L5 文件顶部添加 DEPRECATED 注释
+
+  - id: 3
+    class: _WorldModelBridge
+    similarity: 1.0
+    file_a: systems/tiandao/L4_0_engines/pipelines/infra/scheduler.py
+    layer_a: L4
+    file_b: systems/tiandao/L5_2_services/pipeline/scheduler/bridges.py
+    layer_b: L5
+    keep:
+      file: systems/tiandao/L4_0_engines/pipelines/infra/scheduler.py
+      layer: L4
+      reason: "模块层权威实现（4 方法: get_current_state/simulate/verify_prediction/update）"
+    deprecate:
+      file: systems/tiandao/L5_2_services/pipeline/scheduler/bridges.py
+      layer: L5
+      reason: L5 服务层重复定义 L4 已有的类，4 方法完全相同，违反单向依赖（规则B）
+    action: 已在 L5 文件顶部添加 DEPRECATED 注释
+
+# ============================================================
+# 四、已知问题5项的处置决策
+# ============================================================
+known_issues:
+
+  - issue: 1
+    title: IWorldModel 接口在 L3 和 L4 各定义一份，方法签名完全一样
+    l3_file: common/L3_0_base/base/model/interface.py
+    l4_file: systems/tiandao/L4_1_models/base/model_interface.py
+    keep_layer: L3
+    reason: L3 接口含完整抽象方法签名（predict/simulate/get_prediction_horizon），L4 为空壳占位（pass）
+    action: 已在 L4 文件顶部添加 DEPRECATED 注释
+
+  - issue: 2
+    title: MultiModalWorldModel 在 L4 和 L5 各一份，方法完全相同
+    l4_file: systems/tiandao/L4_0_engines/language/multimodal/transformer.py
+    l5_file: systems/tiandao/L5_2_services/multimodal_transformer/core.py
+    keep_layer: L4
+    reason: L4 为模块层权威实现，L5 重复定义违反单向依赖
+    action: 已在 L5 文件顶部添加 DEPRECATED 注释
+
+  - issue: 3
+    title: _WorldModelBridge 在 L4/scheduler.py 和 L5/bridges.py 各一份，4个方法完全相同
+    l4_file: systems/tiandao/L4_0_engines/pipelines/infra/scheduler.py
+    l5_file: systems/tiandao/L5_2_services/pipeline/scheduler/bridges.py
+    keep_layer: L4
+    reason: L4 为模块层权威实现，L5 重复定义违反单向依赖
+    action: 已在 L5 文件顶部添加 DEPRECATED 注释
+
+  - issue: 4
+    title: WorldModelVariant(L1) / WorldModelMessage(L4) / WorldModelOutput(L5) 都是空壳数据类
+    items:
+      - class: WorldModelVariant
+        file: common/L1_0_definitions/types/world/model/variant.py
+        layer: L1
+        replacement: WorldModelFactory(L4) + AlgorithmType(L3 base.world.model)
+        reason: 空壳枚举（仅定义变体名，无行为），变体管理应由 Factory 模式 + AlgorithmType 承担
+        action: 已在文件顶部添加 DEPRECATED 注释
+      - class: WorldModelMessage
+        file: systems/tiandao/L4_1_models/world_model/models/closed/loop/world/model.py
+        layer: L4
+        replacement: common.L3_0_base.base.world.model.WorldModelState
+        reason: 空壳 dataclass（仅字段定义，无方法），WorldModelState 已有 latent/confidence/timestamp/metadata
+        action: 已在类定义上方添加 DEPRECATED 注释（不标记整个文件，因 ClosedLoopWorldModel 不废弃）
+      - class: WorldModelOutput
+        file: systems/tiandao/L5_2_services/multimodal_transformer/types.py
+        layer: L5
+        replacement: common.L3_0_base.base.world.model.WorldModelPrediction
+        reason: 空壳 dataclass（4字段无方法），WorldModelPrediction 已有完整字段超集
+        action: 已在类定义上方添加 DEPRECATED 注释
+
+  - issue: 5
+    title: SimplifiedWorldModel 在 L3 和 L4 各一份
+    l3_file: common/L3_0_base/models_cognitive/world_model/simplified.py
+    l4_file: systems/tiandao/L4_1_models/world_model/models/simplified.py
+    keep_layer: L3
+    reason: L3 版本继承 BaseWorldModel（复用统一架构），L4 版本继承 Module+IWorldModel（重复实现）
+    action: 已在 L4 文件顶部添加 DEPRECATED 注释
+    note: L3 版本自身已有 DeprecationWarning（指向 BaseWorldModel），但仍是当前权威实现
+
+# ============================================================
+# 五、6 套核心算法（保留，不标记 DEPRECATED）
+# ============================================================
+# 这些是真正应该保留的算法实现，位于 L4 模块层，各自有独立算法价值
+core_algorithms_to_keep:
+
+  - name: JEPAEncoder / JEPAPredictor
+    file: systems/tiandao/L4_1_models/cognitive/jepa/world_model/jepa_encoder.py
+    file2: systems/tiandao/L4_1_models/cognitive/jepa/world_model/jepa_predictor.py
+    layer: L4
+    algorithm: JEPA 自监督预测架构
+    reason: LeCun 联合嵌入预测架构，编码器+预测器分离设计
+    status: 保留
+
+  - name: HierarchicalJEPAPredictor
+    file: systems/tiandao/L4_1_models/cognitive/jepa/world_model/jepa_predictor.py
+    layer: L4
+    algorithm: 分层 JEPA
+    reason: 多层级时序预测，predict_hierarchical_sequence
+    status: 保留
+
+  - name: CausalWorldModel
+    file: systems/tiandao/L4_1_models/world_model/component_set/cognitive/causal/reasoning.py
+    layer: L4
+    algorithm: 因果推理世界模型
+    reason: 因果图 + 反事实预测（counterfactual_predict）
+    status: 保留
+
+  - name: PDEWorldModel
+    file: systems/tiandao/L4_1_models/cognitive/engine/pde.py
+    file2: systems/tiandao/L4_1_models/world_model/models/specialized.py
+    layer: L4
+    algorithm: 偏微分方程世界模型
+    reason: 物理约束 PDE 求解（set_solver/add_obstacle/visualize）
+    status: "保留（注意: specialized.py 中也有一份，后续应合并到 cognitive/engine/pde.py）"
+
+  - name: WorldModelAccelerator
+    file: common/L2_0_tools/training/optimization/engine.py
+    layer: L2
+    algorithm: 扩散模型加速器
+    reason: 自适应掩码 + 扩散步长 + 光流上采样
+    status: 保留
+
+  - name: NvidiaWorldModelCore
+    file: common/L2_0_tools/plugins/plugin/nvidia/world/model.py
+    layer: L2
+    algorithm: NVIDIA 预训练模型对接
+    reason: checkpoint 加载 + latent 编解码 + 自回归 rollout
+    status: 保留
+
+# ============================================================
+# 六、优化汇总
+# ============================================================
+summary:
+  files_marked_deprecated: 8
+  files_created: 0  # 不创建新文件（规则A: 扩展现有）
+  base_class_created: false  # BaseWorldModel 已存在，无需新建
+  sediment_directory_created: false  # 无需新建 world_model/ 目录（单文件结构合规）
+
+  deprecated_files:
+    - systems/tiandao/L4_1_models/base/model_interface.py           # IWorldModel 重复(L4)
+    - systems/tiandao/L5_2_services/multimodal_transformer/core.py  # MultiModalWorldModel 重复(L5)
+    - systems/tiandao/L5_2_services/pipeline/scheduler/bridges.py   # _WorldModelBridge 重复(L5)
+    - systems/tiandao/L4_1_models/world_model/models/simplified.py  # SimplifiedWorldModel 重复(L4)
+    - common/L1_0_definitions/types/world/model/variant.py          # WorldModelVariant 空壳(L1)
+    - systems/tiandao/L4_1_models/world_model/models/closed/loop/world/model.py  # WorldModelMessage 空壳(L4，仅类标记)
+    - systems/tiandao/L5_2_services/multimodal_transformer/types.py # WorldModelOutput 空壳(L5，仅类标记)
+    - common/L1_0_definitions/types/cognitive/unified/world/model_pkg/types.py   # WorldModelState 重复(L1)
+
+  rules_followed:
+    - 规则A: 不创建独立模块 — 扩展现有 base/world/model.py，不新建 world_model/ 目录
+    - 规则B: 单向依赖 — L4/L5 重复定义标记 DEPRECATED，指向 L3/L4 权威实现
+    - 规则C: 基类统一 — BaseWorldModel 已在 L3 统一管理，所有变体应继承
+    - 规则G: 文件行数 — optimization 文件 ≤ 500 行
+    - 规则J: 金字塔沉积 — L3 基类在上，L4 变体在下；单基类用单文件，多基类用目录
+    - 规则L: 目录层级冗余 — model_pkg 路径标记为 R3 违规，逐步淘汰
+
+  follow_up_items:
+    - 后续应将 L4 SimplifiedWorldModel 的差异化方法合并到 L3 版本（继承 BaseWorldModel 扩展）
+    - 后续应将 specialized.py 中的 PDEWorldModel 合并到 cognitive/engine/pde.py
+    - 后续应清理 model_pkg 路径（R3 违规），迁移到 world/model/types.py
+    - 后续应让 L4 各变体（JEPA/Causal/PDE/ClosedLoop 等）统一继承 BaseWorldModel

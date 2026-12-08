@@ -1,0 +1,51 @@
+# 痛觉反馈 — 伤害感受 + 反射式规避 + 负向神经调制（2026-08-21）
+# 定位：补"神经级"负反馈缺口（无人机坠落/碰撞/过热等高代价失败）——
+#       认知级失败反馈（反思/抑制表/训练附加）已有，缺痛觉级强负信号。
+# 读方：src/common/L4_0_engines/cognitive/nociception.py（NociceptionEngine 单例）
+# 接线：HardwareGateway.control 门控（反射阻断危险动作，L8 降级）
+# L8：enabled=false / 异常 → 无痛觉零回归
+# 设计：
+#   伤害事件 → 伤害强度分级（0-1，按事件类型配置）→ 痛觉信号
+#     ① 反射式规避（硬性，优先级最高）：pain ≥ reflex_threshold → 立即安全动作
+#     ② 负向神经调制：pain × penalty_scale → 惩罚信号（供塑性/训练，与正 dopamine 互补）
+#     ③ 长期回避：失败模式 → 复用反思抑制表（不重造）
+version: '1.0'
+description: 痛觉反馈 — 伤害感受 + 反射式规避 + 负向神经调制
+nociception:
+  enabled: false                # 默认关零回归（启用时机由用户拍板）
+  # 伤害强度分级（0-1，事件类型 → 强度）
+  pain_levels:
+    crash: 0.9                  # 坠落/碰撞 → 高强度（无人机损毁级）
+    overheat: 0.75              # 过热 → 高（接近损坏级，触发降功率规避）
+    low_battery: 0.3            # 低电量 → 低
+    task_failure: 0.4           # 任务失败（一般操作失败）→ 中低
+    error: 0.2                  # 一般错误 → 低
+    unknown: 0.3                # 未识别事件 → 默认中低
+  # 反射式规避（硬性安全动作）：伤害 ≥ 阈值触发
+  reflex_threshold: 0.7         # pain ≥ 此值 → 反射触发（crash 0.9 触发，low_battery 0.3 不触发）
+  reflex_actions:               # 事件类型 → 安全动作序列（反射建议，最高优先级）
+    crash: ["return_to_home", "hover"]
+    overheat: ["reduce_power", "hover"]
+    low_battery: ["return_to_home"]
+    task_failure: ["hover"]
+    error: ["hover"]
+    unknown: ["hover"]
+  # 负向神经调制
+  penalty_scale: 1.0            # 惩罚信号缩放（供塑性/训练）
+  # 反射期间阻断的危险动作（不在安全白名单的动作全阻断，此表为显式示例）
+  blocked_during_reflex:
+    - "takeoff"
+    - "move"
+    - "turn"
+    - "forward"
+  # 反射保持时长（s）：阻断窗口
+  reflex_hold_s: 10.0
+  # 痛觉回馈②：伤害事件 → 失败反思登记（复用 ReflectionLoop → P84 附加监督辅助 CE，
+  # 教训真正进全脑模型权重。L8：反射循环不可用/异常自动跳过不阻塞）
+  sink_to_reflection: true
+  # [P986 6.2] 危机信号→意识态桥接（默认关零回归）
+  # 三段链：nociception.register_injury(pain) → ConsciousnessDecisionGateway 意识态危机通道
+  #         → EmotionSurvivalEngine._select_survival_action 存续决策。
+  # enabled=false 时 register_injury 不调用意识态网关，行为与改动前逐位一致。
+  consciousness_bridge:
+    enabled: false          # 默认关零回归；开 → register_injury 时把 pain 写入意识态危机通道

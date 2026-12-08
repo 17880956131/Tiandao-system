@@ -1,0 +1,54 @@
+# 记忆联通协调器配置（P500 跨进程记忆状态同步）
+# 归属：引擎层（L4_0_engines/infra/memory_link/）——协调器是引擎行为，操作对象是模型记忆状态，经系统层 AgentCommunication 承载。
+# 默认关（enabled:false，防跨进程副作用）；启用需多进程场景（如具身桌面环境 P499 多进程）。
+
+memory_link:
+  enabled: false
+  agent_id: tiandao_core          # 本进程通讯标识
+  strategy: master_slave          # master_slave=权威方裁决 / pubsub=发布订阅
+  authoritative: true             # 本进程是否权威记忆源（master_slave 时生效，冲突裁决方）
+  sync_interval_s: 5              # 记忆同步循环间隔（秒）
+
+  # 记忆版本化字段——跨进程比对"谁持最新记忆"的依据
+  version_fields:
+    generation: 0                 # CognitiveWeightStack 世代号
+    checkpoint_ts: 0.0            # 最新 checkpoint 时间戳
+    timestamp: 0.0                # 记忆状态更新时间
+
+  # 记忆源注册——引擎层各记忆源如何取版本号（版本属性名）
+  memory_sources:
+    - id: cognitive_stack         # 认知权重世代
+      version_attr: generation
+    - id: checkpoint              # 最新 checkpoint
+      version_attr: checkpoint_ts
+
+  # 通讯承载（复用 AgentCommunication，系统层）
+  comm:
+    enable_udp: false             # 默认内存内模式（L8 降级，防跨进程副作用）；多进程场景设 true
+    udp_port: 8765
+    queue_max: 2000
+
+  # 记忆消息类型（经 AgentCommunication send_message 传递）
+  message_types:
+    - version_broadcast           # 广播本进程记忆版本
+    - memory_sync_request         # 请求同步
+    - memory_sync_delta           # 增量同步
+    - memory_sync_full            # 全量同步
+    - conflict_resolution         # 冲突裁决
+
+  # 数据回收链（P500 扩展）——分散推理数据统一回收-清洗-沉淀（四机制）
+  # loopx event_ledger/run_history/trajectory_hygiene/run_compaction 思想轻量适配
+  # [P488 本能-基础结构强制] 引擎层本能功能持续打开：数据回收链是支撑记忆/训练沉淀的
+  # 本能基础逻辑，默认开（纯内存内回收-清洗-沉淀，不落盘不广播，无跨进程副作用）
+  data_recovery_chain:
+    enabled: true
+    ledger_classes: [accounting, decision, evidence, state, work]   # 事件分类记账
+    ledger_window_s: [86400, 604800]                                 # 24h / 7d 计数窗
+    history_max: 1000                                                # 痕迹沉淀上限
+    hygiene:
+      dedup_keys: [event_class, source, payload_hash]                # 轨迹去重键
+      noise_filters: [debug, heartbeat, probe]                       # 噪声关键词过滤
+    compact:
+      max_fields: 8                                                  # 字段压缩上限
+      priority_fields: [recorded_at, event_class, source, generation, loss, summary]
+

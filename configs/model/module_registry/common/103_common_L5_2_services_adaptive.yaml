@@ -1,0 +1,26 @@
+_meta:
+  shard: '103'
+  key: common.L5_2_services.adaptive
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: real_time_adaptive_orchestrator
+  python_path: common.L5_2_services.adaptive.compute.pipeline.adaptive
+  class_name: RealTimeAdaptiveOrchestrator
+  module_type: submodule
+  description: RealTimeAdaptiveOrchestrator 模块
+  layer: 5
+  aliases:
+  - RealTimeAdaptiveOrchestrator
+  brain_region: association
+  auto_registered: true
+  status: infra_sink
+- module_id: global_resource_monitor_chunk
+  python_path: common.L5_2_services.adaptive.data_storage.loader.chunk.types
+  class_name: GlobalResourceMonitorChunk
+  module_type: submodule
+  description: auto_discovered 归位（P596 auto_generated→分片真源；provides=global_resource_monitor_chunk）
+  status: auto_discovered
+  layer: 4
+  auto_registered: true

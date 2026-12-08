@@ -1,0 +1,15 @@
+_meta:
+  shard: '002'
+  key: systems.tiandao.L4_1_models
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: tiandao.L4_1_models
+  python_path: systems.tiandao.L4_1_models
+  module_type: package
+  description: 模型包
+  brain_region: association
+  class_name: L4_1_models
+  layer: 4
+  status: pending_assembly

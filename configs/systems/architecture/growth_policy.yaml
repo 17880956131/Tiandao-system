@@ -1,0 +1,57 @@
+# 自我递增优化框架（SIOF）增长策略配置（P1）
+# 设计来源：docs/design/自我递增优化框架设计专项.md §六~§十三
+# 原则：配置驱动，禁止硬编码；所有脑区共用一套策略参数，
+#       各脑区结构基因位点由 whole_brain_auto_scaling.REGISTRY 登记的可调参数决定。
+version: '1.0'
+description: 自我递增优化框架（SIOF）增长策略配置（效用+loss混合判据驱动）
+
+# ── fitness 混合权重（§七：fitness = α·utility + β·(-loss_norm) + γ·structure_regularizer）──
+fitness:
+  utility_weight: 0.6        # α：环境效用信号权重（UtilitySignal.source_mean）
+  loss_weight: 0.3           # β：脑区训练 loss 权重（越小越好，取负）
+  structure_weight: 0.1      # γ：结构复杂度惩罚（防无脑膨胀）
+  loss_window: 50            # loss 滑动归一化窗口
+  loss_scale: 1.0            # loss 软归一化参考量级（loss_norm = loss/(loss+scale)）
+
+# ── 增长边界动态推导（§六 derive_bounds）──
+growth:
+  growth_coef: 2.0           # 单代上限 = min(预算池上限, 当前×growth_coef)，防爆增
+  shrink_ratio: 0.5          # 收缩下限 = 当前 × shrink_ratio
+  min_floor: 1               # 基因位点下限地板
+
+# ── 变异（§八，复用 GeneticSystem.mutate_dna）──
+mutation:
+  mutation_rate: 0.2         # 单基因位点变异概率
+  max_mutated_loci: 2        # 单次变异最多改几个位点
+  gradient_bias: true        # 变异方向叠加认知梯度偏置（gradient_direction_cosine）
+
+# ── 选择与退火（§九，复用 StableInheritanceSystem.tournament_select_with_temp）──
+selection:
+  tournament_k: 3            # 锦标赛规模
+  elite_count: 2             # 精英保留数
+  initial_temperature: 1.0   # 初始退火温度
+  cooling_rate: 0.95         # 每代降温系数
+  max_generations: 5         # 每脑区世代快照保留数（CognitiveWeightStack）
+
+# ── 收敛 / 饱和（§九/§十三：边际收益递减）──
+convergence:
+  plateau_generations: 3     # 连续 N 代 fitness 无改善 → 标记脑区饱和、暂停增长
+  min_fitness_delta: 0.01    # 改善判定阈值
+
+# ── 优雅降级（§十三：动态激活 + 优雅降级，失败不崩溃）──
+degradation:
+  on_missing_utility_signal: skip_region   # 效用信号池空 → 跳过该脑区增长并记日志
+  on_budget_probe_fail: skip_region        # 预算探测失败 → 跳过该脑区增长并记日志
+
+# ── [P914] 增长前置硬件自适应门（host RAM 水位三档裁决）──
+# 增长决策过硬件能力门：探测宿主物理内存水位（win32_ctypes.mem_status 口径，
+# host 域，非 GPU 显存——P421 因子在 CPU 训练下是死代码，已换域），对 SIOF
+# 已接受的增长做 放行 / 降级(按余量折算步长上限) / 拒绝 三档裁决。
+# 对齐规则 W（P866：训练 WS 上限 65%）；kill switch enabled=false 可回退零变化。
+# 阈值全配置化（P363），禁止硬编码。
+hardware:
+  enabled: true                     # kill switch：false 时增长门完全旁路（与 P912 同范式）
+  memory_high_watermark: 0.65       # 规则 W：训练工作集水位红线(used 占比)，破线→拒绝
+  danger_free_gb: 2.0               # P866-P4：物理可用内存硬停线，低于→拒绝
+  reclaim_free_gb: 6.0              # P866-P3：回收/降级触发线，可用低于此→按余量折算降级
+  max_hidden_increment: 8           # 单代结构维度(hidden_size 等)增长步长上限，防爆增

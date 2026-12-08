@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P395 项目端后台 — 天道系统</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #0f1419;
+            color: #e6e1e8;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 28px;
+            background: linear-gradient(90deg, #6ee7b7, #60a5fa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+        .header .subtitle {
+            color: #8b949e;
+            font-size: 14px;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .card {
+            background: #1a1f2e;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #2d3348;
+        }
+        .card h3 {
+            font-size: 16px;
+            color: #e6e1e8;
+            margin-bottom: 15px;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+        .screen-container {
+            width: 100%;
+            height: 300px;
+            background: #000;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 14px;
+        }
+        .chart-container {
+            width: 100%;
+            height: 250px;
+        }
+        .stats-bar {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-item .label {
+            font-size: 12px;
+            color: #8b949e;
+            margin-bottom: 4px;
+        }
+        .stat-item .value {
+            font-size: 20px;
+            font-weight: bold;
+            font-family: "Courier New", monospace;
+        }
+        .value.good { color: #6ee7b7; }
+        .value.bad { color: #f87171; }
+        .value.normal { color: #60a5fa; }
+        .pulse-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #6ee7b7;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #8b949e;
+            font-size: 12px;
+        }
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧠 天道系统 — 项目端后台</h1>
+        <div class="subtitle"><span class="pulse-dot"></span>管理员面板 · P395</div>
+    </div>
+
+    <div class="stats-bar">
+        <div class="stat-item">
+            <div class="label">当前步数</div>
+            <div class="value normal" id="step-value">--</div>
+        </div>
+        <div class="stat-item">
+            <div class="label">总损失</div>
+            <div class="value normal" id="total-loss-value">--</div>
+        </div>
+        <div class="stat-item">
+            <div class="label">学得最好的模态</div>
+            <div class="value good" id="best-modality-value">--</div>
+        </div>
+        <div class="stat-item">
+            <div class="label">学得最差的模态</div>
+            <div class="value bad" id="worst-modality-value">--</div>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <!-- 模型第一视角（虚拟屏） -->
+        <div class="card">
+            <h3>👁️ 模型第一视角（虚拟屏）</h3>
+            <div class="screen-container" id="virtual-screen">
+                模型看到的画面会显示在这里<br>（虚拟屏 / 摄像头画面）
+            </div>
+        </div>
+
+        <!-- 认知景观 -->
+        <div class="card">
+            <h3>📊 认知景观 — 各模态损失</h3>
+            <div class="chart-container" id="landscape-chart"></div>
+        </div>
+
+        <!-- 总损失趋势 -->
+        <div class="card full-width">
+            <h3>📉 总损失随训练步数变化趋势</h3>
+            <div class="chart-container" id="trend-chart" style="height: 200px;"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        项目端后台 · 天道系统 · 管理员专用
+    </div>
+
+    <script>
+        // 初始化 ECharts
+        const landscapeChart = echarts.init(document.getElementById('landscape-chart'), 'dark');
+        const trendChart = echarts.init(document.getElementById('trend-chart'), 'dark');
+
+        // 模拟数据
+        const history = {
+            "steps": [1,2,3,4,5,6,7,8,9,10],
+            "total_losses": [25.31,24.42,23.34,22.39,21.46,21.23,20.73,20.27,19.46,18.85],
+            "modality_losses": {
+                "vision": [1.07,0.79,0.81,0.97,0.74,0.75,0.93,1.14,0.87,0.79],
+                "language": [21.77,21.16,20.03,19.06,18.41,18.07,17.31,16.54,16.15,15.77],
+                "audio": [1.60,1.54,1.49,1.33,1.21,1.36,1.37,1.57,1.53,1.50],
+                "world_model": [0.88,0.93,1.01,1.04,1.09,1.05,1.11,1.02,0.91,0.79]
+            }
+        };
+
+        // 更新统计卡片
+        function updateStats() {
+            document.getElementById('step-value').textContent = history.steps[history.steps.length - 1];
+            document.getElementById('total-loss-value').textContent = history.total_losses[history.total_losses.length - 1].toFixed(2);
+
+            const modalities = Object.keys(history.modality_losses);
+            const latestLosses = {};
+            modalities.forEach(m => {
+                latestLosses[m] = history.modality_losses[m][history.modality_losses[m].length - 1];
+            });
+            const bestMod = Object.keys(latestLosses).reduce((a, b) => latestLosses[a] < latestLosses[b] ? a : b);
+            const worstMod = Object.keys(latestLosses).reduce((a, b) => latestLosses[a] > latestLosses[b] ? a : b);
+            document.getElementById('best-modality-value').textContent = bestMod;
+            document.getElementById('worst-modality-value').textContent = worstMod;
+        }
+
+        // 更新认知景观柱状图
+        function updateLandscapeChart() {
+            const modalities = ['world_model', 'vision', 'audio', 'language'];
+            const losses = modalities.map(m => {
+                const arr = history.modality_losses[m];
+                return arr[arr.length - 1];
+            });
+
+            landscapeChart.setOption({
+                backgroundColor: 'transparent',
+                tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+                grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+                xAxis: {
+                    type: 'category',
+                    data: modalities,
+                    axisLabel: { color: '#8b949e' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: { color: '#8b949e' },
+                    splitLine: { lineStyle: { color: '#2d3348' } }
+                },
+                series: [{
+                    type: 'bar',
+                    data: losses.map((v, i) => ({
+                        value: v,
+                        itemStyle: {
+                            color: ['#6ee7b7', '#60a5fa', '#a78bfa', '#f87171'][i]
+                        }
+                    })),
+                    label: { show: true, position: 'top', color: '#e6e1e8', formatter: '{c}' }
+                }]
+            });
+        }
+
+        // 更新总损失趋势图
+        function updateTrendChart() {
+            trendChart.setOption({
+                backgroundColor: 'transparent',
+                tooltip: { trigger: 'axis' },
+                grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+                xAxis: {
+                    type: 'category',
+                    data: history.steps,
+                    axisLabel: { color: '#8b949e' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLabel: { color: '#8b949e' },
+                    splitLine: { lineStyle: { color: '#2d3348' } }
+                },
+                series: [{
+                    name: '总损失',
+                    type: 'line',
+                    data: history.total_losses,
+                    smooth: true,
+                    symbol: 'circle',
+                    symbolSize: 6,
+                    lineStyle: { width: 3, color: '#60a5fa' },
+                    itemStyle: { color: '#60a5fa' },
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: 'rgba(96, 165, 250, 0.3)' },
+                            { offset: 1, color: 'rgba(96, 165, 250, 0.05)' }
+                        ])
+                    }
+                }]
+            });
+        }
+
+        // 初始化
+        updateStats();
+        updateLandscapeChart();
+        updateTrendChart();
+
+        // 窗口大小变化时重绘
+        window.addEventListener('resize', () => {
+            landscapeChart.resize();
+            trendChart.resize();
+        });
+    </script>
+</body>
+</html>

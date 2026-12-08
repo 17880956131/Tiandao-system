@@ -1,0 +1,69 @@
+{
+  "language": "zh-Hans",
+  "labels": {
+    "model": "天道",
+    "context": "认知",
+    "energy": "能",
+    "coherence": "相",
+    "entropy": "熵",
+    "vision": "天网",
+    "pipeline": "管道",
+    "triple_kg": "知",
+    "triple_tf": "频",
+    "triple_nn": "神",
+    "agent": "主体",
+    "agent_model": "模型",
+    "agent_user": "用户",
+    "agent_system": "系统",
+    "slice": "切片",
+    "evolution": "进化",
+    "drift": "漂移",
+    "fps": "帧",
+    "pending": "待审",
+    "gen": "代",
+    "maturity": "熟",
+    "active": "运行",
+    "idle": "空闲"
+  },
+  "presets": {
+    "full": {
+      "layout": "expanded",
+      "show_cognition_bar": true,
+      "show_perception_line": true,
+      "show_pipeline_line": true,
+      "show_agent_line": true,
+      "show_triple_line": true,
+      "show_slice_line": true,
+      "show_evolution_line": true,
+      "show_fps": true,
+      "show_entropy": true,
+      "show_energy": true
+    },
+    "essential": {
+      "layout": "compact",
+      "show_cognition_bar": true,
+      "show_perception_line": true,
+      "show_pipeline_line": true,
+      "show_agent_line": true,
+      "show_triple_line": false,
+      "show_slice_line": false,
+      "show_evolution_line": false,
+      "show_fps": true,
+      "show_entropy": true,
+      "show_energy": false
+    },
+    "minimal": {
+      "layout": "minimal",
+      "show_cognition_bar": true,
+      "show_perception_line": false,
+      "show_pipeline_line": false,
+      "show_agent_line": false,
+      "show_triple_line": false,
+      "show_slice_line": false,
+      "show_evolution_line": false,
+      "show_fps": false,
+      "show_entropy": false,
+      "show_energy": false
+    }
+  }
+}

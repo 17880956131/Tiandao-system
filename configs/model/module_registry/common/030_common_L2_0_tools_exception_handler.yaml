@@ -1,0 +1,18 @@
+_meta:
+  shard: '030'
+  key: common.L2_0_tools.exception_handler
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L2_0_tools.exception_handler
+  python_path: common.L2_0_tools.exception_handler
+  module_type: submodule
+  description: exception handler 模块
+  parent_id: tiandao.L2_0_tools
+  brain_region: association
+  class_name: exception_handler
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.exception_handler
+  status: infra_sink

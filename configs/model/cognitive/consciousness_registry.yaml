@@ -1,0 +1,103 @@
+# 全局意识空间注册中心配置（Phase 8-耦合-意识统一）
+# 范式照 cognitive_matrix_assembly.yaml：配置驱动 + 动态激活 + L8 降级
+version: '1.0'
+description: 全局意识空间统一 — 一全局主空间 + 各模块局部投影视图
+registry:
+  enabled: true                 # 关闭时各空间退回独立运行（L8）
+  class_path: common.L4_1_models.hilbert.registry
+  class_name: ConsciousnessRegistry
+  global_dim: 256               # 全局主空间总维度（自适应统一维度，各模块投影接入不改自身维度）
+  sync_default_policy: register_only   # 默认同步策略：full / register_only / off
+  # 全局种子概念（视频时序 6 种子 + 感知管线基础概念，统一基预注册）
+  seed_concepts:
+    视频: 0.8
+    运动: 0.7
+    物体: 0.6
+    场景: 0.6
+    动作: 0.7
+    变化: 0.5
+    感知: 0.6
+    环境: 0.5
+    自我: 0.5
+  # 成员注册表（分三批渐进迁移；未注册模块走 off 独立运行 = L8 兜底）
+  members:
+    # 第一批：高优 2 处 full 实时双向
+    - module_key: video_temporal
+      module: cognitive.perception.video.understanding.temporal
+      policy: full
+      priority: high
+    - module_key: perception_realtime
+      module: pipelines.perception.realtime
+      policy: full
+      priority: high
+    # 第二批：中优 6 处 register_only 概念基统一
+    - module_key: consciousness_daemon
+      module: consciousness.variants.daemon
+      policy: register_only
+      priority: medium
+    - module_key: hilbert_realtime_bridge
+      module: cognitive.integrations.bridges.hilbert.realtime
+      policy: register_only
+      priority: medium
+    - module_key: multimodal_language
+      module: language.multimodal.transformer
+      policy: register_only
+      priority: medium
+    - module_key: generative_vision_encoder
+      module: vision.generative.vision.encoder
+      policy: register_only
+      priority: medium
+    - module_key: edge_bootstrap
+      module: vision.edge.bootstrap
+      policy: register_only
+      priority: medium
+    - module_key: extended_hilbert
+      module: hilbert.extended
+      policy: register_only
+      priority: medium
+    - module_key: cognitive_hilbert_bridge
+      module: hilbert.consciousness_space
+      policy: register_only
+      priority: medium
+    # 第三批：低优 7 处研究/实验/桌面类（2026-08-02 已全部迁移 register_only）
+    - module_key: meditation_optimizer
+      module: meditation.optimizer.experiment
+      policy: register_only
+      priority: low
+    - module_key: vibe_thinker
+      module: research.vibe.thinker
+      policy: register_only
+      priority: low
+    - module_key: mirror_mind
+      module: research.mirror_mind
+      policy: register_only
+      priority: low
+    - module_key: temporal_perception
+      module: cognitive.perception.temporal_perception
+      policy: register_only
+      priority: low
+    - module_key: ai_desktop
+      module: infra.desktop.ai_desktop
+      policy: register_only
+      priority: low
+    - module_key: quantum_immortality
+      module: research.quantum.immortality
+      policy: register_only
+      priority: low
+    - module_key: koopman_intent_mapper
+      module: cognitive.koopman.intent_mapper
+      policy: register_only
+      priority: low
+    # 工厂（全局统一入口）
+    - module_key: hilbert_factory
+      module: whole_brain.hilbert
+      policy: register_only
+      priority: high
+    - module_key: quantum_factory
+      module: whole_brain.quantum
+      policy: register_only
+      priority: high
+# [Phase 10-意识态反向接通] 矩阵桥训练配置（禁止硬编码，L8：enabled=false 时桥停用）
+matrix_bridge:
+  enabled: true
+  global_loss_weight: 0.05   # 全局意识态贯穿训练损失权重（0 = 关闭贯穿项，主链路不变）

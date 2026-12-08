@@ -1,0 +1,52 @@
+# 天道系统 - basal_ganglia脑区训练/推理配置
+component:
+  module_id: basal_ganglia
+  python_path: common.L4_1_models.neural.brain_core
+  class_name: BasalGanglia
+  description: 基底神经节（策略评估+动作选择，Actor-Critic）
+  brain_region: basal_ganglia
+  trainable: true
+  trainable_component: true
+
+params:
+  state_dim: 64
+  num_actions: 8
+  max_candidates: 20
+  num_selected: 3
+
+wiring:
+  input_sources:
+    - cognitive_state
+    - reward_signal
+  output_targets:
+    - selected_action
+
+dims:
+  input_dim_ref: arch_dims.basal_ganglia.input_dim
+  hidden_dim_ref: arch_dims.basal_ganglia.hidden_dim
+  output_dim_ref: arch_dims.basal_ganglia.output_dim
+
+training:
+  loss_type: policy_entropy+value_stability
+  learning_rate: 0.0003
+  optimizer: adamw
+  loss_weight: 0.15
+
+inference:
+  device: xpu
+  batch_size: 4
+
+# [P568] 神经调制接入（BioLinear 三重调制，多巴胺门控）
+# 接入点：state_encoder[0]（Linear(64→128) → BaseNeuroModulator）
+# enabled=true 时补丁替换 state_encoder[0]，启用三重调制
+# enabled=false 时零回归，state_encoder[0] 保持原 nn.Linear
+neuro_modulator:
+  base_class: BaseNeuroModulator
+  python_path: common.L3_0_base.models_neural.base_neuro_modulator
+  config_ref: configs/model/module_registry/neural_base.yaml#neuro_modulator
+  role: 多巴胺门控基类（突触级权重调制）
+  status: active   # [P568] 已接入 state_encoder[0]
+  enabled: true    # [P568] 真接入；false 时零回归
+  enzyme_dim: 5
+  activation: identity
+  bias_enabled: true

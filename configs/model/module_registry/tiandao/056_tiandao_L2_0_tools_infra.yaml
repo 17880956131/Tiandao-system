@@ -1,0 +1,407 @@
+_meta:
+  shard: '056'
+  key: tiandao.L2_0_tools.infra
+  page:
+  total: 40
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L4_0_engines.infra.architecture.decoder
+  python_path: common.L4_0_engines.infra.architecture.decoder
+  module_type: submodule
+  description: architecture decoder 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: architecture_decoder
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.architecture.evolution
+  python_path: common.L4_0_engines.infra.architecture.evolution
+  module_type: submodule
+  description: architecture evolution 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: learning
+  class_name: architecture_evolution
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.architecture.evolver
+  python_path: common.L4_0_engines.infra.architecture.evolver
+  module_type: submodule
+  description: architecture evolver 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: architecture_evolver
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.architecture.grafts
+  python_path: common.L4_0_engines.infra.architecture.grafts
+  module_type: submodule
+  description: architecture grafts 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: architecture_grafts
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.control.arbiter
+  python_path: common.L4_0_engines.infra.control.arbiter
+  module_type: submodule
+  description: control arbiter 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: control_arbiter
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.lightweight.incremental.backup
+  python_path: common.L4_0_engines.infra.lightweight.incremental.backup
+  module_type: submodule
+  description: lightweight incremental backup 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: lightweight_incremental_backup
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.schema.versioned.serializer
+  python_path: common.L4_0_engines.infra.schema.versioned.serializer
+  module_type: submodule
+  description: schema versioned serializer 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: schema_versioned_serializer
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.stc.tool.registry
+  python_path: common.L4_0_engines.infra.stc.tool.registry
+  module_type: submodule
+  description: stc tool registry 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: stc_tool_registry
+  layer: 4
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.unified.backup_storage.orchestrator
+  python_path: common.L4_0_engines.infra.unified.backup_storage.orchestrator
+  module_type: submodule
+  description: unified backup orchestrator 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: unified_backup_orchestrator
+  layer: 4
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.unified.perception.loop.modules
+  python_path: common.L4_0_engines.infra.unified.perception.loop.modules
+  module_type: submodule
+  description: unified perception loop modules 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: sensorimotor
+  class_name: unified_perception_loop_modules
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.unified.vocabulary.manager
+  python_path: common.L4_0_engines.infra.unified.vocabulary.manager
+  module_type: submodule
+  description: unified vocabulary manager 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: unified_vocabulary_manager
+  layer: 4
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.deployment.tier
+  python_path: common.L4_0_engines.infra.deployment.tier
+  module_type: submodule
+  description: deployment tier 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: deployment_tier
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.desktop.loop
+  python_path: common.L4_0_engines.infra.desktop.loop
+  module_type: submodule
+  description: desktop loop 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: desktop_loop
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.extraction.hf
+  python_path: common.L4_0_engines.infra.extraction.hf
+  module_type: submodule
+  description: extraction hf 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: extraction_hf
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.heartbeat.engine
+  python_path: common.L4_0_engines.infra.heartbeat.engine
+  module_type: submodule
+  description: heartbeat engine 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: heartbeat_engine
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.hot_reload.hot.reload.integration
+  python_path: common.L4_0_engines.infra.hot_reload.hot.reload.integration
+  module_type: submodule
+  description: hot reload integration 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: hot_reload_integration
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.hot_reload.hot.swap.registry
+  python_path: common.L4_0_engines.infra.hot_reload.hot.swap.registry
+  module_type: submodule
+  description: hot swap registry 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: hot_swap_registry
+  layer: 4
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.hot_reload.hot.update.api
+  python_path: common.L4_0_engines.infra.hot_reload.hot.update.api
+  module_type: submodule
+  description: hot update api 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: hot_update_api
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.initialization.parallel.init.sorter
+  python_path: common.L4_0_engines.infra.initialization.parallel.init.sorter
+  module_type: submodule
+  description: parallel init sorter 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: parallel_init_sorter
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.module_collection.module_registry.auto.scanner
+  python_path: common.L4_0_engines.infra.module_collection.module_registry.auto.scanner
+  module_type: submodule
+  description: module auto scanner 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: module_auto_scanner
+  layer: 4
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.module_collection.module_registry.health.reporter
+  python_path: common.L4_0_engines.infra.module_collection.module_registry.health.reporter
+  module_type: submodule
+  description: module health reporter 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: module_health_reporter
+  layer: 4
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.neural.self.growing.neural.core
+  python_path: common.L4_0_engines.infra.neural.self.growing.neural.core
+  module_type: submodule
+  description: self growing neural core 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: learning
+  class_name: self_growing_neural_core
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.output.unified.output.pipeline
+  python_path: common.L4_0_engines.infra.output.unified.output.pipeline
+  module_type: submodule
+  description: unified output pipeline 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: unified_output_pipeline
+  layer: 4
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.recovery.failure.rescue.buffer
+  python_path: common.L4_0_engines.infra.recovery.failure.rescue.buffer
+  module_type: submodule
+  description: failure rescue buffer 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: failure_rescue_buffer
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.registry.auto.register.service
+  python_path: common.L4_0_engines.infra.registry.auto.register.service
+  module_type: submodule
+  description: auto register service 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: auto_register_service
+  layer: 4
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.resources.system.resource.scanner
+  python_path: common.L4_0_engines.infra.resources.system.resource.scanner
+  module_type: submodule
+  description: system resource scanner 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: system_resource_scanner
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.runtime.accelerator
+  python_path: common.L4_0_engines.infra.runtime.accelerator
+  module_type: submodule
+  description: runtime accelerator 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: runtime_accelerator
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.runtime.environment
+  python_path: common.L4_0_engines.infra.runtime.environment
+  module_type: submodule
+  description: runtime environment 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: runtime_environment
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.sandbox.module_registry.validator
+  python_path: common.L4_0_engines.infra.sandbox.module_registry.validator
+  module_type: submodule
+  description: sandbox module validator 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: sandbox_module_validator
+  layer: 4
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.sandbox.smolvm.sandbox.adapter
+  python_path: common.L4_0_engines.infra.sandbox.smolvm.sandbox.adapter
+  module_type: submodule
+  description: smolvm sandbox adapter 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: smolvm_sandbox_adapter
+  layer: 4
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.shell.resolution.manager
+  python_path: common.L4_0_engines.infra.shell.resolution.manager
+  module_type: submodule
+  description: shell resolution manager 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: shell_resolution_manager
+  layer: 4
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.storage.layer
+  python_path: common.L4_0_engines.infra.storage.layer
+  module_type: submodule
+  description: storage layer 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: storage_layer
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.storage.manager
+  python_path: common.L4_0_engines.infra.storage.manager
+  module_type: submodule
+  description: storage manager 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: storage_manager
+  layer: 4
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.storage.unified.storage
+  python_path: common.L4_0_engines.infra.storage.unified.storage
+  module_type: submodule
+  description: unified storage 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: unified_storage
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.storage.unified.storage.core
+  python_path: common.L4_0_engines.infra.storage.unified.storage.core
+  module_type: submodule
+  description: unified storage core 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: unified_storage_core
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.storage.unified.storage.hub
+  python_path: common.L4_0_engines.infra.storage.unified.storage.hub
+  module_type: submodule
+  description: unified storage hub 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: unified_storage_hub
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.storage.unified.storage.manager
+  python_path: common.L4_0_engines.infra.storage.unified.storage.manager
+  module_type: submodule
+  description: unified storage manager 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: unified_storage_manager
+  layer: 4
+  deprecated: true
+  status: infra_sink
+- module_id: common.L4_0_engines.infra.topology.dynamic.topology.executor
+  python_path: common.L4_0_engines.infra.topology.dynamic.topology.executor
+  module_type: submodule
+  description: dynamic topology executor 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: dynamic_topology_executor
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.topology.dynamic.topology.nodes
+  python_path: common.L4_0_engines.infra.topology.dynamic.topology.nodes
+  module_type: submodule
+  description: dynamic topology nodes 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: association
+  class_name: dynamic_topology_nodes
+  layer: 4
+  deprecated: true
+  status: pending_assembly
+- module_id: common.L4_0_engines.infra.validation.runtime.self.validator
+  python_path: common.L4_0_engines.infra.validation.runtime.self.validator
+  module_type: submodule
+  description: runtime self validator 模块
+  parent_id: tiandao.L2_0_tools.infra
+  brain_region: self_reference
+  class_name: runtime_self_validator
+  layer: 4
+  deprecated: true
+  status: pending_assembly

@@ -1,0 +1,17 @@
+# Self-Improvement 集成配置 — A2降解产物
+# 将 self/improvement/integration.py 中的意图关键词下沉至配置
+# 修改此文件即可调整意图识别规则，无需改动 Python 源码
+
+description: "Self-Improvement 集成配置 — 意图关键词配置驱动"
+
+intent_keywords:
+  - name: planning
+    keywords:
+      - "创建计划"
+      - "Plan Mode"
+      - "任务计划"
+      - "执行协议"
+      - "制定计划"
+      - "plan create"
+    routes:
+      planning: plan_create

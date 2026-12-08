@@ -1,0 +1,18 @@
+_meta:
+  shard: '151'
+  key: common.L5_2_services.experiment
+  page:
+  total: 1
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: experiment_progress_tracker
+  python_path: common.L5_2_services.experiment.progress.tracker
+  class_name: ExperimentProgressTracker
+  module_type: submodule
+  description: ExperimentProgressTracker 模块
+  layer: 5
+  aliases:
+  - ExperimentProgressTracker
+  brain_region: association
+  auto_registered: true
+  status: infra_sink

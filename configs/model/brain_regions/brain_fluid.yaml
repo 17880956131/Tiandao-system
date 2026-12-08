@@ -1,0 +1,29 @@
+component:
+  module_id: brain_fluid_orchestrator
+  python_path: common.L4_1_models.snn.brain.fluid.orchestrator
+  class_name: BrainFluidOrchestrator
+  description: 液态突触本体（SNN 编解码 + liquid MLP + 侧连接矩阵）
+  brain_region: brain_fluid
+  trainable: true
+  trainable_component: true
+# [2026-10-28] 接入统一训练（trainable_components.yaml id: brain_fluid，enabled: true）：
+# TrainableComponent 4 方法契约齐全（get_component_name/train_step/
+# get_trainable_params/get_default_train_config，实现在 orchestrator_train_mixin.py）；
+# loss 三项全带 grad_fn（编码脉冲稀疏 + 解码发放率稀疏 + 认知增量约束），防 P883 世代假进步；
+# 液态桥 STDP 保持局部（P444：detach + numpy，不进全局 autograd）。
+params:
+  entity_dim: 64
+  state_dim: 128
+  relation_dim: 32
+wiring:
+  input_sources:
+  - brain_state
+  - perception_feature
+  output_targets:
+  - liquid_state
+  - cognitive_delta
+training:
+  loss_type: spike_sparse+firing_sparse+cog_delta
+  learning_rate: 0.0001
+  optimizer: adam
+  loss_weight: 1.0

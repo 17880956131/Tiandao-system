@@ -1,0 +1,59 @@
+_meta:
+  shard: '011'
+  key: common.L2_0_tools.inference
+  page:
+  total: 6
+  source: module_registry.yaml 切片（Phase 10-补丁17, 2026-08-04）
+modules:
+- module_id: common.L5_0_core.core.anysearch_adapter
+  python_path: common.L2_0_tools.inference.search.anysearch_adapter
+  module_type: submodule
+  description: AnySearch统一搜索适配器 - 三级fallback(KG→API→DDG)+Markdown输出
+  parent_id: tiandao.L5_0_core
+  brain_region: association
+  class_name: anysearch_adapter
+  layer: 2
+  status: infra_sink
+- module_id: common.L2_0_tools.inference.search.anysearch_adapter
+  python_path: common.L2_0_tools.inference.search.anysearch_adapter
+  module_type: submodule
+  description: anysearch adapter 模块
+  parent_id: tiandao.L2_0_tools.inference
+  brain_region: association
+  class_name: anysearch_adapter
+  layer: 2
+  aliases:
+  - tiandao.L2_0_tools.inference.search.anysearch_adapter
+  status: infra_sink
+- module_id: common_L2_0_tools_inference_pipeline
+  python_path: common.L2_0_tools.inference.pipeline
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: pipeline
+  layer: 2
+- module_id: common_L2_0_tools_inference_search_unified_search_adapter
+  python_path: common.L2_0_tools.inference.search.unified.search.adapter
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: adapter
+  layer: 2
+- module_id: common_L4_0_engines_language_tts_adapter
+  python_path: common.L2_0_tools.inference.search.unified.search.adapter
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: adapter
+  layer: 2
+- module_id: common_L4_0_engines_research_liquid_anysearch_adapter
+  python_path: common.L2_0_tools.inference.search.anysearch_adapter
+  module_type: wiring_node
+  description: Auto-registered from wiring config (P0-6 fix)
+  status: pending_implementation
+  brain_region: association
+  class_name: anysearch_adapter
+  layer: 2

@@ -1,0 +1,61 @@
+# -*- coding: utf-8 -*-
+# 统一模型提供者配置 — P1036 缺失项 #1 核心侧
+#
+# 业务层通过 get_provider() 拿到 ModelProvider 实例，
+# 切换后端只需改 active 字段，业务代码零改动。
+#
+# 网络约束：本系统国际互联网不通，凡指向公网的 openai_compatible 条目
+# allow_network 一律 false，禁止联网调用。
+# 回环例外：base_url 指向 127.0.0.1 的本地服务（如 Ollama）属本地 IPC，
+# 且 provider 内部以 ProxyHandler({}) 禁用系统代理、不产生公网 socket，
+# 此类条目 allow_network 可设 true。
+
+model_providers:
+  # 活跃提供者 ID（对应 providers 下的键）
+  active: ollama_local
+
+  # fallback 链：active 不可用时按顺序兜底（最终 mock 自检）
+  fallback:
+    - mock
+
+  providers:
+    # ── 内置 Mock（确定性、零依赖、零网络）──
+    mock:
+      type: mock
+      mode: echo  # echo | tool_trigger
+
+    # ── 本地 Ollama（回环 OpenAI 兼容端口，本地 IPC 非公网）──
+    # 启动：ollama serve；模型经 ollama list 查看（本机已拉取 qwen2.5 等）。
+    # Ollama 不校验 key，但 provider 必带 Authorization 头，故需在后端进程
+    # 环境变量 OLLAMA_API_KEY 注入任意非空占位值（不写持久化）。
+    ollama_local:
+      type: openai_compatible
+      base_url: http://127.0.0.1:11434/v1
+      model: qwen2.5:1.5b-instruct
+      allow_network: true  # 回环例外，见文件头注释
+      api_key_env: OLLAMA_API_KEY
+      timeout_s: 90
+
+    # ── 本地 OpenAI 兼容服务（如 vLLM / Ollama OpenAI 兼容端口）──
+    # 运行在本机回环，allow_network=false 仅允许 127.0.0.1
+    local_openai_compatible:
+      type: openai_compatible
+      base_url: http://127.0.0.1:8000/v1
+      model: ""  # 留空则用配置默认，或由服务端自动选择
+      allow_network: false
+      api_key_env: LOCAL_MODEL_API_KEY
+      timeout_s: 30
+
+    # ── 第三方 OpenAI 兼容模板（默认禁用，需手动填写并开启）──
+    # 官方兼容 base_url 参考（填入后需自行将 allow_network 改为 true）：
+    #   DeepSeek:   https://api.deepseek.com/v1
+    #   Qwen/通义:   https://dashscope.aliyuncs.com/compatible-mode/v1
+    #   GLM/智谱:   https://open.bigmodel.cn/api/paas/v4
+    #   Kimi/月之暗面: https://api.moonshot.cn/v1
+    third_party_template:
+      type: openai_compatible
+      base_url: https://api.example.com/v1  # 占位，替换为实际厂商地址
+      model: ""
+      allow_network: false  # 硬约束：默认不联网
+      api_key_env: THIRD_PARTY_API_KEY
+      timeout_s: 30

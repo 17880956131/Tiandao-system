@@ -1,0 +1,891 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# 参数传递配置文件 — 统一管理前端/后台/全脑模型之间的参数传递
+#
+# 设计原则：
+#   1. 所有跨模块参数传递必须通过此配置声明
+#   2. 禁止在代码中硬编码参数名、默认值和传递规则
+#   3. 参数传递分为三层：
+#      - 前端层 (frontend):        Web 界面与后台 Server
+#      - 后台层 (backend):         Server 与主系统/全脑模型(BrainSoul)
+#      - 系统层 (system):          主系统各模块间传递
+#   4. 每个端点声明：
+#      - input_schema:   输入参数格式
+#      - output_schema:  返回值格式
+#      - transform:      参数转换规则
+#      - validation:     参数验证规则
+#
+# 注：主模型 = 全脑认知意识模型(WB-CCM)，22脑区129组件的有机整体。
+#     历史上"主模型"指 SelfAssemblingModel，现已降级为脑区13(language_system)组件。
+#     后台推理调用应通过 BrainSoul.think() 入口，而非直接调用语言组件的 lm_forward。
+#
+# 文件位置：configs/model/parameter_pass.yaml
+# 加载器：  src/common/L5_0_core/parameter_pass_manager.py
+#
+# ══════════════════════════════════════════════════════════════════════════════
+
+version: "1.0.0"
+description: "统一参数传递配置 - 前端/后台/全脑模型参数总线"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 全局参数配置
+# ─────────────────────────────────────────────────────────────────────────────
+global:
+  # 统一响应包装格式
+  response_wrapper:
+    status_field: "status"
+    data_field: "data"
+    error_field: "error"
+    ok_value: "ok"
+    error_value: "error"
+
+  # 日期格式
+  datetime_format: "%Y-%m-%d %H:%M:%S"
+
+  # 默认超时（毫秒）
+  default_timeout: 30000
+
+  # 大文件传输阈值
+  large_payload_threshold: 1048576  # 1MB
+
+  # 参数缓存配置
+  caching:
+    enabled: true
+    default_ttl: 5000  # 毫秒
+    status_ttl: 2000   # 状态查询缓存时间
+
+  # 统一响应头
+  headers:
+    Content-Type: "application/json; charset=utf-8"
+    Cache-Control: "no-cache, no-store, must-revalidate"
+    X-Tiandao-Version: "1.0.0"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 第1层：前端 -> 后台  API 端点配置
+# 所有 /api/* 端点统一在此声明
+# ─────────────────────────────────────────────────────────────────────────────
+frontend:
+
+  # ── 对话类 ─────────────────────────────────────────────────────────────
+  chat:
+    path: "/api/stream/chat"
+    method: "POST"
+    description: "全脑对话入口 - 用户输入 -> BrainSoul.think 全脑推理 -> 流式返回"
+    input:
+      - { name: "text", type: "string", required: true, min_length: 1, max_length: 5000,
+          description: "用户输入文本" }
+      - { name: "session_id", type: "string", required: false, default: "default",
+          description: "会话ID，用于多会话隔离" }
+      - { name: "temperature", type: "float", required: false, default: 0.8, min: 0.0, max: 2.0, transform: "clamp",
+          description: "生成温度 - 控制回复多样性" }
+      - { name: "top_p", type: "float", required: false, default: 0.95, min: 0.0, max: 1.0, transform: "clamp",
+          description: "核采样阈值" }
+      - { name: "top_k", type: "integer", required: false, default: 50, min: 1, max: 200, transform: "clamp",
+          description: "Top-K 采样" }
+      - { name: "max_tokens", type: "integer", required: false, default: 2048, min: 16, max: 8192,
+          description: "最大生成token数" }
+      - { name: "model", type: "string", required: false, default: "tiandao-mini",
+          description: "指定使用的模型别名" }
+      - { name: "use_stream", type: "boolean", required: false, default: true,
+          description: "是否流式返回" }
+    output:
+      stream: true  # SSE 流式输出
+      fields:
+        - { name: "type", type: "string", description: "消息类型: token/thinking/done/error" }
+        - { name: "content", type: "string", description: "内容文本" }
+        - { name: "session_id", type: "string", description: "会话ID" }
+        - { name: "intent", type: "string", description: "意图分类" }
+        - { name: "tokens", type: "integer", description: "已生成token数" }
+        - { name: "model", type: "string", description: "实际使用的模型" }
+        - { name: "teacher_corrected", type: "boolean", description: "是否经过教师模型纠正" }
+    transform:
+      # 前端参数 -> 后台参数 映射
+      text: "user_input"
+      temperature: "generation_temp"
+    routing:
+      # 路由到哪个后台模块处理器
+      handler: "common.L5_0_core.core.stream_server:_handle_chat_request"
+
+  # ── 状态查询类 ──────────────────────────────────────────────────────────
+  status:
+    path: "/api/status"
+    method: "GET"
+    description: "服务端总体状态查询"
+    input: []
+    output:
+      fields:
+        - { name: "active_streams", type: "integer", description: "活跃流数" }
+        - { name: "total_requests", type: "integer", description: "总请求数" }
+        - { name: "system_ready", type: "boolean", description: "系统就绪" }
+
+  system_ping:
+    path: "/api/system/ping"
+    method: "GET"
+    description: "系统健康检查 - 返回各子系统就绪状态"
+    input: []
+    output:
+      fields:
+        - { name: "ws_ready", type: "boolean", description: "WebSocket就绪" }
+        - { name: "vs_ready", type: "boolean", description: "虚拟屏就绪" }
+        - { name: "model_ready", type: "boolean", description: "主模型就绪" }
+        - { name: "kg_ready", type: "boolean", description: "知识图谱就绪" }
+        - { name: "audio_ready", type: "boolean", description: "音频系统就绪" }
+
+  system_status:
+    path: "/api/system/status"
+    method: "GET"
+    description: "主系统详细状态查询"
+    input: []
+    output:
+      fields:
+        - { name: "system_name", type: "string" }
+        - { name: "uptime", type: "float" }
+        - { name: "modules", type: "object" }
+        - { name: "cognitive", type: "boolean" }
+        - { name: "knowledge_graph", type: "boolean" }
+        - { name: "learn_orchestrator", type: "boolean" }
+        - { name: "models_loaded", type: "array" }
+    backend_routing:
+      handler: "common.L5_1_system.whole_brain_system:WholeBrainSystem.get_status"
+
+  # ── 感知状态 ────────────────────────────────────────────────────────────
+  perception_status:
+    path: "/api/perception/status"
+    method: "GET"
+    description: "感知系统状态 - 返回主模型是否感知到物理环境"
+    input: []
+    output:
+      fields:
+        - { name: "status", type: "string", description: "ok/error" }
+        - { name: "subscribers", type: "object", description: "订阅者状态映射" }
+        - { name: "sensors", type: "object", description: "传感器状态" }
+        - { name: "consciousness", type: "object", description: "意识矩阵状态" }
+        - { name: "injection_summary", type: "object", description: "注入汇总" }
+        - { name: "subscription_manager", type: "object", description: "订阅管理器状态" }
+    backend_routing:
+      handler: "common.L3_0_base.core.perception_subscription_manager:get_status"
+
+  camera_status:
+    path: "/api/camera/status"
+    method: "GET"
+    description: "摄像头状态 - 含感知注入状态和意识反馈"
+    input:
+      - { name: "include_frame", type: "boolean", required: false, default: true,
+          description: "是否包含图像帧数据" }
+    output:
+      fields:
+        - { name: "status", type: "string" }
+        - { name: "data.available", type: "boolean" }
+        - { name: "data.running", type: "boolean" }
+        - { name: "data.virtual_mode", type: "boolean" }
+        - { name: "data.frames_captured", type: "integer" }
+        - { name: "data.injection", type: "object", description: "注入状态" }
+        - { name: "data.consciousness", type: "object", description: "意识状态反馈" }
+        - { name: "data.understanding", type: "object", description: "视觉理解结果" }
+        - { name: "data.base64", type: "string", description: "JPEG base64 图像" }
+    backend_routing:
+      handler: "common.L5_0_core.core.camera_eye:get_status"
+
+  # ── 音频/语音 ────────────────────────────────────────────────────────────
+  audio_perception:
+    path: "/api/audio/perception"
+    method: "GET"
+    description: "语音感知系统状态"
+    input: []
+    output:
+      fields:
+        - { name: "running", type: "boolean" }
+        - { name: "sessions_active", type: "integer" }
+        - { name: "last_transcript", type: "string" }
+        - { name: "transcripts_count", type: "integer" }
+
+  speech_latest:
+    path: "/api/speech/latest"
+    method: "GET"
+    description: "获取最新语音识别结果"
+    input:
+      - { name: "since", type: "float", required: false, default: 0,
+          description: "仅返回晚于此时间戳的结果" }
+    output:
+      fields:
+        - { name: "text", type: "string" }
+        - { name: "timestamp", type: "float" }
+        - { name: "session_id", type: "string" }
+
+  # ── 模型/教师状态 ────────────────────────────────────────────────────────
+  brain_status:
+    path: "/api/brain/status"
+    method: "GET"
+    description: "主模型/Brain 状态查询 - 返回意图解析、意识状态、知识图谱"
+    input: []
+    output:
+      fields:
+        - { name: "status", type: "string" }
+        - { name: "brain_ready", type: "boolean", description: "brain是否启动完成" }
+        - { name: "branches", type: "array", description: "意图分支列表" }
+        - { name: "model_params", type: "integer", description: "主模型参数量" }
+        - { name: "loss", type: "float", description: "当前损失" }
+        - { name: "consciousness", type: "object", description: "意识矩阵: energy/entropy/coherence" }
+        - { name: "knowledge_graph", type: "object", description: "知识图谱: ready/triples" }
+        - { name: "trainer", type: "object", description: "训练器状态" }
+
+  # ── 认知/指令 ────────────────────────────────────────────────────────────
+  cognitive_execute:
+    path: "/api/cognitive/execute"
+    method: "POST"
+    description: "执行认知闭环指令 - 前端指令 -> 系统操作"
+    input:
+      - { name: "text", type: "string", required: true, description: "指令文本" }
+      - { name: "goal", type: "string", required: true, description: "执行目标" }
+    output:
+      fields:
+        - { name: "status", type: "string" }
+        - { name: "action", type: "string" }
+        - { name: "result", type: "object" }
+
+  desktop_execute:
+    path: "/api/desktop/execute"
+    method: "POST"
+    description: "执行桌面/虚拟屏指令"
+    input:
+      - { name: "instruction", type: "string", required: true, description: "指令文本" }
+    output:
+      fields:
+        - { name: "status", type: "string" }
+        - { name: "result", type: "object" }
+
+  # ── 系统通用调度 ─────────────────────────────────────────────────────────
+  system_dispatch:
+    path: "/api/system"
+    method: "POST"
+    description: "通用系统指令调度 - action/params 格式"
+    input:
+      - { name: "action", type: "string", required: true, description: "动作名称" }
+      - { name: "params", type: "object", required: false, default: {}, description: "动作参数" }
+    output:
+      fields:
+        - { name: "status", type: "string" }
+        - { name: "data", type: "object" }
+    action_registry:
+      # 允许的 action 列表
+      - "system_status"
+      - "system_info"
+      - "reload_config"
+      - "clear_memory"
+      - "save_session"
+      - "load_session"
+      - "health_check"
+      - "list_modules"
+
+  # ── 配置/组件查询 ────────────────────────────────────────────────────────
+  frontend_config:
+    path: "/api/frontend/config"
+    method: "GET"
+    description: "HUD监控前端组件配置"
+    input: []
+    output:
+      fields:
+        - { name: "status", type: "string" }
+        - { name: "data", type: "object", description: "hud_components.yaml 内容" }
+
+  workstation_config:
+    path: "/api/workstation/config"
+    method: "GET"
+    description: "工作间前端组件配置"
+    input: []
+    output:
+      fields:
+        - { name: "status", type: "string" }
+        - { name: "data", type: "object", description: "workstation_components.yaml 内容" }
+
+  hud_config:
+    path: "/api/hud/config"
+    method: "GET"
+    description: "HUD配置别名（同 frontend_config）"
+    input: []
+    output:
+      fields:
+        - { name: "status", type: "string" }
+        - { name: "data", type: "object" }
+
+  # ── 会话/隧道管理 ───────────────────────────────────────────────────────
+  tunnel_status:
+    path: "/api/tunnel/status"
+    method: "GET"
+    description: "公网隧道状态查询"
+    input: []
+    output:
+      fields:
+        - { name: "active", type: "boolean" }
+        - { name: "public_url", type: "string" }
+
+  tunnel_start:
+    path: "/api/tunnel/start"
+    method: "POST"
+    description: "启动公网隧道"
+    input: []
+    output:
+      fields:
+        - { name: "status", type: "string" }
+        - { name: "public_url", type: "string" }
+
+  tunnel_stop:
+    path: "/api/tunnel/stop"
+    method: "POST"
+    description: "停止公网隧道"
+    input: []
+    output:
+      fields:
+        - { name: "status", type: "string" }
+
+  sessions:
+    path: "/api/sessions"
+    method: "GET"
+    description: "当前活跃会话列表"
+    input: []
+    output:
+      fields:
+        - { name: "count", type: "integer" }
+        - { name: "ids", type: "array" }
+
+  # ── SSE 实时状态流 ─────────────────────────────────────────────────────
+  stream_status:
+    path: "/api/stream/status"
+    method: "GET"
+    description: "SSE 实时状态流订阅"
+    input: []
+    output:
+      stream: true
+      fields:
+        - { name: "timestamp", type: "float" }
+        - { name: "system_status", type: "object" }
+        - { name: "stream_count", type: "integer" }
+        - { name: "active_sessions", type: "integer" }
+        - { name: "latency_ms", type: "float" }
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 第2层：后台 -> 全脑模型  参数传递配置
+# Server 与 TiandaoSystem / BrainSoul 之间的参数
+# ─────────────────────────────────────────────────────────────────────────────
+backend:
+
+  # ── 对话推理参数 ───────────────────────────────────────────────────────
+  model_inference:
+    description: "全脑推理调用参数（BrainSoul.think 入口）"
+    input:
+      - { name: "user_input", type: "string", required: true,
+          source: "frontend.chat.input.text" }
+      - { name: "session_id", type: "string", required: false, default: "default",
+          source: "frontend.chat.input.session_id" }
+      - { name: "context", type: "object", required: false, default: {},
+          description: "会话上下文 - 由后台从缓存组装" }
+      - { name: "knowledge_triples", type: "array", required: false, default: [],
+          description: "知识图谱检索到的三元组" }
+      - { name: "teacher_enabled", type: "boolean", required: false, default: true,
+          description: "是否启用教师模型纠正" }
+      - { name: "generation_config", type: "object", required: false,
+          default: { temperature: 0.8, top_p: 0.95, top_k: 50, max_tokens: 2048 },
+          source: "frontend.chat.input.[temperature,top_p,top_k,max_tokens]" }
+    output:
+      fields:
+        - { name: "response_text", type: "string", description: "全脑生成文本（语言组件输出）" }
+        - { name: "intent", type: "string", description: "识别到的意图" }
+        - { name: "teacher_corrected", type: "boolean", description: "是否经过教师模型纠正" }
+        - { name: "teacher_feedback", type: "string", description: "教师模型反馈文本" }
+        - { name: "model_used", type: "string", description: "实际使用的模型ID" }
+        - { name: "token_count", type: "integer", description: "生成token数" }
+        - { name: "latency_ms", type: "float", description: "推理延迟毫秒" }
+        - { name: "consciousness_update", type: "object", description: "意识矩阵更新摘要" }
+    routing:
+      primary_handler: "common.L5_1_system.whole_brain_system:WholeBrainSystem.chat"
+      fallback_handler: "common.L3_0_base.core.trunk_pipeline:TrunkPipeline.process"
+
+  # ── 意图解析参数 ───────────────────────────────────────────────────────
+  intent_resolution:
+    description: "意图分类与路由参数"
+    input:
+      - { name: "user_input", type: "string", required: true }
+      - { name: "branches", type: "array", required: false, default: [],
+          description: "可用意图分支列表" }
+    output:
+      fields:
+        - { name: "intent", type: "string" }
+        - { name: "confidence", type: "float" }
+        - { name: "matched_branch", type: "string" }
+        - { name: "route_info", type: "object" }
+    routing:
+      handler: "common.L3_0_base.core.trunk_pipeline:TrunkPipeline.resolve_intent"
+
+  # ── 感知数据注入参数 ───────────────────────────────────────────────────
+  perception_injection:
+    description: "传感器/感知数据注入主模型"
+    input:
+      - { name: "sensor_id", type: "string", required: true,
+          description: "传感器标识如 camera/rgb, audio/raw" }
+      - { name: "feature_vector", type: "array", required: true,
+          description: "256维特征向量" }
+      - { name: "raw_data", type: "object", required: false, default: {},
+          description: "原始数据（用于调试/可视化）" }
+      - { name: "timestamp", type: "float", required: false, default: 0,
+          description: "采集时间戳" }
+      - { name: "priority", type: "integer", required: false, default: 5,
+          description: "注入优先级 1-10，影响注意力权重" }
+    output:
+      fields:
+        - { name: "injected", type: "boolean" }
+        - { name: "consciousness_energy_delta", type: "float" }
+        - { name: "attention_weights", type: "object" }
+    routing:
+      handler: "common.L5_1_system.whole_brain_system:WholeBrainSystem.inject_perception"
+
+  # ── 物理数据训练参数 ───────────────────────────────────────────────────
+  physical_training:
+    description: "物理感知数据一致性训练"
+    input:
+      - { name: "sensory_batch", type: "object", required: true,
+          description: "感官数据批次 {camera, audio, touch}" }
+      - { name: "core_model_params", type: "object", required: false, default: {},
+          description: "主模型参数快照" }
+      - { name: "consistency_weight", type: "float", required: false, default: 1.0 }
+      - { name: "reconstruction_weight", type: "float", required: false, default: 0.5 }
+    output:
+      fields:
+        - { name: "loss", type: "float" }
+        - { name: "consistency_score", type: "float" }
+        - { name: "reconstruction_score", type: "float" }
+        - { name: "trained", type: "boolean" }
+    routing:
+      handler: "common.L5_0_core.core.physical_data_trainer:PhysicalDataTrainer.step"
+
+  # ── 教师模型纠正参数 ───────────────────────────────────────────────────
+  teacher_correction:
+    description: "教师模型评估与纠正主模型输出"
+    input:
+      - { name: "student_output", type: "string", required: true,
+          description: "主模型原始输出" }
+      - { name: "user_input", type: "string", required: true,
+          description: "用户原始输入" }
+      - { name: "teacher_model", type: "string", required: false, default: "default",
+          description: "指定教师模型" }
+      - { name: "correction_mode", type: "string", required: false, default: "review",
+          description: "review/rewrite/expand 纠正模式" }
+    output:
+      fields:
+        - { name: "needs_correction", type: "boolean" }
+        - { name: "corrected_output", type: "string" }
+        - { name: "correction_reason", type: "string" }
+        - { name: "teacher_confidence", type: "float" }
+        - { name: "teacher_model_used", type: "string" }
+    routing:
+      handler: "common.L5_0_core.core.multi_teacher_manager:MultiTeacherManager.correct_student"
+
+  # ── 学习周期触发参数 ───────────────────────────────────────────────────
+  learn_cycle:
+    description: "触发一次学习周期（从对话/感知中提取知识）"
+    input:
+      - { name: "goal", type: "string", required: true, description: "学习目标描述" }
+      - { name: "source_type", type: "string", required: false, default: "dialog",
+          description: "dialog/explore/perception 知识来源类型" }
+      - { name: "context", type: "object", required: false, default: {} }
+    output:
+      fields:
+        - { name: "total_concepts_learned", type: "integer" }
+        - { name: "total_triples_injected", type: "integer" }
+        - { name: "new_entities", type: "array" }
+        - { name: "new_relations", type: "array" }
+    routing:
+      handler: "common.L5_1_system.whole_brain_system:WholeBrainSystem.run_learn_cycle"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 第3层：主系统内部  模块间参数传递配置
+# ─────────────────────────────────────────────────────────────────────────────
+system:
+
+  # ── 意识矩阵参数 ────────────────────────────────────────────────────────
+  consciousness_matrix:
+    description: "意识矩阵状态与更新参数"
+    input:
+      - { name: "feature", type: "array", required: true, description: "输入特征256维" }
+      - { name: "attention", type: "object", required: false }
+      - { name: "residual", type: "boolean", required: false, default: true }
+      - { name: "residual_weight", type: "float", required: false, default: 0.25 }
+    output:
+      fields:
+        - { name: "energy", type: "float" }
+        - { name: "entropy", type: "float" }
+        - { name: "coherence", type: "float" }
+        - { name: "demand", type: "float" }
+        - { name: "memory_nodes", type: "integer" }
+
+  # ── 知识图谱注入参数 ───────────────────────────────────────────────────
+  knowledge_graph:
+    description: "知识图谱三元组注入/查询参数"
+    injection:
+      input:
+        - { name: "subject", type: "string", required: true }
+        - { name: "predicate", type: "string", required: true }
+        - { name: "object", type: "string", required: true }
+        - { name: "confidence", type: "float", required: false, default: 1.0 }
+        - { name: "source", type: "string", required: false, default: "system" }
+      output:
+        fields:
+          - { name: "injected", type: "boolean" }
+          - { name: "triple_id", type: "string" }
+          - { name: "total_triples", type: "integer" }
+    query:
+      input:
+        - { name: "query", type: "string", required: true }
+        - { name: "limit", type: "integer", required: false, default: 20 }
+      output:
+        fields:
+          - { name: "entities", type: "array" }
+          - { name: "triples", type: "array" }
+
+  # ── 虚拟屏绘制参数 ──────────────────────────────────────────────────────
+  virtual_screen:
+    description: "虚拟屏画布绘制参数"
+    input:
+      - { name: "action_type", type: "string", required: true,
+          description: "tap/draw/clear/text/widget" }
+      - { name: "params", type: "object", required: true }
+    output:
+      fields:
+        - { name: "canvas_hash", type: "string" }
+        - { name: "width", type: "integer" }
+        - { name: "height", type: "integer" }
+
+  # ── Hilbert桥接参数 ───────────────────────────────────────────────────
+  hilbert_bridge:
+    description: "概念空间桥接器参数"
+    input:
+      - { name: "feature", type: "array", required: true }
+      - { name: "concept_label", type: "string", required: false }
+    output:
+      fields:
+        - { name: "stability_factor", type: "float" }
+        - { name: "concept_match", type: "object" }
+
+  # ── 修复模块参数定义（2026-07-07）─────────────────────────────────────────
+  # 以下为断链修复后新增模块的参数定义
+
+  # ── 需求引擎参数─────────────────────────────────
+  demand_engine:
+    description: "内在需求生成引擎参数"
+    input:
+      - { name: "semantic_vector", type: "array", required: true, description: "256维语义向量" }
+      - { name: "external_stimulus", type: "object", required: false, description: "外部刺激" }
+      - { name: "energy_threshold", type: "float", required: false, description: "能量阈值", default: 0.01 }
+    output:
+      fields:
+        - { name: "active_demands", type: "array", description: "活跃需求列表" }
+        - { name: "top_demand", type: "string", description: "最高优先级需求" }
+        - { name: "intensity", type: "float", description: "需求强度" }
+        - { name: "entropy", type: "float", description: "熵值" }
+
+  # ── 实体槽位参数 ──────────────────────────────────────────────────────
+  adaptive_entity_slots:
+    description: "自适应实体槽位管理参数"
+    input:
+      - { name: "max_slots", type: "integer", required: false, description: "最大槽位数", default: 64 }
+      - { name: "entity_dim", type: "integer", required: false, description: "实体维度", default: 128 }
+    output:
+      fields:
+        - { name: "allocated", type: "integer", description: "已分配槽位数" }
+        - { name: "available", type: "integer", description: "可用槽位数" }
+        - { name: "entities", type: "object", description: "实体映射表" }
+
+  # ── 代码自省参数 ──────────────────────────────────────────────────────
+  introspect_integration:
+    description: "代码自省集成工具参数"
+    input:
+      - { name: "code_path", type: "string", required: true, description: "代码文件路径" }
+      - { name: "analyze_depth", type: "integer", required: false, description: "分析深度", default: 3 }
+    output:
+      fields:
+        - { name: "functions", type: "array", description: "函数列表" }
+        - { name: "classes", type: "array", description: "类列表" }
+        - { name: "imports", type: "array", description: "导入依赖" }
+
+  # ── 好奇心引擎参数 ────────────────────────────────────────────────────
+  curiosity_engine:
+    description: "好奇心引擎参数"
+    input:
+      - { name: "history_size", type: "integer", required: false, description: "历史记录大小", default: 20 }
+      - { name: "novelty_threshold", type: "float", required: false, description: "新颖性阈值", default: 0.3 }
+    output:
+      fields:
+        - { name: "curiosity_score", type: "float", description: "好奇心分数" }
+        - { name: "novelty_events", type: "array", description: "新颖事件列表" }
+        - { name: "exploration_target", type: "string", description: "探索目标" }
+
+  # ── 训练编排器核心参数 ────────────────────────────────────────────────
+  training_orchestrator_core:
+    description: "多模块训练编排器核心参数"
+    input:
+      - { name: "devices", type: "array", required: false, description: "训练设备列表" }
+      - { name: "optimizer", type: "string", required: false, description: "优化器类型", default: "adam" }
+      - { name: "learning_rate", type: "float", required: false, description: "学习率", default: 0.001 }
+    output:
+      fields:
+        - { name: "status", type: "string", description: "训练状态" }
+        - { name: "progress", type: "float", description: "训练进度" }
+        - { name: "metrics", type: "object", description: "训练指标" }
+
+  # ── 内存清理器参数 ────────────────────────────────────────────────────
+  memory_cleaner:
+    description: "内存清理器参数"
+    input:
+      - { name: "memory_dir", type: "string", required: true, description: "内存目录" }
+      - { name: "max_age_days", type: "integer", required: false, description: "最大保留天数", default: 30 }
+    output:
+      fields:
+        - { name: "cleaned_count", type: "integer", description: "已清理文件数" }
+        - { name: "remaining_count", type: "integer", description: "剩余文件数" }
+
+  # ── YOLO权重管理器参数 ───────────────────────────────────────────────
+  yolo_weight_manager:
+    description: "YOLO权重管理器参数"
+    input:
+      - { name: "model_name", type: "string", required: false, description: "模型名称", default: "yolov8n" }
+      - { name: "auto_download", type: "boolean", required: false, description: "自动下载", default: true }
+    output:
+      fields:
+        - { name: "available_models", type: "array", description: "可用模型列表" }
+        - { name: "active_model", type: "string", description: "当前激活模型" }
+        - { name: "model_path", type: "string", description: "模型文件路径" }
+
+  # ── 多模态集成参数 ────────────────────────────────────────────────────
+  multimodal_integration:
+    description: "多模态集成模型参数"
+    input:
+      - { name: "modalities", type: "array", required: false, description: "启用的模态", default: ["vision", "language"] }
+      - { name: "fusion_strategy", type: "string", required: false, description: "融合策略", default: "cross_attention" }
+    output:
+      fields:
+        - { name: "integrated_features", type: "array", description: "集成特征" }
+        - { name: "confidence", type: "float", description: "置信度" }
+
+  # ── 优化引擎参数 ──────────────────────────────────────────────────────
+  optimization_engine:
+    description: "认知矩阵优化引擎参数"
+    input:
+      - { name: "matrix_dim", type: "integer", required: false, description: "矩阵维度", default: 256 }
+      - { name: "optimization_steps", type: "integer", required: false, description: "优化步数", default: 100 }
+    output:
+      fields:
+        - { name: "optimized_matrix", type: "array", description: "优化后的矩阵" }
+        - { name: "loss", type: "float", description: "损失值" }
+        - { name: "converged", type: "boolean", description: "是否收敛" }
+
+  # ── 配置加载器参数 ────────────────────────────────────────────────────
+  config_loader:
+    description: "配置加载器参数"
+    input:
+      - { name: "force_reload", type: "boolean", required: false, description: "强制重载", default: false }
+      - { name: "config_path", type: "string", required: false, description: "配置文件路径" }
+    output:
+      fields:
+        - { name: "config", type: "object", description: "配置数据" }
+        - { name: "loaded_files", type: "array", description: "已加载文件列表" }
+
+  # ── 模拟引擎核心参数 ──────────────────────────────────────────────────
+  simulation_engine_core:
+    description: "世界模拟引擎核心参数"
+    input:
+      - { name: "domain", type: "string", required: true, description: "模拟领域" }
+      - { name: "max_steps", type: "integer", required: false, description: "最大模拟步数", default: 1000 }
+    output:
+      fields:
+        - { name: "ontology", type: "object", description: "本体定义" }
+        - { name: "progress", type: "float", description: "模拟进度" }
+        - { name: "events", type: "array", description: "事件日志" }
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 前端组件配置（Web UI 与后台的组件间参数传递）
+# 对应各 *_components.yaml 的配置字段
+# ─────────────────────────────────────────────────────────────────────────────
+frontend_components:
+
+  # ── HUD 监控组件参数 ───────────────────────────────────────────────────
+  hud:
+    config_file: "hud_components.yaml"
+    poll_intervals:
+      # 各组件轮询间隔（毫秒）
+      camera_panel: 1500
+      demand_status: 6000
+      perception_status: 3000
+      subscription_manager: 10000
+      stream_status: 2000
+    display_fields:
+      # 各组件期望显示的字段（可覆盖yaml配置）
+      camera_panel:
+        - "data.available"
+        - "data.injection.features_injected"
+        - "data.consciousness.energy"
+        - "data.understanding.detection_count"
+      perception_status:
+        - "sensors.camera.injection.success"
+        - "injection_summary.perception_working"
+
+  # ── 工作间组件参数 ────────────────────────────────────────────────────
+  workstation:
+    config_file: "workstation_components.yaml"
+    poll_intervals:
+      system_ping: 3000
+      speech_latest: 1000
+    chat_params:
+      default_model: "tiandao-mini"
+      temperature: 0.8
+      stream_mode: true
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 参数验证与转换规则
+# 全局可复用的参数校验和格式转换
+# ─────────────────────────────────────────────────────────────────────────────
+validation_rules:
+
+  # 文本输入验证
+  text_input:
+    - { rule: "not_empty", message: "文本不能为空" }
+    - { rule: "max_length", value: 5000, message: "文本过长（最大5000字符）" }
+    - { rule: "strip_whitespace", transform: true }
+
+  # 置信度范围
+  confidence:
+    - { rule: "range", min: 0.0, max: 1.0, transform: "clamp" }
+
+  # 采样参数
+  sampling:
+    temperature:
+      - { rule: "range", min: 0.0, max: 2.0, transform: "clamp", default: 0.8 }
+    top_p:
+      - { rule: "range", min: 0.0, max: 1.0, transform: "clamp", default: 0.95 }
+    top_k:
+      - { rule: "range", min: 1, max: 200, transform: "clamp", default: 50 }
+
+  # 向量/特征
+  feature_vector:
+    - { rule: "is_array", message: "必须是数组" }
+    - { rule: "length", value: 256, message: "特征必须为256维" }
+    - { rule: "normalize", transform: true }
+
+  # Sensor ID 白名单（禁止硬编码传感器标识到代码）
+  sensor_id:
+    allowed_values:
+      - "camera/rgb"
+      - "camera/rgb_bgr"
+      - "audio/raw"
+      - "touch/coord"
+      - "touch/pressure"
+      - "screen/capture"
+      - "imu/accel"
+      - "imu/gyro"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 参数传递总线路由表
+# 声明参数从哪个流向哪个模块、需要哪些转换
+# ─────────────────────────────────────────────────────────────────────────────
+bus_routing:
+
+  # ── 对话流 ─────────────────────────────────────────────────────────────
+  "chat_flow":
+    steps:
+      - from: "frontend.chat.input"
+        to: "backend.model_inference.input"
+        transform:
+          text: "user_input"
+          session_id: "session_id"
+          temperature: "generation_config.temperature"
+          top_p: "generation_config.top_p"
+          top_k: "generation_config.top_k"
+          max_tokens: "generation_config.max_tokens"
+        validation: "text_input,sampling"
+
+      - from: "backend.model_inference.output"
+        to: "frontend.chat.output"
+        transform:
+          response_text: "content"
+          teacher_corrected: "teacher_corrected"
+          model_used: "model"
+          latency_ms: "latency_ms"
+
+  # ── 感知流 ─────────────────────────────────────────────────────────────
+  "perception_flow":
+    steps:
+      - from: "hardware.unified_sensor_pool"
+        to: "backend.perception_injection.input"
+        transform:
+          sensor_id: "sensor_id"
+          feature_vector: "feature_vector"
+          raw_data: "raw_data"
+          timestamp: "timestamp"
+        validation: "sensor_id,feature_vector"
+
+      - from: "backend.perception_injection.output"
+        to: "system.consciousness_matrix"
+        transform:
+          injected: "injected"
+          consciousness_energy_delta: "energy_delta"
+
+  # ── 学习流 ─────────────────────────────────────────────────────────────
+  "learn_flow":
+    steps:
+      - from: "frontend.cognitive_execute.input"
+        to: "backend.learn_cycle.input"
+        transform:
+          text: "goal"
+          goal: "goal"
+        default_source_type: "dialog"
+
+  # ── 教师模型纠正流 ─────────────────────────────────────────────────────
+  "teacher_flow":
+    steps:
+      - from: "backend.model_inference.output"
+        to: "backend.teacher_correction.input"
+        transform:
+          response_text: "student_output"
+          input.user_input: "user_input"
+        condition: "teacher_enabled == true"
+
+      - from: "backend.teacher_correction.output"
+        to: "frontend.chat.output"
+        transform:
+          corrected_output: "content"
+          correction_reason: "teacher_feedback"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 调试与审计配置
+# ─────────────────────────────────────────────────────────────────────────────
+audit:
+  # 是否记录参数传递日志
+  enabled: true
+  # 敏感字段掩码
+  mask_fields:
+    - "session_id"   # 改为显示部分而非完整
+  # 慢传递警告（毫秒）
+  slow_transfer_warning: 500
+  # 大参数警告（字节）
+  large_param_warning: 65536
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 缓存配置
+# 可重复查询/高频查询的参数缓存
+# ─────────────────────────────────────────────────────────────────────────────
+caching:
+  endpoints:
+    "frontend.status":
+      ttl: 2000   # ms
+      key: "global"
+    "frontend.system_ping":
+      ttl: 1000
+      key: "global"
+    "frontend.brain_status":
+      ttl: 3000
+      key: "global"
+    "frontend.perception_status":
+      ttl: 1500
+      key: "global"
+  global_invalidation:
+    # 发生以下事件时清除缓存
+    - "model_loaded"
+    - "config_reload"
+    - "system_restart"

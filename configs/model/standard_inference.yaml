@@ -1,0 +1,75 @@
+# 标准语言推理（standard_language_inference）后端配置 — P363 配置化
+# ============================================================
+# 用途：把 llama.cpp 传统模型引擎从"注册但未消费"（infra_sink）接活为
+#       被真实消费的标准语言推理路径。代码零硬编码路径/后端/设备。
+#
+# 消费链（真实调用，不是只注册）：
+#   消费入口 dashboard_helpers（L8 兜底）
+#     → engine_router.get_engine_router().think(text)
+#     → ModelEngineRouter（default_active=llama_cpp）
+#     → LlamaCppEngine.think() / standard_language_inference()
+#     → 主进程侧 client（本文件驱动，绝不实例化 Llama()）
+#     → worker 子进程 scripts/llama_inference_worker.py（Llama() 唯一宿主）
+#     → GGUF 真实生成 → 短对话原文回传
+#
+# 层次（ollama 为兜底，不删除、不替代）：
+#   主路径（内部引擎）：backend=llama.cpp → 本地 GGUF，子进程隔离，主进程不碰原生库。
+#   兜底 （外部服务）：ollama_reasoner / ollama_model_scanner / ollama_bridge ——
+#                     当本地 GGUF/llama.cpp 不可用时降级到 ollama 守护进程。
+#   本表只管主路径；ollama 层次由各自配置（ollama_*）负责，此处不展开。
+# ============================================================
+
+# ── 后端选择 ──
+# 可选：llama.cpp | openvino | ctranslate2
+# 当前活路径：llama.cpp（本地 GGUF，子进程隔离）。
+# openvino / ctranslate2 为预留后端键，未接消费时保持 enabled=false。
+backend: llama.cpp
+
+# ── GGUF 权重（本地，黑盒，不进统一计算图训练）──
+# 相对项目根，走 path_canon 解析；代码不写死该路径。
+# [P1029 2026-11-11] 0.5B → Qwen3.5-0.8B：4 个 GGUF 同 prompt 离线实测对比——
+#   Qwen2.5-0.5B  → "我很好，谢谢！有什么我可以帮助你的吗？"（通用助手腔，不在角色内）
+#   Qwen3-0.6B    → 带 <think> 推理块（思考型，输出被推理占满）
+#   Qwen3.5-0.8B  → "主人，今天好呀！"（在角色内、7字、0.7s）★ 选它
+#   R1-Distill-1.5B → <think> + "对不起，我还没有学会回答这个问题"（推理型基模，闲聊失效）
+# 结论：**容量不是唯一变量，模型类型（instruct vs reasoning）更关键**。
+model_path: data/models/llm/qwen_gguf/Qwen_Qwen3.5-0.8B-Q3_K_M.gguf
+# 量化等级（仅元信息，真实量化已固化在 GGUF 权重内）
+quant: Q3_K_M
+# 推理设备：cpu | xpu | cuda | auto
+# CPU 稳跑优先（TIANDAO_NO_GPU=1 装配验证）；worker 内按能力再裁决。
+device: cpu
+
+# ── 生成参数 ──
+# [P1029] 0.8B 上下文 1024 够用，适度放宽到 1536
+n_ctx: 1536
+n_threads: 0          # 0 = 由 worker 按 CPU 核数自决
+max_tokens: 128
+# [P841 2026-10-20] 采样温度 0.7→0.3（用户拍板方案 C：降采样噪声，让弱 personality
+# prompt 信号不被随机性淹没；0.5B 基模在 0.7 下身份漂移/长度方差过大）。
+# 生效方式实查：本值缓存在 LlamaCppEngine._cfg（router 单例进程启动 load() 一次），
+# 改 yaml 后需重启生产主进程才生效（personality.yaml 才是热读）。kill switch 在盘：改回 0.7。
+# [P1029] 0.8B instruct 指令跟随更好，温度 0.5 兼顾自然与稳定。
+temperature: 0.5
+top_p: 0.9
+
+# ── 系统提示（短对话默认人格）──
+system_prompt: "你是天道系统，一个住在用户电脑里的智能体。用简短中文回答。"
+
+# ── worker 隔离（P608/P610）──
+worker:
+  # worker 宿主脚本（主进程拉起，不硬编码解释器路径）
+  script: scripts/llama_inference_worker.py
+  # [P1035 2026-11-15] worker 解释器（可选，缺省继承 sys.executable=主进程解释器）。
+  # 实测根因：主进程为系统 Python 3.10（llama_cpp 0.3.20），该版本**无法加载
+  #   Qwen3.5-0.8B**（Failed to load model from file）；.venv 内为 0.3.36 可加载。
+  #   否则 P1029 选定的 0.8B 在 worker 侧直接失效 → 降级 brain_soul → 对话卡死
+  #   （实测 /api/stream/chat 90s 无返回，日志 "llama.cpp worker 无输出，返回 None"）。
+  python_exe: .venv/Scripts/python.exe
+  role_env: TIANDAO_WORKER_ROLE
+  role_value: inference_llama
+  # 首次握手 + 模型加载（397MB GGUF 冷启动）有界超时（秒）
+  # [P1029] 权重换成 1.0GB 1.5B 后冷启动更慢（CPU mmap+q4 反量化），120→240
+  handshake_timeout_s: 240
+  # 单次生成 RPC 超时（秒）
+  generate_timeout_s: 180

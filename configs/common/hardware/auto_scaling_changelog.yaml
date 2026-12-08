@@ -1,0 +1,42 @@
+history:
+- config_version: auto-20260829-222903
+  estimated_step_time_s: 2.9859839999999997
+  hardware_grade: B
+  regions:
+    consciousness:
+      params:
+        hidden_dim: 512
+        num_layers: 8
+      params_m: 3.448832
+    gating:
+      params:
+        gate_dim: 128
+        num_gate_layers: 3
+      params_m: 0.16384
+    global_state:
+      params:
+        state_count: 4096
+        state_dim: 1024
+      params_m: 4.194304
+    hidden_processing:
+      params:
+        hidden_dim: 256
+        num_hidden_layers: 4
+      params_m: 0.4608
+    language:
+      params:
+        d_model: 256
+        embed_dim: 192
+        num_heads: 10
+        num_layers: 12
+        state_dim: 384
+      params_m: 12.468224
+    wave_evolver:
+      params:
+        channels: 128
+        num_conv_layers: 8
+      params_m: 3.151872
+  target_file: configs/hardware/auto_scaling_config.yaml
+  timestamp: '2026-08-29 22:29:03'
+  total_memory_gb: 2.269637451171875
+  total_params_m: 23.887871999999998

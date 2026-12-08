@@ -1,0 +1,32 @@
+# 桌宠隔线蒸馏配置（P2，2026-08-25）
+# 定位：外部 teacher 模型(云端/第三方) → 桌宠(交互采集) → 本地 student 模型(全脑)训练。
+# 「隔线」：teacher 在云端、student 在本地，数据落在桌宠这一端再回流训练。
+# teacher: 走统一接入层 ModelEndpointRegistry(见 model_endpoints.yaml)，外部 openai_compatible 端点
+#          (如 deepseek)；key 走环境变量 api_key_env，不落盘明文(L12)。本地端点零流量。
+# rollout: 交互/教师沉淀池 data/pet_interactions/rollout.jsonl，学生训练数据源。
+# sample : 学生每次从沉淀池随机采 (context, text) 配对，L10 标注 _source="pet"。
+# L8：任一依赖不可用 → 跳过该源，不 crash。
+version: '1.0'
+description: 桌宠隔线蒸馏 — 教师生成 + 交互采集 + 学生训练配对
+pet_distillation:
+  enabled: true                    # 总开关（false=整个蒸馏管线不生效，调用方原行为零回归）
+  # ── 教师模型（统一接入层端点名；未配置/不可用 → L8 降级，教师生成跳过）──
+  teacher:
+    endpoint: local_qwen             # [P560 2026-10-07] deepseek→local_qwen：云端 key 未设→教师调用恒 0；
+                                     # 改走 ollama 本地运行时（运行时解耦方向、零云端流量、不依赖 API key）
+    max_tokens: 1024               # 教师单次生成上限
+    temperature: 0.7               # 教师采样温度（偏高 → 数据更多样）
+    system_prompt: "你是一只聪明温和的桌面伴侣小精灵，用一句自然、有温度的话回应用户。"
+  # ── 交互/教师沉淀池 ──
+  rollout:
+    dir: data/pet_interactions     # 相对项目根
+    file: rollout.jsonl            # 追加写 JSONL
+    max_records: 10000             # 超出后滚动修剪（保留最近 max_records 条）
+    min_records: 5                 # 沉淀池不足该数 → 学生配对源跳过（L8 防退化饿死语料）
+  # ── 学生训练配对采样 ──
+  sample:
+    max_text_len: 200              # 文本清洗限长（对齐 RealtimeTrainingData.max_text_len）
+    prefer: teacher                # teacher=优先教师生成样本（高质量）/ interaction=交互样本
+  sources:                          # 各源开关
+    teacher: true                  # 教师生成样本（外部 API，L12 注意：云端流量）
+    interaction: true              # 桌宠交互样本（本地零流量）

@@ -1,0 +1,928 @@
+# 组件动态激活注册表（Phase 10-补丁15 P0 — v2.0 全覆盖）
+# 依据：docs/rules/COMPONENT_WIRING_RULES.md R1-R9
+# 范式：配置驱动 + 动态激活 + L8降级 + L13报告 + priority排序
+version: '2.0'
+description: 全部已接线组件统一注册，E2E 语言桥首次感知处理时动态激活
+
+# ═══════════════════════════════════════════════════════════════
+# [P607] 依赖分层治理（启动装配维度 L0/L1/L2）
+#   L0 core      = 启动即 import+get_instance（现状 eager，不许崩，纯逻辑/torch）
+#   L1 service   = 启动只 register_service 工厂，不实例化；首次 get_service 激活
+#   L2 optional  = 默认不注册；enable_native=true 才注册（接触原生 DLL/硬件）
+# layering.enabled=false 时 _ensure_system_singleton_batch 完全走现状（全部 eager，零回归）。
+# ═══════════════════════════════════════════════════════════════
+layering:
+  enabled: true               # 机制生效（正式修复 P608）
+  enable_native: true          # L2 optional 层总闸：false=所有 optional 模块不进启动链
+  # [P502-v10i 原因级解耦] 原生模式下，主进程装配期是否加载 ultralytics YOLO 检测器。
+  # enable_native 仅放开原生取流(cv2/DSHOW)；本开关独立决定装配期是否在主进程首载
+  # ultralytics(YOLO)——默认 false：即便翻 enable_native 总闸，主进程装配期也不加载
+  # YOLO，避免与 SubscriptionManager.initialize 并发触发 native 首载 → 0xc06d007f
+  # (KERNELBASE) 进程级硬崩。YOLO 推理后续走 worker 子进程(perception.mode=worker)。
+  enable_native_yolo: false    # 装配期 YOLO 首载闸：true=主进程加载；false=取流与检测解耦
+  # [内存瘦身] 装配期延迟 import：false（默认）=register() 不立即 load_class()，
+  # 2562 个模块推迟到首次 get_class()/create_instance() 时 import；true=恢复旧行为。
+  eager_import_components: false
+  # [内存瘦身] UnifiedSensorPool 每 topic 缓冲容量（deque maxlen）。
+  # 30=camera topic 生效（视觉帧低频）；音频/触摸保持 200 兼容逻辑见 orchestrator.py。
+  sensor_pool_max_buffer: 30
+  native_probe_timeout_s: 5.0  # L2 硬件/外部进程探测统一超时上限
+  report_degradation: true     # 降级状态进 system.get_status().degraded_services
+  # [P608-native-gate] import 级原生禁入名单（顶层模块名）。enable_native=false 时，
+  # 任何模块 import 这些原生库 → ImportError([P608-native-gate])，被现有 try/except L8
+  # 降级接住，而不是原生 DLL 0xc06d007f/0xc0000374 进程级崩溃。torch 绝不入名单；
+  # PIL 本体不禁（仅门控 ImageGrab 调用点）。名单读配置，不硬编码在钩子代码里。
+  native_import_blocklist:
+    # [P867] 真实感知接入：cv2 移出禁入名单（DSHOW 探针 2026-10-22 实测 index=0
+    # 稳定采帧无崩溃；训练装配器 short open-read-release，非 8min 常驻 read）。
+    # 摄像头常驻采集崩溃治理仍由 pool.py _virtual_mode + CameraSource 不实例化兜底。
+    - ultralytics          # YOLO XPU 推理原生
+    - sounddevice          # portaudio 麦克风流原生
+    - pyaudio              # portaudio 备选绑定
+    - whisper              # OpenAI whisper C++ 扩展
+    - faster_whisper       # ctranslate2 whisper 绑定
+    - ctranslate2          # whisper 推理原生
+    - pytesseract         # OCR Tesseract 原生
+    - rapidocr_onnxruntime # OCR onnxruntime 原生
+    - av                   # ffmpeg PyAV 视频解码原生
+    - openvino             # OpenVINO 推理引擎原生
+    - mss                  # 屏幕 DXGI 高频截屏原生
+    - pythoncom            # Windows COM 原生（语音/屏幕自动化）
+    - onnxruntime          # OCR/推理原生运行时（降级模式不需要）
+  # [P610] XPU 推理子进程隔离。主进程 early-gate 无条件保留 torch.xpu 禁用补丁
+  # （SYCL 永不进主进程）；本键只决定"XPU 推理在哪跑"：
+  #   worker_xpu  = 推理走独立 worker 子进程（XPU，崩溃只死 worker，主进程重启之）
+  #   inprocess_cpu = 推理留主进程内 CPU（P608 兜底稳定态，无 XPU 加速）
+  inference_runtime: worker_xpu
+  # [P608 第3轮] 兼容映射：disable_xpu=true → inprocess_cpu；false → worker_xpu。
+  # 当前交付态：false（推理回 XPU，走 worker）。
+  disable_xpu: false
+  # [P610 红线补强] worker IPC 硬约束（配置驱动，不硬编码）：
+  # worker_payload_limit_kb: 单行 JSON RPC 载荷上限（跨进程禁传大张量/帧；超限拒发）。
+  # worker_queue_max: 主进程侧应答/请求队列上限（防 worker 灌 stdout 撑爆内存）。
+  worker_payload_limit_kb: 512
+  worker_queue_max: 128
+  # [P612] 感知层路由：enable_native 语义=主进程原生禁入（保持 false 不变）；
+  # 感知恢复走"原生库只存在于 worker 进程内"。mode=worker→摄像头+YOLO 在 worker 内跑，
+  # 主进程只拉小 JSON 检测结果；mode=off→感知整体降级（零回归默认态）。
+  perception:
+    mode: worker        # worker | off — [实测 20261028] off 触发 P761 桌面截图预编码槽（主进程 +5GB）> worker 省量，恢复 worker
+    camera: true        # worker 内 cv2.VideoCapture(DSHOW) 独占打开
+    yolo: true          # worker 内 YOLO XPU 推理
+    # [P907 §十五/§十七] xpu_inference_worker 子进程内存折叠三态：
+    #   resident  = 启动即常驻（旧行为，n 轮 ~800MB 常驻）
+    #   disabled  = 永久降级不 spawn（kill switch，o 轮）
+    #   lazy      = 首需（首次 infer_vision）才 spawn，空闲超时自动回收（§十七 两全路径）
+    # 旧 xpu_worker_enabled: bool 仍兼容（false→disabled, true→resident）。
+    xpu_worker_mode: lazy
+    # lazy 态空闲超时秒数（超过则 shutdown worker 回收内存，下次首需再 spawn）
+    xpu_worker_idle_timeout_s: 300
+    xpu_worker_enabled: false  # [P907 §十五] 旧 kill switch（已被 mode 覆盖，保留向后兼容）
+    # [P618] 静态图源仅受控场景/测试注入（生产默认空=走摄像头）；
+    # 测试图片不放生产配置，由 TIANDAO_WORKER_STATIC_IMAGE env 覆盖
+    static_image: ""
+  # [P993] 层级化关闭协议（主进程↔看门狗文件协议）。协调器读本段覆盖默认值；
+  # enabled=false 时直接走传统 _graceful_shutdown 兜底（零回归）。
+  shutdown:
+    enabled: true              # 协议总闸
+    complete_timeout_s: 45.0   # 等待看门狗 complete.json 的超时；超时走兜底
+    poll_interval_s: 0.5       # 主进程轮询 ack/complete 的间隔
+    child_grace_s: 8.0         # 看门狗对子进程优雅退出的等待（超时再强杀）
+
+component_registry:
+  enabled: true
+
+  # ═══════════════════════════════════════════════════════════════
+  # 核心基础设施（priority 0-20，首次感知处理必须就绪）
+  # ═══════════════════════════════════════════════════════════════
+
+  four_head:
+    class_path: common.L4_1_models.transformer.variants.modular_attention
+    class_name: ModularAttention
+    policy: startup                      # 启动时激活（感知/生成核心依赖）
+    priority: 0
+    hook_point: startup
+    description: 四头注意力（Q/K/V/I）— 意识态调制核心
+
+  perception_hud:
+    class_path: common.L4_0_engines.cognitive.perception_hud
+    class_name: PerceptionHud
+    policy: lazy
+    priority: 10
+    hook_point: perception
+    description: 感知转译HUD（YOLO/STT/OCR/视频/联网 语义提示面板）
+
+  acoustic_loopback:
+    class_path: common.L4_0_engines.cognitive.acoustic_loopback
+    class_name: AcousticLoopback
+    policy: lazy
+    priority: 11
+    hook_point: perception
+    description: 发声自听回路（TTS→波形→回环注入）
+
+  mcp_hub:
+    class_path: common.L4_0_engines.cognitive.mcp_hub
+    class_name: MCPHub
+    policy: lazy
+    priority: 12
+    hook_point: perception
+    description: MCP工具网关（内部工具+外部server）
+
+  action_loopback:
+    class_path: common.L4_0_engines.cognitive.action_loopback
+    class_name: ActionLoopback
+    policy: lazy
+    priority: 13
+    hook_point: perception
+    description: 动作执行+环境回读闭环
+
+  # ═══════════════════════════════════════════════════════════════
+  # 意识态决策链（priority 20-40，随感知处理激活）
+  # ═══════════════════════════════════════════════════════════════
+
+  consciousness_decision:
+    class_path: common.L4_0_engines.cognitive.consciousness_decision
+    class_name: ConsciousnessDecisionGateway
+    policy: lazy
+    priority: 20
+    hook_point: perception
+    description: 意识态驱动自主决策网关
+
+  consciousness_mode:
+    class_path: common.L4_0_engines.cognitive.consciousness_mode_gate
+    class_name: auto_ready                    # 模块级函数，非类
+    policy: manual                            # 无需实例化，由 ConsciousnessModeManager 调用
+    priority: 21
+    hook_point: perception
+    description: 自主模式进入判定（空闲∧清醒稳定）
+    known_issue: 模块级函数（非类），不适用动态实例化——由 _mode_manager 直接调用
+
+  reflection_loop:
+    class_path: common.L4_0_engines.cognitive.reflection_loop
+    class_name: ReflectionLoop
+    policy: lazy
+    priority: 22
+    hook_point: perception
+    description: 失败反思闭环（经验回写+动作抑制）
+
+  memory_recall:
+    class_path: common.L4_0_engines.cognitive.memory_recall
+    class_name: MemoryRecall
+    policy: lazy
+    priority: 23
+    hook_point: perception
+    description: 记忆检索回填（决策时检索经验偏好）
+
+  world_model_runtime:
+    class_path: common.L4_0_engines.cognitive.world_model_runtime
+    class_name: WorldModelRuntimeBridge
+    policy: lazy
+    priority: 24
+    hook_point: perception
+    description: 世界模型运行时闭环（5Hz节流预测）
+
+  # ═══════════════════════════════════════════════════════════════
+  # 认知工具层（priority 30-50）
+  # ═══════════════════════════════════════════════════════════════
+
+  imagination:
+    class_path: common.L4_0_engines.cognitive.imagination.gateway
+    class_name: ImaginationGateway
+    policy: lazy
+    priority: 30
+    hook_point: perception
+    description: 想象力统一入口（system迭代闭环/pipeline批量管道）
+
+  hallucination_evaluator:
+    class_path: common.L4_0_engines.cognitive.hallucination.evaluator
+    class_name: LanguageHallucinationEvaluator
+    policy: lazy
+    priority: 31
+    hook_point: generation
+    description: 语言幻觉率评估（生成后置质量门）
+
+  vocab_growth:
+    class_path: common.L4_1_models.matrix.vocab_growth
+    class_name: VocabGrowth
+    policy: lazy
+    priority: 32
+    hook_point: perception
+    description: 词汇动态习得（感知-命名配对→重复暴露→扩容）
+
+  knowledge_extraction:
+    class_path: common.L4_0_engines.cognitive.knowledge_extraction
+    class_name: KnowledgeExtractionPipeline
+    policy: manual                        # 训练/设置时手动调用
+    priority: 33
+    hook_point: training
+    description: 知识提取管道五步（提取→归一化→统筹→清洗→注入）
+
+  dual_camera_learner:
+    class_path: common.L4_1_models.vision.dual_camera_learner
+    class_name: DualCameraScreenLearner
+    policy: lazy
+    priority: 34
+    hook_point: perception
+    description: 双摄像头多视角学习器
+
+  self_questioning:
+    class_path: common.L2_0_tools.modeling.self_questioning
+    class_name: KnowledgeGapAssessor        # 四件套统一入口
+    policy: lazy
+    priority: 35
+    hook_point: perception
+    description: 模型自问自答四件套（KnowledgeGapAssessor/QuestionGenerator/AskGate/AnswerIntegrator）
+
+  # ═══════════════════════════════════════════════════════════════
+  # 孤立组件审计收容（priority 60-90 — v2.0 扩展）
+  # ═══════════════════════════════════════════════════════════════
+
+  tianlao_isolation:
+    class_path: common.L4_0_engines.cognitive.isolation_layer.isolation.chamber
+    class_name: TianlaoIsolationChamber
+    policy: lazy
+    priority: 60
+    hook_point: perception
+    description: 代码隔离安全沙箱
+
+  camera_allocator:
+    class_path: common.L4_0_engines.hardware.sensors.sensor.camera_allocator
+    class_name: CameraPurposeAllocator
+    policy: lazy
+    priority: 61
+    hook_point: perception
+    description: 多路摄像头用途动态分配
+
+  unified_semantic_bridge:
+    class_path: common.L4_0_engines.knowledge.semantic.unified.semantic.bridge
+    class_name: UnifiedSemanticBridge
+    policy: lazy
+    priority: 62
+    hook_point: perception
+    description: 多模态频率/概念/神经回路 → 文本语义桥接
+    known_issue: NeuralCircuitEncoder 未导入（预存 import bug → L8降级）
+
+  source_aware_memory:
+    class_path: common.L4_0_engines.knowledge.source.aware.memory.store
+    class_name: SourceAwareMemoryStore
+    policy: lazy
+    priority: 63
+    hook_point: perception
+    description: 源感知记忆持久化存储
+
+  auto_research_lexer:
+    class_path: common.L2_0_tools.engines_toolkit.autoresearch
+    class_name: AutoResearchProgramLexer
+    policy: lazy
+    priority: 70
+    hook_point: perception
+    description: 研究程序解析与变异策略生成
+
+  research_hypothesis:
+    class_path: common.L2_0_tools.engines_toolkit.research.hypothesis
+    class_name: ResearchHypothesisGenerator
+    policy: lazy
+    priority: 71
+    hook_point: perception
+    description: 研究假设生成与三重验证
+
+  tiangong_duix:
+    class_path: common.L2_0_tools.plugins.task_builder.duix.plugin
+    class_name: TiangongDuixPlugin
+    policy: lazy
+    priority: 72
+    hook_point: perception
+    description: 天工Duix任务管道插件
+
+  train_code_mutation:
+    class_path: common.L2_0_tools.training.train.code.mutation.engine
+    class_name: TrainCodeMutationEngine
+    policy: manual
+    priority: 73
+    hook_point: training
+    description: 训练代码变异注入引擎
+
+  cse_batch:
+    class_path: common.L2_0_tools.training.exec_optimizer
+    class_name: CseBatch
+    policy: manual
+    priority: 80
+    hook_point: training
+    description: 共享子表达式消除批驱动器
+    requires: chain
+
+  parallel_batch:
+    class_path: common.L2_0_tools.training.exec_optimizer
+    class_name: ParallelBatch
+    policy: manual
+    priority: 81
+    hook_point: training
+    description: 并行批调度器
+    requires: chain
+
+  sensory_self_supervised:
+    class_path: common.L2_0_tools.training.sensory_self_supervised
+    class_name: SensorySelfSupervisedComponent
+    policy: manual
+    priority: 82
+    hook_point: training
+    description: 多模态自监督感知训练器（只做前向返回 TrainStepResult，优化器归属 WholeBrainTrainingEngine）
+
+  # ── StripConvDescriptor 为准数据描述类，不适合动态激活，仅登记 ──
+
+  # ═══════════════════════════════════════════════════════════════
+  # P1 动态加载可达验证（10 个 — imports/__init__.py 注册路径有效）
+  # ═══════════════════════════════════════════════════════════════
+
+  # ═══════════════════════════════════════════════════════════════
+  # P1c 认知域组件（priority 100-104 — 可并入意识态链路，审计确凿）
+  # ═══════════════════════════════════════════════════════════════
+
+  brain_initializer:
+    class_path: common.L4_0_engines.cognitive.consciousness.variants.brain_initializer
+    class_name: BrainInitializer
+    policy: startup
+    priority: 101
+    hook_point: startup
+    description: 脑初始化器（启动时调用一次）
+
+  consciousness_sync:
+    class_path: common.L4_0_engines.cognitive.consciousness.variants.consciousness_sync_engine
+    class_name: ConsciousnessSyncEngine
+    policy: lazy
+    priority: 102
+    hook_point: perception
+    description: 意识同步引擎（与全局意识空间统一相关）
+
+  gwt_awakening:
+    class_path: common.L4_0_engines.cognitive.consciousness.variants.gwt_awakening_engine
+    class_name: GWTAwakeningEngine
+    policy: lazy
+    priority: 103
+    hook_point: perception
+    description: 全局工作空间唤醒引擎（GWT 理论）
+
+  qualia_memory:
+    class_path: common.L4_0_engines.cognitive.consciousness.variants.qualia_memory
+    class_name: QualiaMemory
+    policy: lazy
+    priority: 104
+    hook_point: perception
+    description: 感知质记忆（意识体验存储）
+
+  weight_loader:
+    class_path: common.L5_2_services.core.imports
+    class_name: WeightLoader
+    policy: manual
+    priority: 90
+    hook_point: training
+    description: "权重加载器（imports 映射: .weight_loader）"
+
+  execution_cache:
+    class_path: common.L5_2_services.core.imports
+    class_name: ExecutionCache
+    policy: manual
+    priority: 91
+    hook_point: training
+    description: "执行缓存（imports 映射: .tools）"
+
+  content_sparsity:
+    class_path: common.L5_2_services.core.imports
+    class_name: ContentDrivenSparsity
+    policy: manual
+    priority: 92
+    hook_point: training
+    description: "内容驱动稀疏化（imports 映射: .deep_optimize）"
+
+  numba_kernels:
+    class_path: common.L5_2_services.core.imports
+    class_name: NumbaJITKernels
+    policy: manual
+    priority: 93
+    hook_point: training
+    description: "Numba JIT 内核（imports 映射: .deep_optimize）"
+
+  world_model_accelerator:
+    class_path: common.L5_2_services.core.imports
+    class_name: WorldModelAccelerator
+    policy: manual
+    priority: 94
+    hook_point: training
+    description: "世界模型加速器（imports 映射: .optimization_engine）"
+
+  storage_optimizer:
+    class_path: common.L5_2_services.core.imports
+    class_name: StorageIOOptimizer
+    policy: manual
+    priority: 95
+    hook_point: training
+    description: "存储 IO 优化器（imports 映射: .optimization_engine）"
+
+  semantic_circuit_encoder:
+    class_path: common.L5_2_services.core.imports
+    class_name: SemanticCircuitEncoder
+    policy: manual
+    priority: 96
+    hook_point: training
+    description: "语义回路编码器（imports 映射: .unified_semantic_bridge）"
+
+  annotation_engine:
+    class_path: common.L5_2_services.core.imports
+    class_name: AnnotationEngine
+    policy: manual
+    priority: 97
+    hook_point: training
+    description: "标注引擎（imports 映射: .annotation_engine）"
+
+  point_to_line:
+    class_path: common.L5_2_services.core.imports
+    class_name: PointToLineSequencer
+    policy: manual
+    priority: 98
+    hook_point: training
+    description: "点转线排序器（imports 映射: .annotation_engine）"
+
+  line_to_net:
+    class_path: common.L5_2_services.core.imports
+    class_name: LineToNetInducer
+    policy: manual
+    priority: 99
+    hook_point: training
+    description: "线转网归纳器（imports 映射: .annotation_engine）"
+
+  # ═══════════════════════════════════════════════════════════════
+  # Phase 10 意识上传迁移管线（P32 L5 升级版）
+  # ═══════════════════════════════════════════════════════════════
+
+  consciousness_upload:
+    class_path: common.L4_0_engines.cognitive.consciousness_upload
+    class_name: ConsciousnessUploadPipeline
+    policy: lazy
+    priority: 110
+    hook_point: shutdown
+    description: 意识上传迁移统一管线（七层快照：L0参数/L1意识空间/L2训练世代/L3激活/L4代谢/L5记忆基线/L6历史）
+
+  # ═══════════════════════════════════════════════════════════════
+  # 绘画闭环生图（2026-08-21 全脑生图双轨·模型侧范式修正）
+  # 模型当画家：脑内预想 → 操控画笔 → 反馈 → 再调整（非 one-shot 生成）
+  # ═══════════════════════════════════════════════════════════════
+
+  image_decoder:
+    class_path: common.L4_1_models.multimodal.image_decoder
+    class_name: ImageDecoder
+    policy: lazy
+    priority: 120
+    hook_point: painting
+    description: 脑内目标画布预测器（scene latent → 目标图像，torch 可训练，进统一训练图）
+
+  brush_action:
+    class_path: common.L4_1_models.world_model.component_set.perception.flow.to.action
+    class_name: BrushAction
+    policy: lazy
+    priority: 121
+    hook_point: painting
+    description: 画笔执行器（stroke 原语：from/to/color/thickness/pressure，操控系统侧画布）
+
+  painting_closed_loop:
+    class_path: common.L4_1_models.cognitive.painting.loop
+    class_name: PaintingClosedLoop
+    policy: lazy
+    priority: 122
+    hook_point: painting
+    description: 绘画闭环编排（画板→光流评估→语义→认知矩阵→解码→画笔指令→循环）
+
+  imagination_drawing_trainer:
+    class_path: common.L4_1_models.cognitive.painting.imagination_trainer
+    class_name: ImaginationDrawingTrainer
+    policy: lazy
+    priority: 123
+    hook_point: painting
+    description: 想象强化训练器（预想 latent→解码目标→画笔执行→误差反传强化想象）
+
+  # ═══════════════════════════════════════════════════════════════
+  # 视频双轨做片（2026-08-22 全脑视频双轨专项）
+  # 模型当导演：脑内预演分镜 → 操控剪辑/转场/特效/运镜原语 → 视觉反馈 → 再调整
+  # 出口A系统侧渲染桥 + 出口B模型侧导演闭环（非 one-shot 直接生成）
+  # ═══════════════════════════════════════════════════════════════
+
+  video_render_bridge:
+    class_path: common.L4_0_engines.cognitive.video_render_bridge
+    class_name: VideoRenderBridge
+    policy: lazy
+    priority: 130
+    hook_point: video
+    description: 出口A 系统侧视频渲染桥（分镜场景→提示词→ffmpeg/API 成片，L8降级）
+
+  video_flow_to_action:
+    class_path: common.L4_1_models.world_model.component_set.perception.flow.to.video_action
+    class_name: VideoFlowToActionMapper
+    policy: lazy
+    priority: 131
+    hook_point: video
+    description: 预演分镜帧序列→剪辑/转场/特效/运镜动作序列（视频执行原语映射器）
+
+  video_director_closed_loop:
+    class_path: common.L4_1_models.cognitive.video.director_loop
+    class_name: VideoDirectorClosedLoop
+    policy: lazy
+    priority: 132
+    hook_point: video
+    description: 出口B 视频导演闭环（脑内预演→操控做片→视觉反馈→再调整，对照 PaintClosedLoop）
+
+
+
+# ═══════════════════════════════════════════════════════════════
+# 系统核心装配段（P561 配置化）— 10 核心装配白名单
+# 配置驱动：_run_post_init 读本段按 priority 调用 assembly_method
+# 降级：配置缺失/加载失败 → 默认全装（不阻断启动）
+# ═══════════════════════════════════════════════════════════════
+system_core:
+  language_core:
+    assembly_method: _ensure_system_language_core
+    enabled: true
+    priority: 10
+    description: 语言核心（第三方权重参数扩散）
+  audio_core:
+    assembly_method: _ensure_system_audio_core
+    enabled: true
+    priority: 20
+    description: 听觉核心（TTS+ASR+音频编码器）
+  vision_core:
+    assembly_method: _ensure_system_vision_core
+    enabled: true
+    priority: 30
+    description: 视觉核心（视觉编码器）
+  omni_encoder:
+    assembly_method: _ensure_system_omni_encoder
+    enabled: true
+    priority: 40
+    description: 统一感知编码器（绑定已训编码器）
+  action_core:
+    assembly_method: _ensure_system_action_core
+    enabled: true
+    priority: 50
+    description: 行动执行核心（ActionRegistry 单例）
+  heartbeat:
+    assembly_method: _ensure_system_heartbeat
+    enabled: true
+    priority: 60
+    description: 认知心跳（意识脉冲）
+  wifi_encoder:
+    assembly_method: _ensure_system_wifi_encoder
+    enabled: true
+    priority: 70
+    description: WiFi CSI 感知编码器（VAE）
+  body_self_ref:
+    assembly_method: _ensure_system_body_self_ref
+    enabled: true
+    priority: 80
+    description: 本体感增强层（P70 体态旁路）
+  encoder_alignment:
+    assembly_method: _ensure_system_encoder_alignment
+    enabled: true
+    priority: 90
+    description: 多模态编码器对齐层
+  hardware_aware_encoder:
+    assembly_method: _ensure_system_hardware_aware_encoder
+    enabled: true
+    priority: 100
+    description: 硬件感知编码器（方案生成）
+  training_quota:
+    assembly_method: _ensure_system_training_quota
+    enabled: true
+    priority: 110
+    description: 训练配额（步数/时长上限+超限阻断）
+  consumption_audit:
+    assembly_method: _ensure_system_consumption_audit
+    enabled: true
+    priority: 120
+    description: 消费审计（认知循环 hit 审计）
+  brainstem_regulator:
+    assembly_method: _ensure_system_brainstem_regulator
+    enabled: true
+    priority: 130
+    description: 脑干调节器（本能/生存调节，意识决策消费）
+  action_loopback:
+    assembly_method: _ensure_system_action_loopback
+    enabled: true
+    priority: 140
+    description: 行动回路（执行反馈回流认知）
+  acoustic_loopback:
+    assembly_method: _ensure_system_acoustic_loopback
+    enabled: true
+    priority: 150
+    description: 声学回路（TTS 输出回环感知）
+  degradation_monitor:
+    assembly_method: _ensure_system_degradation_monitor
+    enabled: true
+    priority: 160
+    description: 退化监控（组件退化检测，认知循环消费）
+  consciousness_evolution:
+    assembly_method: _ensure_system_consciousness_evolution
+    enabled: true
+    priority: 170
+    description: 意识进化平滑器（意识上传消费）
+
+# ═══════════════════════════════════════════════════════════════
+# 通用单例装配段（P561 通用化）— 批量登记已消费单例
+# _ensure_system_singleton_batch 统一 import+get_instance
+# ═══════════════════════════════════════════════════════════════
+system_singletons:
+  autonomous_learner:
+    module_path: common.L4_0_engines.cognitive.autonomous_learning
+    class_name: AutonomousLearner
+    enabled: true
+    priority: 180
+    description: 自主学习者（意识决策消费）
+  consciousness_decision_gateway:
+    module_path: common.L4_0_engines.cognitive.consciousness_decision
+    class_name: ConsciousnessDecisionGateway
+    enabled: true
+    priority: 190
+    description: 意识决策网关（模式门消费）
+  consciousness_causal_probe:
+    module_path: common.L4_0_engines.cognitive.consciousness_causal_probe
+    class_name: ConsciousnessCausalProbe
+    enabled: true
+    priority: 200
+    description: 意识因果探针
+  consciousness_upload_pipeline:
+    module_path: common.L4_0_engines.cognitive.consciousness_upload
+    class_name: ConsciousnessUploadPipeline
+    enabled: true
+    priority: 210
+    description: 意识上传管线（自主循环消费）
+  camera_video_stream:
+    module_path: common.L4_0_engines.cognitive.camera_video_stream
+    class_name: CameraVideoStream
+    enabled: true
+    priority: 220
+    startup_tier: optional      # [P607] L2：接触 cv2/摄像头，默认不进启动链
+    isolation: inprocess
+    description: 摄像头视频流（感知HUD消费）
+  adaptive_training_regulator:
+    module_path: common.L4_0_engines.cognitive.adaptive_training
+    class_name: AdaptiveTrainingRegulator
+    enabled: true
+    priority: 230
+    description: 自适应训练调节器
+  unified_sensor_pool:
+    module_path: common.L4_0_engines.hardware.sensors.sensor.pool.orchestrator
+    class_name: UnifiedSensorPool
+    enabled: true
+    priority: 240
+    startup_tier: optional      # [P607] L2：传感器硬件，默认不进启动链
+    isolation: inprocess
+    description: 统一传感器池（硬件感知数据源）
+  e2e_language_bridge:
+    module_path: common.L4_0_engines.cognitive.e2e_language_bridge
+    class_name: E2ELanguageBridge
+    enabled: true
+    priority: 250
+    description: 端到端语言桥（本体感增强消费）
+  unified_hardware_pool:
+    module_path: common.L4_0_engines.hardware.unified.hardware.pool
+    class_name: UnifiedHardwarePool
+    enabled: true
+    priority: 260
+    startup_tier: optional      # [P607] L2：DSHOW 摄像头并发开 → 0xc0000374 堆损坏治理
+    isolation: inprocess
+    probe_timeout_s: 5.0
+    description: 统一硬件池
+  utility_signal:
+    module_path: common.L4_0_engines.cognitive.utility_signal
+    class_name: UtilitySignal
+    enabled: true
+    priority: 270
+    description: 效用信号（认知奖赏）
+  device_adapter:
+    module_path: common.L2_0_tools.device.device_adapter
+    class_name: DeviceAdapter
+    enabled: true
+    priority: 280
+    description: 设备适配器
+  physical_data_trainer:
+    module_path: common.L4_0_engines.infra.training.physical.data_trainer
+    class_name: PhysicalDataTrainer
+    enabled: true
+    priority: 290
+    description: 物理数据训练器（训练域）
+  web_fetch_gateway:
+    module_path: common.L3_0_base.models_cognitive.web_fetcher.gateway
+    class_name: WebFetchGateway
+    enabled: true
+    priority: 300
+    startup_tier: service       # [P607] L1：纯 Python HTTP，注册工厂首次 get_service 激活
+    description: Web 抓取网关（外部数据源）
+  device_role_resolver:
+    module_path: common.L2_0_tools.hardware.device_role
+    class_name: DeviceRoleResolver
+    enabled: true
+    priority: 330
+    description: 设备角色解析（非空壳，382行实现）
+  component_registry:
+    module_path: common.L3_0_base.base.trainer.trainable_component
+    class_name: ComponentRegistry
+    enabled: true
+    priority: 340
+    description: 组件注册中心（50引用，get_instance OK）
+  brain_train_chain:
+    module_path: common.L2_0_tools.training.brain_train_chain
+    class_name: BrainTrainChain
+    enabled: true
+    priority: 350
+    description: 脑训练链（修复后回装：配置路由惰性化）
+  unified_accel_coordinator:
+    module_path: common.L4_0_engines.hardware.unified.unified_accel
+    class_name: UnifiedAccelCoordinator
+    enabled: true
+    priority: 360
+    description: 统一加速协调器（硬件域）
+  loss_source_monitor:
+    module_path: common.L4_0_engines.cognitive.loss_source_monitor
+    class_name: LossSourceMonitor
+    enabled: true
+    priority: 370
+    description: 损失源监控（训练域）
+  perception_hud:
+    module_path: common.L4_0_engines.cognitive.perception_hud
+    class_name: PerceptionHud
+    enabled: true
+    priority: 380
+    startup_tier: optional      # [P607] L2：YOLO/STT/OCR/video 原生链，默认不进启动链
+    isolation: subprocess
+    description: 感知 HUD（感知域展示）
+  self_voice_identity:
+    module_path: common.L4_0_engines.cognitive.self_voice_identity
+    class_name: SelfVoiceIdentity
+    enabled: true
+    priority: 390
+    description: 自我声音身份（听觉本体感）
+  embodied_self_awareness:
+    module_path: common.L4_0_engines.cognitive.embodied_self_awareness
+    class_name: EmbodiedSelfAwareness
+    enabled: true
+    priority: 400
+    description: 具身自我意识（本体感认知）
+  vocab_growth_hook:
+    module_path: common.L4_0_engines.training.whole_brain.vocab_growth_hook
+    class_name: VocabGrowthHook
+    enabled: true
+    priority: 410
+    description: 词汇增长钩子（训练域）
+  brain_state_manager:
+    module_path: whole_brain.state.brain_state
+    class_name: BrainStateManager
+    enabled: true
+    priority: 420
+    description: 脑状态管理（核心状态域）
+  cleansing_scanner:
+    module_path: common.L4_0_engines.desktop.cleansing.scanner
+    class_name: CleansingScanner
+    enabled: true
+    priority: 430
+    description: 桌面清理扫描
+  virtual_screen_hud:
+    module_path: common.L4_0_engines.cognitive.virtual_screen_hud
+    class_name: VirtualScreenReaderHud
+    enabled: true
+    priority: 440
+    startup_tier: optional      # [P607] L2：桌面截图 API，默认不进启动链
+    isolation: inprocess
+    description: 虚拟屏幕读取 HUD
+  remote_node_registry:
+    module_path: common.L2_0_tools.hardware.remote_node_registry
+    class_name: RemoteNodeRegistry
+    enabled: true
+    priority: 450
+    description: 远程节点注册表（分布式）
+  unified_training_system:
+    module_path: common.L2_0_tools.training.unified.training.system
+    class_name: UnifiedTrainingSystem
+    enabled: true
+    priority: 460
+    description: 统一训练系统
+  task_goal_weighting:
+    module_path: common.L4_0_engines.cognitive.task_goal_weighting
+    class_name: TaskGoalWeighting
+    enabled: true
+    priority: 470
+    description: 任务目标权重（认知域）
+  perception_subscription:
+    module_path: common.L4_0_engines.cognitive.perception.subscription
+    class_name: PerceptionSubscriptionManager
+    enabled: true
+    priority: 480
+    description: 感知订阅管理（感知域）
+  distributed_compute:
+    module_path: common.L4_0_engines.infra.distributed.compute.orchestrator
+    class_name: DistributedComputeOrchestrator
+    enabled: true
+    priority: 490
+    description: 分布式计算编排
+  config_integrator:
+    module_path: common.L1_0_definitions.config.integrator
+    class_name: ConfigIntegrator
+    enabled: true
+    priority: 500
+    description: 配置整合器
+  token_meter:
+    module_path: common.L2_0_tools.token_meter
+    class_name: TokenMeter
+    enabled: true
+    priority: 510
+    startup_tier: service       # [P607] L1：纯内部度量，注册工厂首次激活
+    description: 令牌计量
+  self_avatar_identity:
+    module_path: common.L4_0_engines.cognitive.avatar_self_params
+    class_name: SelfAvatarIdentity
+    enabled: true
+    priority: 520
+    description: 自我形象身份（本体感）
+  network_hint_channel:
+    module_path: common.L4_0_engines.cognitive.network_hint
+    class_name: NetworkHintChannel
+    enabled: true
+    priority: 530
+    startup_tier: service       # [P607] L1：网络提示，注册工厂首次激活
+    description: 网络提示通道（感知）
+  ocr_channel:
+    module_path: common.L4_0_engines.cognitive.ocr_hud
+    class_name: OcrChannel
+    enabled: true
+    priority: 540
+    startup_tier: optional      # [P607] L2：tesseract 外部二进制，默认不进启动链
+    isolation: subprocess
+    description: OCR通道（感知）
+  perception_injector:
+    module_path: common.L4_0_engines.cognitive.perception_injector
+    class_name: PerceptionInjector
+    enabled: true
+    priority: 550
+    description: 感知注入器（感知域）
+  video_knowledge_channel:
+    module_path: common.L4_0_engines.cognitive.video_knowledge
+    class_name: VideoKnowledgeChannel
+    enabled: true
+    priority: 560
+    startup_tier: optional      # [P607] L2：cv2/视频管道原生，默认不进启动链
+    isolation: subprocess
+    description: 视频知识通道（感知）
+  parameter_pass_manager:
+    module_path: common.L4_0_engines.modeling.parameters.pass.manager
+    class_name: ParameterPassManager
+    enabled: true
+    priority: 570
+    description: 参数传递管理
+  training_fragmentation_guard:
+    module_path: common.L2_0_tools.training.fragmentation.guard
+    class_name: TrainingFragmentationGuard
+    enabled: true
+    priority: 580
+    description: 训练碎片化防护
+  feedback_loops_executor:
+    module_path: common.L4_0_engines.cognitive.feedback_loops_executor
+    class_name: FeedbackLoopsExecutor
+    enabled: true
+    priority: 590
+    description: 反馈循环执行器（反馈域）
+  cognitive_fingerprint:
+    module_path: common.L4_0_engines.cognitive.fingerprint.cognitive_fingerprint
+    class_name: CognitiveFingerprint
+    enabled: true
+    priority: 600
+    description: 认知指纹
+  anysearch_adapter:
+    module_path: common.L2_0_tools.inference.search.anysearch_adapter
+    class_name: AnySearchAdapter
+    enabled: true
+    priority: 610
+    description: 搜索适配器
+  rsi_orchestrator:
+    module_path: common.L4_0_engines.cognitive.orchestrators.rsi_orchestrator
+    class_name: RSIOrchestrator
+    enabled: true
+    priority: 620
+    description: RSI编排器（认知域）
+  npu_accel:
+    module_path: common.L4_0_engines.cognitive.npu_accel
+    class_name: NpuAccel
+    enabled: true
+    priority: 630
+    startup_tier: optional      # [P607] L2：NPU runtime，默认不进启动链
+    isolation: inprocess
+    description: NPU加速（认知域）
+  self_incremental_runtime:
+    module_path: common.L4_0_engines.evolution.growth_runtime
+    class_name: SelfIncrementalRuntime
+    enabled: true
+    priority: 640
+    description: 自增量运行时（演化域）
+  resource_profiler:
+    module_path: common.L2_0_tools.device.resource_profiler
+    class_name: ResourceProfiler
+    enabled: true
+    priority: 650
+    startup_tier: optional      # [P607] L2：硬件资源查询，默认不进启动链
+    isolation: inprocess
+    description: 资源剖析器（硬件域）

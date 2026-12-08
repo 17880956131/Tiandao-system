@@ -1,0 +1,210 @@
+version: '1.3'
+description: L5 应用层接线 — 功能组/服务组/组合组
+pyramid_layer: 5
+generated_at: '2026-07-15T09:40:07.223776'
+functional_groups:
+  perception_core:
+    name: 感知核心组
+    chinese: 感知核心
+    pyramid_layer: 5
+    brain_analogy: sensory_input + encoding_cortex
+    domains:
+    - vision
+    - audio
+    - perception
+    - sensory
+    members:
+    - common.L4_1_models.sensory
+    - common.L4_1_models.snn
+    default_operator: transform
+  cognition_core:
+    name: 认知核心组
+    chinese: 认知矩阵核心
+    pyramid_layer: 5
+    brain_analogy: matrix_core + multimodal_association
+    domains:
+    - cognitive
+    - matrix
+    - world
+    - world_model
+    members:
+    - common.L4_1_models.matrix
+    - common.L4_1_models.jepa
+    - common.L4_0_engines.cognitive
+    default_operator: fuse
+  knowledge_core:
+    name: 知识核心组
+    chinese: 知识引擎核心
+    pyramid_layer: 5
+    brain_analogy: knowledge_memory_system
+    domains:
+    - knowledge
+    - kg
+    - memory
+    members:
+    - common.L4_0_engines.knowledge
+    - common.L4_0_engines.research.memetics
+    default_operator: invoke
+service_groups:
+  knowledge_service:
+    name: 知识服务组
+    chinese: 知识引擎服务
+    pyramid_layer: 5
+    brain_analogy: knowledge_memory_system
+    domains:
+    - knowledge
+    - kg
+    - memory
+    - tianshu
+    members:
+    - common.L5_0_core.kg
+    - common.L5_0_core.memory
+    - systems.tianshu.collector
+    - systems.tianshu.fusion
+    - systems.tianshu.reasoning
+    - systems.tianshu.storage
+    default_operator: invoke
+  security_service:
+    name: 安全服务组
+    chinese: 安全联盟服务
+    pyramid_layer: 5
+    brain_analogy: amygdala_system
+    domains:
+    - safety
+    - security
+    members:
+    - common.L5_0_core.security
+    - systems.tiandun.shield
+    - systems.tianmao.spear
+    - systems.tiangui.recursive_safety
+    - systems.tianlao.prison
+    - systems.tianjie.scanner
+    default_operator: invoke
+  execution_service:
+    name: 执行服务组
+    chinese: 任务执行服务
+    pyramid_layer: 5
+    brain_analogy: motor_system + executive_control
+    domains:
+    - desktop
+    - pipelines
+    - stc
+    - tiangong
+    - tianbing
+    members:
+    - systems.tiangong.work_monitor
+    - systems.tiangong.manus_executor
+    - systems.tianbing.army
+    - systems.tianbing.scheduler
+    default_operator: invoke_chain
+  perception_service:
+    name: 感知服务组
+    chinese: 感知输入服务
+    pyramid_layer: 5
+    brain_analogy: sensory_input + encoding_cortex
+    domains:
+    - vision
+    - audio
+    - perception
+    - sensory
+    - tianwang
+    members:
+    - systems.tianwang.neuro
+    - systems.tianwang.mcp_gateway
+    default_operator: transform
+  monitoring_service:
+    name: 监控服务组
+    chinese: 流轨迹安全监控
+    pyramid_layer: 5
+    brain_analogy: metacognition_system
+    domains:
+    - vision
+    - evolution
+    - tianyan
+    members:
+    - systems.tianyan.neuro_guard
+    - systems.tianyan.visualizer
+    default_operator: invoke
+  infra_service:
+    name: 基础设施服务组
+    chinese: 基础设施服务
+    pyramid_layer: 5
+    brain_analogy: neuron_foundation
+    domains:
+    - infra
+    - modeling
+    - hardware
+    members:
+    - common.L2_0_tools.loader
+    - common.L2_0_tools.importer
+    - common.L4_0_engines.infra
+    default_operator: registry
+composition_groups:
+  cognitive_capability:
+    name: 认知能力包
+    chinese: 认知能力
+    pyramid_layer: 5
+    description: 感知→知识→认知 完整认知链路 + Shannon编排
+    brain_analogy: 感知-认知-知识 闭环
+    combines:
+    - group: perception_core
+    - group: knowledge_core
+    - group: cognition_core
+    - integration: shannon
+    entry_point: perception_core
+    exit_point: cognition_core
+    default_operator: fuse
+  execution_capability:
+    name: 执行能力包
+    chinese: 执行能力
+    pyramid_layer: 5
+    description: 认知决策→安全约束→任务执行 + Mano闭环验证
+    brain_analogy: 安全-执行 闭环
+    combines:
+    - group: security_service
+    - group: execution_service
+    - integration: mano
+    entry_point: security_service
+    exit_point: execution_service
+    default_operator: invoke_chain
+  evolution_capability:
+    name: 进化能力包
+    chinese: 进化能力
+    pyramid_layer: 4
+    description: 进化引擎+代码自省+自完善 混合集成
+    brain_analogy: 进化-自省-自完善 闭环
+    combines:
+    - integration: evolution
+    - integration: introspect
+    - integration: self_improvement
+    entry_point: evolution
+    exit_point: self_improvement
+    default_operator: invoke
+  research_toolkit:
+    name: 研究工具集
+    chinese: 研究工具箱
+    pyramid_layer: 4
+    description: 编排引擎+模因引擎+模拟引擎+计算图 研究向工具集合
+    brain_analogy: 研究工具箱
+    combines:
+    - integration: shannon
+    - integration: meme
+    - integration: simulation
+    - integration: llama
+    entry_point: shannon
+    exit_point: llama
+    default_operator: invoke
+  infra_support:
+    name: 基础设施支持包
+    chinese: 基础设施
+    pyramid_layer: 2
+    description: 基础设施服务+微工具+OpenCLI+流式交互 支撑层
+    brain_analogy: 基础设施基座
+    combines:
+    - group: infra_service
+    - integration: micro
+    - integration: opencli
+    - integration: streaming
+    entry_point: infra_service
+    exit_point: streaming
+    default_operator: registry

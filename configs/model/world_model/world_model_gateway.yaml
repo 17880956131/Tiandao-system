@@ -1,0 +1,38 @@
+# 世界模型网关配置（Phase 10-补丁9 P0-1）
+# 认知预测基座：predict_next 矩阵优先 → 规则世界模型逐级降级（L8）；imagine 桌面模拟。
+# 审计实锤：WorldModelSimulator 为 pass 占位（lecun_types.py），本网关提供真实可调用基座。
+# L13：激活报告含调用统计与降级原因。
+version: '1.0'
+description: 世界模型统一入口 — 预测/想象可调用，矩阵优先，规则兜底
+world_model_gateway:
+  enabled: true
+  state_dim: 8              # 规则世界模型状态向量维度（默认 8：x/y/vx/vy/energy/attention/coherence/intent）
+  seed: 42                  # 规则模型随机种子（确定性可复现）
+  matrix_priority: true     # predict_next 优先认知意识矩阵 imagine_next_state（真实视觉 latent 预测）
+  # [补丁24-落点1] KAN 可解释预测后端：规则兜底前的一级可解释样条预测（每输出维一条曲线）
+  # enabled 时 predict_next 链 = 矩阵 → KAN → 规则；KAN 未拟合时输出随机样条（L8 可关）
+  kan_backend:
+    enabled: true
+    grid: 8                 # 样条控制点数量（可解释曲线分辨率）
+    seed: 42
+  # [JEPA世界模型后端] 神经网络动力学预测：8维状态→256维嵌入→JEPA预测→8维
+  # predict_next 链 = 矩阵 → JEPA → KAN → 规则；JEPA未训练时输出随机投影（L8可关）
+  jepa_backend:
+    enabled: true
+    embedding_dim: 256      # JEPA嵌入空间维度
+    action_dim: 64          # 动作编码维度
+    hidden_dims: [512, 256] # 预测器隐藏层
+    dropout: 0.1
+  # [补丁34-卡尔曼落点1] 卡尔曼预测-校正闭环：世界模型预测 + 卡尔曼最优递归融合真实观测
+  # 默认关闭零回归；启用后 WorldModelGateway.predict_correct 输出校正态+协方差（不确定度量）
+  kalman_backend:
+    enabled: true           # 启用卡尔曼预测-校正闭环：输出校正态+协方差（不确定度量）
+    state_dim: 8            # 状态向量维度（对齐规则世界模型 8 维）
+    process_noise: 0.02     # 过程噪声 Q：世界模型预测的不确定性（预测漂移代价）
+    measurement_noise: 0.1  # 观测噪声 R：真实观测的不确定性
+    extra_uncertainty: 0.05 # 纯预测步协方差膨胀速率（多步纯预测的确定性衰减）
+  # [P348-P0①] 视觉解码器接线：imagine() 把预测状态解码为像素图 predicted_image。
+  # 解码器按注册名从 ComponentRegistry 解析（P327 不硬编码配置路径）；未注册则静默降级。
+  pixel_decode:
+    enabled: true           # 关闭则 imagine 仅返回状态级 predicted_screen（零回归）
+    component_name: vision_generative_model  # ComponentRegistry 注册名（P334 §五 集成到世界模型网关）

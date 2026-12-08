@@ -1,0 +1,16 @@
+# P922 视觉空间编码器注册声明（生产零启用）
+# 规则 Y：网格坐标->位置向量 = 确定性机械逻辑 -> 钢印化（无参数，requires_grad 恒 False）
+# 镜像 P915/P917：enabled=false / status=registered，生产不挂载、零行为变化。
+visual_spatial_encoder:
+  id: visual_spatial_encoder
+  file: src/common/L4_1_models/sensory/visual_spatial_encoder.py
+  class: VisualSpatialEncoder
+  status: registered          # 仅注册，未启用
+  enabled: false              # 生产零启用开关
+  d_model: 128                # 与 VisionEncoderL425 feature_dim(默认128) 对齐
+  trainable: false             # 钢印：固定正弦位置编码，不参与梯度
+  provides: [visual_spatial_position]
+  requires: []
+  note: "P922：视觉特征携带空间位置信息；disabled 时 VisionEncoderL425 行为与提交前一致"
+  quality_gate:
+    on_probe_error: reject     # 复用 P48-R2 退化闸门

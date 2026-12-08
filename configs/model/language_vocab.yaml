@@ -1,0 +1,44 @@
+# 词汇量增长配置（Phase 9-词汇 + Phase 10-补丁12 + 补丁40 BPE 大词表转正 + P94 词表收敛回归）
+# 范式照 cognitive_matrix_assembly.yaml：配置驱动 + 动态激活 + L8 降级
+version: '2.2'
+description: >
+  词表频率重建 + 动态词汇习得 + 认知意识矩阵联动 + Qwen BPE 词表对齐。
+  2026-08-05 曾因"词表-数据倒挂"回退 char 2048（151665 输出类 vs 12.5 万字符语料
+  每类暴露 <1 次不收敛）；补丁32 已引入 firefly 64 万句真实中文语料，数据倒挂前提解除，
+  补丁40 依用户拍板（参照大语言模型成熟构建）转正 qwen_bpe 151665 大词表：
+  BPE 字节级无 OOV（覆盖率 1.0）+ 解码器以 Qwen 知识底座 (151665,128) 初始化。
+  P93 实证（2026-08-11）：15 万 BPE 词表 × 千级训练量严重失配（欠拟合）——45 组合
+  策略搜索最优汉字率仅 0.417 且复现不稳定；生成质量瓶颈=输出空间过大、训练量不足。
+  P94 词表收敛：回归 char 2048（unified_vocab_freq.json 1681 字符，CJK 94.9%）——
+  千级训练量即可学字分布（每字类数百次暴露），与当前训练量匹配；解码器以
+  char_2048_knowledge.pt（Qwen 知识 BPE→char 子词行平均聚合，2026-08-05 产物）初始化。
+  qwen_bpe 资产（tokenizer.json / knowledge_extracted_decoder.pt）保留，
+  训练量达到可暴露 15 万输出类的规模后可再切回（P40 资产零损失）。
+vocab:
+  # [P96 保护] 语言区 char 词表恒 2048（训练/推理一致，防 checkpoint 漂移）。词表数量
+  # 增长走 [P496] 门控：VocabGrowthHook 每 learn_interval 步原子提交习得新词，习得扩容
+  # concept_decoder（意识矩阵概念流），与语言区 char 解码器隔离；语言区 tokenize 对新词
+  # id>=2048 截断为 UNK，不越界 embedding，语言区 P96 一致性不受影响。
+  enabled: true                # [P496] 门控习得启用（意识矩阵概念流增长；语言区 char 隔离）
+  mode: char                   # char（当前训练目标，P94 词表收敛回归）| qwen_bpe（大词表资产保留，P40 转正）
+  vocab_file: data/datasets/text/vocab/unified_vocab_freq.json   # 频率词表（char 模式用，P451§15.2 修正：原错配 data/vocab/，真实位置在 datasets/text/vocab/）
+  initial_capacity: 2896      # char 模式解码器初始容量；对齐 tokenizer 实测 vocab=2896（回退原值 2048 即可还原）
+  max_capacity: 8192          # char 模式动态习得上限
+  # ── qwen_bpe 模式（资产保留，P94 起暂停使用）──
+  qwen_tokenizer_json: data/vocab/qwen_bpe/tokenizer.json   # Qwen2.5-0.5B tokenizer.json（一次性下载+本地缓存）
+  qwen_cache_dir: data/vocab/qwen_bpe                       # QwenBPE 解析缓存（vocab.json/merges.json/meta.json）
+  qwen_gguf: data/models/gguf/Qwen2.5-0.5B-Instruct-Q4_K_M.gguf   # 备选源（gguf 库新版本可用后生效）
+  coverage_target: 0.95        # 语料覆盖目标
+  growth_threshold: 3          # 新词习得阈值：重复出现次数（参照人类"重复暴露巩固"）
+  forget_enabled: true         # 遗忘曲线（长期低频词降权，可关）
+  forget_after_days: 90
+  # ── [P269] 神经贝叶斯先验概念习得（默认关）──
+  # 映射神经贝叶斯模型（北大/北师大 2026）：皮层先验（Qwen 知识向量）与"已习得概念
+  # 中心"契合度高 → 习得阈值下调（prior→快速学习）；不契合回退纯频率通道。
+  # 因 P96（词表漂移）教训，本通道默认关，且不改初始容量/checkpoint 语义；
+  # 仅在 vocab.enabled 打开且显式开启本段时才参与阈值调制。
+  prior_acquire:
+    enabled: false             # 默认关（P96 安全约束：训练-推理词表恒 2048）
+    prior_max_boost: 0.6       # 先验最强时对习得阈值的最大下调比例（0~0.95）
+    weight_gain: 1.0           # 先验对概念注册权重的增益（1.0 → 权重 ∈ [1.0, 2.0]）
+    min_exposures: 1           # 先验最强时的最少暴露次数下限（防门槛压到 0）
